@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>آزمایشگاه شبیه‌سازی یکپارچه | سرگز</title>
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#14243a;--line:#354b64;--gold:#d8b568;--muted:#aab8c8;--text:#edf2f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.7 system-ui,Tahoma,sans-serif}
+header{padding:12px 18px;background:#0d1929;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:18px;color:var(--gold);margin:0}a,button{font:inherit;color:var(--text);background:#20344c;border:1px solid #536a83;border-radius:8px;padding:8px 12px;text-decoration:none;cursor:pointer}
+main{max-width:1450px;margin:auto;padding:14px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px}
+.panel{background:linear-gradient(145deg,#17283d,#101c2d);border:1px solid var(--line);border-radius:12px;padding:13px;min-width:0}
+h2{font-size:16px;color:var(--gold);margin:0 0 8px}h3{font-size:13px;color:#d9c99f;margin:13px 0 5px}
+label{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin:10px 0 3px}input{width:100%;accent-color:var(--gold)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{background:#0b1727;border:1px solid #2e435c;border-radius:9px;padding:10px}.metric b{display:block;color:var(--gold);font-size:20px;direction:ltr;text-align:right}.metric small{font-size:11px;color:var(--muted)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}.unit{border:1px solid #526a83;border-radius:10px;padding:10px;background:#142b40;text-align:center;min-height:84px;display:grid;align-content:center}.unit b{font-size:12px;color:#e5cf9f}.unit small{font-size:10px;color:var(--muted)}.arrow{text-align:center;color:var(--gold);font-size:19px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}td,th{padding:7px;border-bottom:1px solid #2e435c;text-align:right}th{color:#d9c99f}
+.note{font-size:11px;color:#dfc995;background:#302819;border:1px solid #6c552d;border-radius:8px;padding:9px;margin-top:10px}
+.status{font-size:11px;color:#a6e0c3}.bar{height:9px;border-radius:10px;background:#263a50;overflow:hidden}.bar i{display:block;height:100%;background:#c9a65d;width:0%}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:8px}.controls{order:2}.results{order:1}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){header{padding:10px}h1{font-size:15px}main{padding:6px;gap:8px}.panel{padding:9px}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.metric b{font-size:17px}}
+</style></head><body>
+<header><div><h1>آزمایشگاه شبیه‌سازی یکپارچه معدن تا کارخانه</h1><small>سناریوی پایه قابل تغییر · محاسبات سمت مرورگر</small></div><div style="display:flex;gap:7px;flex-wrap:wrap"><a href="index.html">داشبورد و نقشه</a><a href="mine.html">معدن سه‌بعدی</a><a href="flowsheet.html">ویرایش مدار</a></div></header>
+<main>
+<aside class="panel controls">
+<h2>پارامترهای سناریو</h2><h3>معدن و ناوگان</h3>
+<label>تعداد دامپتراک <output id="trucksV">5</output></label><input id="trucks" type="range" min="1" max="14" value="5">
+<label>ظرفیت بار هر کامیون (تن) <output id="payloadV">32</output></label><input id="payload" type="range" min="15" max="90" step="1" value="32">
+<label>زمان چرخه کامل (دقیقه) <output id="cycleV">22</output></label><input id="cycle" type="range" min="10" max="60" value="22">
+<label>دسترس‌پذیری ناوگان (%) <output id="availV">88</output></label><input id="avail" type="range" min="50" max="100" value="88">
+<label>سهم کانسنگ از تناژ حمل (%) <output id="oreV">82</output></label><input id="ore" type="range" min="40" max="100" value="82">
+<h3>خوراک و متالورژی</h3>
+<label>هدف خوراک کارخانه (تن بر ساعت) <output id="targetV">75</output></label><input id="target" type="range" min="20" max="140" value="75">
+<label>عیار مس خوراک (%) <output id="cuV">0.85</output></label><input id="cu" type="range" min="0.2" max="2.5" step=".05" value=".85">
+<label>عیار روی خوراک (%) <output id="znV">1.30</output></label><input id="zn" type="range" min=".2" max="4" step=".05" value="1.30">
+<label>بازیابی مس (%) <output id="curV">86</output></label><input id="cur" type="range" min="40" max="98" value="86">
+<label>بازیابی روی (%) <output id="znrV">78</output></label><input id="znr" type="range" min="40" max="98" value="78">
+<h3>ظرفیت و آب</h3>
+<label>ظرفیت آسیاب (تن بر ساعت) <output id="millV">82</output></label><input id="mill" type="range" min="20" max="150" value="82">
+<label>ظرفیت فلوتاسیون (تن بر ساعت) <output id="flotV">80</output></label><input id="flot" type="range" min="20" max="150" value="80">
+<label>بازیابی آب تیکنر (%) <output id="thkV">60</output></label><input id="thk" type="range" min="30" max="85" value="60">
+<label>بازیابی آب فیلترپرس از آب باقی‌مانده (%) <output id="fpV">50</output></label><input id="fp" type="range" min="0" max="90" value="50">
+<div style="display:flex;gap:8px;margin-top:14px"><button id="reset">بازنشانی سناریو</button><button id="export">خروجی JSON</button></div>
+</aside>
+<section class="panel results">
+<h2>جریان عملکردی معدن تا کارخانه</h2>
+<div class="flow">
+<div class="unit"><b>استخراج و بارگیری</b><small>پله، بیل و ناوگان</small></div><div class="unit"><b>حمل و تخلیه ROM</b><small>تناژ و صف کامیون</small></div><div class="unit"><b>خردایش و آسیاب</b><small>ظرفیت و آماده‌سازی</small></div><div class="unit"><b>فلوتاسیون Cu / Zn</b><small>بازیابی فلزات</small></div>
+</div><div class="arrow">↓</div><div class="flow">
+<div class="unit"><b>کنسانتره مس</b><small id="cuConc">—</small></div><div class="unit"><b>کنسانتره روی</b><small id="znConc">—</small></div><div class="unit"><b>تیکنر و فیلترپرس</b><small id="water">—</small></div><div class="unit"><b>باطله و آب برگشتی</b><small id="tail">—</small></div>
+</div>
+<h3>شاخص‌های زنده سناریو</h3><div class="metrics">
+<div class="metric"><b id="oreT">—</b><small>کانسنگ تحویلی به ROM (t/shift)</small></div>
+<div class="metric"><b id="feedT">—</b><small>خوراک کارخانه (t/h)</small></div>
+<div class="metric"><b id="cuAnnual">—</b><small>کنسانتره مس سالانه (t/y)</small></div>
+<div class="metric"><b id="znAnnual">—</b><small>کنسانتره روی سالانه (t/y)</small></div>
+<div class="metric"><b id="energy">—</b><small>مصرف ویژه انرژی فرضی (kWh/t)</small></div>
+<div class="metric"><b id="reclaim">—</b><small>آب بازیافتی (m³/h)</small></div>
+</div>
+<h3>گلوگاه کارخانه</h3><div id="bottleneck">—</div><div class="bar"><i id="capacityBar"></i></div>
+<table><thead><tr><th>شاخص</th><th>مقدار</th><th>واحد</th></tr></thead><tbody id="balance"></tbody></table>
+<div class="note">این نسخه یک مدل سناریویی SYNTHETIC است. اعداد برای آزمون ارتباط اجزا و منطق محاسباتی انتخاب شده‌اند، نه برای پیش‌بینی تولید یا تصمیم‌گیری عملیاتی معدن سرگز. خروجی Python در پوشه simulation مرجع محاسبات سمت سرور و آزمون خودکار است. نرخ تولید سالانه با فرض ۳۳۰ روز و ۲۰ ساعت کار در روز محاسبه می‌شود.</div>
+<p class="status">حالت داده: SYNTHETIC · بدون اتصال به PLC/SCADA · بدون کنترل تجهیزات واقعی</p>
+</section></main>
+<script>
+const defaults={trucks:5,payload:32,cycle:22,avail:88,ore:82,target:75,cu:.85,zn:1.30,cur:86,znr:78,mill:82,flot:80,thk:60,fp:50};
+const ids=Object.keys(defaults),$=id=>document.getElementById(id);
+let last={};
+function run(){
+ const v={};ids.forEach(k=>{v[k]=+$ (k).value;$(k+'V').textContent=v[k]});
+ const shift=8, cycles=v.trucks*shift*60/v.cycle*(v.avail/100);
+ const moved=cycles*v.payload,oreShift=moved*v.ore/100;
+ const mineTph=oreShift/shift;
+ const capacities={crushing:95*.92,grinding:v.mill*.90,flotation:v.flot*.94,dewatering:90*.93};
+ const [bottleneck,cap]=Object.entries(capacities).sort((a,b)=>a[1]-b[1])[0];
+ const feed=Math.max(0,Math.min(v.target,mineTph,...Object.values(capacities)));
+ const cuFeed=feed*v.cu/100,znFeed=feed*v.zn/100;
+ const cuMetal=cuFeed*v.cur/100,znMetal=znFeed*v.znr/100;
+ const cuConc=cuMetal/.22,znConc=znMetal/.48,tailSolids=Math.max(0,feed-cuConc-znConc);
+ const waterIn=65, tailWater=Math.max(0,waterIn-(cuConc+znConc)*.10);
+ const thk=tailWater*v.thk/100,fp=(tailWater-thk)*v.fp/100,reclaim=thk+fp;
+ const hours=330*20,cuAnnual=cuConc*hours,znAnnual=znConc*hours;
+ $('oreT').textContent=oreShift.toFixed(0);$('feedT').textContent=feed.toFixed(2);
+ $('cuAnnual').textContent=cuAnnual.toLocaleString('en-US',{maximumFractionDigits:0});
+ $('znAnnual').textContent=znAnnual.toLocaleString('en-US',{maximumFractionDigits:0});
+ $('energy').textContent='24';$('reclaim').textContent=reclaim.toFixed(1);
+ $('cuConc').textContent=cuConc.toFixed(2)+' t/h';$('znConc').textContent=znConc.toFixed(2)+' t/h';
+ $('water').textContent=reclaim.toFixed(1)+' m³/h reclaimed';$('tail').textContent=tailSolids.toFixed(2)+' t/h solids';
+ $('bottleneck').textContent='گلوگاه محاسباتی: '+({crushing:'خردایش',grinding:'آسیاب',flotation:'فلوتاسیون',dewatering:'آبگیری'}[bottleneck])+' · ظرفیت مؤثر '+cap.toFixed(1)+' t/h';
+ $('capacityBar').style.width=Math.min(100,feed/(v.target||1)*100)+'%';
+ const rows=[['تناژ کل حمل',moved.toFixed(2),'t/shift'],['کانسنگ به ROM',oreShift.toFixed(2),'t/shift'],['باطله معدن', (moved-oreShift).toFixed(2),'t/shift'],['فلز مس خوراک',(cuFeed*1000).toFixed(2),'kg/h'],['فلز روی خوراک',(znFeed*1000).toFixed(2),'kg/h'],['کنسانتره مس',cuConc.toFixed(3),'dry t/h'],['کنسانتره روی',znConc.toFixed(3),'dry t/h'],['جامد باطله',tailSolids.toFixed(3),'dry t/h'],['آب ورودی',waterIn.toFixed(2),'m³/h'],['آب برگشتی تیکنر',thk.toFixed(2),'m³/h'],['آب برگشتی فیلترپرس',fp.toFixed(2),'m³/h'],['نیاز آب تازه',(waterIn-reclaim).toFixed(2),'m³/h'],['بازیابی کل آب',(reclaim/waterIn*100).toFixed(1),'%'],['خطای موازنه جامد',(feed-cuConc-znConc-tailSolids).toFixed(6),'t/h']];
+ $('balance').innerHTML=rows.map(r=>'<tr><td>'+r[0]+'</td><td dir="ltr">'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('');
+ last={dataset_status:'SYNTHETIC',inputs:v,mine:{cycles_per_shift:cycles,moved_t_per_shift:moved,ore_to_rom_t_per_shift:oreShift},plant:{feed_tph:feed,bottleneck,capacities_tph:capacities,cu_concentrate_tph:cuConc,zn_concentrate_tph:znConc,tailings_solids_tph:tailSolids,water_reclaim_m3ph:reclaim,annual_cu_concentrate_t:cuAnnual,annual_zn_concentrate_t:znAnnual}};
+}
+ids.forEach(k=>$(k).addEventListener('input',run));
+$('reset').onclick=()=>{ids.forEach(k=>$(k).value=defaults[k]);run()};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(last,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='sargaz-synthetic-scenario.json';a.click();URL.revokeObjectURL(url)};
+run();
+</script></body></html>
