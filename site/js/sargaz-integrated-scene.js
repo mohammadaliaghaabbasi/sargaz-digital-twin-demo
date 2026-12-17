@@ -36,7 +36,7 @@ function tube(g,pts,r,m,name=''){const curve=new THREE.CatmullRomCurve3(pts.map(
 function makeRoadRibbon(parent,pts,width,material,name='سطح جاده',thickness=.35){
  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),steps=Math.max(48,pts.length*16),positions=[],indices=[];
  for(let i=0;i<=steps;i++){const p=curve.getPointAt(i/steps),tan=curve.getTangentAt(i/steps),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();if(side.lengthSq()<.5)side.set(0,0,1);const l=p.clone().addScaledVector(side,-width/2),r=p.clone().addScaledVector(side,width/2);l.y+=.12;r.y+=.12;positions.push(l.x,l.y,l.z,r.x,r.y,r.z,l.x,l.y-thickness,l.z,r.x,r.y-thickness,r.z)}
- for(let i=0;i<steps;i++){const a=i*4,b=a+4;indices.push(a,b,a+1,b,b+1,a+1,a+2,a+3,b+2,a+3,b+3,b+2,a,a+2,b,a+2,b+2,b,a+1,b+1,a+3,b+1,b+3,a+3)}
+ for(let i=0;i<steps;i++){const a=i*4,b=a+4;indices.push(a,a+1,b,a+1,b+1,b,a+2,b+2,a+3,a+3,b+2,b+3,a,b,a+2,b,b+2,a+2,a+1,a+3,b+1,a+3,b+3,b+1)}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return {mesh,curve}
 }
 function label(text,x,y,z,scale=16){const c=document.createElement('canvas');c.width=640;c.height=144;const q=c.getContext('2d');q.fillStyle='rgba(8,17,27,.91)';q.strokeStyle='#c6a567';q.lineWidth=4;q.roundRect(4,4,632,136,18);q.fill();q.stroke();q.fillStyle='#f0dfbd';q.font='bold 43px Tahoma';q.textAlign='center';q.textBaseline='middle';q.fillText(text,320,72);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.position.set(x,y,z);sp.scale.set(scale,scale*.225,1);world.add(sp);return sp}
@@ -47,7 +47,7 @@ function stairs(g,x,y,z,h=4){for(let i=0;i<12;i++)B(g,x+i*.32,y+i*h/12,z,.65,.16
 let haulCurve=null;
 function makeTerrain(){
  B(world,80,-2.5,0,590,5,210,M.ground,'بستر یکپارچه معدن و کارخانه');
- const grid=new THREE.GridHelper(560,112,0x59645f,0x3c4947);grid.position.y=.012;world.add(grid);
+ const grid=new THREE.GridHelper(360,72,0x59645f,0x3c4947);grid.position.set(175,.012,0);world.add(grid);
  const pit=group('MINE-PIT','پیت معدن و دیواره‌های پله‌ای','mine');
  const cx=-145,cz=0,outerW=82,outerD=70,bench=5.2,step=4.1;
  for(let i=0;i<7;i++){
@@ -72,7 +72,7 @@ function makeTerrain(){
  makeRoadRibbon(pit,rampPts,10.5,M.road,'رمپ مارپیچ قابل تردد معدن',.42);
  const rampCurve=new THREE.CatmullRomCurve3(rampPts.map(p=>new THREE.Vector3(...p)));
  for(const side of [-1,1]){const edge=[];for(let i=0;i<=48;i++){const p=rampCurve.getPointAt(i/48),t=rampCurve.getTangentAt(i/48),n=new THREE.Vector3(-t.z,0,t.x).normalize();p.addScaledVector(n,side*5.25);p.y+=.8;edge.push(p.toArray())}tube(pit,edge,.22,M.gold,'گارد ایمنی لبه رمپ')}
- for(let i=0;i<28;i++){const a=i*2.399,r=18+(i%5)*2.1;const b=B(pit,cx+Math.cos(a)*r,-.15,cz+Math.sin(a)*r,2.1+(i%3),.3,2.3,i%2?M.rockLight:M.soil,'توده سنگ و باطله روی پله');b.rotation.y=a*.3}
+ for(let i=0;i<30;i++){const level=i%6,halfW=outerW/2-level*5.2,halfD=outerD/2-level*4.4,y=-level*step,side=i%4;let x=cx,z=cz;if(side===0){x=cx-halfW+2.6;z=cz-18+(i%5)*8}else if(side===1){x=cx+halfW-2.6;z=cz-18+(i%5)*8}else if(side===2){x=cx-22+(i%5)*11;z=cz-halfD+2.6}else{x=cx-22+(i%5)*11;z=cz+halfD-2.6}const b=B(pit,x,y+.55,z,1.8+(i%3)*.35,1.1,1.6+(i%2)*.4,i%2?M.rockLight:M.soil,'توده سنگ و باطله روی پله');b.rotation.y=i*.47}
  label('محدوده استخراج · پله‌ها · رمپ و کف پیت',cx,9,cz,24);
 }
 function makeDrill(id,x,y,z,idx=0){const g=group(id,'دکل حفاری چال '+(idx+1),'mine');B(g,0,.8,0,5,.9,3.2,M.rubber,'شاسی زنجیری');for(let s of [-1,1]){B(g,0,.45,s*1.72,4.6,.65,.48,M.steelDark,'زنجیر');for(let i=0;i<8;i++)C(g,-2.05+i*.58,.42,s*1.72,.18,.18,.25,M.rubber,12,'رولیک زنجیر')}
