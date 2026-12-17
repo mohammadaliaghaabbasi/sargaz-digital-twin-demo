@@ -2,9 +2,7 @@ name: Site validation
 on:
   push:
     branches: [main]
-    paths:
-      - 'site/**'
-      - '.github/workflows/site-validation.yml'
+    paths: ['site/**','.github/workflows/site-validation.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,8 +20,7 @@ jobs:
           const fs = require('fs');
           for (const page of fs.readdirSync('site').filter(x => x.endsWith('.html'))) {
             const html = fs.readFileSync('site/' + page, 'utf8');
-            const matches = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)];
-            if (!matches.length) continue;
+            const matches = [...html.matchAll(/<script(?: type="module")?>([\\s\\S]*?)<\\/script>/g)];
             matches.forEach((match, i) => fs.writeFileSync('/tmp/' + page + '.' + i + '.mjs', match[1]));
           }
           NODE
