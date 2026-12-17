@@ -52,6 +52,43 @@ hr{border:0;border-top:1px solid var(--line);margin:12px 0}.notice{font-size:11p
  #sceneHint{font-size:10px;left:8px;right:8px;text-align:center}
 }
 
+
+/* Mobile finishing pass: editor panels and 3D viewport */
+html{width:100%;overflow-x:clip}
+body{width:100%;min-width:320px;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{min-height:40px;max-width:100%}
+#sceneWrap{width:100%;min-width:0}
+#scene{width:100%;display:block;touch-action:none}
+@media(max-width:950px){
+ main{width:100%;grid-template-columns:minmax(0,1fr);padding:8px;gap:8px}
+ main>section{min-width:0;width:100%}
+ main>section:first-child{max-height:280px}
+ main>section:nth-child(2){order:-1}
+ main>section:last-child{max-height:none}
+ #sceneWrap{height:52svh;min-height:320px;max-height:520px}
+ #scene{height:100%;min-height:0}
+ .panel{padding:10px}
+ .toolbar{gap:6px}
+ .toolbar button{flex:1 1 calc(50% - 6px);min-width:0}
+ .field{grid-template-columns:minmax(0,1fr) minmax(100px,42%)}
+}
+@media(max-width:480px){
+ header{padding:9px 10px;gap:7px}
+ header>div{min-width:0}
+ h1{font-size:14px}
+ main{padding:6px;gap:7px}
+ #sceneWrap{height:48svh;min-height:300px;max-height:430px}
+ .panel{padding:9px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .field{grid-template-columns:minmax(0,1fr) minmax(95px,40%);gap:6px}
+ .field label{font-size:11px}
+ .toolbar button{font-size:12px;padding:7px 5px}
+ #sceneHint{bottom:7px;left:7px;right:7px;text-align:center}
+}
+@media(orientation:landscape) and (max-height:520px) and (max-width:950px){
+ #sceneWrap{height:68svh;min-height:250px;max-height:360px}
+}
+
 </style>
 </head>
 <body>
