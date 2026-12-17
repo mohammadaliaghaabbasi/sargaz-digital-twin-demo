@@ -45,5 +45,5 @@ footer{text-align:center;color:#748696;border-top:1px solid #243343;padding:17px
 <script>
 (()=>{const show=(message)=>{const box=document.getElementById('loading');if(!box)return;box.classList.remove('hidden');box.classList.add('error');box.textContent='بارگذاری مدل سه‌بعدی با خطا متوقف شد.\n'+String(message||'خطای نامشخص')+'\nصفحه را دوباره بارگذاری کنید.';};window.addEventListener('error',e=>show(e.message||'خطای بارگذاری فایل سه‌بعدی'));window.addEventListener('unhandledrejection',e=>show(e.reason?.message||e.reason||'خطای اجرای ماژول سه‌بعدی'));})();
 </script>
-<script type="module" src="js/sargaz-integrated-scene.js"></script>
+<script type="module" src="js/sargaz-integrated-scene.js?v=49f66b68"></script>
 </body></html>
