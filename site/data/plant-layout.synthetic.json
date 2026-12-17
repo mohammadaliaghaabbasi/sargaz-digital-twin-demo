@@ -1,0 +1,654 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_status": "SYNTHETIC",
+  "plant_id": "SARGAZ-CONCEPT-NOT-ASBUILT",
+  "coordinate_system": "local arbitrary demo coordinates; metres are not survey-verified",
+  "north_reference": null,
+  "scale_status": "not_to_scale",
+  "notice": "All positions, equipment dimensions, labels and connections are conceptual placeholders. They are not the surveyed Sargaz plant layout.",
+  "zones": [
+    {
+      "id": "Z-01",
+      "name": "خوراک و خردایش",
+      "equipment_ids": [
+        "ROM-01",
+        "CR-01",
+        "SC-01",
+        "BIN-01"
+      ]
+    },
+    {
+      "id": "Z-02",
+      "name": "آسیاب و طبقه‌بندی",
+      "equipment_ids": [
+        "ML-01"
+      ]
+    },
+    {
+      "id": "Z-03",
+      "name": "فلوتاسیون",
+      "equipment_ids": [
+        "COND-CU",
+        "FLOT-CU",
+        "COND-ZN",
+        "FLOT-ZN"
+      ]
+    },
+    {
+      "id": "Z-04",
+      "name": "آبگیری محصولات",
+      "equipment_ids": [
+        "TH-CU",
+        "FP-CU",
+        "TH-ZN",
+        "FP-ZN"
+      ]
+    },
+    {
+      "id": "Z-05",
+      "name": "آب و باطله",
+      "equipment_ids": [
+        "TH-TL",
+        "WATER"
+      ]
+    }
+  ],
+  "equipment": [
+    {
+      "id": "ROM-01",
+      "class": "rom_stockpile",
+      "position": [
+        -10,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        3.6,
+        1.3,
+        3.6
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "دپوی خوراک ROM",
+      "stage": "معدن و خوراک",
+      "display_type": "stock",
+      "display_color": 11766604,
+      "illustrative_capacity_tph": 160,
+      "description": "دپوی خوراک ورودی؛ مشخصات دانه‌بندی و رطوبت واقعی هنوز نامعلوم است."
+    },
+    {
+      "id": "CR-01",
+      "class": "primary_crusher",
+      "position": [
+        -7,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        1.7,
+        1.5,
+        1.5
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "خردایش اولیه",
+      "stage": "خردایش",
+      "display_type": "crusher",
+      "display_color": 13673553,
+      "illustrative_capacity_tph": 150,
+      "description": "واحد خردایش اولیه؛ نوع و ظرفیت واقعی باید از Equipment List تأیید شود."
+    },
+    {
+      "id": "SC-01",
+      "class": "screen_secondary_crushing",
+      "position": [
+        -4,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        2,
+        1,
+        1.5
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "سرند و خردایش ثانویه",
+      "stage": "خردایش",
+      "display_type": "screen",
+      "display_color": 13673553,
+      "illustrative_capacity_tph": 135,
+      "description": "سرند و خردایش ثانویه به‌صورت یک بلوک مفهومی."
+    },
+    {
+      "id": "BIN-01",
+      "class": "fine_ore_bin",
+      "position": [
+        -1,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        1.8,
+        2,
+        1.8
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "دپوی میانی و فاین‌بین",
+      "stage": "آماده‌سازی",
+      "display_type": "bin",
+      "display_color": 10192473,
+      "illustrative_capacity_tph": 130,
+      "description": "بافر خوراک برای تغذیه مدار آسیاب؛ حجم واقعی ثبت نشده است."
+    },
+    {
+      "id": "ML-01",
+      "class": "grinding_classification",
+      "position": [
+        2,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        2.5,
+        2.5,
+        1.6
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "آسیاب و طبقه‌بندی",
+      "stage": "آسیاب",
+      "display_type": "mill",
+      "display_color": 7186131,
+      "illustrative_capacity_tph": 115,
+      "description": "آسیاب و هیدروسیکلون به‌صورت بلوک تجمیعی؛ مدل Bond/Whiten هنوز وارد نشده است."
+    },
+    {
+      "id": "COND-CU",
+      "class": "conditioning_tank",
+      "position": [
+        5,
+        0,
+        -2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        1.6,
+        1.6,
+        1.6
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "آماده‌سازی پالپ Cu",
+      "stage": "فلوتاسیون",
+      "display_type": "tank",
+      "display_color": 5749141,
+      "illustrative_capacity_tph": 115,
+      "description": "مخزن آماده‌سازی و افزودن معرف؛ pH و معرف‌ها فرض نشده‌اند."
+    },
+    {
+      "id": "FLOT-CU",
+      "class": "flotation_bank",
+      "position": [
+        8,
+        0,
+        -2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        2,
+        1.3,
+        1.4
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "فلوتاسیون مس",
+      "stage": "فلوتاسیون",
+      "display_type": "flot",
+      "display_color": 5749141,
+      "illustrative_capacity_tph": 110,
+      "description": "بانک rougher/cleaner مفهومی؛ بازیابی ورودی صرفاً مقدار سناریو است."
+    },
+    {
+      "id": "COND-ZN",
+      "class": "conditioning_tank",
+      "position": [
+        5,
+        0,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        1.6,
+        1.6,
+        1.6
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "آماده‌سازی پالپ Zn",
+      "stage": "فلوتاسیون",
+      "display_type": "tank",
+      "display_color": 5749141,
+      "illustrative_capacity_tph": 115,
+      "description": "آماده‌سازی مدار روی؛ شرایط واقعی جدایش باید با تست متالورژی مشخص شود."
+    },
+    {
+      "id": "FLOT-ZN",
+      "class": "flotation_bank",
+      "position": [
+        8,
+        0,
+        2
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        2,
+        1.3,
+        1.4
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "فلوتاسیون روی",
+      "stage": "فلوتاسیون",
+      "display_type": "flot",
+      "display_color": 5749141,
+      "illustrative_capacity_tph": 110,
+      "description": "بانک rougher/cleaner مفهومی برای محصول روی."
+    },
+    {
+      "id": "TH-CU",
+      "class": "concentrate_thickener",
+      "position": [
+        11,
+        0,
+        -3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        2.5,
+        0.55,
+        2.5
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "تیکنر کنسانتره Cu",
+      "stage": "آبگیری",
+      "display_type": "thickener",
+      "display_color": 11635403,
+      "illustrative_capacity_tph": 130,
+      "description": "آبگیری کنسانتره مس؛ ابعاد و ظرفیت ساختگی هستند."
+    },
+    {
+      "id": "FP-CU",
+      "class": "concentrate_filter",
+      "position": [
+        14,
+        0,
+        -3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        1.6,
+        1.1,
+        1.4
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "فیلتر کنسانتره Cu",
+      "stage": "آبگیری",
+      "display_type": "filter",
+      "display_color": 11635403,
+      "illustrative_capacity_tph": 125,
+      "description": "فیلتر محصول مس؛ نوع فیلتر واقعی تأیید نشده است."
+    },
+    {
+      "id": "TH-ZN",
+      "class": "concentrate_thickener",
+      "position": [
+        11,
+        0,
+        3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        2.5,
+        0.55,
+        2.5
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "تیکنر کنسانتره Zn",
+      "stage": "آبگیری",
+      "display_type": "thickener",
+      "display_color": 11635403,
+      "illustrative_capacity_tph": 130,
+      "description": "آبگیری کنسانتره روی."
+    },
+    {
+      "id": "FP-ZN",
+      "class": "concentrate_filter",
+      "position": [
+        14,
+        0,
+        3
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        1.6,
+        1.1,
+        1.4
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "فیلتر کنسانتره Zn",
+      "stage": "آبگیری",
+      "display_type": "filter",
+      "display_color": 11635403,
+      "illustrative_capacity_tph": 125,
+      "description": "فیلتر محصول روی."
+    },
+    {
+      "id": "TH-TL",
+      "class": "tailings_thickener",
+      "position": [
+        11,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        2.5,
+        0.55,
+        2.5
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "تیکنر باطله",
+      "stage": "آب و باطله",
+      "display_type": "thickener",
+      "display_color": 9345960,
+      "illustrative_capacity_tph": 125,
+      "description": "مدیریت باطله و بازیابی آب؛ هندسه و ظرفیت این نمونه ساختگی‌اند."
+    },
+    {
+      "id": "WATER",
+      "class": "reclaim_water_tank",
+      "position": [
+        14,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        1.6,
+        1.6,
+        1.6
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "مخزن آب برگشتی",
+      "stage": "آب و باطله",
+      "display_type": "tank",
+      "display_color": 6070214,
+      "illustrative_capacity_tph": 140,
+      "description": "مخزن آب برگشتی؛ شبکه آب واقعی و ترازها نامعلوم‌اند."
+    },
+    {
+      "id": "FLOT-BULK",
+      "class": "bulk_flotation_bank",
+      "position": [
+        8,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        2.2,
+        1.4,
+        1.5
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "فلوتاسیون بالک سولفیدی",
+      "stage": "فلوتاسیون",
+      "display_type": "flot",
+      "display_color": 5749141,
+      "illustrative_capacity_tph": 110,
+      "description": "بانک فلوتاسیون بالک در مسیر جایگزین؛ فقط برای نمایش سناریوی مفهومی."
+    }
+  ],
+  "connections": [
+    [
+      "ROM-01",
+      "CR-01"
+    ],
+    [
+      "CR-01",
+      "SC-01"
+    ],
+    [
+      "SC-01",
+      "BIN-01"
+    ],
+    [
+      "BIN-01",
+      "ML-01"
+    ],
+    [
+      "ML-01",
+      "COND-CU"
+    ],
+    [
+      "COND-CU",
+      "FLOT-CU"
+    ],
+    [
+      "ML-01",
+      "COND-ZN"
+    ],
+    [
+      "COND-ZN",
+      "FLOT-ZN"
+    ],
+    [
+      "FLOT-CU",
+      "TH-CU"
+    ],
+    [
+      "TH-CU",
+      "FP-CU"
+    ],
+    [
+      "FLOT-ZN",
+      "TH-ZN"
+    ],
+    [
+      "TH-ZN",
+      "FP-ZN"
+    ],
+    [
+      "FLOT-CU",
+      "TH-TL"
+    ],
+    [
+      "FLOT-ZN",
+      "TH-TL"
+    ],
+    [
+      "TH-TL",
+      "WATER"
+    ]
+  ],
+  "route_alternatives": {
+    "differential": [
+      [
+        "ROM-01",
+        "CR-01"
+      ],
+      [
+        "CR-01",
+        "SC-01"
+      ],
+      [
+        "SC-01",
+        "BIN-01"
+      ],
+      [
+        "BIN-01",
+        "ML-01"
+      ],
+      [
+        "ML-01",
+        "COND-CU"
+      ],
+      [
+        "COND-CU",
+        "FLOT-CU"
+      ],
+      [
+        "FLOT-CU",
+        "COND-ZN"
+      ],
+      [
+        "COND-ZN",
+        "FLOT-ZN"
+      ],
+      [
+        "FLOT-CU",
+        "TH-CU"
+      ],
+      [
+        "TH-CU",
+        "FP-CU"
+      ],
+      [
+        "FLOT-ZN",
+        "TH-ZN"
+      ],
+      [
+        "TH-ZN",
+        "FP-ZN"
+      ],
+      [
+        "FLOT-ZN",
+        "TH-TL"
+      ],
+      [
+        "TH-TL",
+        "WATER"
+      ]
+    ],
+    "bulk": [
+      [
+        "ROM-01",
+        "CR-01"
+      ],
+      [
+        "CR-01",
+        "SC-01"
+      ],
+      [
+        "SC-01",
+        "BIN-01"
+      ],
+      [
+        "BIN-01",
+        "ML-01"
+      ],
+      [
+        "ML-01",
+        "COND-CU"
+      ],
+      [
+        "COND-CU",
+        "FLOT-BULK"
+      ],
+      [
+        "FLOT-BULK",
+        "FLOT-CU"
+      ],
+      [
+        "FLOT-BULK",
+        "FLOT-ZN"
+      ],
+      [
+        "FLOT-CU",
+        "TH-CU"
+      ],
+      [
+        "TH-CU",
+        "FP-CU"
+      ],
+      [
+        "FLOT-ZN",
+        "TH-ZN"
+      ],
+      [
+        "TH-ZN",
+        "FP-ZN"
+      ],
+      [
+        "FLOT-ZN",
+        "TH-TL"
+      ],
+      [
+        "TH-TL",
+        "WATER"
+      ]
+    ]
+  }
+}
