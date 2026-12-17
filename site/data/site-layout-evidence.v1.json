@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "site_id": "SARGAZ-JIROFT",
+  "status": "EVIDENCE_BOUNDED_LAYOUT_NO_GEOMETRY",
+  "notice": "No fabricated polygons, equipment coordinates or plant arrangement are included.",
+  "reported_site_area_ha": 25,
+  "reported_site_area_source": "SRC-006",
+  "mine_poi": {
+    "plus_code": "P9F5+H52",
+    "source": "SRC-011",
+    "accuracy": "POI_ONLY"
+  },
+  "plant_boundary_polygon": null,
+  "mine_boundary_polygon": null,
+  "crs": null,
+  "areas": [
+    {
+      "id": "AREA-MINE",
+      "name": "محدوده معدن و استخراج",
+      "status": "LOCATION_APPROXIMATE_BOUNDARY_UNKNOWN"
+    },
+    {
+      "id": "AREA-ROM",
+      "name": "دپو و تحویل خوراک",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "AREA-CRUSH",
+      "name": "خردایش و انتقال",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "AREA-GRIND",
+      "name": "آسیاب و طبقه‌بندی",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "AREA-FLOT",
+      "name": "فلوتاسیون و آماده‌سازی",
+      "status": "PROCESS_REPORTED_LAYOUT_UNKNOWN"
+    },
+    {
+      "id": "AREA-CU",
+      "name": "آبگیری و ذخیره کنسانتره مس",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "AREA-ZN",
+      "name": "آبگیری و ذخیره کنسانتره روی",
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "AREA-WATER",
+      "name": "تیکنر و فیلترپرس بازیابی آب",
+      "status": "EQUIPMENT_REPORTED_LOCATION_UNKNOWN"
+    },
+    {
+      "id": "AREA-TAIL",
+      "name": "انتقال و محل دفع باطله",
+      "status": "RECEIVING_TAILINGS_REPORTED_LOCATION_UNKNOWN"
+    },
+    {
+      "id": "AREA-UTIL",
+      "name": "برق، کمپرسور، آزمایشگاه، تعمیرگاه و انبار",
+      "status": "UNKNOWN"
+    }
+  ],
+  "required_survey": [
+    "plant perimeter",
+    "mine boundary and active benches/underground workings",
+    "all buildings and process equipment",
+    "thickener center and diameter",
+    "filter press building",
+    "tailings storage and return-water ponds",
+    "roads and conveyor corridors",
+    "power supply and substation",
+    "elevations and drainage"
+  ]
+}
