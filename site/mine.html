@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>معدن سه‌بعدی | دوقلوی دیجیتال سرگز</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--bg:#091321;--panel:#142338;--line:#354a62;--gold:#d8b568;--muted:#aab8c8;--text:#edf2f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.7 system-ui,Tahoma,sans-serif}
+header{padding:12px 18px;background:#0d1929;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:17px;color:var(--gold);margin:0}a,button{font:inherit;color:var(--text);background:#20344c;border:1px solid #536a83;border-radius:8px;padding:8px 12px;text-decoration:none;cursor:pointer}
+main{max-width:1600px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px}
+.panel{background:linear-gradient(145deg,#17283d,#101c2d);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+#sceneWrap{position:relative;height:min(70vh,720px);min-height:420px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse,#34465a,#101b2a)}
+canvas{display:block;width:100%;height:100%;touch-action:none}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}.toolbar button.active{border-color:var(--gold);background:#4a3b22}
+#hint{position:absolute;bottom:9px;right:9px;left:9px;text-align:center;background:#08111edb;color:#d9c99f;border-radius:7px;padding:6px;font-size:11px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}.kpi{background:#0b1727;border:1px solid #2c4058;border-radius:8px;padding:8px}.kpi b{display:block;color:var(--gold);font-size:18px}.kpi small{color:var(--muted)}
+.row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #2d4056;padding:7px 0;font-size:12px}.row span:last-child{color:#d9c28d;text-align:left}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}input{width:100%;accent-color:var(--gold)}
+.note{color:#d9c79e;background:#302819;border:1px solid #6c552d;border-radius:8px;padding:9px;font-size:11px;margin-top:10px}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:8px}.side{order:2}#sceneWrap{height:56svh;min-height:340px;max-height:560px}}
+@media(max-width:480px){header{padding:10px}h1{font-size:14px}main{padding:6px;gap:8px}.panel{padding:9px}#sceneWrap{height:54svh;min-height:320px}.toolbar button{flex:1 1 30%;font-size:12px;padding:7px 5px}}
+</style></head>
+<body>
+<header><div><h1>معدن سه‌بعدی | دوقلوی دیجیتال سرگز</h1><small>محیط مستقل برای استخراج، بارگیری، حمل و تغذیه کارخانه</small></div><div class="toolbar"><a href="index.html">بازگشت به نقشه کل سایت</a><button id="reset">نمای کامل معدن</button></div></header>
+<main>
+<section class="panel">
+<div class="toolbar"><button class="active" data-layer="all">کل معدن</button><button data-layer="pit">پله‌ها و پیت</button><button data-layer="drill">حفاری و آتشباری</button><button data-layer="haul">بارگیری و حمل</button><button data-layer="dump">دپو و باطله</button><button data-view="top">نمای بالا</button><button data-view="iso">سه‌ربع</button></div>
+<div id="sceneWrap"><canvas id="mine"></canvas><div id="hint">با لمس و کشیدن بچرخانید؛ با دو انگشت بزرگ‌نمایی کنید؛ تجهیزات را انتخاب کنید.</div></div>
+<div class="kpis"><div class="kpi"><b id="ore">—</b><small>تناژ استخراج نمایشی (t/shift)</small></div><div class="kpi"><b id="trucks">—</b><small>ناوگان فعال نمایشی</small></div><div class="kpi"><b id="cycles">—</b><small>چرخه حمل در شیفت</small></div><div class="kpi"><b id="feed">—</b><small>خوراک تحویلی به ROM (t/h)</small></div></div>
+</section>
+<aside class="panel side">
+<h3 style="color:var(--gold);margin:0 0 8px">کنترل عملیات معدن</h3>
+<div class="row"><span>۱. مدل زمین و پیت</span><span>پله‌ای / شماتیک</span></div>
+<div class="row"><span>۲. حفاری چال‌ها</span><span>شبکه نمایشی</span></div>
+<div class="row"><span>۳. آتشباری</span><span>رویداد شبیه‌سازی</span></div>
+<div class="row"><span>۴. بارگیری</span><span>بیل مکانیکی</span></div>
+<div class="row"><span>۵. حمل</span><span>دامپتراک و مسیر</span></div>
+<div class="row"><span>۶. تخلیه</span><span>ROM / باطله</span></div>
+<label for="fleet">تعداد دامپتراک فعال: <output id="fleetVal">4</output></label><input id="fleet" type="range" min="1" max="12" value="4">
+<label for="cycle">زمان چرخه حمل (دقیقه): <output id="cycleVal">18</output></label><input id="cycle" type="range" min="8" max="45" value="18">
+<label for="payload">ظرفیت بار هر کامیون (تن): <output id="payloadVal">35</output></label><input id="payload" type="range" min="15" max="90" value="35" step="5">
+<label for="hours">ساعت مؤثر شیفت: <output id="hoursVal">8</output></label><input id="hours" type="range" min="4" max="12" value="8">
+<div class="toolbar" style="margin-top:12px"><button id="blast">اجرای رویداد آتشباری</button><button id="dispatch">محاسبه ناوگان</button></div>
+<div id="selection" class="note">برای مشاهده نقش هر ماشین، آن را در صحنه انتخاب کنید.</div>
+<div class="note">تمام هندسه پیت، جاده، تجهیزات و اعداد عملیات در این نسخه فرضی هستند. هیچ‌یک به‌عنوان نقشه معدن سرگز، برنامه آتشباری، ظرفیت واقعی یا دستورالعمل اجرایی ارائه نمی‌شوند.</div>
+</aside>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=id=>document.getElementById(id),canvas=$('mine'),scene=new THREE.Scene();scene.background=new THREE.Color(0x111c29);scene.fog=new THREE.Fog(0x111c29,55,120);
+const camera=new THREE.PerspectiveCamera(48,1,.1,300);camera.position.set(38,34,48);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,2,0);
+scene.add(new THREE.HemisphereLight(0xc9dcff,0x51402c,1.7));const sun=new THREE.DirectionalLight(0xffe1b0,2.4);sun.position.set(-25,45,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mats={rock:new THREE.MeshStandardMaterial({color:0x786c5b,roughness:1}),cut:new THREE.MeshStandardMaterial({color:0x9b896d,roughness:1}),road:new THREE.MeshStandardMaterial({color:0x4c4a43,roughness:1}),ore:new THREE.MeshStandardMaterial({color:0x927b5b,roughness:.95}),steel:new THREE.MeshStandardMaterial({color:0x738596,metalness:.65,roughness:.4}),yellow:new THREE.MeshStandardMaterial({color:0xd3a344,metalness:.35,roughness:.48}),dark:new THREE.MeshStandardMaterial({color:0x202a34,roughness:.85}),glass:new THREE.MeshStandardMaterial({color:0x5e8a9e,metalness:.4,roughness:.25}),green:new THREE.MeshStandardMaterial({color:0x4c8b70,roughness:.8})};
+const world=new THREE.Group();scene.add(world);const objects=new Map(),layers={pit:[],drill:[],haul:[],dump:[]};
+function mesh(g,geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+function box(g,w,h,d,mat,x,y,z){return mesh(g,new THREE.BoxGeometry(w,h,d),mat,x,y,z)}
+function cylinder(g,r1,r2,h,mat,x,y,z,n=16){return mesh(g,new THREE.CylinderGeometry(r1,r2,h,n),mat,x,y,z)}
+function beam(g,a,b,r,mat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),v=B.clone().sub(A),o=mesh(g,new THREE.CylinderGeometry(r,r,v.length(),8),mat,...A.clone().add(B).multiplyScalar(.5).toArray());o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o}
+function register(id,name,group,layer,desc){group.userData={id,name,desc,layer};objects.set(id,group);layers[layer].push(group);world.add(group);return group}
+function terrain(){const ground=mesh(world,new THREE.PlaneGeometry(105,90,1,1),mats.rock,0,-.7,0);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;const grid=new THREE.GridHelper(80,40,0x766c5b,0x3c4650);grid.position.y=-.65;world.add(grid)}
+function makePit(){const g=new THREE.Group();const tiers=5;for(let i=0;i<tiers;i++){const w=28-i*4.4,d=25-i*4,h=2.3,y=i*2.35;const slab=box(g,w,h,d,i%2?mats.cut:mats.rock,0,y,0);slab.position.y=y;const floor=box(g,w-2.1,.16,d-2.1,mats.road,0,y+1.18,0);floor.position.y=y+1.18;}for(let i=0;i<4;i++){const w=25-i*4.4,z=-13+i*6.4;const road=box(g,w,.16,3.2,mats.road,0,i*2.35+2.35,z);road.position.y=i*2.35+2.35}const rim=new THREE.Mesh(new THREE.EdgesGeometry(new THREE.BoxGeometry(29,12,26)),new THREE.LineBasicMaterial({color:0xc2a06b}));rim.position.y=5.8;g.add(rim);register('PIT-01','پیت و پله‌های استخراج',g,'pit','پله‌های پیت و کف‌های کاری؛ هندسه نمایشی و فاقد تطبیق با نقشه‌برداری واقعی.')}
+function makeRoad(){const pts=[new THREE.Vector3(-18,1,15),new THREE.Vector3(-28,1,7),new THREE.Vector3(-22,3,-2),new THREE.Vector3(-12,5,-12),new THREE.Vector3(5,7,-18),new THREE.Vector3(22,7,-15)];const curve=new THREE.CatmullRomCurve3(pts);const road=new THREE.Mesh(new THREE.TubeGeometry(curve,120,1.15,8,false),mats.road);world.add(road);for(const p of pts){const marker=mesh(world,new THREE.SphereGeometry(.22,8,8),mats.yellow,p.x,p.y+1,p.z);marker.castShadow=false}}
+function makeDrill(){for(let i=0;i<4;i++){const g=new THREE.Group(),x=-8+(i%2)*7,z=-5+Math.floor(i/2)*7;box(g,2.5,.4,2,mats.dark,0,.5,0);box(g,1.1,1.1,1,mats.yellow,0,1.2,0);beam(g,[.4,1.5,0],[.9,5.4,0],.14,mats.steel);beam(g,[.9,5.4,0],[.9,5.9,0],.055,mats.yellow);register('DRILL-'+(i+1),'دکل حفاری '+(i+1),g,'drill','دکل حفاری نمایشی؛ قطر، عمق، الگوی چال و پارامترهای انفجار تعریف نشده‌اند.');g.position.set(x,5,z)}}
+function makeShovel(){const g=new THREE.Group();box(g,4,.9,3,mats.dark,0,.6,0);box(g,2,1.3,1.8,mats.yellow,0,1.65,0);box(g,1.5,.7,.08,mats.glass,0,1.85,.94);beam(g,[1,2.1,0],[4,4.2,0],.24,mats.yellow);beam(g,[4,4.2,0],[5.3,2.4,0],.18,mats.yellow);const bucket=box(g,1.5,.9,1.5,mats.dark,5.5,2,0);bucket.rotation.z=-.4;for(let i=0;i<4;i++)beam(g,[5+i*.3,1.65,-.5],[5+i*.3,1.2,-.5],.06,mats.yellow);register('SHOVEL-01','بیل مکانیکی بارگیری',g,'haul','ماشین بارگیری نمایشی؛ ظرفیت باکت و زمان سیکل باید از دیتاشیت واقعی دریافت شود.');g.position.set(-4,0,15)}
+function makeTruck(id,x,z,offset=0){const g=new THREE.Group();box(g,4.2,.65,2.2,mats.dark,0,1.15,0);box(g,2.4,.75,2.15,mats.yellow,-.3,1.9,0);box(g,1.05,.65,1.9,mats.glass,-.7,2.05,.08);const bed=box(g,2.25,.95,2.05,mats.ore,1.1,2.05,0);bed.rotation.z=-.08;for(const xw of [-1.25,1.35])for(const zw of [-1.12,1.12]){const wheel=cylinder(g,.55,.55,.38,mats.dark,xw,.58,zw,16);wheel.rotation.z=Math.PI/2;const hub=cylinder(g,.2,.2,.4,mats.steel,xw,.58,zw,12);hub.rotation.z=Math.PI/2}g.position.set(x,0,z);const item=register(id,'دامپتراک '+id.split('-')[1],g,'haul','دامپتراک نمایشی؛ تناژ بار و چرخه با ورودی سناریو محاسبه می‌شود، نه از روی ماشین واقعی.');item.userData.routeOffset=offset;return item}
+function makeDumps(){for(let i=0;i<3;i++){const g=new THREE.Group();const p=mesh(g,new THREE.ConeGeometry(5+i,3+i*.3,9,3),i===0?mats.ore:mats.rock,0,1.4,0);p.scale.z=1.3;const berm=box(g,13,.4,9,mats.road,0,.1,0);register(i===0?'ROM-01':'WASTE-'+i,i===0?'دپوی سنگ معدن ROM':'دپوی باطله '+i,g,'dump',i===0?'دپوی خوراک برای نمونه‌برداری و کنترل عیار؛ حجم و مکان واقعی نامعلوم.':'دپوی باطله مفهومی؛ طراحی ژئوتکنیکی و مکان‌یابی واقعی در دسترس نیست.');g.position.set(i===0?27:27,0,i===0?17:-14-i*12)}}
+terrain();makePit();makeRoad();makeDrill();makeShovel();makeTruck('TRUCK-01',-18,18,0);makeTruck('TRUCK-02',-23,22,1);makeTruck('TRUCK-03',-28,15,2);makeTruck('TRUCK-04',-16,24,3);makeDumps();
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects([...objects.values()],true);if(hits.length){let o=hits[0].object;while(o&&!o.userData.id)o=o.parent;if(o?.userData.id){$('selection').textContent=o.userData.name+' — '+o.userData.desc;}}});
+function resize(){const r=$('sceneWrap').getBoundingClientRect();camera.aspect=r.width/r.height;camera.updateProjectionMatrix();renderer.setSize(r.width,r.height,false)}window.addEventListener('resize',resize);if('ResizeObserver'in window)new ResizeObserver(resize).observe($('sceneWrap'));resize();
+function showLayer(layer){for(const [k,arr] of Object.entries(layers))arr.forEach(o=>o.visible=layer==='all'||layer===k);document.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('active',b.dataset.layer===layer))}
+document.querySelectorAll('[data-layer]').forEach(b=>b.onclick=()=>showLayer(b.dataset.layer));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{camera.up.set(0,1,0);if(b.dataset.view==='top'){camera.position.set(0,80,.01);camera.up.set(0,0,-1)}else camera.position.set(38,34,48);controls.target.set(0,2,0);camera.lookAt(controls.target);controls.update()});
+let blasting=false;function calc(){const n=+$('fleet').value,cycle=+$('cycle').value,payload=+$('payload').value,h=+$('hours').value;const trips=n*h*60/cycle,tonnes=trips*payload,feedRate=tonnes/h;$('ore').textContent=Math.round(tonnes).toLocaleString('en-US');$('trucks').textContent=n;$('cycles').textContent=Math.round(trips).toLocaleString('en-US');$('feed').textContent=feedRate.toFixed(1)}
+['fleet','cycle','payload','hours'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'Val').textContent=$(id).value;calc()}));$('dispatch').onclick=calc;$('reset').onclick=()=>{camera.position.set(38,34,48);controls.target.set(0,2,0);camera.up.set(0,1,0);camera.lookAt(controls.target);controls.update();showLayer('all')};
+$('blast').onclick=()=>{blasting=!blasting;$('blast').textContent=blasting?'پایان نمایش رویداد':'اجرای رویداد آتشباری';$('selection').textContent=blasting?'نمایش آموزشی توالی: آماده‌سازی جبهه ← محدوده ایمن ← رویداد فرضی ← بارگیری سنگ خردشده. هیچ پارامتر یا دستور اجرایی آتشباری ارائه نمی‌شود.':'رویداد نمایشی متوقف شد.';layers.drill.forEach(g=>g.traverse(o=>{if(o.isMesh&&o.material===mats.yellow)o.visible=!blasting||Math.random()>.3}))};
+let tick=0;function animate(){requestAnimationFrame(animate);tick+=.004;objects.forEach(g=>{if(g.userData.id?.startsWith('TRUCK')){const o=g.userData.routeOffset,ang=tick+o*1.5;g.position.x=-23+Math.cos(ang)*7;g.position.z=19+Math.sin(ang)*5;g.rotation.y=-Math.atan2(Math.cos(ang)*5,-Math.sin(ang)*7)}});controls.update();renderer.render(scene,camera)}calc();animate();
+</script></body></html>
