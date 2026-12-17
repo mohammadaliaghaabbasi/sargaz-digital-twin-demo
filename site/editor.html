@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sargaz Digital Twin | Modular Prototype</title>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#263750;--gold:#d4ad58;--text:#e7edf5;--muted:#9aabc0;--ok:#55c69a;--warn:#e5ad55}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,Tahoma,sans-serif}
@@ -21,6 +25,33 @@ main{display:grid;grid-template-columns:280px minmax(300px,1fr) 310px;gap:10px;p
 hr{border:0;border-top:1px solid var(--line);margin:12px 0}.notice{font-size:11px;color:#f2c77f;background:#382b18;padding:8px;border-radius:7px;margin-top:8px}
 #status{font-size:12px;color:var(--ok);margin:8px 0}.connection{font-size:12px;padding:5px 0;border-bottom:1px solid #25344a}
 @media(max-width:950px){main{grid-template-columns:1fr;height:auto}.panel{max-height:420px}#sceneWrap{height:55vh;min-height:380px}}
+
+/* Responsive editor layout and touch-safe 3D viewport */
+#scene{touch-action:none}
+.panel{min-width:0}
+@media(max-width:950px){
+ header{position:relative;align-items:flex-start;gap:10px;flex-wrap:wrap;padding:10px 12px}
+ header>div:first-child{min-width:0;max-width:100%}
+ main{grid-template-columns:minmax(0,1fr);height:auto;min-height:0;padding:9px;gap:9px}
+ .panel{max-height:none;overflow:visible}
+ main>section:first-child{max-height:330px;overflow:auto}
+ #sceneWrap{height:50vh;min-height:340px;max-height:520px}
+ #scene{height:100%;min-height:0}
+ main>section:nth-child(2){min-width:0}
+ .toolbar label{width:100%}
+ .field{grid-template-columns:minmax(0,1fr) minmax(110px,42%)}
+}
+@media(max-width:480px){
+ h1{font-size:14px}
+ header small{font-size:11px}
+ main{padding:7px}
+ .panel{padding:10px}
+ #sceneWrap{height:48vh;min-height:320px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .toolbar button{flex:1 1 auto}
+ #sceneHint{font-size:10px;left:8px;right:8px;text-align:center}
+}
+
 </style>
 </head>
 <body>
@@ -60,13 +91,13 @@ const seed={version:'0.1.0',dataset_status:'SYNTHETIC',units:{mass_flow:'t/h',wa
 let model=clone(seed),selected=model.equipment[0].id,simResult=null;
 let scene,camera,renderer,controls,meshById=new Map(),lineGroup;
 function init3d(){const canvas=$('scene');scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1220);camera=new THREE.PerspectiveCamera(45,1,.1,1000);camera.position.set(0,10,19);renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;scene.add(new THREE.HemisphereLight(0xc9dcff,0x263244,2));const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(5,12,8);scene.add(light);const grid=new THREE.GridHelper(28,28,0x465b73,0x26364b);grid.position.y=-1.05;scene.add(grid);lineGroup=new THREE.Group();scene.add(lineGroup);window.addEventListener('resize',resize);renderer.domElement.addEventListener('pointerdown',pick);resize();animate();render3d();}
-function resize(){const w=$('sceneWrap').clientWidth,h=$('sceneWrap').clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+function resize(){const el=$('sceneWrap'),w=Math.max(1,el.clientWidth),h=Math.max(1,el.clientHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
 function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)}
-function makeMesh(e){const t=templates[e.type]||templates.custom;let geo=e.type==='thickener'?new THREE.CylinderGeometry(1.05,1.05,.65,32):e.type==='mill'?new THREE.CylinderGeometry(.65,.65,2.1,24):e.type==='flotation'?new THREE.BoxGeometry(1.8,1.15,1.25):new THREE.BoxGeometry(1.45,1.25,1.15);const mat=new THREE.MeshStandardMaterial({color:t.color,metalness:.25,roughness:.55});const m=new THREE.Mesh(geo,mat);m.position.set(e.x,e.y,e.z);m.userData.id=e.id;const edge=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0xe1e8f0}));m.add(edge);const label=makeLabel(e.name);label.position.set(0,1.05,0);m.add(label);scene.add(m);meshById.set(e.id,m)}
+function makeMesh(e){const t=templates[e.type]||templates.custom;let geo=e.type==='thickener'?new THREE.CylinderGeometry(1.05,1.05,.65,32):e.type==='mill'?new THREE.CylinderGeometry(.65,.65,2.1,24):e.type==='flotation'?new THREE.BoxGeometry(1.8,1.15,1.25):new THREE.BoxGeometry(1.45,1.25,1.15);const mat=new THREE.MeshStandardMaterial({color:t.color,metalness:.25,roughness:.55});const m=new THREE.Mesh(geo,mat);m.position.set(e.x,e.y,e.z);m.userData.id=e.id;const edge=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0xe1e8f0}));edge.userData.id=e.id;m.add(edge);const label=makeLabel(e.name);label.position.set(0,1.05,0);m.add(label);scene.add(m);meshById.set(e.id,m)}
 function makeLabel(s){const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=512;c.height=96;ctx.fillStyle='#0b1220';ctx.fillRect(0,0,512,96);ctx.fillStyle='#f0d28b';ctx.font='bold 34px Tahoma';ctx.textAlign='center';ctx.fillText(s.slice(0,24),256,60);const tex=new THREE.CanvasTexture(c);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true}));sp.scale.set(3.2,.6,1);return sp}
-function render3d(){meshById.forEach(m=>scene.remove(m));meshById.clear();lineGroup.clear();model.equipment.forEach(makeMesh);for(const c of model.connections){const a=model.equipment.find(x=>x.id===c.from),b=model.equipment.find(x=>x.id===c.to);if(!a||!b)continue;const points=[new THREE.Vector3(a.x,a.y,a.z),new THREE.Vector3(b.x,b.y,b.z)];const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x53c6a0}));lineGroup.add(line)}highlight()}
+function render3d(){meshById.forEach(m=>{scene.remove(m);m.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(x=>x.dispose());else o.material.dispose()}})});meshById.clear();lineGroup.clear();model.equipment.forEach(makeMesh);for(const c of model.connections){const a=model.equipment.find(x=>x.id===c.from),b=model.equipment.find(x=>x.id===c.to);if(!a||!b)continue;const points=[new THREE.Vector3(a.x,a.y,a.z),new THREE.Vector3(b.x,b.y,b.z)];const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0x53c6a0}));lineGroup.add(line)}highlight()}
 function highlight(){meshById.forEach((m,id)=>{m.material.emissive=new THREE.Color(id===selected?0x493611:0x000000);m.material.emissiveIntensity=id===selected?.8:0})}
-function pick(ev){const r=renderer.domElement.getBoundingClientRect(),mouse=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-((ev.clientY-r.top)/r.height)*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects([...meshById.values()]);if(hits.length){selected=hits[0].object.userData.id;renderAll()}}
+function pick(ev){const r=renderer.domElement.getBoundingClientRect(),mouse=new THREE.Vector2((ev.clientX-r.left)/r.width*2-1,-((ev.clientY-r.top)/r.height)*2+1),ray=new THREE.Raycaster();ray.setFromCamera(mouse,camera);const hits=ray.intersectObjects([...meshById.values()],true);if(hits.length){const target=hits[0].object;selected=target.userData.id||target.parent?.userData.id||selected;renderAll()}}
 function renderList(){$('equipmentList').innerHTML='';model.equipment.forEach(e=>{const d=document.createElement('div');d.className='equipment'+(e.id===selected?' active':'');d.innerHTML='<b>'+e.name+'</b><span class="tag">'+e.id+' · '+(templates[e.type]?.label||'سفارشی')+(e.active?'':' · خارج از سرویس')+'</span>';d.onclick=()=>{selected=e.id;renderAll()};$('equipmentList').append(d)})}
 function renderConnections(){$('connections').innerHTML='';model.connections.forEach(c=>{const d=document.createElement('div');d.className='connection';d.textContent=c.from+' → '+c.to+' ('+c.stream+') ';const b=document.createElement('button');b.textContent='×';b.className='danger';b.onclick=()=>{model.connections=model.connections.filter(x=>x.id!==c.id);renderAll()};d.append(b);$('connections').append(d)})}
 function field(label,key,value,step='any'){return '<div class="field"><label>'+label+'</label><input data-param="'+key+'" type="number" step="'+step+'" value="'+value+'"></div>'}
@@ -77,8 +108,9 @@ function renderAll(){renderList();renderConnections();renderInspector();render3d
 function simulate(){const active=model.equipment.filter(e=>e.active);const src=active.find(e=>e.type==='feeder');if(!src){simResult=null;alert('برای اجرای این سناریو حداقل یک خوراک‌دهنده فعال لازم است.');renderMetrics();return}let feed=src.params.feed_tph||0,cu=feed*(src.params.cu_grade||0)*1000,zn=feed*(src.params.zn_grade||0)*1000,water=0,bottleneck='—';for(const e of active){if(e.id===src.id)continue;const p=e.params;const cap=(p.capacity_tph??Infinity)*(p.availability??1);if(cap<feed){feed=Math.max(0,cap);bottleneck=e.name}water+=p.water_m3h||0;if(e.type==='flotation'){cu*=p.cu_recovery??1;zn*=p.zn_recovery??1}}simResult={feed,cu,zn,water,bottleneck,active:active.length};renderMetrics()}
 function addEquipment(){const keys=Object.keys(templates),type=prompt('نوع تجهیز: '+keys.join(', '),'custom');if(!type||!templates[type])return;const id='E-'+String(Math.max(100,...model.equipment.map(e=>Number(e.id.split('-')[1])||0))+1);const t=templates[type],params=type==='feeder'?{feed_tph:50,cu_grade:.01,zn_grade:.01,water_m3h:0}:type==='flotation'?{capacity_tph:60,availability:1,cu_recovery:.8,zn_recovery:.7,water_m3h:10,reagent_kgph:5}:type==='thickener'?{capacity_tph:70,availability:1,water_recovery:.6,water_m3h:0}:{capacity_tph:70,availability:1,cu_recovery:1,zn_recovery:1,water_m3h:0};model.equipment.push({id,type,name:t.label+' '+id,x:0,y:0,z:(Math.random()-.5)*3,active:true,params});selected=id;renderAll()}
 function connect(){const a=prompt('شناسه تجهیز مبدأ: '+model.equipment.map(e=>e.id).join(', '),selected);if(!a||!model.equipment.some(e=>e.id===a))return;const b=prompt('شناسه تجهیز مقصد:',model.equipment.find(e=>e.id!==a)?.id||'');if(!b||a===b||!model.equipment.some(e=>e.id===b))return;const source=model.equipment.find(e=>e.id===a),target=model.equipment.find(e=>e.id===b);source.ports ||= [...(templates[source.type]?.outputs||[]).map((name,i)=>({id:'out_'+i,name,direction:'out',stream_type:name,unit:'t/h'}))];target.ports ||= [...(templates[target.type]?.inputs||[]).map((name,i)=>({id:'in_'+i,name,direction:'in',stream_type:name,unit:'t/h'}))];const out=source.ports.find(p=>p.direction==='out'),inn=target.ports.find(p=>p.direction==='in');const op=prompt('شناسه پورت خروجی مبدأ: '+source.ports.filter(p=>p.direction==='out').map(p=>p.id+':'+p.name).join(', '),out?.id||'');const ip=prompt('شناسه پورت ورودی مقصد: '+target.ports.filter(p=>p.direction==='in').map(p=>p.id+':'+p.name).join(', '),inn?.id||'');if(!op||!ip)return;model.connections.push({id:'C-'+(model.connections.length+1),from:a,to:b,from_port:op,to_port:ip,stream:'material'});renderAll()}
-function autoLayout(){model.equipment.forEach((e,i)=>{e.x=(i-(model.equipment.length-1)/2)*3;e.z=0});render3d()}
+function autoLayout(){model.equipment.forEach((e,i)=>{e.x=(i-(model.equipment.length-1)/2)*3;e.z=0});frameScene();render3d()}
+function frameScene(){if(!model.equipment.length)return;const xs=model.equipment.map(e=>e.x),zs=model.equipment.map(e=>e.z),cx=(Math.min(...xs)+Math.max(...xs))/2,cz=(Math.min(...zs)+Math.max(...zs))/2,span=Math.max(12,Math.max(...xs)-Math.min(...xs)+8,Math.max(...zs)-Math.min(...zs)+8);controls.target.set(cx,0,cz);camera.position.set(cx,span*.65,cz+span*1.15);camera.lookAt(cx,0,cz);controls.update()}
 $('add').onclick=addEquipment;$('connect').onclick=connect;$('run').onclick=simulate;$('layout').onclick=autoLayout;$('reset').onclick=()=>{model=clone(seed);selected=model.equipment[0].id;simResult=null;renderAll()};$('export').onclick=()=>{const blob=new Blob([JSON.stringify({...model,last_simulation:simResult},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sargaz-digital-twin-scenario.synthetic.json';a.click();URL.revokeObjectURL(a.href)};
-init3d();renderAll();
+init3d();frameScene();renderAll();
 </script>
 </body></html>
