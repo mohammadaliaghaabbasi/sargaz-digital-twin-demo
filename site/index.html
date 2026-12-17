@@ -14,7 +14,7 @@ nav{display:flex;align-items:center;gap:7px;overflow-x:auto;max-width:70%;scroll
 main{max-width:1680px;margin:auto;padding:22px clamp(12px,2.4vw,36px) 36px;display:grid;gap:16px}
 .intro{display:flex;justify-content:space-between;align-items:end;gap:18px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--gold)}h1{font-size:clamp(23px,3vw,36px);line-height:1.35;margin:5px 0 7px;font-weight:650}.intro p{max-width:760px;margin:0;color:var(--muted);font-size:13px}.pill{border:1px solid #66532f;background:#2a2419;color:#e8cd91;padding:7px 12px;border-radius:30px;font-size:11px;white-space:nowrap}
 .scene-card{border:1px solid #35485a;border-radius:17px;background:linear-gradient(145deg,#172535,#0f1926);overflow:hidden;box-shadow:0 22px 65px #0005}.scene-head{display:flex;justify-content:space-between;align-items:center;padding:13px 17px;border-bottom:1px solid var(--line);gap:10px}.scene-head strong{font-size:13px;color:#e6d3ad}.scene-head span{font-size:11px;color:var(--muted)}
-.viewer{height:min(68vh,690px);min-height:440px;position:relative;background:radial-gradient(ellipse at 50% 40%,#293e4b,#0b1520 75%)}#world{display:block;width:100%;height:100%;touch-action:none;outline:0}
+.viewer{height:min(76vh,820px);min-height:520px;position:relative;background:radial-gradient(ellipse at 50% 40%,#293e4b,#0b1520 75%)}#world{display:block;width:100%;height:100%;touch-action:none;outline:0}
 .scene-overlay{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.scene-overlay>*{pointer-events:auto}.legend{display:flex;gap:7px;flex-wrap:wrap;max-width:70%}.legend span{font-size:10px;color:#d4dde4;background:#0b1520d9;border:1px solid #3a4c5d;padding:5px 8px;border-radius:20px}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px}.tools{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.tools button,.action{border:1px solid #53677a;background:#111f2c;color:#e8edf1;border-radius:8px;padding:7px 10px;font:inherit;font-size:11px;cursor:pointer;min-height:36px}.tools button:hover,.tools button.selected{border-color:var(--gold);color:#f0d7a4;background:#263142}
 .caption{position:absolute;bottom:12px;right:14px;left:14px;display:flex;justify-content:space-between;gap:12px;pointer-events:none}.caption span{font-size:10px;color:#d0dbe2;background:#09131edb;border:1px solid #33495b;border-radius:7px;padding:5px 9px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:#e5d1a8;background:#0b1520;z-index:3;font-size:13px}.loading.hidden{display:none}
@@ -25,94 +25,21 @@ main{max-width:1680px;margin:auto;padding:22px clamp(12px,2.4vw,36px) 36px;displ
 .note{font-size:11px;color:#c7b58d;border-right:2px solid #947747;padding:4px 11px}
 footer{text-align:center;color:#748696;border-top:1px solid #243343;padding:17px;font-size:10px}
 @media(max-width:900px){.flow{grid-template-columns:repeat(4,minmax(0,1fr))}.links{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{align-items:flex-start;flex-direction:column}.pill{white-space:normal}}
-@media(max-width:600px){header{height:auto;min-height:62px;padding:9px 12px;align-items:flex-start;flex-direction:column;gap:7px}.brand{width:100%}nav{max-width:100%;width:100%;gap:3px}nav a{padding:6px 9px;font-size:11px}main{padding:12px 9px 25px;gap:11px}.viewer{height:58svh;min-height:370px;max-height:520px}.scene-head{padding:10px 12px}.scene-head span{display:none}.scene-overlay{inset:8px 8px auto;flex-direction:column}.legend{max-width:100%;gap:4px}.legend span{font-size:9px;padding:4px 6px}.tools{justify-content:flex-start}.tools button{font-size:10px;min-height:33px;padding:5px 8px}.caption{bottom:7px;right:7px;left:7px}.caption span{font-size:9px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.kpi{padding:10px}.flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.step{min-height:67px}.step:after{display:none}.links{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-direction:column}.intro p{font-size:12px}}
+@media(max-width:600px){header{height:auto;min-height:62px;padding:9px 12px;align-items:flex-start;flex-direction:column;gap:7px}.brand{width:100%}nav{max-width:100%;width:100%;gap:3px}nav a{padding:6px 9px;font-size:11px}main{padding:12px 9px 25px;gap:11px}.viewer{height:68svh;min-height:430px;max-height:650px}.scene-head{padding:10px 12px}.scene-head span{display:none}.scene-overlay{inset:8px 8px auto;flex-direction:column}.legend{max-width:100%;gap:4px}.legend span{font-size:9px;padding:4px 6px}.tools{justify-content:flex-start}.tools button{font-size:10px;min-height:33px;padding:5px 8px}.caption{bottom:7px;right:7px;left:7px}.caption span{font-size:9px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.kpi{padding:10px}.flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.step{min-height:67px}.step:after{display:none}.links{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-direction:column}.intro p{font-size:12px}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">SDT</div><div><b>SARGAZ DIGITAL TWIN</b><small>دوقلوی دیجیتال معدن و کارخانه فرآوری</small></div></div><nav><a class="active" href="index.html">نمای کلی مجموعه</a><a href="simulation.html">شبیه‌سازی</a><a href="flowsheet.html">مدار فرآیند</a><a href="mine.html">مدل جزئی معدن</a><a href="editor.html">ویرایشگر تجهیزات</a><a href="evidence.html">مستندات و شواهد</a></nav></header>
+<header><div class="brand"><div class="logo">SDT</div><div><b>SARGAZ DIGITAL TWIN</b><small>دوقلوی دیجیتال معدن و کارخانه فرآوری</small></div></div><nav><a class="active" href="index.html">نمای کلی مجموعه</a><a href="simulation.html">شبیه‌سازی</a><a href="flowsheet.html">مدار فرآیند</a><a href="mine.html">مدل جزئی معدن</a><a href="editor.html">ویرایشگر تجهیزات</a><a href="evidence.html">مستندات و شواهد</a><a href="3d-assets.html">فهرست دارایی‌های سه‌بعدی قفل‌شده</a></nav></header>
 <main>
-<section class="intro"><div><div class="eyebrow">INTEGRATED MINE-TO-PLANT DIGITAL TWIN</div><h1>از جبهه استخراج تا محصول نهایی؛ یک مجموعه پیوسته</h1><p>نمای یکپارچه عملیات معدن، حمل سنگ، دپوی خوراک، خردایش، فرآوری، آبگیری و مدیریت باطله. دوربین را بچرخانید، روی مجموعه زوم کنید و اجزای مختلف را در امتداد یک مسیر عملیاتی ببینید.</p></div><div class="pill">نسخه نمایشی · هندسه و داده‌ها مصنوعی</div></section>
-<section class="scene-card"><div class="scene-head"><strong>مدل سه‌بعدی یکپارچه معدن و کارخانه</strong><span>Orbit: چرخش · Pinch: زوم · Drag: جابه‌جایی</span></div>
+<section class="intro"><div><div class="eyebrow">INTEGRATED MINE-TO-PLANT DIGITAL TWIN</div><h1>از جبهه استخراج تا محصول نهایی؛ یک مجموعه پیوسته</h1><p>نمای یکپارچه عملیات معدن، حمل سنگ، دپوی خوراک، خردایش، فرآوری، آبگیری و مدیریت باطله. دوربین را بچرخانید، روی مجموعه زوم کنید و اجزای مختلف را در امتداد یک مسیر عملیاتی ببینید.</p></div><div class="pill">نسخه مرجع قفل‌شده · هندسه نمایشی و داده‌های تفکیک‌شده</div></section>
+<section class="scene-card"><div class="scene-head"><strong>مدل سه‌بعدی مرجع قفل‌شده معدن تا کارخانه</strong><span>Orbit: چرخش · Pinch: زوم · Drag: جابه‌جایی</span></div>
 <div class="viewer"><div class="loading" id="loading">در حال ساخت محیط سه‌بعدی یکپارچه…</div><canvas id="world" aria-label="مدل سه بعدی پیوسته معدن و کارخانه سرگز"></canvas>
-<div class="scene-overlay"><div class="legend"><span><i style="background:#b88a51"></i>معدن و استخراج</span><span><i style="background:#c9a45f"></i>حمل و خوراک</span><span><i style="background:#6396b5"></i>فرآوری</span><span><i style="background:#56a891"></i>آب و باطله</span></div><div class="tools"><button data-camera="overview" class="selected">نمای کلی</button><button data-camera="mine">معدن</button><button data-camera="plant">کارخانه</button><button data-camera="top">از بالا</button><button data-camera="reset">بازنشانی</button></div></div>
-<div class="caption"><span>معدن ← مسیر حمل ← ROM و سنگ‌شکن ← کارخانه فرآوری</span><span id="selection">برای دیدن نام بخش‌ها روی مدل حرکت کنید</span></div></div></section>
+<div class="scene-overlay"><div class="legend"><span><i style="background:#b88a51"></i>معدن و استخراج</span><span><i style="background:#c9a45f"></i>حمل و خوراک</span><span><i style="background:#6396b5"></i>خردایش و آسیاب</span><span><i style="background:#56a891"></i>فلوتاسیون</span><span><i style="background:#267d91"></i>آبگیری و باطله</span></div><div class="tools"><button data-camera="overview" class="selected">نمای کل مجموعه</button><button data-camera="mine">معدن و استخراج</button><button data-camera="crushing">خردایش و آسیاب</button><button data-camera="plant">فلوتاسیون و فرآوری</button><button data-camera="water">آبگیری و باطله</button><button data-camera="top">نمای بالا</button></div></div>
+<div class="caption"><span>معدن ← جاده حمل ← ROM ← خردایش ← آسیاب ← فلوتاسیون Cu/Zn ← آبگیری و محصولات</span><span id="selection">برای دیدن نام بخش‌ها روی مدل حرکت کنید</span></div></div></section>
 <section class="kpis"><div class="kpi"><label>ظرفیت اسمی کنسانتره مس</label><strong>۲۰٬۰۰۰</strong><small>تن در سال · مقدار گزارش‌شده عمومی</small></div><div class="kpi"><label>ظرفیت اسمی کنسانتره روی</label><strong>۱۰٬۰۰۰</strong><small>تن در سال · مقدار گزارش‌شده عمومی</small></div><div class="kpi"><label>قطر تیکنر گزارش‌شده</label><strong>۳۰ m</strong><small>هندسه مدل نمایشی و غیر As-built</small></div><div class="kpi"><label>وضعیت اتصال عملیاتی</label><strong style="font-size:18px">آفلاین</strong><small>بدون اتصال PLC / SCADA</small></div></section>
 <section class="flow-card"><div class="section-title"><h2>توالی فیزیکی و فرآیندی مجموعه</h2><small>جهت جریان ماده معدنی از چپ به راست در واقعیت؛ نمایش RTL در رابط</small></div><div class="flow"><div class="step"><b>جبهه‌های استخراج</b><small>پله و بارگیری</small></div><div class="step"><b>حمل معدنی</b><small>دامپتراک و جاده</small></div><div class="step"><b>دپوی ROM</b><small>بافر خوراک</small></div><div class="step"><b>خردایش</b><small>سنگ‌شکن و سرند</small></div><div class="step"><b>آسیاب</b><small>آماده‌سازی پالپ</small></div><div class="step"><b>فلوتاسیون</b><small>جدایش Cu / Zn</small></div><div class="step"><b>آبگیری و محصول</b><small>کنسانتره و باطله</small></div></div></section>
 <section class="links"><a class="link-card" href="simulation.html"><span><b>آزمایشگاه شبیه‌سازی</b><small>تغییر پارامترها و اجرای سناریو</small></span><em>↗</em></a><a class="link-card" href="flowsheet.html"><span><b>ویرایشگر مدار فرآیند</b><small>بررسی اتصال تجهیزات و جریان‌ها</small></span><em>↗</em></a><a class="link-card" href="mine.html"><span><b>جزئیات مدل معدن</b><small>پله‌ها، جبهه‌ها و ناوگان</small></span><em>↗</em></a><a class="link-card" href="evidence.html"><span><b>شواهد و مبانی طراحی</b><small>تفکیک داده عمومی و فرضی</small></span><em>↗</em></a></section>
 <div class="note">تذکر مهندسی: ترتیب و پیوستگی اجزا برای نمایش یکپارچه عملیات ساخته شده است؛ موقعیت، فاصله، ابعاد و مسیرهای مدل سه‌بعدی فعلاً شماتیک و مصنوعی‌اند و نباید به‌عنوان نقشه اجرایی یا برداشت واقعی معدن تفسیر شوند.</div>
 </main><footer>SARGAZ DIGITAL TWIN · CONCEPTUAL INTEGRATED MODEL · SYNTHETIC DEMONSTRATOR</footer>
-<script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const canvas=document.getElementById('world'),host=canvas.parentElement,loading=document.getElementById('loading'),selection=document.getElementById('selection');
-const scene=new THREE.Scene();scene.background=new THREE.Color('#0b1520');scene.fog=new THREE.Fog('#0b1520',100,230);
-const camera=new THREE.PerspectiveCamera(42,1,.1,500);camera.position.set(82,76,105);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
-const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.065;controls.minDistance=28;controls.maxDistance=190;controls.maxPolarAngle=Math.PI*.48;controls.target.set(0,5,0);
-scene.add(new THREE.HemisphereLight(0xb9d1df,0x29301f,2.0));const sun=new THREE.DirectionalLight(0xffe2b2,3.0);sun.position.set(-45,90,55);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
-const mats={ground:new THREE.MeshStandardMaterial({color:0x303b3c,roughness:1}),rock:new THREE.MeshStandardMaterial({color:0x78664f,roughness:1}),rock2:new THREE.MeshStandardMaterial({color:0x9b805d,roughness:1}),road:new THREE.MeshStandardMaterial({color:0x454746,roughness:1}),concrete:new THREE.MeshStandardMaterial({color:0x65727a,roughness:.9}),steel:new THREE.MeshStandardMaterial({color:0x718493,metalness:.65,roughness:.42}),dark:new THREE.MeshStandardMaterial({color:0x263542,metalness:.45,roughness:.6}),gold:new THREE.MeshStandardMaterial({color:0xc39a54,metalness:.35,roughness:.55}),blue:new THREE.MeshStandardMaterial({color:0x4d83a0,metalness:.25,roughness:.5}),cyan:new THREE.MeshStandardMaterial({color:0x398f91,metalness:.2,roughness:.4}),green:new THREE.MeshStandardMaterial({color:0x548d77,metalness:.2,roughness:.55}),white:new THREE.MeshStandardMaterial({color:0xb8c1c1,roughness:.7}),water:new THREE.MeshStandardMaterial({color:0x276d80,metalness:.15,roughness:.25}),belt:new THREE.MeshStandardMaterial({color:0x242b2e,roughness:.95})};
-const root=new THREE.Group();scene.add(root);const pickables=[];
-function box(parent,name,pos,size,mat,rotY=0){const o=new THREE.Mesh(new THREE.BoxGeometry(...size),mat);o.position.set(...pos);o.rotation.y=rotY;o.castShadow=true;o.receiveShadow=true;o.userData.label=name;parent.add(o);pickables.push(o);return o}
-function cyl(parent,name,pos,r1,r2,h,mat,seg=24){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,seg),mat);o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;o.userData.label=name;parent.add(o);pickables.push(o);return o}
-function line(parent,points,mat,r=.22){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,points.length*8),r,8,false),mat);mesh.castShadow=true;parent.add(mesh);return mesh}
-function label(text,pos){const c=document.createElement('canvas');c.width=512;c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='rgba(8,17,27,.88)';ctx.strokeStyle='#c6a567';ctx.lineWidth=4;ctx.roundRect(4,4,504,120,18);ctx.fill();ctx.stroke();ctx.fillStyle='#f0dfbd';ctx.font='bold 42px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,256,64);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.position.set(...pos);sp.scale.set(15,3.75,1);root.add(sp)}
-// terrain platform and graded industrial site
-box(root,'بستر یکپارچه سایت',[0,-1.7,0],[150,2,76],mats.ground);
-const grid=new THREE.GridHelper(150,30,0x65716e,0x46534f);grid.position.y=-.66;root.add(grid);
-// mine open pit at west (-53): concentric benches and cut faces
-const mine=new THREE.Group();mine.position.set(-52,0,0);root.add(mine);
-const pitBase=cyl(mine,'کف پیت معدن',[0,1,0],7,7,1,mats.rock,48);pitBase.scale.z=1.35;
-for(let i=0;i<5;i++){const radius=10+i*3.0;const ring=new THREE.Mesh(new THREE.TorusGeometry(radius,.72,8,64),mats.rock2);ring.rotation.x=Math.PI/2;ring.scale.set(1,1.22,1);ring.position.y=2+i*2.15;mine.add(ring);const wall=cyl(mine,'پله استخراج',[0,1.3+i*2.15,0],radius+1,radius-1,2.2,i%2?mats.rock:mats.rock2,48);wall.scale.z=1.22;}
-for(let i=0;i<9;i++){const ang=i*2.4;const r=8+(i%4)*2;const b=box(mine,'سنگ معدن',[Math.cos(ang)*r,2.4,Math.sin(ang)*r],[2.5,1.2,2],i%2?mats.rock:mats.rock2,ang);b.rotation.z=.12}
-label('محدوده استخراج معدن',[-52,20,0]);
-// mine ramp spirals outward toward haul road
-line(mine,[[0,3,-7],[4,5,-11],[10,7,-13],[15,9,-8],[16,11,0],[11,13,9],[3,15,12],[-7,17,9]],mats.road,1.35);
-// loading equipment and mine truck
-function truck(parent,x,y,z,scale=1){const g=new THREE.Group();g.position.set(x,y,z);parent.add(g);box(g,'کامیون حمل',[0,1.4,0],[5.7,1.7,2.7],mats.dark);box(g,'اتاق راننده',[-1.7,2.5,.1],[1.6,1.5,2.35],mats.gold);box(g,'اتاق بار',[1.1,2.45,0],[3.3,.5,2.5],mats.rock2);for(const xx of [-1.8,1.8])for(const zz of [-1.55,1.55]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,.38,16),mats.dark);w.rotation.x=Math.PI/2;w.position.set(xx,.72,zz);g.add(w)}g.scale.setScalar(scale);return g}
-truck(mine,4,1,-5,.9);truck(mine,-7,1,5,.82);
-box(root,'لودر معدن',[-39,1,10],[5,2.4,3.5],mats.gold);
-// haul road from mine to plant as one continuous corridor
-line(root,[[-39,.1,7],[-28,.1,7],[-18,.1,7],[-8,.1,7],[2,.1,7],[12,.1,7],[22,.1,7]],mats.road,2.2);
-for(let x=-32;x<20;x+=7){box(root,'خط‌کشی جاده',[x,.16,7],[3,.06,.18],mats.gold)}
-const t1=truck(root,-25,.1,7,.75),t2=truck(root,-7,.1,7,.75),t3=truck(root,12,.1,7,.75);
-label('جاده حمل و ناوگان',[ -16,12,7]);
-// ROM stockpile and feeder
-const rom=new THREE.Group();rom.position.set(24,0,0);root.add(rom);
-const pile=new THREE.Mesh(new THREE.ConeGeometry(8,6,9),mats.rock2);pile.position.set(0,2.8,-7);pile.scale.set(1.7,1,1);pile.castShadow=true;rom.add(pile);box(rom,'محوطه دپوی ROM',[0,.2,-7],[20,.35,14],mats.concrete);
-box(rom,'فیدر خوراک',[0,1.2,1],[5,1.5,4],mats.steel);box(rom,'قیف ورودی سنگ‌شکن',[0,3,1],[4,3,4],mats.dark);
-const crusher=cyl(rom,'سنگ‌شکن فکی',[0,3,7],2.2,2.2,4,mats.gold,8);box(rom,'سازه سنگ‌شکن',[0,1.2,7],[8,.5,7],mats.concrete);
-line(root,[[24,3,7],[29,5,7],[34,6,7],[39,6,7]],mats.belt,.42);label('دپوی ROM و سنگ‌شکن',[26,13,-5]);
-// processing plant continuous east side
-const plant=new THREE.Group();plant.position.set(48,0,0);root.add(plant);
-box(plant,'فونداسیون کارخانه',[5,.2,0],[36,.6,28],mats.concrete);
-for(let x=-10;x<=20;x+=5){for(let z of [-10,10])cyl(plant,'ستون سازه کارخانه',[x,5,z],.22,.22,10,mats.steel,10)}
-// crusher transfer, mill, flotation cells
-box(plant,'سازه انتقال خوراک',[ -10,3,0],[5,5,7],mats.dark);
-cyl(plant,'آسیاب گلوله‌ای',[0,3.4,-3],2.1,2.1,9,mats.blue,32).rotation.z=Math.PI/2;
-for(let i=0;i<4;i++){cyl(plant,'سلول فلوتاسیون',[7+i*4,2.3,5],1.45,1.45,4.4,mats.green,24);cyl(plant,'حوضچه پالپ',[7+i*4,4.6,5],1.5,1.5,.25,mats.cyan,24);box(plant,'پل دسترسی سلول',[7+i*4,4.9,5],[.22,.2,4],mats.steel)}
-// thickener, filter press and tailings
-cyl(plant,'تیکنر قطر ۳۰ متر',[18,1.4,-7],6.5,6.5,2.2,mats.water,48);cyl(plant,'پل مرکزی تیکنر',[18,2.65,-7],.2,.2,2.5,mats.steel,12);box(plant,'فیلترپرس',[11,2.2,-11],[6,3,2],mats.dark);for(let i=0;i<8;i++)box(plant,'صفحات فیلترپرس',[8.7+i*.62,2.2,-11],[.12,2.5,1.8],mats.steel);
-const pond=new THREE.Mesh(new THREE.CircleGeometry(8,48),mats.water);pond.rotation.x=-Math.PI/2;pond.position.set(25,.18,12);pond.scale.set(1.35,.8,1);plant.add(pond);box(plant,'حوضچه مدیریت باطله',[25,-.1,12],[23,.3,14],mats.rock);
-box(plant,'انبار کنسانتره مس',[ -1,2,-11],[7,4,4],mats.gold);box(plant,'انبار کنسانتره روی',[5,2,-11],[5,4,4],mats.blue);
-label('کارخانه فرآوری مس و روی',[54,18,0]);label('آبگیری و مدیریت باطله',[69,13,11]);
-// conveyor / slurry pipes linking process modules
-line(root,[[34,5,7],[39,6,7],[43,6,4],[48,6,2],[52,6,0]],mats.gold,.32);
-line(plant,[[0,4,1],[5,4,1],[9,4,1],[14,3,-1],[18,3,-5]],mats.cyan,.16);
-line(plant,[[18,2,-7],[21,1,0],[25,.6,9]],mats.water,.22);
-for(let x=0;x<3;x++){const s=cyl(plant,'مخزن مواد شیمیایی',[ -8+x*3,1.8,10],.8,.8,3.5,mats.steel,20);cyl(plant,'درپوش مخزن',[ -8+x*3,3.65,10],.85,.85,.25,mats.gold,20)}
-label('محصولات کنسانتره', [52,9,-14]);
-// trees, lights and service roads as visual scale cues
-for(let x=-65;x<82;x+=13){for(let z of [-30,30]){const trunk=cyl(root,'درخت محوطه',[x,1,z],.25,.35,2,mats.rock,8);const crown=new THREE.Mesh(new THREE.ConeGeometry(1.8,4,7),mats.green);crown.position.set(x,4,z);root.add(crown)}}
-const road2=box(root,'جاده خدمات',[6,.05,-23],[125,.12,3],mats.road);
-for(let x=-55;x<80;x+=10){const pole=cyl(root,'پایه روشنایی',[x,3,-25],.09,.09,6,mats.steel,8);const lamp=new THREE.Mesh(new THREE.BoxGeometry(.8,.15,.3),mats.gold);lamp.position.set(x,6,-25);root.add(lamp)}
-// floating area labels
-const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let hoverObj=null;
-canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pointer,camera);const hits=ray.intersectObjects(pickables,false);if(hits.length){hoverObj=hits[0].object;selection.textContent=hoverObj.userData.label||'بخش عملیاتی';canvas.style.cursor='pointer'}else{hoverObj=null;selection.textContent='برای دیدن نام بخش‌ها روی مدل حرکت کنید';canvas.style.cursor='grab'}});
-canvas.addEventListener('click',()=>{if(hoverObj){const p=hoverObj.getWorldPosition(new THREE.Vector3());controls.target.copy(p);}});
-const views={overview:{p:[82,76,105],t:[0,5,0]},mine:{p:[-80,48,65],t:[-48,6,0]},plant:{p:[83,53,60],t:[52,4,0]},top:{p:[0,130,.1],t:[0,0,0]},reset:{p:[82,76,105],t:[0,5,0]}};
-document.querySelectorAll('[data-camera]').forEach(btn=>btn.addEventListener('click',()=>{const v=views[btn.dataset.camera];camera.position.set(...v.p);controls.target.set(...v.t);document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('selected',b===btn));}));
-let clock=0;function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(host);resize();
-function animate(){requestAnimationFrame(animate);clock+=.008;t1.position.x=-25+Math.sin(clock)*5;t2.position.x=-7+Math.sin(clock+2)*5;t3.position.x=12+Math.sin(clock+4)*5;controls.update();renderer.render(scene,camera)}animate();
-loading.classList.add('hidden');
-</script>
+<script type="module" src="js/sargaz-integrated-scene.js"></script>
 </body></html>
