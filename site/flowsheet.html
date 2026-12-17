@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مدار فرآیند | Sargaz Digital Twin</title>
+<style>
+:root{color-scheme:dark;--bg:#08111e;--panel:#132238;--line:#30445c;--gold:#d8b568;--text:#eaf0f7;--muted:#a6b4c6;--green:#57c59b;--amber:#e5b35d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#08111e,#101d30);color:var(--text);font:14px/1.7 system-ui,Tahoma,sans-serif}
+header{padding:16px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#091321}
+a,button{color:var(--text)}a{color:#f0d99e}button{background:#80652f;border:1px solid #c49c50;border-radius:8px;padding:8px 13px;cursor:pointer}
+main{max-width:1250px;margin:auto;padding:20px;display:grid;gap:14px}.warning{border:1px solid #80632f;background:#2c2418;color:#f0d49a;padding:12px;border-radius:9px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px;min-width:0}.span8{grid-column:span 8}.span4{grid-column:span 4}.span12{grid-column:span 12}
+h1{font-size:17px;margin:0;color:var(--gold)}h2{font-size:15px;color:var(--gold);margin:0 0 10px}.muted{color:var(--muted);font-size:12px}
+.diagram{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}.node{border:1px solid #52677e;background:#0d192a;border-radius:9px;padding:12px;text-align:center;min-height:105px;display:flex;flex-direction:column;justify-content:center;gap:5px}.node strong{color:var(--gold)}.node small{color:var(--muted)}.arrow{color:var(--green);font-size:20px}
+.controls{display:grid;gap:13px}.control label{display:flex;justify-content:space-between;color:var(--muted);gap:8px}.control output{color:var(--gold);font-variant-numeric:tabular-nums}.control input{width:100%;accent-color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kpi{padding:10px;border:1px solid var(--line);border-radius:8px;background:#0b1727}.kpi b{display:block;color:var(--gold);font-size:18px;font-variant-numeric:tabular-nums}.kpi span{color:var(--muted);font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted)}
+.status{color:var(--green)}footer{text-align:center;color:var(--muted);padding:20px;font-size:11px}
+@media(max-width:850px){.span8,.span4{grid-column:span 12}.diagram{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){main{padding:11px}.diagram{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><div><h1>SARGAZ DIGITAL TWIN | PROCESS LAB</h1><div class="muted">موتور آزمایشگاهی مدار فرآیند · نسخه 1.0</div></div><a href="index.html">بازگشت به داشبورد</a></header>
+<main>
+<div class="warning"><b>مهم:</b> این صفحه یک نمونه مهندسی با ورودی‌های ساختگی است. مدار نمایش‌داده‌شده، فلوشیت As-built سرگز نیست و برای کنترل یا تصمیم بهره‌برداری استفاده نمی‌شود. اطلاعات گزارش‌شده تیکنر ۳۰ متری در پرونده شواهد ثبت شده؛ ابعاد و ظرفیت سایر تجهیزات این مدار نمایشی‌اند.</div>
+<section class="grid">
+<div class="card span8"><h2>گراف فرآیند قابل اجرا</h2><div class="diagram">
+<div class="node"><strong>خوراک مصنوعی</strong><small>100 t/h جامد خشک<br>Cu و Zn ورودی</small></div><div class="node"><strong>فلوتاسیون نمونه</strong><small>تقسیم کنسانتره / باطله<br>بازیابی مستقل Cu و Zn</small></div><div class="node"><strong>تیکنر باطله</strong><small>بازیابی آب از جریان باطله<br>پارامتر سناریو</small></div><div class="node"><strong>فیلترپرس نمونه</strong><small>آبگیری نهایی کیک<br>پارامتر سناریو</small></div>
+</div><p class="muted">کنسانتره فلوتاسیون، سرریز تیکنر، کیک و فیلتریت به‌عنوان خروجی‌های نهایی مجزا محاسبه می‌شوند. در این نمونه، مسیر کنسانتره فقط برای موازنه خروجی نگه داشته شده است.</p></div>
+<div class="card span4"><h2>پارامترهای سناریو</h2><div class="controls">
+<div class="control"><label>عیار Cu خوراک <output id="cuGradeV">1.20%</output></label><input id="cuGrade" type="range" min=".3" max="3" step=".1" value="1.2"></div>
+<div class="control"><label>عیار Zn خوراک <output id="znGradeV">1.80%</output></label><input id="znGrade" type="range" min=".3" max="5" step=".1" value="1.8"></div>
+<div class="control"><label>بازیابی Cu <output id="cuRecV">86%</output></label><input id="cuRec" type="range" min="40" max="96" value="86"></div>
+<div class="control"><label>بازیابی Zn <output id="znRecV">78%</output></label><input id="znRec" type="range" min="30" max="95" value="78"></div>
+<div class="control"><label>بازیابی آب تیکنر <output id="thkV">60%</output></label><input id="thk" type="range" min="20" max="90" value="60"></div>
+<div class="control"><label>بازیابی آب فیلترپرس <output id="fpV">85%</output></label><input id="fp" type="range" min="20" max="98" value="85"></div>
+</div><p><button id="run">اجرای مجدد سناریو</button> <button id="reset" style="background:#26384d;border-color:#53677d">بازنشانی</button></p></div>
+<div class="card span12"><h2>خروجی و موازنه</h2><div class="kpis" id="kpis"></div><p id="balance" class="status"></p></div>
+<div class="card span12"><h2>جریان‌های نهایی</h2><table><thead><tr><th>جریان</th><th>جامد خشک (t/h)</th><th>آب (m³/h)</th><th>Cu (kg/h)</th><th>Zn (kg/h)</th></tr></thead><tbody id="streams"></tbody></table></div>
+</section>
+<section class="card"><h2>تعریف و محدودیت مدل</h2><p class="muted">حل‌گر از گراف DAG، پورت‌های تایپ‌شده، کنترل اتصال، کنترل چرخه، کنترل ظرفیت و موازنه اجزای جریان استفاده می‌کند. این نسخه سینتیک فلوتاسیون، آزادسازی کانی، دانه‌بندی، شیمی معرف، مدل ته‌نشینی، منحنی فیلتراسیون، recycle convergence و رفتار دینامیکی را حل نمی‌کند.</p><p><a href="model-methodology-fa.md">روش محاسباتی</a> · <a href="validation-report-fa.md">گزارش آزمون</a> · <a href="evidence.html">پرونده شواهد</a> · <a href="data/demo-flowsheet.v1.json">فایل ورودی نمونه</a></p></section>
+</main><footer>SDT · Evidence-bounded prototype · Synthetic scenario only · No live plant connection</footer>
+<script>
+const $=id=>document.getElementById(id);
+let model=null;
+const fields=["solids_tph","water_m3ph","cu_kgph","zn_kgph"];
+const sumStreams=ss=>Object.fromEntries(fields.map(k=>[k,ss.reduce((a,s)=>a+s[k],0)]));
+function orderModel(m){
+ const ids=m.nodes.map(n=>n.id), byId=Object.fromEntries(m.nodes.map(n=>[n.id,n]));
+ if(new Set(ids).size!==ids.length)throw Error("شناسه گره تکراری است");
+ const indegree=Object.fromEntries(ids.map(id=>[id,0])), adj=Object.fromEntries(ids.map(id=>[id,[]]));
+ const incoming={};
+ for(const e of m.edges){
+  const a=byId[e.from_node],b=byId[e.to_node];if(!a||!b)throw Error("یال به گره ناموجود اشاره می‌کند");
+  const op=a.ports.outputs.find(p=>p.id===e.from_port),ip=b.ports.inputs.find(p=>p.id===e.to_port);
+  if(!op||!ip||op.stream_type!==ip.stream_type)throw Error("اتصال پورت نامعتبر یا ناسازگار است");
+  const key=e.to_node+"|"+e.to_port;incoming[key]=(incoming[key]||0)+1;
+  adj[e.from_node].push(e.to_node);indegree[e.to_node]++;
+ }
+ for(const n of m.nodes)for(const p of n.ports.inputs)if(incoming[n.id+"|"+p.id]!==1)throw Error("هر پورت ورودی باید دقیقاً یک اتصال داشته باشد: "+n.id+"."+p.id);
+ const q=ids.filter(id=>indegree[id]===0),order=[];
+ while(q.length){const id=q.shift();order.push(id);for(const nxt of adj[id])if(--indegree[nxt]===0)q.push(nxt)}
+ if(order.length!==ids.length)throw Error("چرخه/recycle شناسایی شد؛ حل‌گر این نسخه از آن پشتیبانی نمی‌کند");
+ return order;
+}
+function stream(raw){const s=Object.fromEntries(fields.map(k=>[k,Number(raw[k]||0)]));if(fields.some(k=>!Number.isFinite(s[k])||s[k]<0))throw Error("مقادیر جریان باید عددی و نامنفی باشند");if(s.cu_kgph+s.zn_kgph>s.solids_tph*1000+1e-8)throw Error("فلز محتوی از جرم جامد بیشتر شده است");return s}
+function processNode(n,inputs){
+ const p=n.parameters||{},outs=n.ports.outputs;
+ if(n.type==="source")return {[outs[0].id]:stream(p.stream)};
+ const f=sumStreams(inputs);
+ if(p.capacity_tph!==undefined&&f.solids_tph>Number(p.capacity_tph)*Number(p.availability??1)+1e-9)throw Error("ظرفیت تجهیز "+n.id+" کافی نیست");
+ if(n.type==="pass_through"||n.type==="mixer")return {[outs[0].id]:f};
+ if(n.type==="splitter"){
+  const fractions=p.fractions||{},total=Object.values(fractions).reduce((a,b)=>a+Number(b),0);
+  if(Math.abs(total-1)>1e-9)throw Error("جمع ضرایب splitter باید یک باشد");
+  return Object.fromEntries(outs.map(o=>[o.id,Object.fromEntries(fields.map(k=>[k,f[k]*Number(fractions[o.id])]))]));
+ }
+ if(n.type==="flotation"){
+  const c={solids_tph:f.solids_tph*Number(p.concentrate_solids_fraction),water_m3ph:f.water_m3ph*Number(p.concentrate_water_fraction),cu_kgph:f.cu_kgph*Number(p.cu_recovery),zn_kgph:f.zn_kgph*Number(p.zn_recovery)};
+  const t=Object.fromEntries(fields.map(k=>[k,f[k]-c[k]]));
+  if(c.cu_kgph+c.zn_kgph>c.solids_tph*1000+1e-8||t.cu_kgph+t.zn_kgph>t.solids_tph*1000+1e-8)throw Error("تقسیم فلوتاسیون از نظر جرم فلز/جامد ناممکن است");
+  if(outs.length!==2)throw Error("فلوتاسیون باید دو خروجی داشته باشد");
+  return {[outs[0].id]:c,[outs[1].id]:t};
+ }
+ if(n.type==="thickener"||n.type==="filter_press"){
+  const wr=Number(p.water_recovery),sr=Number(p.solids_recovery??1);
+  const rec={solids_tph:f.solids_tph*(1-sr),water_m3ph:f.water_m3ph*wr,cu_kgph:f.cu_kgph*(1-sr),zn_kgph:f.zn_kgph*(1-sr)};
+  const ret=Object.fromEntries(fields.map(k=>[k,f[k]-rec[k]]));
+  if(outs.length!==2)throw Error(n.type+" باید دو خروجی داشته باشد");
+  return {[outs[0].id]:ret,[outs[1].id]:rec};
+ }
+ throw Error("نوع تجهیز پشتیبانی نمی‌شود: "+n.type);
+}
+function solve(m){
+ const order=orderModel(m),byId=Object.fromEntries(m.nodes.map(n=>[n.id,n])),incoming={},outgoing={},produced={},results={};
+ for(const e of m.edges){(incoming[e.to_node+"|"+e.to_port]??=[]).push(e);(outgoing[e.from_node+"|"+e.from_port]??=[]).push(e)}
+ for(const id of order){
+  const n=byId[id],ins=n.ports.inputs.flatMap(p=>(incoming[id+"|"+p.id]||[]).map(e=>produced[e.from_node+"|"+e.from_port]));
+  const outputs=processNode(n,ins);results[id]=outputs;
+  for(const [port,s] of Object.entries(outputs))produced[id+"|"+port]=s;
+ }
+ const terminal=[];
+ for(const n of m.nodes)for(const p of n.ports.outputs)if(!(outgoing[n.id+"|"+p.id]||[]).length)terminal.push({name:n.id+"."+p.id,stream:produced[n.id+"|"+p.id]});
+ return {order,terminal,totals:sumStreams(terminal.map(x=>x.stream))};
+}
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function render(){
+ if(!model)return;
+ const feed=model.nodes.find(n=>n.type==="source"),flot=model.nodes.find(n=>n.type==="flotation"),thk=model.nodes.find(n=>n.type==="thickener"),fp=model.nodes.find(n=>n.type==="filter_press");
+ const p={cuGrade:+$("cuGrade").value/100,znGrade:+$("znGrade").value/100,cuRec:+$("cuRec").value/100,znRec:+$("znRec").value/100,thk:+$("thk").value/100,fp:+$("fp").value/100};
+ $("cuGradeV").textContent=fmt(p.cuGrade*100)+'%';$("znGradeV").textContent=fmt(p.znGrade*100)+'%';
+ $("cuRecV").textContent=fmt(p.cuRec*100,0)+'%';$("znRecV").textContent=fmt(p.znRec*100,0)+'%';
+ $("thkV").textContent=fmt(p.thk*100,0)+'%';$("fpV").textContent=fmt(p.fp*100,0)+'%';
+ feed.parameters.stream.cu_kgph=feed.parameters.stream.solids_tph*1000*p.cuGrade;
+ feed.parameters.stream.zn_kgph=feed.parameters.stream.solids_tph*1000*p.znGrade;
+ flot.parameters.cu_recovery=p.cuRec;flot.parameters.zn_recovery=p.znRec;
+ thk.parameters.water_recovery=p.thk;fp.parameters.water_recovery=p.fp;
+ const result=solve(model),terminal=result.terminal,tot=result.totals;
+ const find=id=>terminal.find(x=>x.name===id).stream;
+ const conc=find("FLOT-01.conc"),overflow=find("THK-01.overflow"),cake=find("FP-01.cake"),filtrate=find("FP-01.filtrate");
+ $("kpis").innerHTML=[
+ ["جامد کنسانتره نمونه",fmt(conc.solids_tph)+" t/h"],["مس در کنسانتره",fmt(conc.cu_kgph)+" kg/h"],["روی در کنسانتره",fmt(conc.zn_kgph)+" kg/h"],
+ ["آب بازیافتی تیکنر",fmt(overflow.water_m3ph)+" m³/h"],["آب بازیافتی فیلترپرس",fmt(filtrate.water_m3ph)+" m³/h"],
+ ["رطوبت وزنی کیک*",fmt(cake.water_m3ph/(cake.solids_tph+cake.water_m3ph)*100)+"%"]
+ ].map(x=>'<div class="kpi"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join("");
+ $("streams").innerHTML=terminal.map(x=>'<tr><td>'+x.name+'</td><td>'+fmt(x.stream.solids_tph)+'</td><td>'+fmt(x.stream.water_m3ph)+'</td><td>'+fmt(x.stream.cu_kgph)+'</td><td>'+fmt(x.stream.zn_kgph)+'</td></tr>').join("");
+ const source=feed.parameters.stream,errors={solids:source.solids_tph-tot.solids_tph,water:source.water_m3ph-tot.water_m3ph,cu:source.cu_kgph-tot.cu_kgph,zn:source.zn_kgph-tot.zn_kgph};
+ const closed=Object.values(errors).every(v=>Math.abs(v)<1e-8);
+ $("balance").textContent=(closed?"✓ موازنه حسابی بسته است":"⚠ خطای موازنه")+" | جامد "+fmt(errors.solids,6)+" t/h · آب "+fmt(errors.water,6)+" m³/h · Cu "+fmt(errors.cu,6)+" kg/h · Zn "+fmt(errors.zn,6)+" kg/h. *رطوبت ساده‌شده با فرض چگالی آب 1 t/m³.";
+}
+async function init(){try{const response=await fetch("data/demo-flowsheet.v1.json");if(!response.ok)throw Error("فایل مدل نمونه بارگذاری نشد");model=await response.json();render()}catch(e){$("balance").textContent="خطا در اجرای مدل: "+e.message;$("balance").style.color="#ff9a9a"}}
+function reset(){for(const [k,v] of Object.entries({cuGrade:1.2,znGrade:1.8,cuRec:86,znRec:78,thk:60,fp:85}))$(k).value=v;render()}
+$("run").onclick=()=>{try{render()}catch(e){$("balance").textContent="خطای مدل: "+e.message;$("balance").style.color="#ff9a9a"}};
+$("reset").onclick=reset;document.querySelectorAll("input").forEach(x=>x.addEventListener("input",()=>{try{render()}catch(e){$("balance").textContent="خطای مدل: "+e.message}}));init();
+</script>
+</body></html>
