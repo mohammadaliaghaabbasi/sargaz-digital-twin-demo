@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_status": "SYNTHETIC",
+  "title": "سناریوی پایه یکپارچه معدن تا کارخانه",
+  "notice": "تمام پارامترها فرضی و صرفاً برای آزمون نرم‌افزار هستند؛ داده عملیاتی یا طراحی معدن سرگز نیستند.",
+  "defaults": {
+    "mine": {
+      "truck_count": 5,
+      "truck_payload_t": 32,
+      "truck_availability": 0.88,
+      "shift_hours": 8,
+      "loading_minutes": 4,
+      "loaded_travel_minutes": 8,
+      "empty_travel_minutes": 6,
+      "spot_dump_minutes": 2,
+      "crusher_capacity_tph": 95,
+      "ore_fraction": 0.82,
+      "waste_fraction": 0.18
+    },
+    "plant": {
+      "feed_target_tph": 75,
+      "cu_grade_pct": 0.85,
+      "zn_grade_pct": 1.3,
+      "cu_recovery": 0.86,
+      "zn_recovery": 0.78,
+      "cu_concentrate_grade_pct": 22,
+      "zn_concentrate_grade_pct": 48,
+      "crushing_capacity_tph": 95,
+      "grinding_capacity_tph": 82,
+      "flotation_capacity_tph": 80,
+      "dewatering_capacity_tph": 90,
+      "feed_water_m3ph": 65,
+      "thickener_water_recovery": 0.6,
+      "filter_press_recovery": 0.5
+    }
+  }
+}
