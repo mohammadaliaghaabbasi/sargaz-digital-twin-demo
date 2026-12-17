@@ -37,22 +37,31 @@ function group(id,name,category,status='SYNTHETIC',desc='مدل مفهومی؛ �
 function plinth(g,x,z,w,d,h=.6){B(g,x,h/2,z,w,h,d,M.concrete,'فونداسیون بتنی')}
 function steelFrame(g,x,z,w,d,h,spacing=4){for(let xx=-w/2;xx<=w/2+.01;xx+=spacing)for(const zz of [-d/2,d/2])beam(g,[x+xx,.4,z+zz],[x+xx,h,z+zz],.23,M.steel,'ستون سازه');for(let yy=3;yy<=h;yy+=3){beam(g,[x-w/2,yy,z-d/2],[x+w/2,yy,z-d/2],.18,M.steelDark,'تیر طولی');beam(g,[x-w/2,yy,z+d/2],[x+w/2,yy,z+d/2],.18,M.steelDark,'تیر طولی');for(let xx=-w/2;xx<w/2;xx+=spacing){beam(g,[x+xx,yy,z-d/2],[x+xx+spacing,yy-3,z-d/2],.11,M.steelDark,'بادبند');beam(g,[x+xx,yy,z+d/2],[x+xx+spacing,yy-3,z+d/2],.11,M.steelDark,'بادبند')}}}
 function stairs(g,x,y,z,h=4){for(let i=0;i<12;i++)B(g,x+i*.32,y+i*h/12,z,.65,.16,.9,M.steel,'پله دسترسی');beam(g,[x-.3,y,z-.55],[x+3.4,y+h,z-.55],.07,M.gold,'نرده');beam(g,[x-.3,y,z+.55],[x+3.4,y+h,z+.55],.07,M.gold,'نرده')}
+let haulCurve=null;
 function makeTerrain(){
  B(world,0,-3,0,390,5,170,M.ground,'بستر سایت');
  const grid=new THREE.GridHelper(380,76,0x5c6964,0x3c4947);grid.position.y=-.43;world.add(grid);
- // stepped open pit with broad benches and explicit ramp
  const pit=group('MINE-PIT','پیت معدن و دیواره‌های پله‌ای','mine');
- const cx=-145,cz=0;
- for(let i=0;i<7;i++){const w=76-i*8.2,d=67-i*7.1,y=i*4.2;const ring=new THREE.Mesh(new THREE.RingGeometry(Math.max(3,Math.min(w,d)/2-5),Math.max(w,d)/2,64),M.rock);ring.rotation.x=-Math.PI/2;ring.scale.set(w/Math.max(w,d),d/Math.max(w,d),1);ring.position.set(cx,y,cz);ring.receiveShadow=true;pit.add(ring);
- const wall=B(pit,cx,y-1.6,cz,w,3.2,d,i%2?M.rockLight:M.rock,'پله سنگی');wall.material=wall.material.clone();wall.material.side=THREE.DoubleSide;
- const floor=B(pit,cx,y+.2,cz,w-7,.35,d-7,M.road,'کف عملیاتی پله');}
- // stepped benches as visible concentric square terraces
- for(let i=0;i<6;i++){const half=35-i*5.2,y=i*4.1;B(pit,cx,y,cz,74-i*10,.55,66-i*9,M.rockLight,'تراس استخراج');B(pit,cx,y+.34,cz,68-i*10,.12,60-i*9,M.road,'کف پله');}
- const rampPts=[[-185,1,29],[-177,4,31],[-165,8,28],[-151,12,23],[-137,16,14],[-125,20,2],[-121,24,-13],[-130,28,-27],[-146,32,-32]];
- tube(pit,rampPts,2.3,M.road,'رمپ مارپیچ معدن');
- // exposed rock benches
- for(let i=0;i<36;i++){const a=i*2.399,r=18+(i%5)*4;const b=B(pit,cx+Math.cos(a)*r,3+(i%6)*3.9,cz+Math.sin(a)*r,3+(i%3),2.1,2.8,i%2?M.rockLight:M.soil,'بلوک سنگ معدنی');b.rotation.y=a*.3}
- label('محدوده استخراج و پله‌های معدن',cx,38,cz,24);
+ const cx=-145,cz=0,outerW=82,outerD=70,bench=5.2;
+ // Each bench is a real open ring: four perimeter strips, leaving the pit void open.
+ for(let i=0;i<7;i++){
+  const halfW=outerW/2-i*5.2,halfD=outerD/2-i*4.4,y=i*4.1;
+  const innerW=Math.max(12,halfW-bench),innerD=Math.max(12,halfD-bench);
+  B(pit,cx-halfW+bench/2,y,cz,bench,.9,halfD*2,M.rockLight,'تراس غربی پله');
+  B(pit,cx+halfW-bench/2,y,cz,bench,.9,halfD*2,M.rock,'تراس شرقی پله');
+  B(pit,cx,y,cz-halfD+bench/2,innerW*2,.9,bench,M.rock,'تراس شمالی پله');
+  B(pit,cx,y,cz+halfD-bench/2,innerW*2,.9,bench,M.rockLight,'تراس جنوبی پله');
+  // exposed inner highwall faces
+  B(pit,cx-halfW+bench,y-1.6,cz, .45,3.2,innerD*2,M.soil,'دیواره قائم غربی');
+  B(pit,cx+halfW-bench,y-1.6,cz, .45,3.2,innerD*2,M.soil,'دیواره قائم شرقی');
+  B(pit,cx,y-1.6,cz-halfD+bench,innerW*2,3.2,.45,M.soil,'دیواره قائم شمالی');
+  B(pit,cx,y-1.6,cz+halfD-bench,innerW*2,3.2,.45,M.soil,'دیواره قائم جنوبی');
+ }
+ B(pit,cx,-1.8,cz,18,.5,16,M.road,'کف نهایی پیت');
+ const rampPts=[[-190,1,29],[-181,4,32],[-169,8,29],[-155,12,24],[-141,16,14],[-130,20,2],[-127,24,-13],[-137,28,-27],[-153,32,-32]];
+ tube(pit,rampPts,2.5,M.road,'رمپ مارپیچ معدن');
+ for(let i=0;i<42;i++){const a=i*2.399,r=17+(i%6)*3.2;const b=B(pit,cx+Math.cos(a)*r,2+(i%7)*3.7,cz+Math.sin(a)*r,2.5+(i%3),2.2,2.8,i%2?M.rockLight:M.soil,'بلوک سنگ معدنی');b.rotation.y=a*.3}
+ label('محدوده استخراج و پله‌های معدن',cx,39,cz,24);
 }
 function makeDrill(id,x,y,z,idx=0){const g=group(id,'دکل حفاری چال '+(idx+1),'mine');B(g,0,.8,0,5,.9,3.2,M.rubber,'شاسی زنجیری');for(let s of [-1,1]){B(g,0,.45,s*1.72,4.6,.65,.48,M.steelDark,'زنجیر');for(let i=0;i<8;i++)C(g,-2.05+i*.58,.42,s*1.72,.18,.18,.25,M.rubber,12,'رولیک زنجیر')}
  B(g,-.7,1.7,0,2.1,1.25,2.2,M.yellow,'موتورخانه');B(g,-1.7,2.4,.15,1.5,1.15,1.6,M.glass,'کابین اپراتور');
@@ -66,7 +75,7 @@ function makeLoader(id,x,z){const g=group(id,'لودر چرخ‌لاستیکی',
 function makeTruck(id,x,z,phase){const g=group(id,'دامپتراک معدنی '+id.split('-').at(-1),'haul','SYNTHETIC','دامپتراک نمایشی با جزئیات شاسی، محورها، چرخ‌ها، کابین و اتاق بار؛ مشخصات واقعی ناوگان تأیید نشده است.');B(g,0,2,0,10,1.1,4.6,M.yellowDark,'شاسی اصلی');B(g,-3,3.1,.15,3.1,2.3,4.1,M.yellow,'کابین راننده');B(g,-3.3,3.55,.1,2.4,1.3,4,M.glass,'شیشه کابین');B(g,2.4,3.35,0,5.8,1.1,4.5,M.rockLight,'اتاق بار');for(let s of [-1,1]){for(let xw of [-3.6,0,3.5]){const wheel=C(g,xw,1.25,s*2.45,1.05,1.05,.72,M.rubber,24,'لاستیک معدنی بزرگ');wheel.rotation.x=Math.PI/2;const hub=C(g,xw,1.25,s*2.45, .48,.48,.75,M.steel,20,'رینگ');hub.rotation.x=Math.PI/2;}}
  for(let s of [-1,1])beam(g,[1.4,2.2,s*1.4],[3.3,4.8,s*1.4],.17,M.steel,'جک هیدرولیک اتاق بار');B(g,-5,2.6,0,.35,1.1,4.5,M.white,'سپر جلو');g.position.set(x,0,z);g.userData.routePhase=phase;animated.push(g);return g}
 function makeMineToPlantRoad(){
- const g=group('HAUL-ROAD','جاده حمل پیوسته معدن تا کارخانه','haul');const pts=[[-112,.2,25],[-95,.3,18],[-78,.3,10],[-60,.3,5],[-42,.3,2],[-24,.3,1],[-8,.3,0],[8,.3,0]];tube(g,pts,5.4,M.road,'سطح جاده حمل');
+ const g=group('HAUL-ROAD','جاده حمل پیوسته معدن تا کارخانه','haul');const pts=[[-112,.2,25],[-95,.3,18],[-78,.3,10],[-60,.3,5],[-42,.3,2],[-24,.3,1],[-8,.3,0],[8,.3,0]];haulCurve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));tube(g,pts,5.4,M.road,'سطح جاده حمل');
  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));for(let side of [-1,1]){const edge=pts.map(p=>[p[0],p[1]+.15,p[2]+side*5.3]);tube(g,edge,.24,M.gold,'شانه و لبه جاده')}
  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];for(let t=.15;t<.9;t+=.25)B(g,a[0]+(b[0]-a[0])*t,.52,a[2]+(b[2]-a[2])*t,2.2,.06,.22,M.white,'خط‌کشی مسیر')}
  g.position.set(0,0,0);label('مسیر حمل کانسنگ از معدن به کارخانه',-52,16,14,20);return g
@@ -174,9 +183,12 @@ function moveCamera(key){const v=views[key]||views.overview;camera.position.set(
 document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>moveCamera(b.dataset.camera)));
 const layerButtons=[...document.querySelectorAll('[data-layer]')];
 layerButtons.forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.layer;registry.forEach(g=>{g.visible=key==='all'||g.userData.category===key});document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('selected',x===b));}));
+
+const layerButtons=[...document.querySelectorAll('[data-layer]')];
+layerButtons.forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.layer;registry.forEach(g=>{g.visible=key==='all'||g.userData.category===key});document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('selected',x===b));}));
 canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit){const o=hit.object.userData.owner;selection.textContent=o.userData.name+' · '+o.userData.id;canvas.style.cursor='pointer'}else{selection.textContent='برای شناسایی تجهیز، نشانگر را روی آن قرار دهید';canvas.style.cursor='grab'}});
 canvas.addEventListener('click',()=>{ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit){const o=hit.object.userData.owner;controls.target.copy(o.getWorldPosition(new THREE.Vector3()));selection.textContent=o.userData.name+' | '+o.userData.desc}});
 function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(host);resize();
-let t=0;function animate(){requestAnimationFrame(animate);t+=.003;animated.forEach((g,i)=>{const a=t+g.userData.routePhase;g.position.x=-103+Math.sin(a)*32;g.position.z=17+Math.cos(a*.75)*13;g.rotation.y=Math.atan2(Math.cos(a)*24,-Math.sin(a)*32)});controls.update();renderer.render(scene,camera)}animate();
+let t=0;function animate(){requestAnimationFrame(animate);t+=.003;animated.forEach((g,i)=>{const u=((t*.055+g.userData.routePhase*.19)%1+1)%1;const p=haulCurve.getPointAt(u),tan=haulCurve.getTangentAt(u);g.position.set(p.x,0,p.z);g.rotation.y=Math.atan2(tan.z,tan.x)});controls.update();renderer.render(scene,camera)}animate();
 loading.classList.add('hidden');
