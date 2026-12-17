@@ -1,0 +1,288 @@
+{
+  "schema_version": "1.0.0",
+  "model_id": "SARGAZ-PROCESS-ARCHITECTURE-DRAFT-01",
+  "status": "EVIDENCE_BASED_PARTIAL_NOT_AS_BUILT",
+  "notice": "Nodes and edges carry evidence status. Inferred edges must not be presented as confirmed plant piping or equipment arrangement.",
+  "phases": [
+    {
+      "id": "PH-A",
+      "name": "Historical copper concentrate phase",
+      "status": "HISTORICAL_REPORTED"
+    },
+    {
+      "id": "PH-B",
+      "name": "Copper cathode expansion",
+      "status": "HISTORICAL_LEGAL_STATUS_UNRESOLVED"
+    },
+    {
+      "id": "PH-C",
+      "name": "Current reported Cu-Zn concentrate operation",
+      "status": "REPORTED_PUBLIC"
+    },
+    {
+      "id": "PH-D",
+      "name": "Water recovery project",
+      "status": "REPORTED_PUBLIC_COMMISSIONED"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "MINE",
+      "label": "معدن سرگز / کانسنگ Cu-Zn",
+      "domain": "mine",
+      "status": "REPORTED_PUBLIC",
+      "phase_ids": [
+        "PH-C"
+      ],
+      "evidence_ids": [
+        "SRC-005",
+        "SRC-008"
+      ],
+      "equipment_confirmed": false
+    },
+    {
+      "id": "ROM",
+      "label": "تحویل و دپوی کانسنگ",
+      "domain": "mine_to_plant",
+      "status": "UNKNOWN",
+      "phase_ids": [
+        "PH-C"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "CRUSH",
+      "label": "خردایش و سرند",
+      "domain": "comminution",
+      "status": "UNKNOWN",
+      "phase_ids": [
+        "PH-C"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "GRIND",
+      "label": "آسیاکنی و طبقه‌بندی",
+      "domain": "comminution",
+      "status": "UNKNOWN",
+      "phase_ids": [
+        "PH-C"
+      ],
+      "evidence_ids": []
+    },
+    {
+      "id": "FLOT",
+      "label": "فرآیند فلوتاسیون",
+      "domain": "flotation",
+      "status": "REPORTED_PUBLIC",
+      "phase_ids": [
+        "PH-C",
+        "PH-D"
+      ],
+      "evidence_ids": [
+        "SRC-010"
+      ],
+      "equipment_confirmed": false,
+      "notes": "Existence of flotation process is reported; cell types, counts and Cu/Zn circuit configuration unknown."
+    },
+    {
+      "id": "CU_CONC",
+      "label": "محصول کنسانتره مس",
+      "domain": "product",
+      "status": "REPORTED_PUBLIC",
+      "phase_ids": [
+        "PH-C"
+      ],
+      "evidence_ids": [
+        "SRC-005",
+        "SRC-006"
+      ]
+    },
+    {
+      "id": "ZN_CONC",
+      "label": "محصول کنسانتره روی",
+      "domain": "product",
+      "status": "REPORTED_PUBLIC",
+      "phase_ids": [
+        "PH-C"
+      ],
+      "evidence_ids": [
+        "SRC-005",
+        "SRC-006"
+      ]
+    },
+    {
+      "id": "TAIL_THK",
+      "label": "تیکنر مدار باطله/بازیابی آب",
+      "domain": "tailings_water",
+      "status": "REPORTED_PUBLIC",
+      "phase_ids": [
+        "PH-D"
+      ],
+      "evidence_ids": [
+        "SRC-010"
+      ],
+      "parameters": {
+        "diameter_m": 30,
+        "volume_m3": 2780,
+        "stated_recovery_capacity_m3_day": 16000
+      }
+    },
+    {
+      "id": "TAIL_FP",
+      "label": "فیلترپرس مدار باطله/بازیابی آب",
+      "domain": "tailings_water",
+      "status": "REPORTED_PUBLIC",
+      "phase_ids": [
+        "PH-D"
+      ],
+      "evidence_ids": [
+        "SRC-010"
+      ],
+      "parameters": {
+        "reported_overall_water_recovery_with_filter_press": "greater_than_80_percent"
+      }
+    },
+    {
+      "id": "REC_WATER",
+      "label": "آب برگشتی و مخزن/پمپ‌خانه",
+      "domain": "water",
+      "status": "INFERRED_REQUIRED",
+      "phase_ids": [
+        "PH-D"
+      ],
+      "evidence_ids": [
+        "SRC-010"
+      ]
+    },
+    {
+      "id": "TAIL_STORAGE",
+      "label": "سد/محل دفع باطله",
+      "domain": "tailings",
+      "status": "REPORTED_AS_RECEIVING_TAILINGS_BUT_UNLOCATED",
+      "phase_ids": [
+        "PH-D"
+      ],
+      "evidence_ids": [
+        "SRC-010"
+      ]
+    },
+    {
+      "id": "CU_CATHODE",
+      "label": "خط توسعه مس کاتد",
+      "domain": "metallurgy",
+      "status": "HISTORICAL_REPORTED_LEGAL_STATUS_NEEDS_UPDATE",
+      "phase_ids": [
+        "PH-B"
+      ],
+      "evidence_ids": [
+        "SRC-002",
+        "SRC-015"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "MINE",
+      "to": "ROM",
+      "status": "REPORTED_ASSOCIATION_NOT_ROUTE_VERIFIED",
+      "evidence_ids": [
+        "SRC-005"
+      ]
+    },
+    {
+      "from": "ROM",
+      "to": "CRUSH",
+      "status": "INDUSTRY_PROCESS_INFERENCE",
+      "evidence_ids": []
+    },
+    {
+      "from": "CRUSH",
+      "to": "GRIND",
+      "status": "INDUSTRY_PROCESS_INFERENCE",
+      "evidence_ids": []
+    },
+    {
+      "from": "GRIND",
+      "to": "FLOT",
+      "status": "INDUSTRY_PROCESS_INFERENCE",
+      "evidence_ids": []
+    },
+    {
+      "from": "FLOT",
+      "to": "CU_CONC",
+      "status": "PRODUCT_ASSOCIATION_REPORTED_ROUTE_UNKNOWN",
+      "evidence_ids": [
+        "SRC-005",
+        "SRC-006"
+      ]
+    },
+    {
+      "from": "FLOT",
+      "to": "ZN_CONC",
+      "status": "PRODUCT_ASSOCIATION_REPORTED_ROUTE_UNKNOWN",
+      "evidence_ids": [
+        "SRC-005",
+        "SRC-006"
+      ]
+    },
+    {
+      "from": "FLOT",
+      "to": "TAIL_THK",
+      "status": "FUNCTIONAL_INFERENCE_FROM_REPORTED_WASTEWATER_SYSTEM",
+      "evidence_ids": [
+        "SRC-010"
+      ]
+    },
+    {
+      "from": "TAIL_THK",
+      "to": "REC_WATER",
+      "status": "FUNCTIONAL_INFERENCE",
+      "evidence_ids": [
+        "SRC-010"
+      ]
+    },
+    {
+      "from": "TAIL_THK",
+      "to": "TAIL_FP",
+      "status": "PROCESS_INFERENCE_NEEDS_PFD",
+      "evidence_ids": [
+        "SRC-010"
+      ]
+    },
+    {
+      "from": "TAIL_FP",
+      "to": "REC_WATER",
+      "status": "FUNCTIONAL_INFERENCE",
+      "evidence_ids": [
+        "SRC-010"
+      ]
+    },
+    {
+      "from": "TAIL_FP",
+      "to": "TAIL_STORAGE",
+      "status": "FUNCTIONAL_INFERENCE_NEEDS_SITE_CONFIRMATION",
+      "evidence_ids": [
+        "SRC-010"
+      ]
+    }
+  ],
+  "unknowns": [
+    "mining_method",
+    "mine_to_plant_haulage",
+    "crusher_types_and_count",
+    "screening_circuit",
+    "mill_type_and_count",
+    "classification_equipment",
+    "Cu_Zn_separation_sequence",
+    "flotation_cell_type_count_and_duties",
+    "regrind_circuit",
+    "concentrate_thickeners_and_filters",
+    "tailings_filter_press_count_and_model",
+    "water_tank_and_pump_layout",
+    "tailings_storage_geometry",
+    "plant_coordinates_and_boundary",
+    "power_substation_and_MCC",
+    "reagent_storage_and_dosing"
+  ]
+}
