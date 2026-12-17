@@ -66,7 +66,7 @@ let last={};
 function run(){
  const v={};ids.forEach(k=>{v[k]=+$ (k).value;$(k+'V').textContent=v[k]});
  const shift=8, cycles=v.trucks*shift*60/v.cycle*(v.avail/100);
- const moved=cycles*v.payload,oreShift=moved*v.ore/100;
+ const moved=cycles*v.payload,oreShift=Math.min(moved*v.ore/100,95*.92*shift);
  const mineTph=oreShift/shift;
  const capacities={crushing:95*.92,grinding:v.mill*.90,flotation:v.flot*.94,dewatering:90*.93};
  const [bottleneck,cap]=Object.entries(capacities).sort((a,b)=>a[1]-b[1])[0];
