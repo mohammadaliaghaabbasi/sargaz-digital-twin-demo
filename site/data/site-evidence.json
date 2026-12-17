@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "site_id": "SARGAZ-JIROFT",
+  "updated_at": "2026-12-17",
+  "notice": "Publicly reported facts are not equivalent to verified as-built data or live plant telemetry.",
+  "location": {
+    "name": "Sargaz / Esfandaqeh / Jiroft / Kerman / Iran",
+    "mine_poi_plus_code": "P9F5+H52",
+    "poi_status": "PUBLIC_MAP_LISTING_NOT_SURVEYED",
+    "plant_polygon": null,
+    "mine_boundary_polygon": null,
+    "coordinate_reference_system": null
+  },
+  "facts": [
+    {
+      "id": "F-001",
+      "claim": "Copper and zinc sulfide VMS deposit",
+      "status": "PUBLISHED_STUDY",
+      "confidence": "HIGH_FOR_DEPOSIT_TYPE",
+      "source_ids": [
+        "SRC-008"
+      ],
+      "notes": "Does not determine mining method or plant flowsheet."
+    },
+    {
+      "id": "F-002",
+      "claim": "Mine and concentrate production line are associated at Sargaz; copper and zinc extraction/products reported",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-005"
+      ]
+    },
+    {
+      "id": "F-003",
+      "claim": "Cu concentrate nameplate 20000 t/y and Zn concentrate nameplate 10000 t/y; site area 25 ha",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-006"
+      ],
+      "notes": "Nameplate statements, not measured current production."
+    },
+    {
+      "id": "F-004",
+      "claim": "Flotation wastewater recovery system includes thickener and filter press",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "HIGH_FOR_SYSTEM_EXISTENCE",
+      "source_ids": [
+        "SRC-010"
+      ]
+    },
+    {
+      "id": "F-005",
+      "claim": "Thickener diameter 30 m; volume 2780 m3; recovery capacity stated 16000 m3/day",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-010"
+      ],
+      "notes": "Capacity basis and verified operating rate unknown."
+    },
+    {
+      "id": "F-006",
+      "claim": "Water recovery stated as about 60% through thickener and above 80% with filter press",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-010"
+      ],
+      "notes": "Percent denominator and stable operating data unknown."
+    },
+    {
+      "id": "F-007",
+      "claim": "Copper cathode expansion phase was reported sealed in September 2025 due to environmental issues",
+      "status": "REPORTED_PUBLIC_LEGAL_EVENT",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-015"
+      ],
+      "notes": "Current legal/operating status after report requires later official confirmation."
+    },
+    {
+      "id": "F-008",
+      "claim": "Mine map point plus code P9F5+H52",
+      "status": "PUBLIC_POI",
+      "confidence": "LOW_FOR_SITE_BOUNDARY",
+      "source_ids": [
+        "SRC-011"
+      ],
+      "notes": "POI only; not a surveyed mine or plant centroid."
+    }
+  ],
+  "sources": [
+    {
+      "id": "SRC-005",
+      "title": "Tasnim visit to Sargaz mine and concentrate line",
+      "date": "1403-08-10",
+      "url": "https://www.tasnimnews.ir/fa/news/1403/08/10/3190541/"
+    },
+    {
+      "id": "SRC-006",
+      "title": "Opening of simultaneous copper and zinc concentrate plant",
+      "date": "1404-04-25",
+      "url": "https://goftegoyekhabar.ir/fa/content/510774/"
+    },
+    {
+      "id": "SRC-008",
+      "title": "Sargaz VMS Cu-Zn geological study",
+      "date": "2025",
+      "url": "https://www.magiran.org/paper/2961547/"
+    },
+    {
+      "id": "SRC-010",
+      "title": "IRIB/Kerman water recovery project report",
+      "date": "1405-06-06",
+      "url": "https://wona.ir/news/29dvre5g0c/"
+    },
+    {
+      "id": "SRC-011",
+      "title": "Sargaz Copper Mine public map listing",
+      "date": "2026-12",
+      "url": "https://www.google.com/maps/search/?api=1&query=Sargaz%20Copper%20Mine%20P9F5%2BH52"
+    },
+    {
+      "id": "SRC-013",
+      "title": "IRNA opening ceremony video listing",
+      "date": "1404-04-25",
+      "url": "https://khabarfarsi.com/u/219900424"
+    },
+    {
+      "id": "SRC-015",
+      "title": "Report on sealing copper cathode expansion phase",
+      "date": "1404-06-24",
+      "url": "https://goftegoyekhabar.ir/fa/content/511711/"
+    }
+  ]
+}
