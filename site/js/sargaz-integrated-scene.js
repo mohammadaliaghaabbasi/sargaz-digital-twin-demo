@@ -12,7 +12,7 @@ const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;cont
 scene.add(new THREE.HemisphereLight(0xc9d9e3,0x35372f,2.1));
 const sun=new THREE.DirectionalLight(0xffdfb1,3.0);sun.position.set(-140,240,130);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-300;sun.shadow.camera.right=300;sun.shadow.camera.top=300;sun.shadow.camera.bottom=-300;scene.add(sun);
 const M={
-ground:new THREE.MeshStandardMaterial({color:0x303a39,roughness:1}),soil:new THREE.MeshStandardMaterial({color:0x75624b,roughness:1}),
+ground:new THREE.MeshStandardMaterial({color:0x303a39,roughness:1}),dark:new THREE.MeshStandardMaterial({color:0x27323a,metalness:.35,roughness:.65}),soil:new THREE.MeshStandardMaterial({color:0x75624b,roughness:1}),
 rock:new THREE.MeshStandardMaterial({color:0x887258,roughness:1}),rockLight:new THREE.MeshStandardMaterial({color:0xa18a6c,roughness:1}),
 road:new THREE.MeshStandardMaterial({color:0x444846,roughness:1}),concrete:new THREE.MeshStandardMaterial({color:0x68747a,roughness:.9}),
 steel:new THREE.MeshStandardMaterial({color:0x718493,metalness:.68,roughness:.38}),steelDark:new THREE.MeshStandardMaterial({color:0x344653,metalness:.55,roughness:.5}),
@@ -185,8 +185,6 @@ document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click'
 const layerButtons=[...document.querySelectorAll('[data-layer]')];
 layerButtons.forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.layer;registry.forEach(g=>{g.visible=key==='all'||g.userData.category===key});document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('selected',x===b));}));
 
-const layerButtons=[...document.querySelectorAll('[data-layer]')];
-layerButtons.forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.layer;registry.forEach(g=>{g.visible=key==='all'||g.userData.category===key});document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('selected',x===b));}));
 canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit){const o=hit.object.userData.owner;selection.textContent=o.userData.name+' · '+o.userData.id;canvas.style.cursor='pointer'}else{selection.textContent='برای شناسایی تجهیز، نشانگر را روی آن قرار دهید';canvas.style.cursor='grab'}});
 canvas.addEventListener('click',()=>{ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit){const o=hit.object.userData.owner;controls.target.copy(o.getWorldPosition(new THREE.Vector3()));selection.textContent=o.userData.name+' | '+o.userData.desc}});
 let firstFit=true;function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;if(firstFit&&w/h<.9){const direction=camera.position.clone().sub(controls.target).normalize();camera.position.copy(controls.target).addScaledVector(direction,830)}firstFit=false;camera.updateProjectionMatrix()}
