@@ -5,7 +5,7 @@
   "coordinate_system": "local arbitrary demo coordinates; metres are not survey-verified",
   "north_reference": null,
   "scale_status": "not_to_scale",
-  "notice": "All positions, equipment dimensions, labels and connections are conceptual placeholders. They are not the surveyed Sargaz plant layout.",
+  "notice": "All positions, equipment dimensions and connections are conceptual placeholders, not the surveyed Sargaz plant layout. The tailings thickener and filter-press functions are publicly reported; their placement and geometry remain illustrative.",
   "zones": [
     {
       "id": "Z-01",
@@ -49,6 +49,7 @@
       "name": "آب و باطله",
       "equipment_ids": [
         "TH-TL",
+        "TAIL-FP",
         "WATER"
       ]
     }
@@ -422,7 +423,7 @@
       "id": "WATER",
       "class": "reclaim_water_tank",
       "position": [
-        14,
+        17,
         0,
         0
       ],
@@ -442,7 +443,7 @@
       "display_type": "tank",
       "display_color": 6070214,
       "illustrative_capacity_tph": 140,
-      "description": "مخزن آب برگشتی؛ شبکه آب واقعی و ترازها نامعلوم‌اند."
+      "description": "مخزن آب برگشتی؛ وجود و شبکه دقیق مخزن/پمپ‌خانه استنتاج عملکردی است و جانمایی واقعی نامعلوم است."
     },
     {
       "id": "FLOT-BULK",
@@ -469,6 +470,36 @@
       "display_color": 5749141,
       "illustrative_capacity_tph": 110,
       "description": "بانک فلوتاسیون بالک در مسیر جایگزین؛ فقط برای نمایش سناریوی مفهومی."
+    },
+    {
+      "id": "TAIL-FP",
+      "class": "tailings_filter_press",
+      "position": [
+        14,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "dimensions": [
+        2,
+        1.5,
+        1.6
+      ],
+      "geometry_status": "placeholder",
+      "display_name": "فیلترپرس باطله",
+      "stage": "آب و باطله",
+      "display_type": "filter",
+      "display_color": 10192473,
+      "illustrative_capacity_tph": null,
+      "description": "وجود فیلترپرس در طرح بازیابی آب گزارش عمومی شده است؛ تعداد، مدل، ابعاد و محل واقعی نصب تأیید نشده‌اند. اتصال پس از تیکنر، مسیر عملکردی مفهومی است.",
+      "evidence_ids": [
+        "SRC-010"
+      ],
+      "status": "REPORTED_PUBLIC_EQUIPMENT_FAMILY"
     }
   ],
   "connections": [
@@ -589,6 +620,10 @@
       ],
       [
         "TH-TL",
+        "TAIL-FP"
+      ],
+      [
+        "TAIL-FP",
         "WATER"
       ]
     ],
@@ -647,6 +682,10 @@
       ],
       [
         "TH-TL",
+        "TAIL-FP"
+      ],
+      [
+        "TAIL-FP",
         "WATER"
       ]
     ]
