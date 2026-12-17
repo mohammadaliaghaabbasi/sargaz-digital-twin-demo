@@ -1,0 +1,483 @@
+{
+  "schema_version": "1.0.0",
+  "asset_lock": "SARGAZ-3D-MASTER-LOCK-001",
+  "policy": "ADD_OR_REFINE_ONLY",
+  "rules": [
+    "Never delete, merge, hide-by-default, replace-with-placeholder, or reduce the detail of a locked asset.",
+    "Any change to geometry must preserve asset_id, display_name, category, minimum_instances and all listed subcomponents.",
+    "New assets may be added; minimum instance counts may only increase.",
+    "Visual refactors must not modify this manifest without an explicit versioned migration.",
+    "All synthetic geometry must remain visibly classified as SYNTHETIC or INFERRED; public-reported facts retain their provenance."
+  ],
+  "assets": [
+    {
+      "id": "MINE-PIT",
+      "display_name": "پیت معدن و دیواره‌های پله‌ای",
+      "category": "mine",
+      "min_instances": 1,
+      "subcomponents": [
+        "پله‌های اصلی",
+        "کف‌های عملیاتی",
+        "رمپ مارپیچ",
+        "پله‌های ایمنی",
+        "دیواره‌های سنگی"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "DRILL-RIG",
+      "display_name": "دکل حفاری چال",
+      "category": "mine",
+      "min_instances": 3,
+      "subcomponents": [
+        "شاسی زنجیری",
+        "برج حفاری",
+        "دکل و جک",
+        "کابین",
+        "مجموعه مته"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "EXCAVATOR",
+      "display_name": "بیل مکانیکی استخراج",
+      "category": "mine",
+      "min_instances": 2,
+      "subcomponents": [
+        "شاسی",
+        "زنجیرها",
+        "گردان",
+        "کابین",
+        "بوم",
+        "استیک",
+        "باکت و دندانه"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "DOZER",
+      "display_name": "بولدوزر و آماده‌سازی پله",
+      "category": "mine",
+      "min_instances": 1,
+      "subcomponents": [
+        "تیغه",
+        "شاسی زنجیری",
+        "کابین",
+        "موتورخانه"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "LOADER",
+      "display_name": "لودر بارگیری",
+      "category": "mine",
+      "min_instances": 1,
+      "subcomponents": [
+        "شاسی",
+        "چهار چرخ",
+        "کابین",
+        "بازوها",
+        "باکت"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "DUMP-TRUCK",
+      "display_name": "دامپتراک معدنی",
+      "category": "haul",
+      "min_instances": 5,
+      "subcomponents": [
+        "شاسی",
+        "محورها",
+        "چرخ‌های بزرگ",
+        "کابین",
+        "اتاق بار",
+        "سیلندر بالابر"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "HAUL-ROAD",
+      "display_name": "جاده حمل معدن تا کارخانه",
+      "category": "haul",
+      "min_instances": 1,
+      "subcomponents": [
+        "سطح مسیر",
+        "شانه جاده",
+        "خط‌کشی",
+        "نقاط تخلیه"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "ROM-PILE",
+      "display_name": "دپوی سنگ معدن ROM",
+      "category": "feed",
+      "min_instances": 1,
+      "subcomponents": [
+        "توده سنگ",
+        "دیوار حائل",
+        "فیدر زیر دپو",
+        "گیت تخلیه"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "GRIZZLY",
+      "display_name": "گریزلی و هاپر دریافت",
+      "category": "feed",
+      "min_instances": 1,
+      "subcomponents": [
+        "قیف",
+        "شبکه گریزلی",
+        "پایه فلزی",
+        "شوت"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "JAW-CRUSHER",
+      "display_name": "سنگ‌شکن فکی اولیه",
+      "category": "crushing",
+      "min_instances": 1,
+      "subcomponents": [
+        "فریم",
+        "فک ثابت و متحرک",
+        "فلایویل‌ها",
+        "موتور و کوپلینگ",
+        "شوت خروجی"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "VIB-SCREEN",
+      "display_name": "سرند ارتعاشی",
+      "category": "crushing",
+      "min_instances": 2,
+      "subcomponents": [
+        "بدنه",
+        "عرشه‌های سرند",
+        "فنرها",
+        "محرک ارتعاشی",
+        "شوت‌های خروجی"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "CONE-CRUSHER",
+      "display_name": "سنگ‌شکن مخروطی ثانویه",
+      "category": "crushing",
+      "min_instances": 1,
+      "subcomponents": [
+        "بدنه مخروطی",
+        "هاوزینگ",
+        "موتور",
+        "شوت خوراک و محصول"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "BELT-CONVEYOR",
+      "display_name": "نوار نقاله صنعتی",
+      "category": "handling",
+      "min_instances": 5,
+      "subcomponents": [
+        "تسمه",
+        "رولیک‌ها",
+        "درام محرک",
+        "درام انتهایی",
+        "سازه خرپایی",
+        "گالری و پایه‌ها"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "TRANSFER-CHUTE",
+      "display_name": "شوت انتقال مواد",
+      "category": "handling",
+      "min_instances": 4,
+      "subcomponents": [
+        "قیف بالایی",
+        "بدنه شوت",
+        "لاینر",
+        "پایه نگهدارنده"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "FINE-ORE-BIN",
+      "display_name": "فاین‌بین و بافر خوراک",
+      "category": "feed",
+      "min_instances": 1,
+      "subcomponents": [
+        "بدنه مخزن",
+        "قیف مخروطی",
+        "پایه‌ها",
+        "فیدر تخلیه"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "BALL-MILL",
+      "display_name": "آسیاب گلوله‌ای",
+      "category": "grinding",
+      "min_instances": 1,
+      "subcomponents": [
+        "پوسته استوانه‌ای",
+        "هدهای انتهایی",
+        "ترانیون",
+        "یاتاقان‌ها",
+        "موتور",
+        "گیربکس",
+        "کوپلینگ",
+        "پایه بتنی"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "CYCLONE-BANK",
+      "display_name": "بانک هیدروسیکلون",
+      "category": "grinding",
+      "min_instances": 1,
+      "subcomponents": [
+        "سیکلون‌های مخروطی",
+        "مانیفولد خوراک",
+        "لوله سرریز",
+        "لوله ته‌ریز",
+        "سازه دسترسی"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "SUMP-PUMP",
+      "display_name": "سامپ و پمپ پالپ",
+      "category": "grinding",
+      "min_instances": 3,
+      "subcomponents": [
+        "حوضچه",
+        "پمپ",
+        "موتور",
+        "لوله مکش و دهش"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "COND-TANK",
+      "display_name": "مخزن آماده‌سازی پالپ",
+      "category": "flotation",
+      "min_instances": 2,
+      "subcomponents": [
+        "پوسته استوانه‌ای",
+        "سقف",
+        "موتور",
+        "گیربکس",
+        "شفت و پروانه",
+        "نردبان"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "FLOT-CU",
+      "display_name": "بانک فلوتاسیون مس",
+      "category": "flotation",
+      "min_instances": 1,
+      "subcomponents": [
+        "سلول‌های متعدد",
+        "لبه سرریز",
+        "موتورهای همزن",
+        "پل دسترسی",
+        "لوله هوا"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "FLOT-ZN",
+      "display_name": "بانک فلوتاسیون روی",
+      "category": "flotation",
+      "min_instances": 1,
+      "subcomponents": [
+        "سلول‌های متعدد",
+        "لبه سرریز",
+        "موتورهای همزن",
+        "پل دسترسی",
+        "لوله هوا"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "REAGENT-STATION",
+      "display_name": "ایستگاه ساخت و تزریق معرف",
+      "category": "flotation",
+      "min_instances": 1,
+      "subcomponents": [
+        "مخازن معرف",
+        "پمپ‌های دوزینگ",
+        "سینی جمع‌آوری",
+        "لوله‌کشی",
+        "سازه سایبان"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "CU-THICKENER",
+      "display_name": "تیکنر کنسانتره مس",
+      "category": "dewatering",
+      "min_instances": 1,
+      "subcomponents": [
+        "مخزن دایره‌ای",
+        "پل مرکزی",
+        "بازوی پارویی",
+        "درایو مرکزی",
+        "لوله خوراک و سرریز"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "ZN-THICKENER",
+      "display_name": "تیکنر کنسانتره روی",
+      "category": "dewatering",
+      "min_instances": 1,
+      "subcomponents": [
+        "مخزن دایره‌ای",
+        "پل مرکزی",
+        "بازوی پارویی",
+        "درایو مرکزی",
+        "لوله خوراک و سرریز"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "TAIL-THICKENER",
+      "display_name": "تیکنر باطله قطر گزارش‌شده ۳۰ متر",
+      "category": "water",
+      "min_instances": 1,
+      "subcomponents": [
+        "مخزن دایره‌ای",
+        "پل مرکزی",
+        "بازوی پارویی",
+        "درایو مرکزی",
+        "لاین خوراک",
+        "کانال سرریز"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "FILTER-PRESS",
+      "display_name": "فیلترپرس صنعتی",
+      "category": "dewatering",
+      "min_instances": 3,
+      "subcomponents": [
+        "فریم ثابت",
+        "صفحات فیلتر",
+        "ریل و تای‌بار",
+        "سیلندر هیدرولیک",
+        "پاورپک",
+        "سینی جمع‌آوری"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "WATER-TANK",
+      "display_name": "مخزن آب برگشتی",
+      "category": "water",
+      "min_instances": 2,
+      "subcomponents": [
+        "پوسته مخزن",
+        "سقف",
+        "نازل",
+        "لوله ورودی و خروجی",
+        "پایه"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "TAILINGS-STACK",
+      "display_name": "محوطه و دپوی باطله",
+      "category": "water",
+      "min_instances": 1,
+      "subcomponents": [
+        "حوضچه/پد",
+        "خاکریز محیطی",
+        "لاین انتقال",
+        "حوضچه آب برگشتی"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "CU-STOCK",
+      "display_name": "انبار کنسانتره مس",
+      "category": "product",
+      "min_instances": 1,
+      "subcomponents": [
+        "سوله",
+        "دپو محصول",
+        "نوار بارگیری"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "ZN-STOCK",
+      "display_name": "انبار کنسانتره روی",
+      "category": "product",
+      "min_instances": 1,
+      "subcomponents": [
+        "سوله",
+        "دپو محصول",
+        "نوار بارگیری"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "SUBSTATION",
+      "display_name": "پست برق و MCC",
+      "category": "utilities",
+      "min_instances": 1,
+      "subcomponents": [
+        "ترانسفورماتور",
+        "تابلوهای MCC",
+        "سازه حفاظتی",
+        "کابل‌رو"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "WORKSHOP",
+      "display_name": "تعمیرگاه و کارگاه نگهداری",
+      "category": "utilities",
+      "min_instances": 1,
+      "subcomponents": [
+        "سوله",
+        "درهای صنعتی",
+        "جرثقیل سقفی",
+        "محوطه خدمات"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "LAB",
+      "display_name": "آزمایشگاه نمونه‌برداری و کنترل کیفیت",
+      "category": "utilities",
+      "min_instances": 1,
+      "subcomponents": [
+        "ساختمان",
+        "اتاق آماده‌سازی نمونه",
+        "میز آزمایش",
+        "هود"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    },
+    {
+      "id": "CONTROL-ROOM",
+      "display_name": "اتاق کنترل و اتاق اپراتور",
+      "category": "utilities",
+      "min_instances": 1,
+      "subcomponents": [
+        "ساختمان",
+        "پنجره دید",
+        "کنسول کنترل",
+        "آنتن ارتباطی"
+      ],
+      "lock": "LOCKED_REQUIRED"
+    }
+  ]
+}
