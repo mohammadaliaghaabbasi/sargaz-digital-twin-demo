@@ -23,3 +23,12 @@ Serve the `site/` directory using any static HTTP server. Do not open the HTML f
 
 ## License
 No license is granted by this demonstration repository unless a separate LICENSE file is added.
+
+
+## Integrated synthetic simulator
+- [Interactive mine-to-plant scenario lab](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/simulation.html)
+- [3D mine operations](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/mine.html)
+- [Simulation methodology and assumptions](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/simulation-methodology-fa.md)
+- Python engine: `simulation/integrated_twin.py`; run with `python -m simulation.integrated_twin`.
+- Tests: `python -m unittest discover -s tests -v`.
+- All default parameters are SYNTHETIC and must be replaced with owner-approved data before operational use.
