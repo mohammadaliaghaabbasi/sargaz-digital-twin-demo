@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+// Master scene revision: SARGAZ-3D-MASTER-LOCK-001 — additive refinement only.
 
 const $=id=>document.getElementById(id);
 const canvas=$('world'),host=canvas.parentElement,loading=$('loading'),selection=$('selection');
