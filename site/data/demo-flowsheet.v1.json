@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_status": "SYNTHETIC",
+  "title": "مدار نمونه برای آزمون solver",
+  "disclaimer": "این مدار فقط برای آزمون موتور است و فلوشیت کارخانه سرگز نیست.",
+  "units": {
+    "solids": "dry t/h",
+    "water": "m3/h",
+    "metals": "kg/h"
+  },
+  "nodes": [
+    {
+      "id": "FEED-01",
+      "type": "source",
+      "label": "خوراک مصنوعی",
+      "ports": {
+        "inputs": [],
+        "outputs": [
+          {
+            "id": "ore",
+            "stream_type": "slurry"
+          }
+        ]
+      },
+      "parameters": {
+        "stream": {
+          "solids_tph": 100,
+          "water_m3ph": 80,
+          "cu_kgph": 1200,
+          "zn_kgph": 1800
+        }
+      }
+    },
+    {
+      "id": "FLOT-01",
+      "type": "flotation",
+      "label": "فلوتاسیون نمونه",
+      "ports": {
+        "inputs": [
+          {
+            "id": "feed",
+            "stream_type": "slurry"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "conc",
+            "stream_type": "concentrate"
+          },
+          {
+            "id": "tail",
+            "stream_type": "tailings"
+          }
+        ]
+      },
+      "parameters": {
+        "cu_recovery": 0.86,
+        "zn_recovery": 0.78,
+        "concentrate_solids_fraction": 0.12,
+        "concentrate_water_fraction": 0.1
+      }
+    },
+    {
+      "id": "THK-01",
+      "type": "thickener",
+      "label": "تیکنر نمونه",
+      "ports": {
+        "inputs": [
+          {
+            "id": "feed",
+            "stream_type": "tailings"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "underflow",
+            "stream_type": "underflow"
+          },
+          {
+            "id": "overflow",
+            "stream_type": "reclaim_water"
+          }
+        ]
+      },
+      "parameters": {
+        "water_recovery": 0.6,
+        "solids_recovery": 1
+      }
+    },
+    {
+      "id": "FP-01",
+      "type": "filter_press",
+      "label": "فیلترپرس نمونه",
+      "ports": {
+        "inputs": [
+          {
+            "id": "feed",
+            "stream_type": "underflow"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "cake",
+            "stream_type": "cake"
+          },
+          {
+            "id": "filtrate",
+            "stream_type": "filtrate"
+          }
+        ]
+      },
+      "parameters": {
+        "water_recovery": 0.85,
+        "solids_recovery": 1
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from_node": "FEED-01",
+      "from_port": "ore",
+      "to_node": "FLOT-01",
+      "to_port": "feed"
+    },
+    {
+      "from_node": "FLOT-01",
+      "from_port": "tail",
+      "to_node": "THK-01",
+      "to_port": "feed"
+    },
+    {
+      "from_node": "THK-01",
+      "from_port": "underflow",
+      "to_node": "FP-01",
+      "to_port": "feed"
+    }
+  ]
+}
