@@ -25,6 +25,25 @@ jobs:
           }
           NODE
           for f in /tmp/*.html.*.mjs; do node --check "$f"; done
+      - name: Validate locked 3D master scene and prevent asset reduction
+        run: |
+          node --check site/js/sargaz-integrated-scene.js
+          node <<'NODE'
+          const fs = require('fs');
+          const current = JSON.parse(fs.readFileSync('site/data/3d-asset-lock.v1.json','utf8'));
+          const baseline = JSON.parse(fs.readFileSync('site/data/3d-asset-lock.baseline.v1.json','utf8'));
+          const scene = fs.readFileSync('site/js/sargaz-integrated-scene.js','utf8');
+          if (current.asset_lock !== baseline.asset_lock) throw new Error('3D asset lock identifier changed');
+          for (const old of baseline.assets) {
+            const now = current.assets.find(x => x.id === old.id);
+            if (!now) throw new Error('Locked 3D asset removed: ' + old.id);
+            if (now.min_instances < old.min_instances) throw new Error('Locked minimum instance count reduced: ' + old.id);
+            if (now.subcomponents.length < old.subcomponents.length || old.subcomponents.some(s => !now.subcomponents.includes(s))) throw new Error('Locked subcomponents removed: ' + old.id);
+            if (!scene.includes(old.id)) throw new Error('Locked asset missing from 3D scene source: ' + old.id);
+          }
+          if (current.assets.length < baseline.assets.length) throw new Error('3D inventory reduced');
+          console.log('Locked 3D assets preserved:', baseline.assets.length, 'groups.');
+          NODE
       - name: Validate JSON data and local links
         run: |
           node <<'NODE'
