@@ -33,6 +33,11 @@ function C(g,x,y,z,rt,rb,h,m,n=24,name=''){return addMesh(g,new THREE.CylinderGe
 function S(g,x,y,z,r,m,name=''){return addMesh(g,new THREE.SphereGeometry(r,12,10),m,x,y,z,name)}
 function beam(g,a,b,r,m,name=''){const A=new THREE.Vector3(...a),Z=new THREE.Vector3(...b),v=Z.clone().sub(A),o=addMesh(g,new THREE.CylinderGeometry(r,r,v.length(),10),m,...A.add(Z).multiplyScalar(.5).toArray(),name);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());return o}
 function tube(g,pts,r,m,name=''){const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));return addMesh(g,new THREE.TubeGeometry(curve,Math.max(30,pts.length*12),r,8,false),m,0,0,0,name)}
+function makeSupportedPipe(parent,pts,r,material,name){
+ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));tube(parent,pts,r,material,name);
+ const count=Math.max(2,Math.ceil(curve.getLength()/15));
+ for(let i=0;i<=count;i++){const p=curve.getPointAt(i/count);B(parent,p.x,.1,p.z,1.25,.2,1.25,M.concrete,'پد فونداسیون ساپورت لوله');beam(parent,[p.x,.2,p.z],[p.x,Math.max(.35,p.y-r-.28),p.z],.14,M.steelDark,'ستون ساپورت لوله');beam(parent,[p.x-.85,p.y-r-.28,p.z],[p.x+.85,p.y-r-.28,p.z],.1,M.steel,'براکت نگهدارنده لوله')}
+}
 function makeRoadRibbon(parent,pts,width,material,name='سطح جاده',thickness=.35){
  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),steps=Math.max(48,pts.length*16),positions=[],indices=[];
  for(let i=0;i<=steps;i++){const p=curve.getPointAt(i/steps),tan=curve.getTangentAt(i/steps),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();if(side.lengthSq()<.5)side.set(0,0,1);const l=p.clone().addScaledVector(side,-width/2),r=p.clone().addScaledVector(side,width/2);l.y+=.12;r.y+=.12;positions.push(l.x,l.y,l.z,r.x,r.y,r.z,l.x,l.y-thickness,l.z,r.x,r.y-thickness,r.z)}
@@ -175,13 +180,13 @@ function makeWholeSite(){
  const tail=group('TAILINGS-STACK','محوطه مدیریت و دپوی باطله','water');B(tail,0,.3,0,56,.6,34,M.soil,'پد مدیریت باطله');for(let s of [-1,1])B(tail,0,1.8,s*16,58,3,2,M.rock,'خاکریز محیطی');const pond=addMesh(tail,new THREE.CircleGeometry(12,48),M.water,0,.65,0,'حوضچه آب برگشتی');pond.rotation.x=-Math.PI/2;tail.position.set(326,0,0);
  makeUtilities();makeAncillaries();
  // full connected water / slurry / concentrate pipelines
- tube(world,[[119,5,8],[140,5,8],[146,5,-15]],.32,M.cyan,'خط پالپ مدار مس');
- tube(world,[[119,5,-8],[140,5,-8],[146,5,18]],.32,M.cyan,'خط پالپ مدار روی');
- tube(world,[[204,4,-15],[212,4,-20],[220,3,-24]],.3,M.gold,'خط کنسانتره مس');
- tube(world,[[204,4,18],[212,4,20],[220,3,22]],.3,M.gold,'خط کنسانتره روی');
- tube(world,[[204,3,0],[226,3,0],[231,3,0],[246,3,0]],.34,M.cyan,'خط باطله به تیکنر');
- tube(world,[[261,3,0],[270,3,0],[274,3,0]],.24,M.cyan,'خط تیکنر به فیلترپرس');
- tube(world,[[288,3,-27],[298,3,-18],[298,3,18],[288,3,27]],.22,M.water,'خط آب برگشتی به مدار');
+ makeSupportedPipe(world,[[119,5,8],[140,5,8],[146,5,-15]],.32,M.cyan,'خط پالپ مدار مس');
+ makeSupportedPipe(world,[[119,5,-8],[140,5,-8],[146,5,18]],.32,M.cyan,'خط پالپ مدار روی');
+ makeSupportedPipe(world,[[204,4,-15],[212,4,-20],[220,3,-24]],.3,M.gold,'خط کنسانتره مس');
+ makeSupportedPipe(world,[[204,4,18],[212,4,20],[220,3,22]],.3,M.gold,'خط کنسانتره روی');
+ makeSupportedPipe(world,[[204,3,0],[226,3,0],[231,3,0],[246,3,0]],.34,M.cyan,'خط باطله به تیکنر');
+ makeSupportedPipe(world,[[261,3,0],[270,3,0],[274,3,0]],.24,M.cyan,'خط تیکنر به فیلترپرس');
+ makeSupportedPipe(world,[[288,3,-27],[298,3,-18],[298,3,18],[288,3,27]],.22,M.water,'خط آب برگشتی به مدار');
  // visual section labels along single continuous site axis
  label('معدن و استخراج',-151,48,0,23);label('جاده حمل و تحویل خوراک',-47,28,5,18);
  label('دپوی ROM و خردایش',52,30,-15,20);label('آسیاب و طبقه‌بندی',122,30,0,18);
