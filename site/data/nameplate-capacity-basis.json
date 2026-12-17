@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "status": "CALCULATED_FROM_REPORTED_NAMEPLATE_ONLY",
+  "source_ids": [
+    "SRC-006"
+  ],
+  "annual_nameplate": {
+    "copper_concentrate_t_y": 20000,
+    "zinc_concentrate_t_y": 10000
+  },
+  "operating_days_scenarios": [
+    {
+      "days_per_year": 300,
+      "cu_concentrate_t_per_day": 66.667,
+      "zn_concentrate_t_per_day": 33.333,
+      "total_concentrate_t_per_day": 100
+    },
+    {
+      "days_per_year": 330,
+      "cu_concentrate_t_per_day": 60.606,
+      "zn_concentrate_t_per_day": 30.303,
+      "total_concentrate_t_per_day": 90.909
+    },
+    {
+      "days_per_year": 365,
+      "cu_concentrate_t_per_day": 54.795,
+      "zn_concentrate_t_per_day": 27.397,
+      "total_concentrate_t_per_day": 82.192
+    }
+  ],
+  "not_derived": [
+    "ore_feed_tph",
+    "ore_feed_tpd",
+    "Cu_feed_grade",
+    "Zn_feed_grade",
+    "Cu_recovery",
+    "Zn_recovery",
+    "concentrate_grade",
+    "equipment_capacity"
+  ],
+  "notice": "Daily figures are simple annual-output divided by assumed operating days. They are not observed production or feed capacity."
+}
