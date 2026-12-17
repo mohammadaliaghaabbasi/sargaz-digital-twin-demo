@@ -1,0 +1,51 @@
+name: Site validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - '.github/workflows/site-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate module JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          for (const page of ['index.html', 'editor.html']) {
+            const html = fs.readFileSync('site/' + page, 'utf8');
+            const matches = [...html.matchAll(/<script type="module">([\\s\\S]*?)<\\/script>/g)];
+            if (!matches.length) throw new Error('No module script found in ' + page);
+            matches.forEach((match, i) => fs.writeFileSync('/tmp/' + page + '.' + i + '.mjs', match[1]));
+          }
+          NODE
+          node --check /tmp/index.html.0.mjs
+          node --check /tmp/editor.html.0.mjs
+      - name: Validate JSON data and local links
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          function walk(dir) {
+            return fs.readdirSync(dir, {withFileTypes:true}).flatMap(x => x.isDirectory() ? walk(path.join(dir,x.name)) : [path.join(dir,x.name)]);
+          }
+          for (const file of walk('site').filter(x => x.endsWith('.json'))) JSON.parse(fs.readFileSync(file,'utf8'));
+          for (const page of walk('site').filter(x => x.endsWith('.html'))) {
+            const html = fs.readFileSync(page,'utf8');
+            for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+              const u = m[1];
+              if (/^(https?:|#|data:|mailto:|javascript:)/i.test(u)) continue;
+              const target = path.resolve(path.dirname(page), decodeURIComponent(u.split('#')[0].split('?')[0]));
+              if (!fs.existsSync(target)) throw new Error(page + ' references missing local asset: ' + u);
+            }
+          }
+          console.log('JSON, local HTML links and source assets validated.');
+          NODE
