@@ -6,8 +6,8 @@ const $=id=>document.getElementById(id);
 const canvas=$('world'),host=canvas.parentElement,loading=$('loading'),selection=$('selection');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1520);scene.fog=new THREE.Fog(0x0b1520,210,520);
 const camera=new THREE.PerspectiveCamera(43,1,.1,1200);camera.position.set(190,155,220);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
+let renderer,lowPowerRenderer=false;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false})}catch(primaryError){lowPowerRenderer=true;try{renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'default',failIfMajorPerformanceCaveat:false})}catch(fallbackError){throw new Error('WebGL در این مرورگر قابل راه‌اندازی نیست. '+(fallbackError?.message||primaryError?.message||''))}}
+renderer.setPixelRatio(Math.min(devicePixelRatio,lowPowerRenderer?1:1.35));renderer.shadowMap.enabled=!lowPowerRenderer;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.dampingFactor=.065;controls.minDistance=42;controls.maxDistance=900;controls.maxPolarAngle=Math.PI*.485;controls.target.set(0,8,0);
 scene.add(new THREE.HemisphereLight(0xc9d9e3,0x35372f,2.1));
 const sun=new THREE.DirectionalLight(0xffdfb1,3.0);sun.position.set(-140,240,130);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-300;sun.shadow.camera.right=300;sun.shadow.camera.top=300;sun.shadow.camera.bottom=-300;scene.add(sun);
