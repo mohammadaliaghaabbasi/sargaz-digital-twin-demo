@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate module JavaScript syntax
+      - name: Validate inline and module JavaScript syntax
         run: |
           node <<'NODE'
           const fs = require('fs');
