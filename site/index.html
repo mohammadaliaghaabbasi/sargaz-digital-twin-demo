@@ -55,6 +55,37 @@ nav button,nav a{flex:0 0 auto;white-space:nowrap}
  .kpi{padding:8px}
 }
 
+
+/* Visual hierarchy and dashboard polish */
+body{background:radial-gradient(ellipse at 82% -8%,#20334b 0,transparent 38%),linear-gradient(145deg,#070e18 0%,#0b1727 52%,#101d2d 100%)}
+header{background:rgba(7,16,28,.94);border-bottom-color:#34465d;box-shadow:0 8px 26px #0005}
+.mark{box-shadow:0 0 18px #d8b56822;background:linear-gradient(145deg,#1d2b3c,#0d1828)}
+.brand h1{letter-spacing:.07em}
+nav button,nav a{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+nav button:hover,nav a:hover{background:#26374c!important;border-color:var(--gold)!important}
+main{gap:16px}
+.hero{padding:22px 24px;border:1px solid #35485f;border-radius:16px;background:linear-gradient(112deg,#17283d 0%,#101c2c 60%,#172337 100%);box-shadow:0 14px 36px #0003}
+.hero h2{font-size:clamp(24px,3.2vw,38px);letter-spacing:-.02em}
+.hero p{font-size:14px;line-height:1.9}
+.card{border-radius:15px;border-color:#31455d;background:linear-gradient(155deg,rgba(23,39,60,.97),rgba(13,25,41,.98));box-shadow:0 8px 24px #0002}
+.card h3{font-size:15px;padding-bottom:8px;border-bottom:1px solid #2b3d53}
+#plant3d{border:1px solid #344a63;box-shadow:inset 0 0 45px #0005}
+.kpi{background:linear-gradient(145deg,#0d1b2d,#101e30);border-color:#30445b}
+.kpi strong{font-size:22px}
+button{transition:filter .15s ease,transform .15s ease}
+button:hover{filter:brightness(1.13)}
+button:active{transform:translateY(1px)}
+input[type=range]{cursor:pointer}
+.notice{line-height:1.9}
+footer{padding:22px 12px}
+@media(max-width:760px){
+ main{gap:10px}
+ .hero{padding:15px;border-radius:13px}
+ .hero h2{font-size:24px}
+ .card{border-radius:12px}
+ .kpi strong{font-size:18px}
+}
+
 </style>
 </head>
 <body>
@@ -85,7 +116,7 @@ nav button,nav a{flex:0 0 auto;white-space:nowrap}
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 const $=id=>document.getElementById(id);
-const layoutData=await fetch('./data/plant-layout.synthetic.json').then(r=>{if(!r.ok)throw new Error('Cannot load synthetic plant layout JSON');return r.json()});
+let layoutData;try{const response=await fetch('./data/plant-layout.synthetic.json');if(!response.ok)throw new Error('HTTP '+response.status+' while loading layout data');layoutData=await response.json();if(!Array.isArray(layoutData.equipment)||!layoutData.equipment.length)throw new Error('Layout JSON contains no equipment');}catch(error){const hint=$('modelHint');if(hint)hint.textContent='داده مدل بارگذاری نشد: '+error.message;throw error;}
 const defs=layoutData.equipment.map(e=>({id:e.id,name:e.display_name,stage:e.stage,type:e.display_type,x:e.position[0],z:e.position[2],color:e.display_color,cap:e.illustrative_capacity_tph,desc:e.description}));
 
 let selected='ML-01',route='differential',meshes=new Map(),scene,camera,renderer,controls,lines;
