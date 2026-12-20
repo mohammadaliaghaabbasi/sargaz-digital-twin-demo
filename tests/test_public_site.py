@@ -73,5 +73,14 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("equipmentSnapshot", studio)
         self.assertIn("activeEquipmentIds", studio)
 
+    def test_user_equipment_from_shared_project_is_rendered_in_3d(self):
+        scene = (SITE / "js" / "sargaz-integrated-scene.js").read_text(encoding="utf-8")
+        home = (SITE / "index.html").read_text(encoding="utf-8")
+        self.assertIn("function makeUserEquipment()", scene)
+        self.assertIn("window.SargazProjectStore", scene)
+        self.assertIn("USER-EXPANSION-YARD", scene)
+        self.assertIn("project.links.forEach", scene)
+        self.assertIn("data-camera=" + chr(34) + "custom" + chr(34), home)
+
 if __name__ == "__main__":
     unittest.main()
