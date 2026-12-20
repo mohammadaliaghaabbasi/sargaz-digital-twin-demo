@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>آزمایشگاه مهندسی فرآوری | سرگز</title>
+<style>
+:root{color-scheme:dark;--bg:#0a111b;--panel:#121e2b;--panel2:#192838;--line:#304254;--gold:#d8b46c;--muted:#9aabba;--text:#edf2f5;--green:#73c4a0;--red:#e18b7e;--blue:#79b2d0}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 75% -20%,#26394a 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.75 system-ui,Tahoma,sans-serif}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 clamp(14px,3vw,40px);border-bottom:1px solid var(--line);background:#0b1521ed;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{font-weight:700;letter-spacing:.06em;font-size:12px}.brand small{display:block;color:var(--muted);font-weight:400;letter-spacing:0;font-size:10px}a{color:var(--gold);text-decoration:none}
+header a{border:1px solid #53677a;padding:6px 11px;border-radius:8px;font-size:12px}
+main{max-width:1220px;margin:auto;padding:22px clamp(12px,2.4vw,30px) 55px;display:grid;gap:15px}
+.intro h1{font-size:clamp(23px,3vw,32px);font-weight:650;margin:3px 0 5px}.intro p{color:var(--muted);margin:0;max-width:850px}.eyebrow{font-size:10px;letter-spacing:.17em;color:var(--gold)}
+.disclaimer{border:1px solid #66532f;background:#282318;color:#e8d3a6;border-radius:10px;padding:10px 13px;font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.step{border:1px solid var(--line);background:#101b28;border-radius:9px;padding:9px 11px;color:var(--muted);font-size:11px}.step b{display:block;color:var(--text);font-size:12px}.step.active{border-color:var(--gold);background:#272317}.layout{display:grid;grid-template-columns: minmax(0,1.08fr) minmax(300px,.92fr);gap:14px;align-items:start}
+.panel{background:linear-gradient(145deg,#172535,#101a27);border:1px solid var(--line);border-radius:13px;padding:16px;min-width:0}.panel h2{font-size:15px;color:#e8d5ae;margin:0 0 10px}.panel h3{font-size:12px;color:#d9c99f;margin:16px 0 7px}
+label{display:block;color:var(--muted);font-size:11px;margin:9px 0 4px}input,select{width:100%;border:1px solid #43586b;background:#0b1724;color:var(--text);border-radius:8px;padding:9px 10px;font:inherit;min-height:39px}input:focus,select:focus{outline:1px solid var(--gold);border-color:var(--gold)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}.field small{display:block;color:#8093a4;font-size:10px;margin-top:3px}
+button{border:1px solid #64788a;background:#26384a;color:var(--text);border-radius:8px;padding:9px 13px;font:inherit;font-size:12px;cursor:pointer;min-height:39px}button.primary{background:#80652f;border-color:#c49c50;color:#fff4da;font-weight:700}button:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.test{display:block;text-align:right;width:100%;min-height:75px;background:#101b28;border-color:var(--line);padding:10px}.test b{display:block;color:#e9d8b6;font-size:12px}.test small{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:3px}.test.active{border-color:var(--gold);background:#292419}
+.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{border:1px solid var(--line);background:#0b1724;border-radius:9px;padding:10px}.metric small{display:block;color:var(--muted);font-size:10px}.metric strong{display:block;color:var(--gold);font-size:20px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.state{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:4px 8px;border-radius:20px;font-size:10px;color:var(--muted)}.state.ok{color:var(--green);border-color:#3e745f}.state.warn{color:#e8c77d;border-color:#725b2f}.state.bad{color:var(--red);border-color:#74433e}
+.result-block{border-top:1px solid var(--line);padding-top:12px;margin-top:13px}.result-block h3{margin:0 0 7px}.result-list{display:grid;gap:5px}.result-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #293a4a;padding:6px 0;font-size:11px}.result-row span:first-child{color:var(--muted)}.result-row b{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
+.notice{background:#101b28;border-right:3px solid var(--blue);padding:9px 11px;color:#c5d2dc;border-radius:6px;font-size:11px;margin-top:10px}.warning{border-right-color:var(--gold)}.history{display:grid;gap:6px}.history-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11px}.history-item button{padding:5px 8px;min-height:30px}
+.hidden{display:none!important}.empty{color:var(--muted);font-size:12px;padding:18px 4px;text-align:center}
+footer{text-align:center;color:#718394;font-size:10px;padding:18px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){header{height:auto;min-height:58px;padding:8px 11px}.brand{font-size:11px}main{padding:14px 9px 35px;gap:11px}.panel{padding:12px}.fields{grid-template-columns:1fr}.test-grid{grid-template-columns:1fr}.test{min-height:60px}.steps{gap:5px}.step{padding:7px;font-size:10px}.step b{font-size:11px}.summary{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:18px}}
+</style></head>
+<body>
+<header><div class="brand">SARGAZ · ENGINEERING LAB<small>آزمایشگاه مهندسی فرآوری</small></div><a href="index.html">بازگشت به نمای کارخانه ←</a></header>
+<main>
+<section class="intro"><div class="eyebrow">ENGINEERING WORKSPACE · SYNTHETIC BASE CASE</div><h1>از مسئله مهندسی تا نتیجه قابل بررسی</h1><p>ابتدا سؤال مشاور را مشخص کنید؛ سپس داده‌های لازم همان آزمون را وارد کنید. سامانه ورودی‌ها را کنترل می‌کند، محاسبه را اجرا می‌کند و محدودیت‌ها و فرضیات را کنار نتیجه نشان می‌دهد.</p></section>
+<div class="disclaimer">مبنای فعلی این آزمایشگاه مصنوعی است. اعداد نمونه برای آزمون منطق نرم‌افزار هستند، نه داده عملیاتی یا پیش‌بینی معتبر کارخانه سرگز.</div>
+<div class="steps"><div class="step active" id="step1"><b>۱ · تعریف مسئله</b>انتخاب سؤال مهندسی</div><div class="step" id="step2"><b>۲ · ورود داده</b>فقط ورودی‌های مرتبط</div><div class="step" id="step3"><b>۳ · اجرای آزمون</b>اعتبارسنجی و محاسبه</div><div class="step" id="step4"><b>۴ · تفسیر نتیجه</b>قیود، هشدار و ذخیره</div></div>
+<div class="layout">
+<section class="panel">
+<h2>۱. مشاور می‌خواهد چه چیزی را بررسی کند؟</h2>
+<div class="test-grid" id="testChoices">
+<button class="test active" data-test="mass"><b>موازنه جرم و فلز</b><small>آیا خوراک، کنسانتره و باطله با هم سازگارند؟</small></button>
+<button class="test" data-test="capacity"><b>ظرفیت و گلوگاه</b><small>کدام واحد، خوراک کارخانه را محدود می‌کند؟</small></button>
+<button class="test" data-test="downtime"><b>توقف یک تجهیز</b><small>خروج تجهیز از سرویس چه اثری بر ظرفیت دارد؟</small></button>
+<button class="test" data-test="recovery"><b>بازیابی فلزات</b><small>با تغییر بازیابی، فلز بازیافتی و باقیمانده چه می‌شود؟</small></button>
+<button class="test" data-test="water"><b>موازنه آب</b><small>آب برگشتی و نیاز آب تازه چقدر است؟</small></button>
+<button class="test" data-test="compare"><b>مقایسه دو سناریو</b><small>آیا تغییر ظرفیت واحدها واقعاً خوراک را بیشتر می‌کند؟</small></button>
+</div>
+<div class="result-block"><h3>شرح آزمون انتخاب‌شده</h3><div id="testDescription" class="notice">کنترل بسته‌شدن موازنه جامد و فلزات مس و روی با استفاده از عیار و بازیابی ورودی.</div></div>
+<h3>۲. ورودی‌های آزمون</h3>
+<div id="fields" class="fields"></div>
+<div id="validation" class="notice warning">ورودی‌ها را بررسی کنید. تا پیش از اجرای آزمون هیچ نتیجه‌ای محاسبه نمی‌شود.</div>
+<div class="actions"><button class="primary" id="run">اعتبارسنجی و اجرای آزمون</button><button id="reset">بازنشانی ورودی‌ها</button></div>
+</section>
+<section class="panel">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">۳. نتیجه و گزارش مشاور</h2><span class="state" id="runState">هنوز اجرا نشده</span></div>
+<div id="resultEmpty" class="empty">پس از انتخاب آزمون و اجرای آن، نتیجه، قیود و هشدارهای مهندسی در این قسمت نمایش داده می‌شود.</div>
+<div id="result" class="hidden">
+<div class="summary" id="metrics"></div>
+<div class="result-block"><h3>جزئیات محاسبه</h3><div class="result-list" id="details"></div></div>
+<div class="result-block"><h3>تفسیر و محدودیت‌ها</h3><div id="interpretation" class="notice"></div></div>
+<div class="actions"><button id="save">ذخیره در تاریخچه</button><button id="export">خروجی JSON</button></div>
+</div>
+<div class="result-block"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3>تاریخچه اجراها</h3><button id="clearHistory">پاک‌کردن تاریخچه</button></div><div id="history" class="history"><div class="empty">هنوز اجرایی ذخیره نشده است.</div></div></div>
+</section>
+</div>
+<section class="panel"><h2>دامنه اعتبار نسخه فعلی</h2><div class="result-list">
+<div class="result-row"><span>قابل محاسبه در این نسخه</span><b>موازنه ساده، ظرفیت مؤثر، افت ظرفیت، بازیابی ورودی و آب برگشتی</b></div>
+<div class="result-row"><span>هنوز مدل نشده</span><b>سینتیک فلوتاسیون، خردایش، ته‌نشینی، فیلتراسیون دینامیکی، recycle</b></div>
+<div class="result-row"><span>داده موردنیاز برای کالیبراسیون</span><b>PFD، مشخصات تجهیز، نمونه‌برداری هم‌زمان، تست متالورژی و داده شیفت</b></div>
+</div><div class="notice warning">این محاسبات ابزار غربالگری و آموزش گردش‌کار مشاورند؛ برای تغییر واقعی نقطه تنظیم یا طراحی تجهیزات کافی نیستند. خروجی خارج از دامنه مدل نباید به توصیه عملیاتی تبدیل شود.</div></section>
+</main><footer>SARGAZ DIGITAL TWIN · ENGINEERING LAB · NO PLC/DCS CONNECTION</footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const defs={
+ mass:{title:'موازنه جرم و فلز',desc:'کنسانتره مس و روی را از فلز محتوی خوراک و عیار محصول محاسبه می‌کند؛ سپس جامد باطله و خطای بسته‌شدن موازنه را نشان می‌دهد.',fields:[['feed','خوراک خشک','t/h',100,1,1000,1],['cuGrade','عیار مس خوراک','%',.85,.01,10,.01],['znGrade','عیار روی خوراک','%',1.3,.01,15,.01],['cuRecovery','بازیابی مس','%',86,0,100,1],['znRecovery','بازیابی روی','%',78,0,100,1],['cuConcGrade','عیار کنسانتره مس','%',22,.1,80,.1],['znConcGrade','عیار کنسانتره روی','%',48,.1,80,.1]]},
+ capacity:{title:'ظرفیت و گلوگاه',desc:'ظرفیت مؤثر هر واحد از ظرفیت اسمی و دسترس‌پذیری محاسبه می‌شود. کمترین ظرفیت مؤثر، محدودیت بالقوه این مدل ساده است.',fields:[['target','هدف خوراک','t/h',100,1,1000,1],['crusher','ظرفیت خردایش','t/h',95,1,1500,1],['crusherA','دسترس‌پذیری خردایش','%',92,1,100,1],['mill','ظرفیت آسیاب','t/h',82,1,1500,1],['millA','دسترس‌پذیری آسیاب','%',90,1,100,1],['flotation','ظرفیت فلوتاسیون','t/h',80,1,1500,1],['flotationA','دسترس‌پذیری فلوتاسیون','%',94,1,100,1],['dewater','ظرفیت آبگیری','t/h',90,1,1500,1],['dewaterA','دسترس‌پذیری آبگیری','%',93,1,100,1]]},
+ downtime:{title:'توقف تجهیز',desc:'اثر کاهش دسترس‌پذیری یک واحد بر ظرفیت قابل عبور را به‌صورت غربالگری پایا محاسبه می‌کند؛ زمان‌بندی تعمیر و موجودی بافر در این مدل نیست.',fields:[['target','هدف خوراک','t/h',100,1,1000,1],['capacity','ظرفیت تجهیز انتخابی','t/h',82,1,1500,1],['availability','دسترس‌پذیری پایه','%',90,1,100,1],['shiftHours','مدت شیفت','h',8,1,24,1],['downHours','مدت توقف در شیفت','h',2,0,24,1]]},
+ recovery:{title:'بازیابی فلزات',desc:'اثر بازیابی واردشده بر جرم فلز بازیافتی و باقیمانده در باطله را محاسبه می‌کند. این آزمون منحنی سینتیکی یا پیش‌بینی فلوتاسیون نیست.',fields:[['feed','خوراک خشک','t/h',100,1,1000,1],['cuGrade','عیار مس خوراک','%',.85,.01,10,.01],['znGrade','عیار روی خوراک','%',1.3,.01,15,.01],['cuRecovery','بازیابی مس','%',86,0,100,1],['znRecovery','بازیابی روی','%',78,0,100,1]]},
+ water:{title:'موازنه آب',desc:'آب ورودی به مدار با بازیابی مرحله‌ای تیکنر و فیلترپرس بررسی می‌شود. کیفیت سرریز، شار جامد و عملکرد واقعی فیلتر در این نسخه مدل نشده است.',fields:[['waterIn','آب همراه جریان باطله/ورودی','m³/h',65,0,5000,1],['thickener','بازیابی تیکنر','%',60,0,100,1],['filter','بازیابی فیلتر از آب باقیمانده','%',50,0,100,1],['freshLimit','حد مجاز آب تازه (اختیاری)','m³/h',30,0,5000,1]]},
+ compare:{title:'مقایسه دو سناریو',desc:'خوراک قابل عبور را در دو حالت با ظرفیت خردایش، آسیاب، فلوتاسیون و آبگیری مقایسه می‌کند؛ فقط ظرفیت‌های واردشده و دسترس‌پذیری ساده در نظر گرفته می‌شوند.',fields:[['target','هدف خوراک','t/h',100,1,1000,1],['millA','آسیاب · مبنا','t/h',82,1,1500,1],['flotA','فلوتاسیون · مبنا','t/h',80,1,1500,1],['dewaterA','آبگیری · مبنا','t/h',90,1,1500,1],['millB','آسیاب · پیشنهاد','t/h',100,1,1500,1],['flotB','فلوتاسیون · پیشنهاد','t/h',100,1,1500,1],['dewaterB','آبگیری · پیشنهاد','t/h',90,1,1500,1]]}
+};
+let current='mass',lastRun=null;
+const historyKey='sargaz.engineeringLab.history.v1';
+const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+function renderFields(){const d=defs[current];$('testDescription').textContent=d.desc;$('fields').innerHTML=d.fields.map(([id,label,unit,value,min,max,step])=>'<div class="field"><label for="'+id+'">'+label+' <small style="display:inline">('+unit+')</small></label><input id="'+id+'" name="'+id+'" type="number" value="'+value+'" min="'+min+'" max="'+max+'" step="'+step+'" inputmode="decimal"></div>').join('');$('validation').textContent='مقادیر پیش‌فرض نمونه‌اند. پیش از اجرا، واحد و منبع داده را بررسی کنید.';$('result').classList.add('hidden');$('resultEmpty').classList.remove('hidden');$('runState').className='state';$('runState').textContent='هنوز اجرا نشده';lastRun=null;document.querySelectorAll('[data-test]').forEach(b=>b.classList.toggle('active',b.dataset.test===current));}
+function values(){const v={};defs[current].fields.forEach(([id])=>v[id]=Number($(id).value));return v}
+function validate(v){const errs=[];defs[current].fields.forEach(([id,label,unit,def,min,max])=>{if(!Number.isFinite(v[id]))errs.push(label+': مقدار عددی معتبر نیست.');else if(v[id]<min||v[id]>max)errs.push(label+': خارج از بازه مجاز '+min+' تا '+max+' '+unit+'.')});if(current==='downtime'&&v.downHours>v.shiftHours)errs.push('مدت توقف نمی‌تواند از طول شیفت بیشتر باشد.');if(current==='mass'&&v.cuConcGrade<=0)errs.push('عیار کنسانتره مس باید بزرگ‌تر از صفر باشد.');if(current==='mass'&&v.znConcGrade<=0)errs.push('عیار کنسانتره روی باید بزرگ‌تر از صفر باشد.');return errs}
+function calculate(v){
+ let metrics=[],rows=[],notes=[],status='ok',headline='';
+ const add=(name,value,unit)=>rows.push([name,fmt(value),unit]);
+ if(current==='mass'||current==='recovery'){
+  const cuFeed=v.feed*v.cuGrade/100,znFeed=v.feed*v.znGrade/100,cuRec=cuFeed*v.cuRecovery/100,znRec=znFeed*v.znRecovery/100;
+  const cuConc=current==='mass'?cuRec/(v.cuConcGrade/100):null,znConc=current==='mass'?znRec/(v.znConcGrade/100):null;
+  const cuTail=cuFeed-cuRec,znTail=znFeed-znRec,tailSolids=current==='mass'?v.feed-cuConc-znConc:null;
+  if(current==='mass'&&tailSolids<0){status='bad';notes.push('جرم کنسانتره‌های محاسبه‌شده از جرم خوراک بیشتر شده است؛ عیار محصول یا ورودی‌ها ناسازگارند.');}
+  metrics=[['فلز مس بازیافتی',fmt(cuRec*1000,1),'kg/h'],['فلز روی بازیافتی',fmt(znRec*1000,1),'kg/h']];
+  if(current==='mass')metrics.push(['جامد باطله',fmt(tailSolids),'t/h'],['خطای موازنه جامد',fmt(v.feed-cuConc-znConc-tailSolids,6),'t/h']);
+  add('فلز مس در خوراک',cuFeed,'t/h');add('فلز روی در خوراک',znFeed,'t/h');add('مس باقی‌مانده در باطله',cuTail,'t/h');add('روی باقی‌مانده در باطله',znTail,'t/h');
+  if(current==='mass'){add('کنسانتره مس',cuConc,'t/h');add('کنسانتره روی',znConc,'t/h');add('جامد باطله',tailSolids,'t/h');add('خطای بسته‌شدن موازنه جامد',v.feed-cuConc-znConc-tailSolids,'t/h');}
+  headline='محاسبه فلز محتوی و بازیافتی انجام شد.';
+  if(current==='mass')notes.push('این محاسبه فرض می‌کند دو محصول مجزا و عیارهای کنسانتره ورودی درست هستند؛ موازنه نمونه‌برداری و خطای آزمایشگاه انجام نشده است.');
+  else notes.push('بازیابی به‌عنوان ورودی ثابت در نظر گرفته شده است؛ آزمون آزمایشگاهی یا سینتیک فلوتاسیون جایگزین نشده است.');
+ }else if(current==='capacity'){
+  const caps={خردایش:v.crusher*v.crusherA/100,آسیاب:v.mill*v.millA/100,فلوتاسیون:v.flotation*v.flotationA/100,آبگیری:v.dewater*v.dewaterA/100};
+  const bottleneck=Object.entries(caps).sort((a,b)=>a[1]-b[1])[0],feed=Math.min(v.target,...Object.values(caps)),util=feed/v.target*100;
+  metrics=[['خوراک قابل عبور',fmt(feed),'t/h'],['گلوگاه محاسباتی',bottleneck[0],''],['ظرفیت بلااستفاده هدف',fmt(Math.max(0,v.target-feed)),'t/h'],['تحقق هدف',fmt(util,1),'%']];
+  Object.entries(caps).forEach(([n,c])=>add('ظرفیت مؤثر '+n,c,'t/h'));add('هدف خوراک',v.target,'t/h');
+  headline=feed>=v.target?'هدف خوراک در این مدل ساده محدود نمی‌شود.':'هدف خوراک به علت ظرفیت مؤثر واحد محدود است.';
+  if(feed<v.target){status='warn';notes.push('افزایش ظرفیت فقط در گلوگاه کافی نیست؛ ظرفیت همه واحدهای سری و محدودیت‌های پایین‌دست باید بازبینی شوند.');}
+  notes.push('ظرفیت‌ها مستقل و سری فرض شده‌اند؛ بافر، recirculation، توزیع اندازه ذرات و عملکرد واقعی تجهیزات مدل نشده است.');
+ }else if(current==='downtime'){
+  const factor=Math.max(0,1-v.downHours/v.shiftHours),before=v.capacity*v.availability/100,after=v.capacity*v.availability/100*factor,feed=Math.min(v.target,after),lost=Math.max(0,Math.min(v.target,before)-feed);
+  metrics=[['ظرفیت قبل از توقف',fmt(Math.min(v.target,before)),'t/h'],['ظرفیت بعد از توقف',fmt(feed),'t/h'],['افت ظرفیت نسبت به مبنا',fmt(lost),'t/h'],['کاهش دسترس‌پذیری زمانی',fmt(v.downHours/v.shiftHours*100,1),'%']];
+  add('ضریب زمان در سرویس',factor*100,'%');add('ظرفیت تجهیز بعد از توقف',after,'t/h');add('هدف خوراک',v.target,'t/h');
+  headline=lost>0?'توقف، ظرفیت قابل عبور را در این تقریب کاهش می‌دهد.':'در این تقریب، توقف هنوز هدف خوراک را محدود نکرده است.';
+  if(lost>0){status='warn';notes.push('مدل فاقد موجودی بافر، زمان تعمیر، صف و اثر توقف بر تجهیزات بالادست/پایین‌دست است.');}
+  notes.push('افت ظرفیت با کاهش خطی زمان در سرویس تخمین زده شده است؛ این مدل شبیه‌سازی رویدادگسسته نیست.');
+ }else if(current==='water'){
+  const thick=v.waterIn*v.thickener/100,remaining=v.waterIn-thick,filter=remaining*v.filter/100,reclaim=thick+filter,fresh=v.waterIn-reclaim;
+  metrics=[['آب بازیافتی کل',fmt(reclaim),'m³/h'],['آب تازه موردنیاز',fmt(fresh),'m³/h'],['بازیابی کل آب',fmt(reclaim/Math.max(v.waterIn,1e-9)*100,1),'%'],['آب باقیمانده پس از تیکنر',fmt(remaining),'m³/h']];
+  add('آب ورودی',v.waterIn,'m³/h');add('بازیابی تیکنر',thick,'m³/h');add('آب ورودی فیلترپرس',remaining,'m³/h');add('بازیابی فیلترپرس',filter,'m³/h');add('آب تازه',fresh,'m³/h');
+  headline=fresh<=v.freshLimit?'نیاز آب تازه زیر حد واردشده است.':'نیاز آب تازه از حد واردشده بیشتر است.';
+  if(fresh>v.freshLimit){status='warn';notes.push('حد آب تازه واردشده نقض شده است؛ منبع آب، تلفات، رطوبت کیک و جریان‌های دیگر باید بررسی شوند.');}
+  notes.push('درصدهای بازیابی، ضرایب ورودی هستند؛ ته‌نشینی، شار جامد، سرریز، رطوبت کیک و سیکل واقعی فیلتر مدل نشده‌اند.');
+ }else if(current==='compare'){
+  const a=Math.min(v.target,v.millA,v.flotA,v.dewaterA),b=Math.min(v.target,v.millB,v.flotB,v.dewaterB),delta=b-a;
+  metrics=[['خوراک سناریوی مبنا',fmt(a),'t/h'],['خوراک سناریوی پیشنهادی',fmt(b),'t/h'],['تغییر خوراک',fmt(delta),'t/h'],['تغییر نسبی',fmt(a?delta/a*100:0,1),'%']];
+  [['آسیاب مبنا',v.millA],['فلوتاسیون مبنا',v.flotA],['آبگیری مبنا',v.dewaterA],['آسیاب پیشنهاد',v.millB],['فلوتاسیون پیشنهاد',v.flotB],['آبگیری پیشنهاد',v.dewaterB]].forEach(([n,c])=>add(n,c,'t/h'));
+  headline=delta>0?'سناریوی پیشنهادی ظرفیت قابل عبور را افزایش می‌دهد.':delta<0?'سناریوی پیشنهادی ظرفیت قابل عبور را کاهش می‌دهد.':'تغییر ظرفیت‌ها خوراک قابل عبور را تغییر نداده است.';
+  if(delta<=0){status='warn';notes.push('سرمایه‌گذاری روی واحدهایی که گلوگاه نیستند ممکن است افزایش تولید ایجاد نکند.');}
+  notes.push('مقایسه فقط ظرفیت سری را در نظر می‌گیرد؛ CAPEX/OPEX، انرژی، کیفیت محصول و محدودیت آب محاسبه نشده‌اند.');
+ }
+ return {status,headline,metrics,rows,notes};
+}
+function run(){const v=values(),errs=validate(v);if(errs.length){$('validation').className='notice warning';$('validation').textContent=errs.join(' ');$('runState').className='state bad';$('runState').textContent='ورودی نامعتبر';return}
+ const out=calculate(v);lastRun={run_id:'LAB-'+Date.now(),test_id:current,test_name:defs[current].title,created_at:new Date().toISOString(),data_status:'SYNTHETIC',inputs:v,result:out,model_version:'screening-model-1.0'};
+ $('validation').textContent='اعتبارسنجی ورودی انجام شد. خروجی فقط در محدوده مدل غربالگری قابل تفسیر است.';$('validation').className='notice';
+ $('runState').className='state '+(out.status==='ok'?'ok':out.status==='warn'?'warn':'bad');$('runState').textContent=out.status==='ok'?'محاسبه انجام شد':out.status==='warn'?'محاسبه با هشدار':'ناسازگاری ورودی';
+ $('metrics').innerHTML=out.metrics.map(m=>'<div class="metric"><small>'+m[0]+'</small><strong>'+m[1]+' <small>'+m[2]+'</small></strong></div>').join('');
+ $('details').innerHTML=out.rows.map(r=>'<div class="result-row"><span>'+r[0]+'</span><b>'+r[1]+' '+r[2]+'</b></div>').join('');
+ $('interpretation').innerHTML='<b>'+out.headline+'</b><br>'+out.notes.map(n=>'• '+n).join('<br>')+'<br><br><span class="state warn">SYNTHETIC · NOT FOR OPERATIONS</span>';
+ $('resultEmpty').classList.add('hidden');$('result').classList.remove('hidden');$('step1').classList.remove('active');$('step2').classList.add('active');$('step3').classList.add('active');$('step4').classList.add('active');
+}
+function readHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{return[]}}
+function drawHistory(){const h=readHistory();$('history').innerHTML=h.length?h.slice().reverse().map((x,i)=>'<div class="history-item"><span><b>'+x.test_name+'</b><br><small>'+new Date(x.created_at).toLocaleString('fa-IR')+'</small></span><button data-history="'+(h.length-1-i)+'">مشاهده</button></div>').join(''):'<div class="empty">هنوز اجرایی ذخیره نشده است.</div>';document.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{lastRun=h[Number(b.dataset.history)];$('runState').className='state '+(lastRun.result.status==='ok'?'ok':'warn');$('runState').textContent='اجرای ذخیره‌شده';$('metrics').innerHTML=lastRun.result.metrics.map(m=>'<div class="metric"><small>'+m[0]+'</small><strong>'+m[1]+' <small>'+m[2]+'</small></strong></div>').join('');$('details').innerHTML=lastRun.result.rows.map(r=>'<div class="result-row"><span>'+r[0]+'</span><b>'+r[1]+' '+r[2]+'</b></div>').join('');$('interpretation').textContent=lastRun.result.headline+' '+lastRun.result.notes.join(' ');$('resultEmpty').classList.add('hidden');$('result').classList.remove('hidden');});}
+function save(){if(!lastRun)return;const h=readHistory();h.push(lastRun);localStorage.setItem(historyKey,JSON.stringify(h.slice(-30)));drawHistory();}
+function download(){if(!lastRun)return;const blob=new Blob([JSON.stringify(lastRun,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=lastRun.run_id+'.json';a.click();URL.revokeObjectURL(url);}
+document.querySelectorAll('[data-test]').forEach(b=>b.addEventListener('click',()=>{current=b.dataset.test;renderFields();}));
+$('run').addEventListener('click',run);$('reset').addEventListener('click',renderFields);$('save').addEventListener('click',save);$('export').addEventListener('click',download);$('clearHistory').addEventListener('click',()=>{localStorage.removeItem(historyKey);drawHistory();});
+renderFields();drawHistory();
+})();
+</script></body></html>
