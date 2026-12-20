@@ -60,6 +60,17 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("میز آزمون مستقل موازنه مواد", page)
         self.assertIn("subscribe(renderSharedNetwork)", page)
 
+    def test_evidence_page_renders_provenance_register_and_sampling_plan(self):
+        page = (SITE / "evidence.html").read_text(encoding="utf-8")
+        data = (SITE / "data" / "site-evidence.json").read_text(encoding="utf-8")
+        self.assertIn("loadEvidenceRegister", page)
+        self.assertIn("data_register", data)
+        self.assertIn("measurement_points", data)
+        self.assertIn("UNKNOWN", data)
+        self.assertIn("SYNTHETIC", data)
+        self.assertIn("PROPOSED_NOT_INSTALLED", data)
+        self.assertIn("نامعلوم", page)
+
     def test_legacy_simulation_url_redirects_to_lab(self):
         page = (SITE / "simulation.html").read_text(encoding="utf-8")
         self.assertIn("url=lab.html", page)
