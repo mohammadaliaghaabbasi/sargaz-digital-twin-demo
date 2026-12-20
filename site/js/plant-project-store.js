@@ -1,0 +1,104 @@
+/* Shared Sargaz plant-project state. Browser-local demo store; not an operational historian. */
+(function (root) {
+  'use strict';
+  const KEY = 'sargaz.digitalTwin.project.v1';
+  const LEGACY_KEY = 'sargaz.plantStudio.project.v1';
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const seed = () => ({
+    schemaVersion: 1,
+    projectId: 'SARGAZ-CONCEPT-DEMO',
+    datasetStatus: 'SYNTHETIC',
+    model: { name: 'Sargaz conceptual plant', revision: 1, geometryStatus: 'CONCEPTUAL_NOT_ASBUILT' },
+    equipment: [
+      { id: 'CR-01', name: 'خردایش اولیه', type: 'crusher', capacity: 150, availability: 92, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
+      { id: 'ML-01', name: 'آسیاب', type: 'mill', capacity: 115, availability: 90, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
+      { id: 'FLOT-CU', name: 'فلوتاسیون مس', type: 'flotation', capacity: 110, availability: 94, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
+      { id: 'TH-TL', name: 'تیکنر باطله', type: 'thickener', capacity: 125, availability: 93, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' }
+    ],
+    links: [
+      { from: 'CR-01', to: 'ML-01', kind: 'جریان فرآیند', rate: 0 },
+      { from: 'ML-01', to: 'FLOT-CU', kind: 'جریان فرآیند', rate: 0 },
+      { from: 'FLOT-CU', to: 'TH-TL', kind: 'جریان فرآیند', rate: 0 }
+    ],
+    scenarios: [],
+    runs: [],
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  });
+  function normalize(value) {
+    if (!value || !Array.isArray(value.equipment) || !Array.isArray(value.links)) throw new Error('ساختار مدل کارخانه معتبر نیست.');
+    const project = {
+      ...seed(),
+      ...value,
+      schemaVersion: 1,
+      equipment: value.equipment.map((item, index) => ({
+        id: String(item.id || ('EQ-' + (index + 1))),
+        name: String(item.name || item.id || ('تجهیز ' + (index + 1))),
+        type: String(item.type || 'other'),
+        capacity: Number(item.capacity) || 0,
+        availability: Number.isFinite(Number(item.availability)) ? Number(item.availability) : 90,
+        power: Number(item.power) || 0,
+        eff: Number.isFinite(Number(item.eff)) ? Number(item.eff) : 0,
+        dims: Array.isArray(item.dims) ? item.dims.map(Number) : [4,3,3],
+        status: String(item.status || 'USER_ASSUMED'),
+        source: String(item.source || 'USER_DEFINED'),
+        notes: String(item.notes || '')
+      })),
+      links: value.links.map(link => ({
+        from: String(link.from), to: String(link.to),
+        kind: String(link.kind || 'جریان فرآیند'), rate: Number(link.rate) || 0
+      })),
+      scenarios: Array.isArray(value.scenarios) ? value.scenarios : [],
+      runs: Array.isArray(value.runs) ? value.runs : []
+    };
+    const ids = new Set();
+    project.equipment.forEach(item => {
+      if (!item.id || ids.has(item.id)) throw new Error('شناسه تجهیزات باید یکتا باشد: ' + item.id);
+      ids.add(item.id);
+      if (item.capacity < 0 || item.availability < 0 || item.availability > 100) throw new Error('ظرفیت یا دسترس‌پذیری تجهیز نامعتبر است: ' + item.id);
+    });
+    project.links.forEach(link => {
+      if (!ids.has(link.from) || !ids.has(link.to) || link.from === link.to) throw new Error('اتصال به تجهیز ناموجود یا اتصال به خود معتبر نیست.');
+    });
+    return project;
+  }
+  function write(value) {
+    const project = normalize(value);
+    project.updatedAt = new Date().toISOString();
+    project.model = { ...(project.model || {}), revision: Number(project.model?.revision || 0) + 1 };
+    root.localStorage.setItem(KEY, JSON.stringify(project));
+    root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision } }));
+    return clone(project);
+  }
+  function read() {
+    try {
+      const current = root.localStorage.getItem(KEY);
+      if (current) return normalize(JSON.parse(current));
+    } catch (error) { console.warn('Sargaz project store: current project could not be read.', error); }
+    try {
+      const legacy = root.localStorage.getItem(LEGACY_KEY);
+      if (legacy) {
+        const migrated = normalize(JSON.parse(legacy));
+        migrated.datasetStatus = 'SYNTHETIC';
+        migrated.model = { name: 'Sargaz conceptual plant', revision: 1, geometryStatus: 'CONCEPTUAL_NOT_ASBUILT' };
+        root.localStorage.setItem(KEY, JSON.stringify(migrated));
+        return clone(migrated);
+      }
+    } catch (error) { console.warn('Sargaz project store: legacy project could not be migrated.', error); }
+    const initial = seed();
+    root.localStorage.setItem(KEY, JSON.stringify(initial));
+    return clone(initial);
+  }
+  root.SargazProjectStore = Object.freeze({
+    key: KEY,
+    load: read,
+    save: write,
+    subscribe(callback) {
+      const handler = event => callback(event.detail || null);
+      const storageHandler = event => { if (event.key === KEY) callback({ external: true }); };
+      root.addEventListener('sargaz:project-updated', handler);
+      root.addEventListener('storage', storageHandler);
+      return () => { root.removeEventListener('sargaz:project-updated', handler); root.removeEventListener('storage', storageHandler); };
+    }
+  });
+})(window);
