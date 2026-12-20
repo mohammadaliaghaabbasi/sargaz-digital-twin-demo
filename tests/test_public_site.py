@@ -15,8 +15,10 @@ class PublicSiteTests(unittest.TestCase):
 
     def test_homepage_mobile_scroll_is_not_locked_by_canvas(self):
         page = (SITE / "index.html").read_text(encoding="utf-8")
-        self.assertIn("#world{touch-action:pan-y;cursor:grab}", page)
-        self.assertNotIn("#world{touch-action:none", page)
+        self.assertIn("#world{display:block;width:100%;height:100%;touch-action:pan-y;outline:0;cursor:grab}", page)
+        self.assertIn('.viewer[data-touch-mode="orbit"] #world{touch-action:none}', page)
+        self.assertIn('id="touch-mode"', page)
+        self.assertNotIn('class="scene-overlay"', page)
 
     def test_lab_contains_six_engineering_screening_tests(self):
         page = (SITE / "lab.html").read_text(encoding="utf-8")
@@ -33,10 +35,12 @@ class PublicSiteTests(unittest.TestCase):
             self.assertIn(marker, page)
         self.assertIn("CONCEPT_DESIGN", page)
 
-    def test_mobile_scene_labels_use_separate_responsive_layout(self):
+    def test_scene_controls_are_outside_canvas_and_mobile_scroll_is_explicit(self):
         page = (SITE / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Mobile readability", page)
-        self.assertIn(".caption{display:grid;grid-template-columns:1fr", page)
+        self.assertIn('class="scene-toolbar"', page)
+        self.assertIn('class="scene-status"', page)
+        self.assertIn('data-touch-mode="scroll"', page)
+        self.assertIn('touchMode.addEventListener', page)
 
     def test_legacy_simulation_url_redirects_to_lab(self):
         page = (SITE / "simulation.html").read_text(encoding="utf-8")
