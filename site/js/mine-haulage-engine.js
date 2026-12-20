@@ -31,7 +31,7 @@
   }
   const crusherLimit=m.crusherCapacityTph*m.shiftHours*m.crusherAvailability;
   const oreToRom=Math.min(ore,crusherLimit);
-  return {success:true,cycles,totalMovedT:totalMoved,oreMinedT:ore,wasteT:waste,oreToRomT:oreToRom,mineSupplyTph:oreToRom/m.shiftHours,truckProductivityTph:totalMoved/m.shiftHours,crusherLimitT,shovelWaitMin:shovelWait,crusherWaitMin:crusherWait,shiftHours:m.shiftHours,assumptions:{...m},provenance:'SYNTHETIC'};
+  return {success:true,cycles,totalMovedT:totalMoved,oreMinedT:ore,wasteT:waste,oreToRomT:oreToRom,mineSupplyTph:oreToRom/m.shiftHours,truckProductivityTph:totalMoved/m.shiftHours,crusherLimitT:crusherLimit,shovelWaitMin:shovelWait,crusherWaitMin:crusherWait,shiftHours:m.shiftHours,assumptions:{...m},provenance:'SYNTHETIC'};
  }
  root.SargazMineHaulageEngine=Object.freeze({simulate});
 })(window);
