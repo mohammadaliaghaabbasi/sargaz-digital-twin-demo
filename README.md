@@ -8,13 +8,14 @@ A browser-based, conceptual demonstration of a copper–zinc mineral-processing 
 
 1. **Plant view** — open the [3D mine-to-plant scene](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/), rotate and zoom, choose a plant area, and tap equipment to inspect its description.
 2. **Engineering lab** — use the [guided engineering lab](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/lab.html) to define the question, enter only the relevant inputs, validate them, run a screening calculation, inspect warnings, save runs locally, and export JSON.
-3. **Evidence** — consult the evidence dossier for public reports, engineering inferences, synthetic placeholders, and unknowns.
+3. **Studio** — edit baseline equipment, connect process nodes, define feed/product boundaries, and compare scenarios on the shared capacity network.
+4. **Evidence** — consult the parameter register for reported facts, synthetic placeholders, unknowns, source quality, and proposed sampling points.
 
 The legacy `simulation.html` URL redirects to the guided lab.
 
 ## Quality assurance
 
-The Persian [laboratory QA and acceptance matrix](docs/qa-acceptance-matrix-fa.md) records the automated coverage, manual browser checks, known limitations, and criteria required before calling this demonstrator accepted.
+The Persian [laboratory QA and acceptance matrix](docs/qa-acceptance-matrix-fa.md) records automated coverage, manual browser checks, known limitations, and acceptance criteria. The [user acceptance test guide](docs/user-acceptance-test-fa.md) provides a reproducible eight-step test sequence.
 
 ## Engineering consulting scope
 
@@ -22,14 +23,15 @@ The Persian [mine-to-product consulting scope and module specification](docs/con
 
 ## Engineering tests currently implemented
 
-- Solids and contained-metal balance (Cu/Zn).
+- Measured-stream dry-solids and Cu/Zn balance, raw residuals, and weighted least-squares reconciliation of four mass flows (assays treated as fixed).
 - Effective capacity and bottleneck screening.
 - Single-equipment downtime screening.
 - Recovery sensitivity using user-entered recoveries.
 - Sequential thickener/filter water-recovery balance.
-- Side-by-side capacity scenario comparison.
+- Side-by-side capacity scenario comparison on the same series/parallel topology.
+- Laboratory QA/QC screening for blanks, certified reference material (CRM), and duplicate precision.
 
-These are transparent screening calculations, not a calibrated mineral-processing simulator. They do not model flotation kinetics, liberation, comminution size distributions, thickener settling, filter cycles, process recycle convergence, dynamic inventories, or economic optimization.
+The evidence page also exposes a provenance-aware parameter register and proposed sample/measurement points; proposed points are not installed tags. These are transparent screening calculations, not a calibrated mineral-processing simulator. They do not model assay uncertainty/covariance in reconciliation, flotation kinetics, liberation, comminution size distributions, thickener settling, filter cycles, process recycle convergence, dynamic inventories, or economic optimization.
 
 ## Data integrity and safety
 
@@ -40,6 +42,7 @@ Every engineering-lab default is labelled SYNTHETIC. Replace these with owner-ap
 ## Supporting technical pages
 
 - [3D mine operations](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/mine.html)
+- [Plant development studio](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/studio.html)
 - [Flowsheet prototype](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/flowsheet.html)
 - [Evidence dossier](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/evidence.html)
 - [Simulation methodology and assumptions](site/simulation-methodology-fa.md)
