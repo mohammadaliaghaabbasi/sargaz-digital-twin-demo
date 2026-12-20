@@ -72,6 +72,9 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("project.runs.push(lastRun)", lab)
         self.assertIn("equipmentSnapshot", studio)
         self.assertIn("activeEquipmentIds", studio)
+        self.assertIn("data-capacity", studio)
+        self.assertIn("SargazScenarioEngine.run", studio)
+        self.assertIn("SargazScenarioEngine.run", lab)
 
     def test_user_equipment_from_shared_project_is_rendered_in_3d(self):
         scene = (SITE / "js" / "sargaz-integrated-scene.js").read_text(encoding="utf-8")
@@ -82,6 +85,16 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("custom:{p:[150,125,190]", scene)
         self.assertIn("project.links.forEach", scene)
         self.assertIn("data-camera=" + chr(34) + "custom" + chr(34), home)
+
+    def test_shared_scenario_engine_is_loaded_and_network_aware(self):
+        engine = (SITE / "js" / "plant-scenario-engine.js").read_text(encoding="utf-8")
+        lab = (SITE / "lab.html").read_text(encoding="utf-8")
+        studio = (SITE / "studio.html").read_text(encoding="utf-8")
+        self.assertIn("SERIES_PARALLEL_NETWORK", engine)
+        self.assertIn("FALLBACK_MINIMUM_CAPACITY", engine)
+        self.assertIn("SargazScenarioEngine", engine)
+        self.assertIn('src="js/plant-scenario-engine.js"', lab)
+        self.assertIn('src="js/plant-scenario-engine.js"', studio)
 
 if __name__ == "__main__":
     unittest.main()
