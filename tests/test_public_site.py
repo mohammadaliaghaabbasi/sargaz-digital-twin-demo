@@ -79,6 +79,7 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("function makeUserEquipment()", scene)
         self.assertIn("window.SargazProjectStore", scene)
         self.assertIn("USER-EXPANSION-YARD", scene)
+        self.assertIn("custom:{p:[150,125,190]", scene)
         self.assertIn("project.links.forEach", scene)
         self.assertIn("data-camera=" + chr(34) + "custom" + chr(34), home)
 
