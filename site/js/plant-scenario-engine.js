@@ -6,9 +6,10 @@
  function run(project,scenario={}){
   const overrides=scenario.equipmentOverrides||{};
   const topology=scenario.topology||{};
-  const projectLinks=Array.isArray(topology.links)?topology.links:projectLinks;
+  const projectLinks=Array.isArray(topology.links)?topology.links:(project.links||[]);
   const projectModel=topology.model||project.model||{};
-  const active=(project.equipment||[]).filter(e=>{
+  const scenarioEquipment=Array.isArray(topology.equipment)?topology.equipment:(project.equipment||[]);
+  const active=scenarioEquipment.filter(e=>{
    const o=overrides[e.id]||{};
    return o.enabled!==false && Number(o.capacity??e.capacity)>0;
   });
