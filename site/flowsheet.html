@@ -24,6 +24,13 @@ table{width:100%;border-collapse:collapse;font-size:12px;display:block;max-width
 <header><div><h1>SARGAZ DIGITAL TWIN | PROCESS LAB</h1><div class="muted">موتور آزمایشگاهی مدار فرآیند · نسخه 1.0</div></div><a href="index.html">بازگشت به داشبورد</a></header>
 <main>
 <div class="warning"><b>مهم:</b> این صفحه یک میز آزمون مستقل موازنه مواد با ورودی‌های ساختگی است. این گراف DAG با شبکه ظرفیت استودیو یکی نیست و تغییرات تجهیزات استودیو را به‌عنوان PFD تلقی نمی‌کند. مدار As-built سرگز نیست و برای کنترل یا تصمیم بهره‌برداری استفاده نمی‌شود. اطلاعات گزارش‌شده تیکنر ۳۰ متری در پرونده شواهد ثبت شده؛ ابعاد و ظرفیت سایر تجهیزات این مدار نمایشی‌اند.</div>
+<section class="card" id="sharedNetwork">
+<h2>شبکه ظرفیت مشترک پروژه · اتصال به استودیو</h2>
+<p class="muted">این بخش همان تجهیزات، اتصالات و مرزهای خوراک/محصول ذخیره‌شده در مدل مشترک مرورگر را می‌خواند. نتیجه فقط غربالگری ظرفیت عبور جامد خشک (t/h) است؛ موازنه آب و فلز یا رفتار متالورژیکی را حل نمی‌کند.</p>
+<div class="control"><label for="networkTarget">هدف خوراک (t/h)</label><input id="networkTarget" type="number" min="0.1" step="1" value="100"></div>
+<p><button id="runNetwork">محاسبه ظرفیت شبکه مشترک</button></p>
+<p id="networkResult" class="status" style="white-space:pre-line">در حال بارگذاری مدل مشترک...</p>
+</section>
 <section class="grid">
 <div class="card span8"><h2>گراف فرآیند قابل اجرا</h2><div class="diagram">
 <div class="node"><strong>خوراک مصنوعی</strong><small>100 t/h جامد خشک<br>Cu و Zn ورودی</small></div><div class="node"><strong>فلوتاسیون نمونه</strong><small>تقسیم کنسانتره / باطله<br>بازیابی مستقل Cu و Zn</small></div><div class="node"><strong>تیکنر باطله</strong><small>بازیابی آب از جریان باطله<br>پارامتر سناریو</small></div><div class="node"><strong>فیلترپرس نمونه</strong><small>آبگیری نهایی کیک<br>پارامتر سناریو</small></div>
@@ -41,11 +48,33 @@ table{width:100%;border-collapse:collapse;font-size:12px;display:block;max-width
 </section>
 <section class="card"><h2>تعریف و محدودیت مدل</h2><p class="muted">حل‌گر از گراف DAG، پورت‌های تایپ‌شده، کنترل اتصال، کنترل چرخه، کنترل ظرفیت و موازنه اجزای جریان استفاده می‌کند. این نسخه سینتیک فلوتاسیون، آزادسازی کانی، دانه‌بندی، شیمی معرف، مدل ته‌نشینی، منحنی فیلتراسیون، recycle convergence و رفتار دینامیکی را حل نمی‌کند.</p><p><a href="model-methodology-fa.md">روش محاسباتی</a> · <a href="validation-report-fa.md">گزارش آزمون</a> · <a href="evidence.html">پرونده شواهد</a> · <a href="data/demo-flowsheet.v1.json">فایل ورودی نمونه</a></p></section>
 </main><footer>SDT · Evidence-bounded prototype · Synthetic scenario only · No live plant connection</footer>
+<script src="js/plant-project-store.js"></script>
+<script src="js/plant-scenario-engine.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let model=null;
 const fields=["solids_tph","water_m3ph","cu_kgph","zn_kgph"];
 const sumStreams=ss=>Object.fromEntries(fields.map(k=>[k,ss.reduce((a,s)=>a+s[k],0)]));
+function renderSharedNetwork(){
+ try{
+  const project=window.SargazProjectStore.load(),target=Number($("networkTarget").value);
+  const result=window.SargazScenarioEngine.run(project,{targetTph:target,feedTph:target});
+  const lines=[
+   "شناسه پروژه: "+project.projectId,
+   "وضعیت داده: "+(project.datasetStatus||"UNKNOWN")+" · نسخه مدل: "+(project.model?.revision??0),
+   "تجهیزات: "+project.equipment.length+" · اتصالات: "+project.links.length,
+   "خوراک قابل عبور: "+Number(result.throughputTph||0).toFixed(2)+" t/h",
+   "گلوگاه: "+(result.bottleneck||"نامشخص"),
+   "حالت حل: "+result.networkMode,
+   "ظرفیت مؤثر تجهیزات: "+(result.caps||[]).map(x=>x.name+" "+Number(x.effectiveTph).toFixed(1)).join(" | "),
+   ...(result.warnings||[])
+  ];
+  $("networkResult").textContent=lines.join("\\n");
+ }catch(error){$("networkResult").textContent="خطا در خواندن مدل مشترک: "+error.message}
+}
+$("runNetwork").onclick=renderSharedNetwork;
+window.SargazProjectStore.subscribe(renderSharedNetwork);
+renderSharedNetwork();
 function orderModel(m){
  const ids=m.nodes.map(n=>n.id), byId=Object.fromEntries(m.nodes.map(n=>[n.id,n]));
  if(new Set(ids).size!==ids.length)throw Error("شناسه گره تکراری است");
