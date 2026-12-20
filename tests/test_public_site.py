@@ -61,6 +61,8 @@ class PublicSiteTests(unittest.TestCase):
         home = (SITE / "index.html").read_text(encoding="utf-8")
         self.assertIn("sargaz.digitalTwin.project.v1", store)
         self.assertIn("schemaVersion: 1", store)
+        self.assertIn("feedNodeIds", store)
+        self.assertIn("productNodeIds", store)
         self.assertIn("SargazProjectStore", store)
         self.assertIn('src="js/plant-project-store.js"', lab)
         self.assertIn('src="js/plant-project-store.js"', studio)
