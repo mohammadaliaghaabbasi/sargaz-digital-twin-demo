@@ -44,6 +44,13 @@ const seriesResult=run(series,{targetTph:100,feedTph:100});
 assert.equal(seriesResult.value,80);
 assert.equal(seriesResult.networkMode,'SERIES_PARALLEL_NETWORK');
 assert.ok(seriesResult.limitingEquipment.some(x=>x.id==='B'));
+const noLinksTargetLimit=run({equipment:[
+ {id:'X',name:'Unit X',capacity:120,availability:100},
+ {id:'Y',name:'Unit Y',capacity:140,availability:100}
+],links:[]},{targetTph:100,feedTph:100});
+assert.equal(noLinksTargetLimit.value,100);
+assert.equal(noLinksTargetLimit.externalLimit,'FEED');
+assert.equal(noLinksTargetLimit.limitingEquipment.length,0);
 const parallel = {
  model:{feedNodeIds:['A'],productNodeIds:['C']},
  equipment:[
