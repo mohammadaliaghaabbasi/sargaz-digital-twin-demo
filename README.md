@@ -8,8 +8,9 @@ A browser-based, conceptual demonstration of a copper–zinc mineral-processing 
 
 1. **Plant view** — open the [3D mine-to-plant scene](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/), rotate and zoom, choose a plant area, and tap equipment to inspect its description.
 2. **Engineering lab** — use the [guided engineering lab](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/lab.html) to define the question, enter only the relevant inputs, validate them, run a screening calculation, inspect warnings, save runs locally, and export JSON.
-3. **Studio** — edit baseline equipment, connect process nodes, define feed/product boundaries, and compare scenarios on the shared capacity network.
-4. **Evidence** — consult the parameter register for reported facts, synthetic placeholders, unknowns, source quality, and proposed sampling points.
+3. **Mine operations** — change haulage fleet assumptions and see how ROM supply is constrained by the shared plant capacity network.
+4. **Studio** — edit baseline equipment, connect process nodes, define feed/product boundaries, and compare scenarios on the shared capacity network.
+5. **Evidence** — consult the parameter register for reported facts, synthetic placeholders, unknowns, source quality, and proposed sampling points.
 
 The legacy `simulation.html` URL redirects to the guided lab.
 
