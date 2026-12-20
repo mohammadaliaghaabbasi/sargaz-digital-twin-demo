@@ -65,6 +65,30 @@ const dualOutput={equipment:[
  {id:'P2',name:'Product 2',capacity:50,availability:100}
 ],model:{feedNodeIds:['F'],productNodeIds:['P1','P2']},links:[{from:'F',to:'P1',rate:0},{from:'F',to:'P2',rate:0}]};
 assert.equal(run(dualOutput,{targetTph:180,feedTph:180}).value,110);
+const externalFeedLimit=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{
+ A:{capacity:150,availability:100},B:{capacity:150,availability:100},C:{capacity:150,availability:100}
+}});
+assert.equal(externalFeedLimit.value,100);
+assert.equal(externalFeedLimit.externalLimit,'FEED');
+assert.equal(externalFeedLimit.limitingEquipment.length,0);
+assert.match(externalFeedLimit.bottleneck,/خوراک/);
+const externalTargetLimit=run(series,{targetTph:80,feedTph:100,equipmentOverrides:{
+ A:{capacity:150,availability:100},B:{capacity:150,availability:100},C:{capacity:150,availability:100}
+}});
+assert.equal(externalTargetLimit.externalLimit,'TARGET');
+assert.equal(externalTargetLimit.limitingEquipment.length,0);
+const streamLimited=run({...series,links:[{from:'A',to:'B',rate:60},{from:'B',to:'C',rate:0}]},{targetTph:150,feedTph:150});
+assert.equal(streamLimited.value,60);
+assert.equal(streamLimited.limitingEquipment.length,0);
+assert.equal(streamLimited.limitingStreams.length,1);
+assert.match(streamLimited.bottleneck,/جریان فرآیند/);
+assert.equal(run(series,{targetTph:100,feedTph:100,availabilityFactor:1.5}).status,'invalid');
+const invalidRateProject=structuredClone(baseProject);
+invalidRateProject.links[0].rate=-1;
+assert.throws(()=>projectStore.save(invalidRateProject),/ظرفیت جریان/);
+const invalidDimsProject=structuredClone(baseProject);
+invalidDimsProject.equipment[0].dims=[4,0,3];
+assert.throws(()=>projectStore.save(invalidDimsProject),/ابعاد تجهیز/);
 const changed=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{capacity:100,availability:50,enabled:true}}});
 assert.equal(changed.value,50);
 const disabled=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{enabled:false}}});
