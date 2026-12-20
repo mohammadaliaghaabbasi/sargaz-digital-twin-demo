@@ -270,7 +270,7 @@ const views={
  overview:{p:[80,560,780],t:[80,0,0]},mine:{p:[-185,72,112],t:[-145,-8,0]},
  haul:{p:[-58,48,70],t:[-55,0,5]},crushing:{p:[66,78,100],t:[65,4,0]},
  plant:{p:[185,105,145],t:[180,4,0]},flotation:{p:[183,72,95],t:[175,3,0]},
- water:{p:[298,95,132],t:[276,3,0]},product:{p:[302,78,110],t:[292,3,0]},
+ water:{p:[298,95,132],t:[276,3,0]},product:{p:[302,78,110],t:[292,3,0]},custom:{p:[150,125,190],t:[150,4,82]},
  top:{p:[80,820,.1],t:[80,0,0]}
 };
 function moveCamera(key){const portrait=host.clientWidth/Math.max(1,host.clientHeight)<.9;let p,t;if(key==='overview'&&portrait){camera.up.set(1,0,0);p=[80,800,0];t=[80,0,0]}else if(key==='top'){camera.up.set(0,0,-1);p=views.top.p;t=views.top.t}else{camera.up.set(0,1,0);const v=views[key]||views.overview;p=v.p;t=v.t}cameraTween={fromP:camera.position.clone(),toP:new THREE.Vector3(...p),fromT:controls.target.clone(),toT:new THREE.Vector3(...t),start:performance.now(),duration:560};controls.enabled=false;document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('selected',b.dataset.camera===key))}
