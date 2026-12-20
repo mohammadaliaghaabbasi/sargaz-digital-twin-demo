@@ -92,6 +92,27 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("project.links.forEach", scene)
         self.assertIn("data-camera=" + chr(34) + "custom" + chr(34), home)
 
+    def test_studio_cleans_deleted_endpoints_and_recalculates_before_saving(self):
+        studio = (SITE / "studio.html").read_text(encoding="utf-8")
+        self.assertIn("feedNodeIds:(p.model?.feedNodeIds||[]).filter(x=>x!==id)", studio)
+        self.assertIn("productNodeIds:(p.model?.productNodeIds||[]).filter(x=>x!==id)", studio)
+        self.assertIn("const r=run();if(!r)return;", studio)
+        self.assertIn("linksSnapshot:p.links.map", studio)
+        self.assertIn("modelRevision:p.model?.revision??0", studio)
+
+    def test_store_rejects_invalid_equipment_dimensions_and_stream_rates(self):
+        store = (SITE / "js" / "plant-project-store.js").read_text(encoding="utf-8")
+        self.assertIn("item.dims.length !== 3", store)
+        self.assertIn("item.dims.some(d => !Number.isFinite(d) || d <= 0)", store)
+        self.assertIn("!Number.isFinite(link.rate) || link.rate < 0", store)
+
+    def test_scenario_engine_reports_external_and_stream_limits(self):
+        engine = (SITE / "js" / "plant-scenario-engine.js").read_text(encoding="utf-8")
+        self.assertIn("limitingStreams", engine)
+        self.assertIn("externalLimit", engine)
+        self.assertIn("محدودیت خوراک ورودی", engine)
+        self.assertIn("محدودیت هدف تولید", engine)
+
     def test_lab_capacity_uses_network_and_records_model_revision_snapshot(self):
         lab = (SITE / "lab.html").read_text(encoding="utf-8")
         self.assertIn("اتصال‌های سری و موازی", lab)
