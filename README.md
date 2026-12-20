@@ -16,6 +16,10 @@ The legacy `simulation.html` URL redirects to the guided lab.
 
 The Persian [laboratory QA and acceptance matrix](docs/qa-acceptance-matrix-fa.md) records the automated coverage, manual browser checks, known limitations, and criteria required before calling this demonstrator accepted.
 
+## Engineering consulting scope
+
+The Persian [mine-to-product consulting scope and module specification](docs/consulting-scope-and-module-spec-fa.md) defines the real consulting workflow, sampling and laboratory testwork menu, 22 product modules, model-engine boundaries, advisor decision-card requirements, and staged development priorities. It is a target specification, not a claim that every module is already implemented.
+
 ## Engineering tests currently implemented
 
 - Solids and contained-metal balance (Cu/Zn).
