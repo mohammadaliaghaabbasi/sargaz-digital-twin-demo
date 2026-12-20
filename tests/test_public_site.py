@@ -177,6 +177,8 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("cuResidualPct", lab)
         self.assertIn("znResidualPct", lab)
         self.assertIn("weighted least-squares reconciliation", lab)
+        self.assertIn("measured-balance-screening-1.0", lab)
+        self.assertIn("assay-qaqc-screening-1.0", lab)
 
     def test_lab_has_blank_crm_and_duplicate_qaqc_checks(self):
         lab = (SITE / "lab.html").read_text(encoding="utf-8")
