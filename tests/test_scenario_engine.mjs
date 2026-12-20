@@ -1,7 +1,35 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 globalThis.window = globalThis;
+const storage = new Map();
+globalThis.localStorage = {
+  getItem(key) { return storage.has(key) ? storage.get(key) : null; },
+  setItem(key, value) { storage.set(key, String(value)); },
+  removeItem(key) { storage.delete(key); }
+};
+globalThis.CustomEvent = class CustomEvent {
+  constructor(type, options = {}) { this.type = type; this.detail = options.detail; }
+};
+globalThis.dispatchEvent = () => true;
+await import('../site/js/plant-project-store.js');
 await import('../site/js/plant-scenario-engine.js');
+const projectStore = globalThis.SargazProjectStore;
+const baseProject = projectStore.load();
+const revisionBefore = baseProject.model.revision;
+baseProject.equipment.push({
+  id:'USR-TEST-MILL',name:'Test parallel mill',type:'mill',
+  capacity:75,availability:90,power:0,eff:85,dims:[5,3,3],
+  status:'USER_ASSUMED',source:'TEST'
+});
+baseProject.links.push(
+  {from:'CR-01',to:'USR-TEST-MILL',kind:'test stream',rate:0},
+  {from:'USR-TEST-MILL',to:'FLOT-CU',kind:'test stream',rate:0}
+);
+const savedProject = projectStore.save(baseProject);
+assert.equal(savedProject.model.revision, revisionBefore + 1);
+assert.ok(projectStore.load().equipment.some(x=>x.id==='USR-TEST-MILL'));
+assert.ok(projectStore.load().links.some(x=>x.to==='USR-TEST-MILL'));
+
 const run = globalThis.SargazScenarioEngine.run;
 const series = {
   model:{feedNodeIds:['A'],productNodeIds:['C']},
@@ -56,4 +84,11 @@ new Function(inline(readFileSync(new URL('../site/lab.html',import.meta.url),'ut
 new Function(inline(readFileSync(new URL('../site/studio.html',import.meta.url),'utf8')));
 const sceneSource=readFileSync(new URL('../site/js/sargaz-integrated-scene.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
 new Function(sceneSource);
-console.log('scenario engine and browser script syntax tests passed');
+const labHtml=readFileSync(new URL('../site/lab.html',import.meta.url),'utf8');
+assert.ok(labHtml.includes('model_snapshot:modelSnapshot'));
+assert.ok(labHtml.includes('اتصال‌های سری و موازی'));
+assert.ok(labHtml.includes('links:capacityProject.links.map'));
+const sceneText=readFileSync(new URL('../site/js/sargaz-integrated-scene.js',import.meta.url),'utf8');
+assert.ok(sceneText.includes('function makeUserEquipment()'));
+assert.ok(sceneText.includes('project.links.forEach'));
+console.log('project store, scenario engine, lab traceability and 3D integration tests passed');
