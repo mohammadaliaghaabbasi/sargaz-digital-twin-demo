@@ -69,6 +69,9 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("window.SargazProjectStore.save(p)", studio)
         self.assertIn("fieldsForCurrent()", lab)
         self.assertIn("plant_capacity_", lab)
+        self.assertIn("project.runs.push(lastRun)", lab)
+        self.assertIn("equipmentSnapshot", studio)
+        self.assertIn("activeEquipmentIds", studio)
 
 if __name__ == "__main__":
     unittest.main()
