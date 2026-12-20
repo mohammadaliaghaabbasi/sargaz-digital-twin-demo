@@ -15,8 +15,8 @@ class PublicSiteTests(unittest.TestCase):
 
     def test_homepage_mobile_scroll_is_not_locked_by_canvas(self):
         page = (SITE / "index.html").read_text(encoding="utf-8")
-        self.assertIn("#world{display:block;width:100%;height:100%;touch-action:pan-y;outline:0;cursor:grab}", page)
-        self.assertIn('.viewer[data-touch-mode="orbit"] #world{touch-action:none}', page)
+        self.assertIn("#world{display:block;width:100%;height:100%;touch-action:pan-y!important;outline:0;cursor:grab}", page)
+        self.assertIn('.viewer[data-touch-mode="orbit"] #world{touch-action:none!important}', page)
         self.assertIn('id="touch-mode"', page)
         self.assertNotIn('class="scene-overlay"', page)
 
