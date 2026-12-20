@@ -92,6 +92,15 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("project.links.forEach", scene)
         self.assertIn("data-camera=" + chr(34) + "custom" + chr(34), home)
 
+    def test_lab_capacity_uses_network_and_records_model_revision_snapshot(self):
+        lab = (SITE / "lab.html").read_text(encoding="utf-8")
+        self.assertIn("اتصال‌های سری و موازی", lab)
+        self.assertIn("model_snapshot:modelSnapshot", lab)
+        self.assertIn("geometryStatus:capacityProject.model?.geometryStatus", lab)
+        self.assertIn("links:capacityProject.links.map", lab)
+        self.assertIn("feedNodeIds:[...(capacityProject.model?.feedNodeIds||[])]", lab)
+        self.assertIn("productNodeIds:[...(capacityProject.model?.productNodeIds||[])]", lab)
+
     def test_shared_scenario_engine_is_loaded_and_network_aware(self):
         engine = (SITE / "js" / "plant-scenario-engine.js").read_text(encoding="utf-8")
         lab = (SITE / "lab.html").read_text(encoding="utf-8")
