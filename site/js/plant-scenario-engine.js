@@ -5,6 +5,9 @@
  'use strict';
  function run(project,scenario={}){
   const overrides=scenario.equipmentOverrides||{};
+  const topology=scenario.topology||{};
+  const projectLinks=Array.isArray(topology.links)?topology.links:projectLinks;
+  const projectModel=topology.model||project.model||{};
   const active=(project.equipment||[]).filter(e=>{
    const o=overrides[e.id]||{};
    return o.enabled!==false && Number(o.capacity??e.capacity)>0;
@@ -39,7 +42,7 @@
   }else{
    const incoming=new Map(active.map(e=>[e.id,0])),outgoing=new Map(active.map(e=>[e.id,0]));
    links.forEach(l=>{incoming.set(l.to,(incoming.get(l.to)||0)+1);outgoing.set(l.from,(outgoing.get(l.from)||0)+1)});
-   const configuredSources=new Set(project.model?.feedNodeIds?.length?project.model.feedNodeIds:active.filter(e=>(incoming.get(e.id)||0)===0&&(outgoing.get(e.id)||0)>0).map(e=>e.id)),configuredSinks=new Set(project.model?.productNodeIds?.length?project.model.productNodeIds:active.filter(e=>(outgoing.get(e.id)||0)===0&&(incoming.get(e.id)||0)>0).map(e=>e.id));
+   const configuredSources=new Set(projectModel.feedNodeIds?.length?project.model.feedNodeIds:active.filter(e=>(incoming.get(e.id)||0)===0&&(outgoing.get(e.id)||0)>0).map(e=>e.id)),configuredSinks=new Set(projectModel.productNodeIds?.length?project.model.productNodeIds:active.filter(e=>(outgoing.get(e.id)||0)===0&&(incoming.get(e.id)||0)>0).map(e=>e.id));
    const sources=active.filter(e=>configuredSources.has(e.id)),sinks=active.filter(e=>configuredSinks.has(e.id));
    if(!sources.length||!sinks.length){
     networkMode='NO_CONNECTED_PATH';
