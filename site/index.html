@@ -14,10 +14,7 @@ nav{display:flex;align-items:center;gap:7px;overflow-x:auto;max-width:70%;scroll
 main{max-width:1680px;margin:auto;padding:22px clamp(12px,2.4vw,36px) 36px;display:grid;gap:16px}
 .intro{display:flex;justify-content:space-between;align-items:end;gap:18px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--gold)}h1{font-size:clamp(23px,3vw,36px);line-height:1.35;margin:5px 0 7px;font-weight:650}.intro p{max-width:760px;margin:0;color:var(--muted);font-size:13px}.pill{border:1px solid #66532f;background:#2a2419;color:#e8cd91;padding:7px 12px;border-radius:30px;font-size:11px;white-space:nowrap}
 .scene-card{border:1px solid #35485a;border-radius:17px;background:linear-gradient(145deg,#172535,#0f1926);overflow:hidden;box-shadow:0 22px 65px #0005}.scene-head{display:flex;justify-content:space-between;align-items:center;padding:13px 17px;border-bottom:1px solid var(--line);gap:10px}.scene-head strong{font-size:13px;color:#e6d3ad}.scene-head span{font-size:11px;color:var(--muted)}
-.viewer{height:min(76vh,820px);min-height:520px;position:relative;background:radial-gradient(ellipse at 50% 40%,#293e4b,#0b1520 75%)}#world{display:block;width:100%;height:100%;touch-action:none;outline:0}
-.scene-overlay{position:absolute;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}.scene-overlay>*{pointer-events:auto}.legend{display:flex;gap:7px;flex-wrap:wrap;max-width:70%}.legend span{font-size:10px;color:#d4dde4;background:#0b1520d9;border:1px solid #3a4c5d;padding:5px 8px;border-radius:20px}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px}.tools{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.tools button,.action{border:1px solid #53677a;background:#111f2c;color:#e8edf1;border-radius:8px;padding:7px 10px;font:inherit;font-size:11px;cursor:pointer;min-height:36px}.tools button:hover,.tools button.selected{border-color:var(--gold);color:#f0d7a4;background:#263142}
 .asset-filters{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 13px;border-top:1px solid var(--line);background:#101b28}.asset-filters span{font-size:10px;color:var(--muted);margin-left:5px}.asset-filters button{border:1px solid #53677a;background:#111f2c;color:#e8edf1;border-radius:8px;padding:6px 9px;font:inherit;font-size:10px;cursor:pointer}.asset-filters button.selected,.asset-filters button:hover{border-color:var(--gold);color:#f0d7a4;background:#263142}
-.caption{position:absolute;bottom:12px;right:14px;left:14px;display:flex;justify-content:space-between;gap:12px;pointer-events:none}.caption span{font-size:10px;color:#d0dbe2;background:#09131edb;border:1px solid #33495b;border-radius:7px;padding:5px 9px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:#e5d1a8;background:#0b1520;z-index:3;font-size:13px}.loading.hidden{display:none}.loading.error{display:grid;background:#160f12;color:#ffd2c9;padding:22px;text-align:center;white-space:pre-wrap;line-height:1.9}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.kpi{border:1px solid var(--line);border-radius:12px;background:linear-gradient(145deg,#162536,#101a27);padding:13px 15px;min-width:0}.kpi label{display:block;color:var(--muted);font-size:11px}.kpi strong{display:block;font-size:clamp(18px,2vw,24px);color:var(--gold);font-weight:650;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}.kpi small{font-size:10px;color:#8193a3}
 .flow-card{border:1px solid var(--line);border-radius:14px;background:#111d2a;padding:15px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}.section-title h2{font-size:14px;margin:0;color:#e7d2a7}.section-title small{font-size:10px;color:var(--muted)}
@@ -26,26 +23,52 @@ main{max-width:1680px;margin:auto;padding:22px clamp(12px,2.4vw,36px) 36px;displ
 .note{font-size:11px;color:#c7b58d;border-right:2px solid #947747;padding:4px 11px}
 footer{text-align:center;color:#748696;border-top:1px solid #243343;padding:17px;font-size:10px}
 @media(max-width:900px){.flow{grid-template-columns:repeat(4,minmax(0,1fr))}.links{grid-template-columns:repeat(2,minmax(0,1fr))}.intro{align-items:flex-start;flex-direction:column}.pill{white-space:normal}}
-@media(max-width:600px){header{height:auto;min-height:62px;padding:9px 12px;align-items:flex-start;flex-direction:column;gap:7px}.brand{width:100%}nav{max-width:100%;width:100%;gap:3px}nav a{padding:6px 9px;font-size:11px}main{padding:12px 9px 25px;gap:11px}.viewer{height:68svh;min-height:430px;max-height:650px}.scene-head{padding:10px 12px}.scene-head span{display:none}.scene-overlay{inset:8px 8px auto;flex-direction:column}.legend{max-width:100%;gap:4px}.legend span{font-size:9px;padding:4px 6px}.tools{justify-content:flex-start}.tools button{font-size:10px;min-height:33px;padding:5px 8px}.asset-filters{gap:4px;padding:8px}.asset-filters button{font-size:9px;padding:5px 7px}.caption{bottom:7px;right:7px;left:7px}.caption span{font-size:9px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.kpi{padding:10px}.flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.step{min-height:67px}.step:after{display:none}.links{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-direction:column}.intro p{font-size:12px}}
+@media(max-width:600px){header{height:auto;min-height:62px;padding:9px 12px;align-items:flex-start;flex-direction:column;gap:7px}.brand{width:100%}nav{max-width:100%;width:100%;gap:3px}nav a{padding:6px 9px;font-size:11px}main{padding:12px 9px 25px;gap:11px}.scene-head{padding:10px 12px}.scene-head span{display:none}.asset-filters{gap:4px;padding:8px}.asset-filters button{font-size:9px;padding:5px 7px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.kpi{padding:10px}.flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.step{min-height:67px}.step:after{display:none}.links{grid-template-columns:1fr}.section-title{align-items:flex-start;flex-direction:column}.intro p{font-size:12px}}
 
-/* Focused interface: plant scene first, engineering lab as the only primary action. */
+
+/* Canonical plant-scene layout — one source of truth. */
 nav{max-width:60%;gap:5px}
-.viewer{height:clamp(440px,68vh,720px);min-height:440px}
-#world{order:1;flex:1;height:auto;min-height:0;touch-action:pan-y;cursor:grab}
+.scene-card{border:1px solid #35485a;border-radius:17px;background:linear-gradient(145deg,#172535,#0f1926);overflow:hidden;box-shadow:0 22px 65px #0005}
+.scene-head{display:flex;justify-content:space-between;align-items:center;padding:13px 17px;border-bottom:1px solid var(--line);gap:10px}
+.scene-head strong{font-size:13px;color:#e6d3ad}.scene-head span{font-size:11px;color:var(--muted)}
+.scene-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 13px;background:#101b28;border-bottom:1px solid var(--line)}
+.scene-legend{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.scene-legend span{font-size:10px;color:#d4dde4;background:#0b1520;border:1px solid #3a4c5d;padding:4px 7px;border-radius:20px;white-space:nowrap}
+.scene-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:5px}
+.scene-tools{display:flex;gap:5px;align-items:center;min-width:0}
+.scene-tools button{flex:0 0 auto;border:1px solid #53677a;background:#111f2c;color:#e8edf1;border-radius:8px;padding:7px 9px;font:inherit;font-size:11px;cursor:pointer;min-height:36px}
+.scene-tools button.selected{border-color:var(--gold);color:#f0d7a4;background:#263142}
+.viewer{height:clamp(440px,68vh,720px);min-height:440px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#293e4b,#0b1520 75%)}
+#world{display:block;width:100%;height:100%;touch-action:pan-y;outline:0;cursor:grab}
 #world:active{cursor:grabbing}
-.tools{max-width:360px;gap:5px}
-.tools button{padding:7px 9px}
-.scene-overlay .legend{max-width:58%}
+.viewer[data-touch-mode="orbit"] #world{touch-action:none}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#e5d1a8;background:#0b1520;z-index:3;font-size:13px}
+.loading.hidden{display:none}.loading.error{display:grid;background:#160f12;color:#ffd2c9;padding:22px;text-align:center;white-space:pre-wrap;line-height:1.9}
+.scene-status{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:9px 13px;background:#0d1824;border-top:1px solid var(--line)}
+.scene-status span{min-width:0;font-size:10px;line-height:1.6;color:#c5d0d8;overflow-wrap:anywhere}
+#selection{color:#e8d5ae;text-align:left}
+.touch-mode{display:none}
 .lab-cta{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #53677a;border-radius:15px;background:linear-gradient(120deg,#1c2c3b,#111d2a);padding:19px 22px}
-.lab-cta h2{font-size:18px;margin:3px 0;color:#e8d5ae}
-.lab-cta p{margin:0;color:var(--muted);font-size:12px}
+.lab-cta h2{font-size:18px;margin:3px 0;color:#e8d5ae}.lab-cta p{margin:0;color:var(--muted);font-size:12px}
 .lab-cta a{white-space:nowrap;text-decoration:none;color:#fff4da;background:#80652f;border:1px solid #c49c50;border-radius:9px;padding:11px 15px;font-size:12px;font-weight:700}
 .note{margin-top:0}
-@media(max-width:600px){nav{max-width:100%;width:100%;justify-content:flex-start}.viewer{height:58svh;min-height:370px;max-height:560px}.scene-overlay{inset:8px;flex-direction:column}.scene-overlay .legend{max-width:100%}.tools{max-width:100%;justify-content:flex-start}.tools button{font-size:10px;padding:5px 7px;min-height:32px}.lab-cta{align-items:stretch;flex-direction:column;padding:14px}.lab-cta a{text-align:center}.intro{gap:7px}.pill{white-space:normal}}
-
-/* Mobile readability: separate overlays from model and wrap every label. */
-@media(max-width:700px){.viewer{display:flex;flex-direction:column;height:58vh;min-height:360px;max-height:560px}.scene-overlay{position:relative;inset:auto;order:0;display:grid;gap:7px;padding:8px;background:#0b1520;border-bottom:1px solid var(--line)}.scene-overlay .legend{max-width:100%;gap:4px}.scene-overlay .legend span{font-size:9px;padding:4px 6px}.scene-overlay .tools{justify-content:flex-start;gap:4px}.scene-overlay .tools button{white-space:normal;line-height:1.35;min-height:34px}.caption{display:grid;grid-template-columns:1fr;gap:5px;padding:9px 11px}.caption span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.55}.scene-head{align-items:flex-start;flex-direction:column;gap:3px}.scene-head span{white-space:normal;line-height:1.5}#world{touch-action:pan-y;cursor:grab}}
-@media(max-width:390px){.viewer{height:52vh;min-height:320px}.scene-overlay .tools button{font-size:9px;padding:5px 6px}.legend span{font-size:8px}}
+@media(max-width:900px){.scene-toolbar{grid-template-columns:1fr}.scene-tools{overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin;padding-bottom:2px}.scene-legend{gap:4px}}
+@media(max-width:600px){
+ nav{max-width:100%;width:100%;justify-content:flex-start}
+ .scene-head{padding:10px 12px}.scene-head span{display:none}
+ .scene-toolbar{padding:8px;gap:6px}
+ .scene-legend{display:none}
+ .scene-tools{gap:5px}
+ .scene-tools button{font-size:10px;padding:6px 9px;min-height:34px}
+ .touch-mode{display:inline-flex!important;border-color:#947747!important;color:#f0d7a4!important}
+ .viewer{height:54svh;min-height:320px;max-height:500px}
+ #world{touch-action:pan-y}
+ .scene-status{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 10px}
+ #selection{text-align:right}
+ .lab-cta{align-items:stretch;flex-direction:column;padding:14px}
+ .lab-cta a{text-align:center}
+ .intro{gap:7px}.pill{white-space:normal}
+}
 </style>
 </head>
 <body>
@@ -53,16 +76,19 @@ nav{max-width:60%;gap:5px}
 <main>
 <section class="intro"><div><div class="eyebrow">SARGAZ · PROCESS DIGITAL TWIN</div><h1>نمای سه‌بعدی معدن تا کارخانه</h1><p>مجموعه را بچرخانید، روی ناحیه موردنظر زوم کنید و برای دیدن توضیح هر تجهیز آن را انتخاب کنید. برای تعریف مسئله و اجرای آزمون، وارد آزمایشگاه مهندسی شوید.</p></div><div class="pill">مدل مفهومی · داده مصنوعی · غیرعملیاتی</div></section>
 <section class="scene-card"><div class="scene-head"><strong>مدل سه‌بعدی معدن تا کارخانه</strong><span>چرخش و بزرگ‌نمایی آزاد · انتخاب ناحیه از دکمه‌ها</span></div>
-<div class="viewer"><div class="loading" id="loading">در حال ساخت محیط سه‌بعدی یکپارچه…</div><canvas id="world" aria-label="مدل سه بعدی پیوسته معدن و کارخانه سرگز"></canvas>
-<div class="scene-overlay"><div class="legend"><span><i style="background:#b88a51"></i>معدن و استخراج</span><span><i style="background:#c9a45f"></i>حمل و خوراک</span><span><i style="background:#6396b5"></i>خردایش و آسیاب</span><span><i style="background:#56a891"></i>فلوتاسیون</span><span><i style="background:#267d91"></i>آبگیری و باطله</span></div><div class="tools"><button data-camera="overview" class="selected">نمای کل</button><button data-camera="mine">معدن</button><button data-camera="crushing">خردایش</button><button data-camera="flotation">فلوتاسیون</button><button data-camera="water">آب و باطله</button></div></div>
-<div class="caption"><span>معدن ← جاده حمل ← ROM ← خردایش ← آسیاب ← فلوتاسیون Cu/Zn ← آبگیری و محصولات</span><span id="selection">برای انتخاب تجهیز، روی آن ضربه بزنید</span></div></div></section>
+<div class="scene-toolbar">
+<div class="scene-legend"><span><i style="background:#b88a51"></i>معدن</span><span><i style="background:#c9a45f"></i>حمل و خوراک</span><span><i style="background:#6396b5"></i>خردایش و آسیاب</span><span><i style="background:#56a891"></i>فلوتاسیون</span><span><i style="background:#267d91"></i>آب و باطله</span></div>
+<div class="scene-tools"><button data-camera="overview" class="selected">نمای کل</button><button data-camera="mine">معدن</button><button data-camera="crushing">خردایش</button><button data-camera="flotation">فلوتاسیون</button><button data-camera="water">آب و باطله</button><button id="touch-mode" class="touch-mode" type="button" aria-pressed="false">کنترل کامل مدل</button></div>
+</div>
+<div class="viewer" data-touch-mode="scroll"><div class="loading" id="loading">در حال ساخت محیط سه‌بعدی یکپارچه…</div><canvas id="world" aria-label="مدل سه بعدی پیوسته معدن و کارخانه سرگز"></canvas></div>
+<div class="scene-status"><span>معدن ← جاده حمل ← ROM ← خردایش ← آسیاب ← فلوتاسیون Cu/Zn ← آبگیری و محصولات</span><span id="selection">برای انتخاب تجهیز، روی آن ضربه بزنید</span></div></section>
 
 
 <section class="lab-cta"><div><div class="eyebrow">ENGINEERING WORKSPACE</div><h2>یک مسئله مهندسی دارید؟</h2><p>آزمون مناسب را انتخاب کنید، ورودی‌ها را بررسی کنید و نتیجه را با محدودیت‌ها و فرضیات ببینید.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="lab.html">ورود به آزمایشگاه مهندسی ←</a><a href="studio.html">توسعه کارخانه و افزودن ماشین ←</a></div></section>
 <div class="note">مدل مکانی و تجهیزات مفهومی و مصنوعی‌اند؛ این صفحه نقشه As-built یا مدل کالیبره کارخانه نیست. هیچ اتصال PLC/SCADA یا امکان صدور فرمان عملیاتی وجود ندارد.</div>
 </main><footer>SARGAZ DIGITAL TWIN · CONCEPTUAL INTEGRATED MODEL · SYNTHETIC DEMONSTRATOR</footer>
 <script>
-(()=>{const show=(message)=>{const box=document.getElementById('loading');if(!box)return;box.classList.remove('hidden');box.classList.add('error');box.textContent='بارگذاری مدل سه‌بعدی متوقف شد.\n'+String(message||'خطای نامشخص')+'\nبرای عیب‌یابی، متن خطا را ارسال کنید.';};window.addEventListener('error',e=>show((e.message||'خطای بارگذاری فایل سه‌بعدی')+(e.filename?'\n'+e.filename+':'+e.lineno:'')));window.addEventListener('unhandledrejection',e=>show(e.reason?.stack||e.reason?.message||e.reason||'خطای اجرای ماژول سه‌بعدی'));const moduleScript=document.querySelector('script[type="module"][src*="sargaz-integrated-scene"]');moduleScript?.addEventListener('error',()=>show('فایل موتور سه‌بعدی دریافت نشد؛ مسیر فایل یا دسترسی شبکه به کتابخانه‌ها را بررسی کنید.'));setTimeout(()=>{const box=document.getElementById('loading');if(box&&!box.classList.contains('hidden')&&!box.classList.contains('error'))show('زمان بارگذاری بیش از حد طول کشید؛ احتمال اختلال WebGL یا دریافت کتابخانه سه‌بعدی وجود دارد.');},18000);})();
+(()=>{const touchMode=document.getElementById('touch-mode');const viewer=document.querySelector('.viewer');touchMode?.addEventListener('click',()=>{const orbit=viewer.dataset.touchMode!=='orbit';viewer.dataset.touchMode=orbit?'orbit':'scroll';touchMode.textContent=orbit?'بازگشت به اسکرول':'کنترل کامل مدل';touchMode.setAttribute('aria-pressed',String(orbit));});const show=(message)=>{const box=document.getElementById('loading');if(!box)return;box.classList.remove('hidden');box.classList.add('error');box.textContent='بارگذاری مدل سه‌بعدی متوقف شد.\n'+String(message||'خطای نامشخص')+'\nبرای عیب‌یابی، متن خطا را ارسال کنید.';};window.addEventListener('error',e=>show((e.message||'خطای بارگذاری فایل سه‌بعدی')+(e.filename?'\n'+e.filename+':'+e.lineno:'')));window.addEventListener('unhandledrejection',e=>show(e.reason?.stack||e.reason?.message||e.reason||'خطای اجرای ماژول سه‌بعدی'));const moduleScript=document.querySelector('script[type="module"][src*="sargaz-integrated-scene"]');moduleScript?.addEventListener('error',()=>show('فایل موتور سه‌بعدی دریافت نشد؛ مسیر فایل یا دسترسی شبکه به کتابخانه‌ها را بررسی کنید.'));setTimeout(()=>{const box=document.getElementById('loading');if(box&&!box.classList.contains('hidden')&&!box.classList.contains('error'))show('زمان بارگذاری بیش از حد طول کشید؛ احتمال اختلال WebGL یا دریافت کتابخانه سه‌بعدی وجود دارد.');},18000);})();
 </script>
 <script type="module" src="js/sargaz-integrated-scene.js?v=grounded-mine-views-20261217-r3"></script>
 </body></html>
