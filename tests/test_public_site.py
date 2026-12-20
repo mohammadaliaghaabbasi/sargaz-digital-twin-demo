@@ -22,7 +22,7 @@ class PublicSiteTests(unittest.TestCase):
 
     def test_lab_contains_six_engineering_screening_tests(self):
         page = (SITE / "lab.html").read_text(encoding="utf-8")
-        for test_id in ("mass", "capacity", "downtime", "recovery", "water", "compare"):
+        for test_id in ("mass", "capacity", "downtime", "recovery", "water", "compare", "qaqc"):
             self.assertIn(test_id + ":{", page)
         self.assertIn("data_status", page.lower())
         self.assertIn("SYNTHETIC", page)
@@ -167,6 +167,16 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("linksSnapshot:(r.scenario.topology?.links||p.links)", studio)
         self.assertIn("scenarioEquipment=Array.isArray(topology.equipment)", engine)
         self.assertIn("projectLinks=Array.isArray(topology.links)", engine)
+
+    def test_lab_has_blank_crm_and_duplicate_qaqc_checks(self):
+        lab = (SITE / "lab.html").read_text(encoding="utf-8")
+        self.assertIn('data-test="qaqc"', lab)
+        self.assertIn("blankPass", lab)
+        self.assertIn("crmBias", lab)
+        self.assertIn("duplicateRpd", lab)
+        self.assertIn("حد پذیرش بلانک", lab)
+        self.assertIn("حد بایاس CRM", lab)
+        self.assertIn("حد RPD", lab)
 
     def test_lab_capacity_uses_network_and_records_model_revision_snapshot(self):
         lab = (SITE / "lab.html").read_text(encoding="utf-8")
