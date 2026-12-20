@@ -19,3 +19,5 @@ jobs:
           python-version: "3.12"
       - name: Run Python model and public-site tests
         run: python -m unittest discover -s tests -v
+      - name: Test shared browser scenario engine
+        run: node tests/test_scenario_engine.mjs && node --check site/js/plant-project-store.js && node --check site/js/plant-scenario-engine.js
