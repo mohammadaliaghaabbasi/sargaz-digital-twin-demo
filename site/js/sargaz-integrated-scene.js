@@ -192,7 +192,79 @@ function makeWholeSite(){
  label('دپوی ROM و خردایش',52,30,-15,20);label('آسیاب و طبقه‌بندی',122,30,0,18);
  label('فلوتاسیون مس و روی',180,28,0,19);label('آبگیری، محصولات و باطله',270,48,0,20);
 }
+
 makeWholeSite();
+
+// Equipment created in the shared project model is rendered in a dedicated expansion yard.
+// The four demo baseline IDs are already represented by detailed scene assets above.
+function makeUserEquipment(){
+ const project=window.SargazProjectStore?.load?.();
+ if(!project||!Array.isArray(project.equipment))return;
+ const baseline=new Set(['CR-01','ML-01','FLOT-CU','TH-TL']);
+ const custom=project.equipment.filter(e=>!baseline.has(e.id)&&e.status!=='SYNTHETIC'&&Number(e.capacity)>0);
+ const cameraButton=document.querySelector('[data-camera="custom"]');
+ if(cameraButton)cameraButton.hidden=custom.length===0;
+ if(!custom.length)return;
+ const columns=4,rows=Math.ceil(custom.length/columns),yardWidth=126,yardDepth=Math.max(42,rows*24+12),yardStartZ=67,yardCenterZ=yardStartZ+yardDepth/2;
+ const yard=group('USER-EXPANSION-YARD','محوطه تجهیزات افزوده‌شده از مدل پروژه','utilities','USER_DEFINED','محل نمایش خودکار تجهیزات تعریف‌شده در استودیو؛ جانمایی صرفاً نمایشی و قابل بازتنظیم است.');
+ B(yard,150,.28,yardCenterZ,yardWidth,.55,yardDepth,M.concrete,'کف محوطه توسعه');
+ for(let x=150-yardWidth/2+4;x<=150+yardWidth/2-4;x+=12)B(yard,x,.58,yardCenterZ,.12,.08,yardDepth-4,M.yellowDark,'خط‌کشی کف محوطه');
+ label('تجهیزات افزوده‌شده · جانمایی مفهومی',150,17,yardStartZ+yardDepth+4,17);
+ const positions=new Map();
+ custom.forEach((e,i)=>{
+  const col=i%columns,row=Math.floor(i/columns),x=105+col*30,z=75+row*24;
+  const dims=Array.isArray(e.dims)?e.dims:[4,3,3];
+  const w=THREE.MathUtils.clamp(Number(dims[0])||4,2,18),d=THREE.MathUtils.clamp(Number(dims[1])||3,2,18),h=THREE.MathUtils.clamp(Number(dims[2])||3,2,16);
+  const primary=e.status==='VENDOR_DATA_UNVERIFIED'?M.blue:e.status==='CONCEPT_DESIGN'?M.yellow:M.steelDark;
+  const g=group('USER-EQ-'+e.id,e.name,'utilities',e.status||'USER_ASSUMED','تجهیز افزوده‌شده در مدل پروژه؛ ابعاد و ظرفیت واردشده توسط کاربر و هنوز تأیید مهندسی/سازنده نشده است.');
+  g.userData.projectEquipmentId=e.id;
+  plinth(g,0,0,w+1.6,d+1.6,.65);
+  if(e.type==='crusher'){
+   B(g,0,h*.38,0,w*.72,h*.62,d*.72,primary,'بدنه ماشین سنگ‌شکن');
+   C(g,0,h*.88,0,w*.32,w*.42,h*.22,M.steel,24,'هاپر ورودی');
+   B(g,w*.38,h*.2,0,w*.22,h*.24,d*.28,M.yellow,'محرک و گیربکس');
+   tube(g,[[-w*.35,h*.12,0],[0,h*.18,0],[w*.4,h*.3,0]],.12,M.gold,'شوت خروجی');
+  }else if(e.type==='mill'){
+   const shell=C(g,0,h*.52,0,h*.34,h*.34,w*.78,primary,36,'پوسته آسیاب');shell.rotation.z=Math.PI/2;
+   for(const side of [-1,1]){const tr=C(g,side*w*.34,h*.52,0,h*.38,h*.38,.35,M.steel,28,'هد آسیاب');tr.rotation.z=Math.PI/2}
+   B(g,-w*.22,h*.15,d*.28,w*.3,h*.24,d*.25,M.yellow,'موتور و گیربکس');
+  }else if(e.type==='flotation'){
+   const n=Math.max(2,Math.min(5,Math.floor(w/2.5)));
+   for(let j=0;j<n;j++){const xx=(j-(n-1)/2)*(w/(n+1));C(g,xx,h*.3,0,Math.min(d*.34,1.8),Math.min(d*.34,1.8),h*.6,primary,24,'سلول فلوتاسیون');C(g,xx,h*.68,0,.34,.34,.7,M.yellow,16,'موتور همزن')}
+   beam(g,[-w*.48,h*.78,0],[w*.48,h*.78,0],.12,M.steel,'پل دسترسی');
+  }else if(e.type==='pump'){
+   B(g,0,.8,0,w*.8,.7,d*.8,primary,'شاسی پمپ');C(g,-w*.15,h*.48,0,Math.min(w,d)*.25,Math.min(w,d)*.25,h*.55,M.steel,'پوسته پمپ');C(g,w*.25,h*.38,0,.45,.45,h*.45,M.yellow,20,'الکتروموتور');tube(g,[[-w*.35,h*.48,0],[-w*.5,h*.48,0],[-w*.5,h*.7,0]],.12,M.cyan,'مکش و دهش');
+  }else if(e.type==='thickener'){
+   C(g,0,.9,0,w*.44,w*.44,1.1,M.water,40,'حوضچه تیکنر');C(g,0,1.65,0,.55,.55,.5,M.gold,24,'درایو مرکزی');beam(g,[-w*.4,1.5,0],[w*.4,1.5,0],.12,M.steel,'پل تیکنر');beam(g,[0,1.45,-d*.38],[0,1.45,d*.38],.09,M.steelDark,'بازوی پارویی');
+  }else if(e.type==='filter'){
+   B(g,0,h*.48,0,w*.78,h*.72,d*.72,primary,'فریم فیلترپرس');
+   const count=Math.max(4,Math.min(12,Math.floor(w*1.1)));
+   for(let j=0;j<count;j++)B(g,(j-(count-1)/2)*(w*.68/count),h*.48,0,.13,h*.58,d*.6,j%2?M.blue:M.steel,'صفحه فیلتر');
+   B(g,0,.9,d*.34,w*.75,.25,.3,M.gold,'سینی جمع‌آوری');
+  }else if(e.type==='tank'){
+   C(g,0,h*.5,0,w*.42,w*.42,h*.9,primary,32,'مخزن');C(g,0,h*.96,0,w*.44,w*.44,.2,M.steel,32,'درپوش مخزن');
+  }else{
+   B(g,0,h*.45,0,w*.78,h*.72,d*.78,primary,'بدنه ماشین سفارشی');
+   B(g,0,h*.84,0,w*.55,.3,d*.55,M.steel,'پوشش بالایی');
+   for(const sx of [-1,1])for(const sz of [-1,1])beam(g,[sx*w*.3,.5,sz*d*.3],[sx*w*.3,h*.18,sz*d*.3],.09,M.steel,'پایه ماشین');
+  }
+  g.position.set(x,0,z);
+  label(String(e.name).slice(0,24),x,h+5,z,10);
+  positions.set(e.id,{group:g,x,z,w,d});
+ });
+ const sceneRefs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
+ project.links.forEach(link=>{
+  if(!positions.has(link.from)&&!positions.has(link.to))return;
+  const from=positions.get(link.from)?.group||registry.get(sceneRefs[link.from]||'');
+  const to=positions.get(link.to)?.group||registry.get(sceneRefs[link.to]||'');
+  if(!from||!to)return;
+  const a=from.getWorldPosition(new THREE.Vector3()),b=to.getWorldPosition(new THREE.Vector3());
+  const midX=(a.x+b.x)/2,midZ=(a.z+b.z)/2,top=Math.max(a.y,b.y)+7;
+  const material=/آب|water/i.test(link.kind)?M.cyan:/کنسانتره|product/i.test(link.kind)?M.gold:M.blue;
+  makeSupportedPipe(world,[[a.x,4,a.z],[midX,top,midZ],[b.x,4,b.z]],.13,material,'اتصال افزوده‌شده: '+link.kind);
+ });
+}
+makeUserEquipment();
 const pickables=[];registry.forEach(g=>g.traverse(o=>{if(o.isMesh){o.userData.owner=g;pickables.push(o)}}));
 const views={
  overview:{p:[80,560,780],t:[80,0,0]},mine:{p:[-185,72,112],t:[-145,-8,0]},
