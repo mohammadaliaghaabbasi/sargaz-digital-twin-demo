@@ -1,0 +1,42 @@
+import pathlib
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
+
+class PublicSiteTests(unittest.TestCase):
+    def test_homepage_has_only_primary_navigation(self):
+        page = (SITE / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="lab.html"', page)
+        self.assertIn('href="evidence.html"', page)
+        self.assertNotIn('class="asset-filters"', page)
+        self.assertNotIn('class="kpis"', page)
+        self.assertNotIn('class="flow-card"', page)
+
+    def test_homepage_mobile_scroll_is_not_locked_by_canvas(self):
+        page = (SITE / "index.html").read_text(encoding="utf-8")
+        self.assertIn("#world{touch-action:pan-y;cursor:grab}", page)
+        self.assertNotIn("#world{touch-action:none", page)
+
+    def test_lab_contains_six_engineering_screening_tests(self):
+        page = (SITE / "lab.html").read_text(encoding="utf-8")
+        for test_id in ("mass", "capacity", "downtime", "recovery", "water", "compare"):
+            self.assertIn(test_id + ":{", page)
+        self.assertIn("data_status", page.lower())
+        self.assertIn("SYNTHETIC", page)
+        self.assertIn("localStorage", page)
+        self.assertIn("application/json", page)
+
+    def test_legacy_simulation_url_redirects_to_lab(self):
+        page = (SITE / "simulation.html").read_text(encoding="utf-8")
+        self.assertIn("url=lab.html", page)
+
+    def test_scene_selection_distinguishes_tap_from_drag(self):
+        scene = (SITE / "js" / "sargaz-integrated-scene.js").read_text(encoding="utf-8")
+        self.assertIn("pointerdown", scene)
+        self.assertIn("pointerup", scene)
+        self.assertIn("moved>7", scene)
+        self.assertIn("cameraTween", scene)
+
+if __name__ == "__main__":
+    unittest.main()
