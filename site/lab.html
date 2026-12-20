@@ -72,11 +72,12 @@ footer{text-align:center;color:#718394;font-size:10px;padding:18px}
 </main><footer>SARGAZ DIGITAL TWIN · ENGINEERING LAB · NO PLC/DCS CONNECTION</footer>
 <script src="js/plant-project-store.js"></script>
 <script src="js/plant-scenario-engine.js"></script>
+<script src="js/mass-balance-engine.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
 const defs={
- mass:{title:'موازنه جرم و فلز',desc:'تناژ و عیار اندازه‌گیری‌شده خوراک، کنسانتره‌های مستقل و باطله را مقایسه می‌کند. residual جامد، Cu و Zn و بازیابی ضمنی را نشان می‌دهد؛ هیچ جریان خروجی را برای بستن موازنه به‌طور خودکار اصلاح نمی‌کند.',fields:[['feed','خوراک خشک','t/h',100,1,1000,1],['cuGrade','عیار مس خوراک','%',.85,.01,10,.01],['znGrade','عیار روی خوراک','%',1.3,.01,15,.01],['cuConcTph','تناژ خشک کنسانتره مس','t/h',3,0,1000,.01],['cuConcGrade','عیار مس در کنسانتره مس','%',22,.001,100,.001],['znConcTph','تناژ خشک کنسانتره روی','t/h',2,0,1000,.01],['znConcGrade','عیار روی در کنسانتره روی','%',48,.001,100,.001],['tailTph','تناژ خشک باطله','t/h',95,0,1000,.01],['cuTailGrade','عیار مس در باطله','%',.2,0,100,.0001],['znTailGrade','عیار روی در باطله','%',.3579,0,100,.0001],['massTolerance','حد خطای نسبی جامد','%',.5,0,100,.1],['metalTolerance','حد خطای نسبی فلز','%',1,0,100,.1]]},
+ mass:{title:'موازنه جرم و فلز',desc:'تناژ و عیار اندازه‌گیری‌شده خوراک، کنسانتره مس، کنسانتره روی و باطله را می‌گیرد؛ residual خام را نشان می‌دهد و سپس چهار دبی جرمی را با روش least-squares و عدم‌قطعیت واردشده reconcile می‌کند. عیارها در این نسخه ثابت فرض می‌شوند.',fields:[['feed','خوراک خشک','t/h',100,1,1000,1],['cuGrade','عیار Cu خوراک','%',.85,.01,10,.01],['znGrade','عیار Zn خوراک','%',1.3,.01,15,.01],['cuConcTph','تناژ خشک کنسانتره مس','t/h',3,0,1000,.01],['cuConcCuGrade','عیار Cu در کنسانتره مس','%',22,.001,100,.001],['cuConcZnGrade','عیار Zn در کنسانتره مس','%',1,0,100,.001],['znConcTph','تناژ خشک کنسانتره روی','t/h',2,0,1000,.01],['znConcCuGrade','عیار Cu در کنسانتره روی','%',.5,0,100,.001],['znConcZnGrade','عیار Zn در کنسانتره روی','%',48,.001,100,.001],['tailTph','تناژ خشک باطله','t/h',95,0,1000,.01],['cuTailGrade','عیار Cu در باطله','%',.18947,0,100,.00001],['znTailGrade','عیار Zn در باطله','%',.32632,0,100,.00001],['feedUncertainty','عدم‌قطعیت نسبی تناژ خوراک','%',1,.01,100,.1],['cuConcUncertainty','عدم‌قطعیت نسبی تناژ کنسانتره مس','%',2,.01,100,.1],['znConcUncertainty','عدم‌قطعیت نسبی تناژ کنسانتره روی','%',2,.01,100,.1],['tailUncertainty','عدم‌قطعیت نسبی تناژ باطله','%',1,.01,100,.1],['massTolerance','حد خطای نسبی جامد','%',.5,0,100,.1],['metalTolerance','حد خطای نسبی فلز','%',1,0,100,.1]]},
  capacity:{title:'ظرفیت و گلوگاه',desc:'ظرفیت مؤثر هر واحد از ظرفیت اسمی و دسترس‌پذیری محاسبه می‌شود. کمترین ظرفیت مؤثر، محدودیت بالقوه این مدل ساده است.',fields:[['target','هدف خوراک','t/h',100,1,1000,1],['crusher','ظرفیت خردایش','t/h',95,1,1500,1],['crusherA','دسترس‌پذیری خردایش','%',92,1,100,1],['mill','ظرفیت آسیاب','t/h',82,1,1500,1],['millA','دسترس‌پذیری آسیاب','%',90,1,100,1],['flotation','ظرفیت فلوتاسیون','t/h',80,1,1500,1],['flotationA','دسترس‌پذیری فلوتاسیون','%',94,1,100,1],['dewater','ظرفیت آبگیری','t/h',90,1,1500,1],['dewaterA','دسترس‌پذیری آبگیری','%',93,1,100,1]]},
  downtime:{title:'توقف تجهیز',desc:'اثر کاهش دسترس‌پذیری یک واحد بر ظرفیت قابل عبور را به‌صورت غربالگری پایا محاسبه می‌کند؛ زمان‌بندی تعمیر و موجودی بافر در این مدل نیست.',fields:[['target','هدف خوراک','t/h',100,1,1000,1],['capacity','ظرفیت تجهیز انتخابی','t/h',82,1,1500,1],['availability','دسترس‌پذیری پایه','%',90,1,100,1],['shiftHours','مدت شیفت','h',8,1,24,1],['downHours','مدت توقف در شیفت','h',2,0,24,1]]},
  recovery:{title:'بازیابی فلزات',desc:'اثر بازیابی واردشده بر جرم فلز بازیافتی و باقیمانده در باطله را محاسبه می‌کند. این آزمون منحنی سینتیکی یا پیش‌بینی فلوتاسیون نیست.',fields:[['feed','خوراک خشک','t/h',100,1,1000,1],['cuGrade','عیار مس خوراک','%',.85,.01,10,.01],['znGrade','عیار روی خوراک','%',1.3,.01,15,.01],['cuRecovery','بازیابی مس','%',86,0,100,1],['znRecovery','بازیابی روی','%',78,0,100,1]]},
@@ -96,21 +97,28 @@ function calculate(v){
  let metrics=[],rows=[],notes=[],status='ok',headline='';
  const add=(name,value,unit)=>rows.push([name,fmt(value),unit]);
  if(current==='mass'){
-   const cuFeedKg=v.feed*1000*v.cuGrade/100,znFeedKg=v.feed*1000*v.znGrade/100;
-   const cuConcKg=v.cuConcTph*1000*v.cuConcGrade/100,znConcKg=v.znConcTph*1000*v.znConcGrade/100;
-   const cuTailKg=v.tailTph*1000*v.cuTailGrade/100,znTailKg=v.tailTph*1000*v.znTailGrade/100;
-   const solidsOut=v.cuConcTph+v.znConcTph+v.tailTph,solidsResidual=v.feed-solidsOut;
-   const cuResidual=cuFeedKg-cuConcKg-cuTailKg,znResidual=znFeedKg-znConcKg-znTailKg;
-   const solidsResidualPct=solidsResidual/v.feed*100,cuResidualPct=cuResidual/cuFeedKg*100,znResidualPct=znResidual/znFeedKg*100;
-   const cuRecovery=cuConcKg/cuFeedKg*100,znRecovery=znConcKg/znFeedKg*100;
-   if(Math.abs(solidsResidualPct)>v.massTolerance||Math.abs(cuResidualPct)>v.metalTolerance||Math.abs(znResidualPct)>v.metalTolerance){status='warn';notes.push('حداقل یکی از residualهای نسبی از تلرانس واردشده بیشتر است؛ زمان نمونه‌برداری، تناژ خشک، رطوبت، عیار، آماده‌سازی و کالیبراسیون ابزار را تطبیق دهید.');}
-   metrics=[['بسته‌شدن جامد',fmt(100-solidsResidualPct,3),'%'],['بسته‌شدن Cu',fmt(100-cuResidualPct,3),'%'],['بسته‌شدن Zn',fmt(100-znResidualPct,3),'%'],['بازیابی ضمنی Cu',fmt(cuRecovery,2),'%'],['بازیابی ضمنی Zn',fmt(znRecovery,2),'%'],['residual جامد',fmt(solidsResidual,3),'t/h']];
-   add('جامد ورودی',v.feed,'t/h');add('مجموع جامد خروجی',solidsOut,'t/h');add('residual جامد',solidsResidual,'t/h');
-   add('Cu ورودی',cuFeedKg,'kg/h');add('Cu در کنسانتره',cuConcKg,'kg/h');add('Cu در باطله',cuTailKg,'kg/h');add('residual Cu',cuResidual,'kg/h');add('residual نسبی Cu',cuResidualPct,'%');
-   add('Zn ورودی',znFeedKg,'kg/h');add('Zn در کنسانتره',znConcKg,'kg/h');add('Zn در باطله',znTailKg,'kg/h');add('residual Zn',znResidual,'kg/h');add('residual نسبی Zn',znResidualPct,'%');
-   headline=status==='ok'?'موازنه اندازه‌گیری‌شده در تلرانس‌های واردشده بسته است.':'موازنه از تلرانس‌های واردشده خارج است و نیاز به reconciliation دارد.';
-   notes.push('تناژ و عیار جریان‌ها به‌عنوان داده مستقل وارد شده‌اند. این نسخه فقط residual و closure را گزارش می‌کند؛ weighted least-squares reconciliation یا اصلاح خودکار اندازه‌گیری انجام نمی‌دهد.');
-   notes.push('برای مقایسه معتبر، خوراک، دو کنسانتره و باطله باید در بازه زمانی هم‌زمان و با مبنای جامد خشک نمونه‌برداری شده باشند. مقادیر پیش‌فرض مصنوعی‌اند.');
+   const rec=window.SargazMassBalanceEngine.reconcile(
+    {feed:v.feed,cuConcentrate:v.cuConcTph,znConcentrate:v.znConcTph,tailings:v.tailTph},
+    {feedCu:v.cuGrade,feedZn:v.znGrade,cuConcentrateCu:v.cuConcCuGrade,cuConcentrateZn:v.cuConcZnGrade,znConcentrateCu:v.znConcCuGrade,znConcentrateZn:v.znConcZnGrade,tailingsCu:v.cuTailGrade,tailingsZn:v.znTailGrade},
+    {feed:v.feedUncertainty,cuConcentrate:v.cuConcUncertainty,znConcentrate:v.znConcUncertainty,tailings:v.tailUncertainty}
+   );
+   if(!rec.success){status='bad';headline='موازنه قابل reconcile نیست.';notes.push(rec.error);}
+   else{
+    const raw=rec.measuredResiduals,adj=rec.reconciled,feedCu=v.feed*v.cuGrade/100,feedZn=v.feed*v.znGrade/100;
+    const solidsResidualPct=raw.solidsTph/v.feed*100,cuResidualPct=raw.cuTph/feedCu*100,znResidualPct=raw.znTph/feedZn*100;
+    const cuInCu=adj.cuConcentrate*v.cuConcCuGrade/100,cuInZn=adj.znConcentrate*v.znConcCuGrade/100;
+    const znInCu=adj.cuConcentrate*v.cuConcZnGrade/100,znInZn=adj.znConcentrate*v.znConcZnGrade/100;
+    const cuRecovery=(cuInCu+cuInZn)/(adj.feed*v.cuGrade/100)*100,znRecovery=(znInCu+znInZn)/(adj.feed*v.znGrade/100)*100;
+    if(Math.abs(solidsResidualPct)>v.massTolerance||Math.abs(cuResidualPct)>v.metalTolerance||Math.abs(znResidualPct)>v.metalTolerance){status='warn';notes.push('Residual خام از تلرانس واردشده خارج است؛ پیش از پذیرش داده reconciled، زمان نمونه‌برداری، تناژ خشک، رطوبت، عیار، آماده‌سازی و کالیبراسیون ابزار را تطبیق دهید.');}
+    metrics=[['بسته‌شدن خام جامد',fmt(100-solidsResidualPct,3),'%'],['بسته‌شدن خام Cu',fmt(100-cuResidualPct,3),'%'],['بسته‌شدن خام Zn',fmt(100-znResidualPct,3),'%'],['بازیابی کل Cu به کنسانتره‌ها',fmt(cuRecovery,2),'%'],['بازیابی کل Zn به کنسانتره‌ها',fmt(znRecovery,2),'%'],['residual خام جامد',fmt(raw.solidsTph,4),'t/h']];
+    add('خوراک اندازه‌گیری‌شده',v.feed,'t/h');add('خوراک reconcile‌شده',adj.feed,'t/h');add('کنسانتره مس · اندازه‌گیری / reconcile',v.cuConcTph,'t/h');add('کنسانتره مس · reconcile',adj.cuConcentrate,'t/h');add('کنسانتره روی · اندازه‌گیری / reconcile',v.znConcTph,'t/h');add('کنسانتره روی · reconcile',adj.znConcentrate,'t/h');add('باطله · اندازه‌گیری / reconcile',v.tailTph,'t/h');add('باطله · reconcile',adj.tailings,'t/h');
+    add('residual خام Cu',raw.cuTph*1000,'kg/h');add('residual خام Zn',raw.znTph*1000,'kg/h');
+    add('تغییر تناژ خوراک',rec.adjustments.feed.deltaPct,'%');add('تغییر تناژ کنسانتره مس',rec.adjustments.cuConcentrate.deltaPct,'%');add('تغییر تناژ کنسانتره روی',rec.adjustments.znConcentrate.deltaPct,'%');add('تغییر تناژ باطله',rec.adjustments.tailings.deltaPct,'%');
+    headline=status==='ok'?'موازنه خام در تلرانس است و دبی‌ها با قیود جامد، Cu و Zn reconcile شدند.':'موازنه خام خارج از تلرانس است؛ نتیجه reconcile صرفاً یک تخمین وزن‌دار برای بررسی است.';
+    notes.push('روش: Weighted Least Squares روی چهار دبی جرمی با عدم‌قطعیت نسبی واردشده. عیارهای خوراک، دو محصول و باطله ثابت فرض شده‌اند و عدم‌قطعیت/کوواریانس عیارها در این نسخه وارد نشده است.');
+    notes.push('Cu و Zn موجود در هر دو کنسانتره در موازنه لحاظ شده‌اند؛ این محاسبه، جدایش انتخابی یا قابلیت فروش محصول را به‌تنهایی ارزیابی نمی‌کند.');
+    notes.push('مقادیر پیش‌فرض مصنوعی‌اند. برای استفاده واقعی، نمونه‌ها باید هم‌زمان، نماینده و بر مبنای جامد خشک باشند و عدم‌قطعیت‌ها از روش اندازه‌گیری تعیین شوند.');
+   }
   }else if(current==='recovery'){
    const cuFeed=v.feed*v.cuGrade/100,znFeed=v.feed*v.znGrade/100,cuRec=cuFeed*v.cuRecovery/100,znRec=znFeed*v.znRecovery/100;
    const cuTail=cuFeed-cuRec,znTail=znFeed-znRec;
