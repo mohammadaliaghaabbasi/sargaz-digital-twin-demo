@@ -40,6 +40,8 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("ذخیره تغییرات", page)
         self.assertIn("→", page)
         self.assertIn("صفر = بدون محدودیت تعریف‌شده", page)
+        self.assertIn("آب برگشتی و معرف‌ها مدل جریان مستقل ندارند", page)
+        self.assertIn("ظرفیت عبور جامد خشک", page)
 
     def test_scene_controls_are_outside_canvas_and_mobile_scroll_is_explicit(self):
         page = (SITE / "index.html").read_text(encoding="utf-8")
