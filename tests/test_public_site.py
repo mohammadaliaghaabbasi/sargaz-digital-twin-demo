@@ -40,7 +40,7 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn('class="scene-toolbar"', page)
         self.assertIn('class="scene-status"', page)
         self.assertIn('data-touch-mode="scroll"', page)
-        self.assertIn('touchMode.addEventListener', page)
+        self.assertIn('touchMode?.addEventListener', page)
 
     def test_legacy_simulation_url_redirects_to_lab(self):
         page = (SITE / "simulation.html").read_text(encoding="utf-8")
