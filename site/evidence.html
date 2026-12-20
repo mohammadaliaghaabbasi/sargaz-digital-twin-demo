@@ -22,6 +22,13 @@
 <tr><td>مدار Cu/Zn</td><td>ترتیب جدایش انتخابی یا بالک و تعداد مراحل فلوتاسیون مشخص نیست.</td><td class="unknown">نامعلوم</td></tr>
 <tr><td>روش استخراج</td><td>روباز یا زیرزمینی بودن و ناوگان معدن تأیید نشده است.</td><td class="unknown">نامعلوم</td></tr>
 </tbody></table>
+<h2>دفتر ثبت پارامترها و کیفیت شواهد</h2>
+<p class="muted">هر مقدار با وضعیت منشأ، واحد، منبع، تاریخ و محدودیت تفسیر می‌شود. «نامعلوم» هرگز با صفر یا مقدار پیش‌فرض جایگزین نمی‌شود. موارد پیشنهادی برای نمونه‌برداری، نقاط نصب‌شده کارخانه نیستند.</p>
+<div class="grid" id="registerSummary"><div class="card">در حال بارگذاری دفتر داده...</div></div>
+<table><thead><tr><th>شناسه</th><th>حوزه / پارامتر</th><th>مقدار</th><th>وضعیت منشأ</th><th>اطمینان</th><th>منبع و محدودیت</th></tr></thead><tbody id="registerRows"><tr><td colspan="6">در حال بارگذاری...</td></tr></tbody></table>
+<h2>برنامه پیشنهادی نقاط نمونه‌برداری و اندازه‌گیری</h2>
+<p class="muted">این نقاط، برنامه پیشنهادی مطالعه هستند و نباید به‌عنوان تگ یا محل اندازه‌گیری موجود در سایت فرض شوند.</p>
+<table><thead><tr><th>شناسه</th><th>مرحله</th><th>نمونه‌برداری</th><th>اندازه‌گیری</th><th>هدف مهندسی</th><th>وضعیت</th></tr></thead><tbody id="measurementRows"><tr><td colspan="6">در حال بارگذاری...</td></tr></tbody></table>
 <h2>مدار آبگیری و بازیابی آب — بازسازی سطح عملکرد</h2>
 <div class="flow"><div class="node">پساب/باطله فلوتاسیون<br><span class="tag">منبع گزارش‌شده</span></div><span class="arrow">←</span><div class="node">تیکنر Ø30 m<br><span class="tag">تجهیز گزارش‌شده</span></div><span class="arrow">←</span><div class="node">فیلترپرس<br><span class="tag">تجهیز گزارش‌شده</span></div></div>
 <p class="muted">مسیرهای برگشت آب و دفع کیک در مدل مفهومی لازم‌اند، اما اتصالات فیزیکی آن‌ها هنوز با P&ID یا عکس قابل ردیابی تأیید نشده است.</p>
@@ -43,4 +50,20 @@
 <li><a href="https://khabarfarsi.com/u/219900424">ویدئوی خبری افتتاح کارخانه از ایرنا</a></li>
 </ul>
 <div class="footer">این پرونده ابزار تصمیم‌گیری بهره‌برداری نیست. تمام اتصالات استنتاجی و داده‌های نامعلوم باید قبل از کالیبراسیون با مدارک اولیه تأیید شوند.</div>
-</main></body></html>
+</main><script>
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function loadEvidenceRegister(){
+ const response=await fetch("data/site-evidence.json");if(!response.ok)throw Error("دفتر شواهد بارگذاری نشد");
+ const data=await response.json(),items=data.data_register||[],sources=Object.fromEntries((data.sources||[]).map(x=>[x.id,x]));
+ const labels={PUBLISHED_STUDY:"مطالعه منتشرشده",REPORTED_PUBLIC:"گزارش عمومی",UNKNOWN:"نامعلوم",SYNTHETIC:"مصنوعی"};
+ const counts=items.reduce((a,x)=>(a[x.status]=(a[x.status]||0)+1,a),{});
+ document.getElementById("registerSummary").innerHTML=Object.entries(labels).map(([k,v])=>'<div class="card"><div class="muted">'+v+'</div><div class="num">'+(counts[k]||0)+'</div></div>').join("");
+ document.getElementById("registerRows").innerHTML=items.map(x=>{
+  const value=x.value===null||x.value===undefined?"نامعلوم":(x.comparator||"")+x.value+" "+(x.unit||"");
+  const refs=(x.source_ids||[]).map(id=>sources[id]?'<a href="'+esc(sources[id].url)+'" target="_blank" rel="noopener">'+esc(id)+'</a>':esc(id)).join("، ")||"بدون منبع عمومی";
+  return '<tr><td>'+esc(x.id)+'</td><td>'+esc(x.area)+'<br>'+esc(x.parameter)+'</td><td>'+esc(value)+'</td><td>'+esc(labels[x.status]||x.status)+'</td><td>'+esc(x.confidence||"نامشخص")+'</td><td>'+refs+'<br>'+esc(x.limitation||x.required_action||"")+'</td></tr>';
+ }).join("");
+ document.getElementById("measurementRows").innerHTML=(data.measurement_points||[]).map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.stage)+'</td><td>'+esc(x.samples)+'</td><td>'+esc(x.measurements)+'</td><td>'+esc(x.purpose)+'</td><td>'+esc(x.status)+'</td></tr>').join("");
+}
+loadEvidenceRegister().catch(error=>{document.getElementById("registerRows").innerHTML='<tr><td colspan="6">'+esc(error.message)+'</td></tr>'});
+</script></body></html>
