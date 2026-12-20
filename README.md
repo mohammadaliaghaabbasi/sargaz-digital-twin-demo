@@ -12,6 +12,10 @@ A browser-based, conceptual demonstration of a copper–zinc mineral-processing 
 
 The legacy `simulation.html` URL redirects to the guided lab.
 
+## Quality assurance
+
+The Persian [laboratory QA and acceptance matrix](docs/qa-acceptance-matrix-fa.md) records the automated coverage, manual browser checks, known limitations, and criteria required before calling this demonstrator accepted.
+
 ## Engineering tests currently implemented
 
 - Solids and contained-metal balance (Cu/Zn).
