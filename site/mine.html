@@ -10,7 +10,7 @@ h1{font-size:17px;color:var(--gold);margin:0}a,button{font:inherit;color:var(--t
 main{max-width:1600px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px}
 .panel{background:linear-gradient(145deg,#17283d,#101c2d);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
 #sceneWrap{position:relative;height:min(70vh,720px);min-height:420px;border-radius:10px;overflow:hidden;background:radial-gradient(ellipse,#34465a,#101b2a)}
-canvas{display:block;width:100%;height:100%;touch-action:none}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}.toolbar button.active{border-color:var(--gold);background:#4a3b22}
+canvas{display:block;width:100%;height:100%;touch-action:pan-y!important}#sceneWrap[data-touch-mode="orbit"] canvas{touch-action:none!important}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}.toolbar button.active{border-color:var(--gold);background:#4a3b22}
 #hint{position:absolute;bottom:9px;right:9px;left:9px;text-align:center;background:#08111edb;color:#d9c99f;border-radius:7px;padding:6px;font-size:11px}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:9px 0}.kpi{background:#0b1727;border:1px solid #2c4058;border-radius:8px;padding:8px}.kpi b{display:block;color:var(--gold);font-size:18px}.kpi small{color:var(--muted)}
 .row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #2d4056;padding:7px 0;font-size:12px}.row span:last-child{color:#d9c28d;text-align:left}
@@ -20,12 +20,12 @@ label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}input{wi
 @media(max-width:480px){header{padding:10px}h1{font-size:14px}main{padding:6px;gap:8px}.panel{padding:9px}#sceneWrap{height:54svh;min-height:320px}.toolbar button{flex:1 1 30%;font-size:12px;padding:7px 5px}}
 </style></head>
 <body>
-<header><div><h1>معدن سه‌بعدی | دوقلوی دیجیتال سرگز</h1><small>محیط مستقل برای استخراج، بارگیری، حمل و تغذیه کارخانه</small></div><div class="toolbar"><a href="index.html">بازگشت به نقشه کل سایت</a><button id="reset">نمای کامل معدن</button></div></header>
+<header><div><h1>معدن سه‌بعدی | دوقلوی دیجیتال سرگز</h1><small>محیط مستقل برای استخراج، بارگیری، حمل و تغذیه کارخانه</small></div><div class="toolbar"><a href="index.html">بازگشت به نقشه کل سایت</a><a href="studio.html">استودیو کارخانه</a><a href="lab.html">آزمایشگاه</a><button id="touchMode">حالت لمس: اسکرول</button><button id="reset">نمای کامل معدن</button></div></header>
 <main>
 <section class="panel">
 <div class="toolbar"><button class="active" data-layer="all">کل معدن</button><button data-layer="pit">پله‌ها و پیت</button><button data-layer="drill">حفاری و آتشباری</button><button data-layer="haul">بارگیری و حمل</button><button data-layer="dump">دپو و باطله</button><button data-view="top">نمای بالا</button><button data-view="iso">سه‌ربع</button></div>
 <div id="sceneWrap"><canvas id="mine"></canvas><div id="hint">با لمس و کشیدن بچرخانید؛ با دو انگشت بزرگ‌نمایی کنید؛ تجهیزات را انتخاب کنید.</div></div>
-<div class="kpis"><div class="kpi"><b id="ore">—</b><small>تناژ استخراج نمایشی (t/shift)</small></div><div class="kpi"><b id="trucks">—</b><small>ناوگان فعال نمایشی</small></div><div class="kpi"><b id="cycles">—</b><small>چرخه حمل در شیفت</small></div><div class="kpi"><b id="feed">—</b><small>خوراک تحویلی به ROM (t/h)</small></div></div>
+<div class="kpis"><div class="kpi"><b id="ore">—</b><small>کل بار جابه‌جا شده (t/shift)</small></div><div class="kpi"><b id="trucks">—</b><small>ناوگان فعال نمایشی</small></div><div class="kpi"><b id="cycles">—</b><small>چرخه حمل در شیفت</small></div><div class="kpi"><b id="feed">—</b><small>نرخ کانسنگ تحویلی به ROM (t/h)</small></div><div class="kpi"><b id="rom">—</b><small>کانسنگ تحویلی به ROM (t/shift)</small></div><div class="kpi"><b id="plantFeed">—</b><small>خوراک قابل عبور کارخانه (t/h)</small></div><div class="kpi"><b id="plantBottleneck">—</b><small>گلوگاه شبکه کارخانه</small></div></div>
 </section>
 <aside class="panel side">
 <h3 style="color:var(--gold);margin:0 0 8px">کنترل عملیات معدن</h3>
@@ -39,11 +39,17 @@ label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}input{wi
 <label for="cycle">زمان چرخه حمل (دقیقه): <output id="cycleVal">18</output></label><input id="cycle" type="range" min="8" max="45" value="18">
 <label for="payload">ظرفیت بار هر کامیون (تن): <output id="payloadVal">35</output></label><input id="payload" type="range" min="15" max="90" value="35" step="5">
 <label for="hours">ساعت مؤثر شیفت: <output id="hoursVal">8</output></label><input id="hours" type="range" min="4" max="12" value="8">
+<label for="availability">دسترس‌پذیری ناوگان: <output id="availabilityVal">88</output>%</label><input id="availability" type="range" min="50" max="100" value="88">
+<label for="oreFraction">سهم کانسنگ از بار: <output id="oreFractionVal">82</output>%</label><input id="oreFraction" type="range" min="50" max="100" value="82">
+<label for="crusherCapacity">ظرفیت سنگ‌شکن ورودی (t/h): <output id="crusherCapacityVal">95</output></label><input id="crusherCapacity" type="range" min="30" max="200" value="95">
 <div class="toolbar" style="margin-top:12px"><button id="blast">اجرای رویداد آتشباری</button><button id="dispatch">محاسبه ناوگان</button></div>
-<div id="selection" class="note">برای مشاهده نقش هر ماشین، آن را در صحنه انتخاب کنید.</div>
-<div class="note">تمام هندسه پیت، جاده، تجهیزات و اعداد عملیات در این نسخه فرضی هستند. هیچ‌یک به‌عنوان نقشه معدن سرگز، برنامه آتشباری، ظرفیت واقعی یا دستورالعمل اجرایی ارائه نمی‌شوند.</div>
+<div id="mineModelState" class="note">مدل معدن مصنوعی؛ اتصال ظرفیت کارخانه از پروژه مشترک خوانده می‌شود.</div><div id="selection" class="note">برای مشاهده نقش هر ماشین، آن را در صحنه انتخاب کنید.</div>
+<div class="note">هندسه معدن و پارامترهای پیش‌فرض مصنوعی‌اند. محاسبه ناوگان یک صف رویداد ساده با یک منبع بارگیری و یک خدمت‌دهی سنگ‌شکن است؛ مسیر واقعی، dispatch، خرابی ناوگان، شیفت‌بندی و طرح آتشباری را مدل نمی‌کند. ظرفیت کارخانه از شبکه مشترک استودیو خوانده می‌شود، اما داده واقعی یا کنترل عملیاتی وجود ندارد.</div>
 </aside>
 </main>
+<script src="js/plant-project-store.js"></script>
+<script src="js/plant-scenario-engine.js"></script>
+<script src="js/mine-haulage-engine.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -75,5 +81,18 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{camera.up.set
 let blasting=false;function calc(){const n=+$('fleet').value,cycle=+$('cycle').value,payload=+$('payload').value,h=+$('hours').value;const trips=n*h*60/cycle,tonnes=trips*payload,feedRate=tonnes/h;$('ore').textContent=Math.round(tonnes).toLocaleString('en-US');$('trucks').textContent=n;$('cycles').textContent=Math.round(trips).toLocaleString('en-US');$('feed').textContent=feedRate.toFixed(1)}
 ['fleet','cycle','payload','hours'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'Val').textContent=$(id).value;calc()}));$('dispatch').onclick=calc;$('reset').onclick=()=>{camera.position.set(38,34,48);controls.target.set(0,2,0);camera.up.set(0,1,0);camera.lookAt(controls.target);controls.update();showLayer('all')};
 $('blast').onclick=()=>{blasting=!blasting;$('blast').textContent=blasting?'پایان نمایش رویداد':'اجرای رویداد آتشباری';$('selection').textContent=blasting?'نمایش آموزشی توالی: آماده‌سازی جبهه ← محدوده ایمن ← رویداد فرضی ← بارگیری سنگ خردشده. هیچ پارامتر یا دستور اجرایی آتشباری ارائه نمی‌شود.':'رویداد نمایشی متوقف شد.';layers.drill.forEach(g=>g.traverse(o=>{if(o.isMesh&&o.material===mats.yellow)o.visible=!blasting||Math.random()>.3}))};
+function calc(){
+ const n=+$('fleet').value,cycle=+$('cycle').value,payload=+$('payload').value,h=+$('hours').value,availability=+$('availability').value/100,oreFraction=+$('oreFraction').value/100,crusherCapacity=+$('crusherCapacity').value;
+ const travel=Math.max(1.5,cycle-6.5);
+ const mine=window.SargazMineHaulageEngine.simulate({truckCount:n,truckPayloadT:payload,shiftHours:h,truckAvailability:availability,loadingMinutes:4,loadedTravelMinutes:travel*.6,spotDumpMinutes:2,crusherQueueServiceMinutes:1.5,emptyTravelMinutes:travel*.4,crusherCapacityTph:crusherCapacity,crusherAvailability:.92,oreFraction,wasteFraction:1-oreFraction});
+ if(!mine.success){$('mineModelState').textContent=mine.error;return}
+ const project=window.SargazProjectStore.load();
+ const plant=window.SargazScenarioEngine.run(project,{targetTph:100,feedTph:mine.mineSupplyTph});
+ $('ore').textContent=Math.round(mine.totalMovedT).toLocaleString('en-US');$('trucks').textContent=n;$('cycles').textContent=mine.cycles.toLocaleString('en-US');$('feed').textContent=mine.mineSupplyTph.toFixed(1);$('rom').textContent=Math.round(mine.oreToRomT).toLocaleString('en-US');$('plantFeed').textContent=Number(plant.throughputTph||0).toFixed(1);$('plantBottleneck').textContent=plant.bottleneck||'نامشخص';
+ $('mineModelState').textContent='SYNTHETIC · پروژه کارخانه '+project.projectId+' · revision '+(project.model?.revision??0)+' · انتظار صف بارگیری '+mine.shovelWaitMin.toFixed(1)+' min · انتظار سنگ‌شکن '+mine.crusherWaitMin.toFixed(1)+' min · محدودیت کارخانه '+(plant.networkMode||'نامشخص');
+}
+['fleet','cycle','payload','hours','availability','oreFraction','crusherCapacity'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'Val').textContent=$(id).value;calc()}));
+$('dispatch').onclick=calc;window.SargazProjectStore.subscribe(calc);
+$('touchMode').onclick=()=>{const orbit=$('sceneWrap').dataset.touchMode!=='orbit';$('sceneWrap').dataset.touchMode=orbit?'orbit':'scroll';$('touchMode').textContent=orbit?'حالت لمس: چرخش':'حالت لمس: اسکرول'};
 let tick=0;function animate(){requestAnimationFrame(animate);tick+=.004;objects.forEach(g=>{if(g.userData.id?.startsWith('TRUCK')){const o=g.userData.routeOffset,ang=tick+o*1.5;g.position.x=-23+Math.cos(ang)*7;g.position.z=19+Math.sin(ang)*5;g.rotation.y=-Math.atan2(Math.cos(ang)*5,-Math.sin(ang)*7)}});controls.update();renderer.render(scene,camera)}calc();animate();
 </script></body></html>
