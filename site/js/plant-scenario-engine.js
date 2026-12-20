@@ -39,7 +39,7 @@
    networkFlow=Math.min(...caps.map(x=>x.effectiveTph));
    flow=Math.min(feed,target,networkFlow);
    const min=Math.min(...caps.map(x=>x.effectiveTph));
-   limiting=caps.filter(x=>x.effectiveTph<=min+1e-8);
+   limiting=networkFlow+1e-8<Math.min(feed,target)?caps.filter(x=>x.effectiveTph<=min+1e-8):[];
   }else if(!links.length){
    networkMode='NO_CONNECTED_PATH';
    flow=0;
