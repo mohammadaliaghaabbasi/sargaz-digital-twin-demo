@@ -136,6 +136,19 @@ assert.ok(savedProposal.model.revision>0);
 assert.equal(run(savedProposal,{targetTph:100,feedTph:100}).value,parallelProposal.result.value);
 assert.ok(projectStore.load().scenarios.some(x=>x.id==='SCN-ACCEPTANCE'));
 
+const exportedProject=JSON.parse(JSON.stringify(savedProposal));
+const importedProject=projectStore.save(exportedProject);
+assert.equal(importedProject.equipment.length,savedProposal.equipment.length);
+assert.equal(importedProject.links.length,savedProposal.links.length);
+assert.ok(importedProject.scenarios.some(x=>x.id==='SCN-ACCEPTANCE'));
+storage.delete(projectStore.key);
+storage.setItem('sargaz.plantStudio.project.v1',JSON.stringify(importedProject));
+const migratedProject=projectStore.load();
+assert.equal(migratedProject.datasetStatus,'SYNTHETIC');
+assert.equal(migratedProject.equipment.length,importedProject.equipment.length);
+assert.equal(migratedProject.links.length,importedProject.links.length);
+assert.ok(storage.has(projectStore.key));
+
 const inline = html => {
  const start=html.lastIndexOf('<script>')+8;
  const end=html.indexOf('</script>',start);
