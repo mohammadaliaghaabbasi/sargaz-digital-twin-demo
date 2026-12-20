@@ -77,6 +77,9 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("data-capacity", studio)
         self.assertIn("SargazScenarioEngine.run", studio)
         self.assertIn("SargazScenarioEngine.suggest", studio)
+        self.assertIn("feedNodeIds", studio)
+        self.assertIn("productNodeIds", studio)
+        self.assertIn("saveEndpoints", studio)
         self.assertIn("SargazScenarioEngine.run", lab)
 
     def test_user_equipment_from_shared_project_is_rendered_in_3d(self):
