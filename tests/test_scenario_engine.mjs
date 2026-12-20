@@ -16,6 +16,15 @@ await import('../site/js/plant-scenario-engine.js');
 const projectStore = globalThis.SargazProjectStore;
 const baseProject = projectStore.load();
 const revisionBefore = baseProject.model.revision;
+// Baseline equipment edits preserve identity and become the shared project state.
+const editedProject = structuredClone(baseProject);
+const editedId = editedProject.equipment[0].id;
+editedProject.equipment[0].capacity = editedProject.equipment[0].capacity + 7;
+const editedSaved = projectStore.save(editedProject);
+assert.equal(editedSaved.equipment[0].id, editedId);
+assert.equal(editedSaved.equipment[0].capacity, editedProject.equipment[0].capacity);
+assert.equal(projectStore.load().equipment[0].id, editedId);
+
 baseProject.equipment.push({
   id:'USR-TEST-MILL',name:'Test parallel mill',type:'mill',
   capacity:75,availability:90,power:0,eff:85,dims:[5,3,3],
@@ -51,6 +60,14 @@ const noLinksTargetLimit=run({equipment:[
 assert.equal(noLinksTargetLimit.value,100);
 assert.equal(noLinksTargetLimit.externalLimit,'FEED');
 assert.equal(noLinksTargetLimit.limitingEquipment.length,0);
+// Scenario comparison runs baseline and proposal on the exact same network topology.
+const comparisonBaseline = run(series,{targetTph:100,feedTph:100});
+const comparisonProposal = run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{capacity:120,availability:100,enabled:true}}});
+assert.equal(comparisonBaseline.value,80);
+assert.equal(comparisonProposal.value,100);
+assert.equal(comparisonProposal.value-comparisonBaseline.value,20);
+assert.equal(comparisonBaseline.activeLinkCount,comparisonProposal.activeLinkCount);
+assert.equal(comparisonBaseline.activeEquipmentCount,comparisonProposal.activeEquipmentCount);
 const parallel = {
  model:{feedNodeIds:['A'],productNodeIds:['C']},
  equipment:[
