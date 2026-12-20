@@ -106,6 +106,18 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("item.dims.some(d => !Number.isFinite(d) || d <= 0)", store)
         self.assertIn("!Number.isFinite(link.rate) || link.rate < 0", store)
 
+    def test_imported_scenario_text_is_escaped_before_render(self):
+        studio = (SITE / "studio.html").read_text(encoding="utf-8")
+        self.assertIn("esc(s.name)", studio)
+        self.assertIn("esc(s.result)", studio)
+
+    def test_lab_qa_matrix_is_linked_and_documents_synthetic_scope(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        qa = (ROOT / "docs" / "qa-acceptance-matrix-fa.md").read_text(encoding="utf-8")
+        self.assertIn("docs/qa-acceptance-matrix-fa.md", readme)
+        for marker in ("SYNTHETIC", "QA-01", "QA-22", "Safari iOS", "نمونه آزمایشگاهی تأییدشده"):
+            self.assertIn(marker, qa)
+
     def test_scenario_engine_reports_external_and_stream_limits(self):
         engine = (SITE / "js" / "plant-scenario-engine.js").read_text(encoding="utf-8")
         self.assertIn("limitingStreams", engine)
