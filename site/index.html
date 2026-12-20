@@ -42,6 +42,10 @@ nav{max-width:60%;gap:5px}
 .lab-cta a{white-space:nowrap;text-decoration:none;color:#fff4da;background:#80652f;border:1px solid #c49c50;border-radius:9px;padding:11px 15px;font-size:12px;font-weight:700}
 .note{margin-top:0}
 @media(max-width:600px){nav{max-width:100%;width:100%;justify-content:flex-start}.viewer{height:58svh;min-height:370px;max-height:560px}.scene-overlay{inset:8px;flex-direction:column}.scene-overlay .legend{max-width:100%}.tools{max-width:100%;justify-content:flex-start}.tools button{font-size:10px;padding:5px 7px;min-height:32px}.lab-cta{align-items:stretch;flex-direction:column;padding:14px}.lab-cta a{text-align:center}.intro{gap:7px}.pill{white-space:normal}}
+
+/* Mobile readability: separate overlays from model and wrap every label. */
+@media(max-width:700px){.viewer{height:58vh;min-height:360px;max-height:560px}.scene-overlay{position:relative;inset:auto;display:grid;gap:7px;padding:8px;background:#0b1520;border-bottom:1px solid var(--line)}.scene-overlay .legend{max-width:100%;gap:4px}.scene-overlay .legend span{font-size:9px;padding:4px 6px}.scene-overlay .tools{justify-content:flex-start;gap:4px}.scene-overlay .tools button{white-space:normal;line-height:1.35;min-height:34px}.caption{display:grid;grid-template-columns:1fr;gap:5px;padding:9px 11px}.caption span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.55}.scene-head{align-items:flex-start;flex-direction:column;gap:3px}.scene-head span{white-space:normal;line-height:1.5}#world{touch-action:pan-y;cursor:grab}}
+@media(max-width:390px){.viewer{height:52vh;min-height:320px}.scene-overlay .tools button{font-size:9px;padding:5px 6px}.legend span{font-size:8px}}
 </style>
 </head>
 <body>
@@ -54,7 +58,7 @@ nav{max-width:60%;gap:5px}
 <div class="caption"><span>معدن ← جاده حمل ← ROM ← خردایش ← آسیاب ← فلوتاسیون Cu/Zn ← آبگیری و محصولات</span><span id="selection">برای انتخاب تجهیز، روی آن ضربه بزنید</span></div></div></section>
 
 
-<section class="lab-cta"><div><div class="eyebrow">ENGINEERING WORKSPACE</div><h2>یک مسئله مهندسی دارید؟</h2><p>آزمون مناسب را انتخاب کنید، ورودی‌ها را بررسی کنید و نتیجه را با محدودیت‌ها و فرضیات ببینید.</p></div><a href="lab.html">ورود به آزمایشگاه مهندسی ←</a></section>
+<section class="lab-cta"><div><div class="eyebrow">ENGINEERING WORKSPACE</div><h2>یک مسئله مهندسی دارید؟</h2><p>آزمون مناسب را انتخاب کنید، ورودی‌ها را بررسی کنید و نتیجه را با محدودیت‌ها و فرضیات ببینید.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="lab.html">ورود به آزمایشگاه مهندسی ←</a><a href="studio.html">توسعه کارخانه و افزودن ماشین ←</a></div></section>
 <div class="note">مدل مکانی و تجهیزات مفهومی و مصنوعی‌اند؛ این صفحه نقشه As-built یا مدل کالیبره کارخانه نیست. هیچ اتصال PLC/SCADA یا امکان صدور فرمان عملیاتی وجود ندارد.</div>
 </main><footer>SARGAZ DIGITAL TWIN · CONCEPTUAL INTEGRATED MODEL · SYNTHETIC DEMONSTRATOR</footer>
 <script>
