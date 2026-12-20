@@ -47,7 +47,7 @@
       })),
       links: value.links.map(link => ({
         from: String(link.from), to: String(link.to),
-        kind: String(link.kind || 'جریان فرآیند'), rate: Number(link.rate) || 0
+        kind: String(link.kind || 'جریان فرآیند'), rate: link.rate === undefined || link.rate === null || link.rate === '' ? 0 : Number(link.rate)
       })),
       scenarios: Array.isArray(value.scenarios) ? value.scenarios : [],
       runs: Array.isArray(value.runs) ? value.runs : []
@@ -56,10 +56,16 @@
     project.equipment.forEach(item => {
       if (!item.id || ids.has(item.id)) throw new Error('شناسه تجهیزات باید یکتا باشد: ' + item.id);
       ids.add(item.id);
-      if (item.capacity < 0 || item.availability < 0 || item.availability > 100) throw new Error('ظرفیت یا دسترس‌پذیری تجهیز نامعتبر است: ' + item.id);
+      if (!Number.isFinite(item.capacity) || item.capacity < 0 || !Number.isFinite(item.availability) || item.availability < 0 || item.availability > 100)
+        throw new Error('ظرفیت یا دسترس‌پذیری تجهیز نامعتبر است: ' + item.id);
+      if (!Number.isFinite(item.power) || item.power < 0 || !Number.isFinite(item.eff) || item.eff < 0 || item.eff > 100)
+        throw new Error('توان یا راندمان تجهیز نامعتبر است: ' + item.id);
+      if (item.dims.length !== 3 || item.dims.some(d => !Number.isFinite(d) || d <= 0))
+        throw new Error('ابعاد تجهیز باید سه مقدار مثبت و معتبر باشند: ' + item.id);
     });
     project.links.forEach(link => {
       if (!ids.has(link.from) || !ids.has(link.to) || link.from === link.to) throw new Error('اتصال به تجهیز ناموجود یا اتصال به خود معتبر نیست.');
+      if (!Number.isFinite(link.rate) || link.rate < 0) throw new Error('ظرفیت جریان اتصال باید عددی و نامنفی باشد.');
     });
     return project;
   }
