@@ -83,5 +83,52 @@
    modelVersion:'network-screening-1.0'
   };
  }
- root.SargazScenarioEngine=Object.freeze({run});
+ function suggest(project,scenario={}){
+  const requested=Math.max(0,Number(scenario.targetTph??scenario.target??0),Number(scenario.feedTph??scenario.feed??0));
+  const probeTarget=Math.max(requested,Number(run(project,{...scenario,targetTph:Math.max(requested,1),feedTph:Math.max(requested,1)}).throughputTph||0)*1.2,1);
+  const probe={...scenario,targetTph:probeTarget,feedTph:probeTarget};
+  const baseline=run(project,probe),suggestions=[];
+  const candidates=baseline.limitingEquipment.length?baseline.limitingEquipment:baseline.caps.slice().sort((a,b)=>a.effectiveTph-b.effectiveTph).slice(0,2);
+  candidates.slice(0,2).forEach(item=>{
+   const base=project.equipment.find(e=>e.id===item.id);
+   if(!base)return;
+   const prior=scenario.equipmentOverrides?.[base.id]||{};
+   const currentCapacity=Number(prior.capacity??base.capacity),currentAvailability=Number(prior.availability??base.availability??90);
+   const upgradedOverrides={...(scenario.equipmentOverrides||{}),[base.id]:{...prior,enabled:true,capacity:currentCapacity*1.2,availability:currentAvailability}};
+   const upgradedScenario={...probe,equipmentOverrides:upgradedOverrides};
+   const upgraded=run(project,upgradedScenario);
+   if(upgraded.value>baseline.value+.01)suggestions.push({
+    id:'UPGRADE-'+base.id,type:'capacity_upgrade',title:'افزایش ظرفیت '+base.name,
+    description:'ظرفیت اسمی این تجهیز ۲۰٪ افزایش داده شده است؛ اثر شبکه‌ای در مدل غربالگری محاسبه شده.',
+    baselineTph:baseline.value,result:upgraded,deltaTph:Number((upgraded.value-baseline.value).toFixed(3)),scenario:upgradedScenario
+   });
+   const improvedAvailability=Math.min(100,currentAvailability+5);
+   if(improvedAvailability>currentAvailability){
+    const availabilityOverrides={...(scenario.equipmentOverrides||{}),[base.id]:{...prior,enabled:true,capacity:currentCapacity,availability:improvedAvailability}};
+    const availabilityScenario={...probe,equipmentOverrides:availabilityOverrides},availabilityResult=run(project,availabilityScenario);
+    if(availabilityResult.value>baseline.value+.01)suggestions.push({
+     id:'AVAIL-'+base.id,type:'availability',title:'بهبود دسترس‌پذیری '+base.name,
+     description:'دسترس‌پذیری تجهیز ۵ واحد درصد افزایش یافته است؛ هزینه و امکان‌پذیری هنوز ارزیابی نشده‌اند.',
+     baselineTph:baseline.value,result:availabilityResult,deltaTph:Number((availabilityResult.value-baseline.value).toFixed(3)),scenario:availabilityScenario
+    });
+   }
+   const incoming=(project.links||[]).filter(l=>l.to===base.id),outgoing=(project.links||[]).filter(l=>l.from===base.id);
+   if(incoming.length&&outgoing.length){
+    const proposed=JSON.parse(JSON.stringify(project));
+    let id='ADV-'+base.id,n=2;while(proposed.equipment.some(e=>e.id===id))id='ADV-'+base.id+'-'+n++;
+    proposed.equipment.push({...base,id,name:base.name+' · واحد موازی پیشنهادی',capacity:currentCapacity,availability:currentAvailability,status:'CONCEPT_DESIGN',source:'ADVISOR_PROPOSAL',notes:'پیشنهاد مفهومی مشاور؛ نیازمند بررسی مهندسی، جانمایی و تأیید سازنده.'});
+    incoming.forEach(l=>proposed.links.push({from:l.from,to:id,kind:l.kind,rate:l.rate}));
+    outgoing.forEach(l=>proposed.links.push({from:id,to:l.to,kind:l.kind,rate:l.rate}));
+    const parallelResult=run(proposed,probe);
+    if(parallelResult.value>baseline.value+.01)suggestions.push({
+     id:'PARALLEL-'+base.id,type:'parallel_equipment',title:'افزودن واحد موازی برای '+base.name,
+     description:'یک بلوک مفهومی هم‌ظرفیت با اتصال‌های ورودی و خروجی متناظر ساخته شده است؛ طراحی مکانیکی/سازه‌ای محسوب نمی‌شود.',
+     baselineTph:baseline.value,result:parallelResult,deltaTph:Number((parallelResult.value-baseline.value).toFixed(3)),project:proposed,scenario:probe
+    });
+   }
+  });
+  suggestions.sort((a,b)=>b.deltaTph-a.deltaTph);
+  return {baseline,probeTargetTph:probeTarget,suggestions,message:suggestions.length?'گزینه‌ها با تغییر یک متغیر در هر بار و در همان مدل شبکه مقایسه شده‌اند.':'در دامنه مدل فعلی، گزینه آزمایش‌شده افزایش ظرفیت قابل اندازه‌گیری ایجاد نکرد. گلوگاه یا توپولوژی را بازبینی کنید.'};
+ }
+ root.SargazScenarioEngine=Object.freeze({run,suggest});
 })(window);
