@@ -35,6 +35,10 @@ class PublicSiteTests(unittest.TestCase):
             self.assertIn(marker, page)
         self.assertIn("SargazProjectStore", page)
         self.assertIn("CONCEPT_DESIGN", page)
+        self.assertIn("data-edit", page)
+        self.assertIn("ذخیره تغییرات", page)
+        self.assertIn("→", page)
+        self.assertIn("صفر = بدون محدودیت تعریف‌شده", page)
 
     def test_scene_controls_are_outside_canvas_and_mobile_scroll_is_explicit(self):
         page = (SITE / "index.html").read_text(encoding="utf-8")
