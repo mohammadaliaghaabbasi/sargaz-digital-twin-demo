@@ -9,6 +9,12 @@
   const projectLinks=Array.isArray(topology.links)?topology.links:(project.links||[]);
   const projectModel=topology.model||project.model||{};
   const scenarioEquipment=Array.isArray(topology.equipment)?topology.equipment:(project.equipment||[]);
+  const equipmentIds=new Set(scenarioEquipment.map(e=>String(e.id)));
+  const invalidEquipment=scenarioEquipment.some(e=>{
+   const o=overrides[e.id]||{},capacity=Number(o.capacity??e.capacity),availability=Number(o.availability??e.availability??90);
+   return !Number.isFinite(capacity)||capacity<0||!Number.isFinite(availability)||availability<0||availability>100;
+  });
+  const invalidLinks=projectLinks.some(l=>!equipmentIds.has(String(l.from))||!equipmentIds.has(String(l.to))||l.from===l.to||!Number.isFinite(Number(l.rate??0))||Number(l.rate??0)<0);
   const active=scenarioEquipment.filter(e=>{
    const o=overrides[e.id]||{};
    return (o.enabled??e.enabled)!==false && Number(o.capacity??e.capacity)>0;
@@ -16,8 +22,8 @@
   const target=Number(scenario.targetTph??scenario.target??0);
   const feed=Number(scenario.feedTph??scenario.feed??target);
   const factor=Number(scenario.availabilityFactor??1);
-  if(!Number.isFinite(target)||!Number.isFinite(feed)||!Number.isFinite(factor)||target<=0||feed<=0||factor<0||factor>1||!active.length)
-   return {status:'invalid',throughputTph:0,value:0,bottleneck:'نامشخص',limitingEquipment:[],limitingStreams:[],caps:[],warnings:['خوراک، هدف، ضریب دسترس‌پذیری یا تجهیزات فعال معتبر نیستند.'],networkMode:'INVALID'};
+  if(!Number.isFinite(target)||!Number.isFinite(feed)||!Number.isFinite(factor)||target<=0||feed<=0||factor<0||factor>1||invalidEquipment||invalidLinks||!active.length)
+   return {status:'invalid',throughputTph:0,value:0,bottleneck:'نامشخص',limitingEquipment:[],limitingStreams:[],caps:[],warnings:['خوراک، هدف، ضریب دسترس‌پذیری، ظرفیت/دسترس‌پذیری تجهیزات یا اتصالات معتبر نیستند.'],networkMode:'INVALID'};
   const byId=new Map(active.map(e=>[e.id,e]));
   const caps=active.map(e=>{
    const o=overrides[e.id]||{},capacity=Math.max(0,Number(o.capacity??e.capacity)||0),availability=Math.max(0,Math.min(100,Number(o.availability??e.availability??90)));
