@@ -1,34 +1,47 @@
 # Sargaz Digital Twin — Public Demonstrator
 
-A browser-based, conceptual demonstration of a copper–zinc mineral-processing digital-twin workflow.
+A browser-based, conceptual demonstration of a copper–zinc mineral-processing workflow.
 
 **Open the live demo:** https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 
-## Included
-- Interactive conceptual 3D plant view and equipment editor.
-- Scenario controls for a simplified steady-state mass/metal/water balance.
-- A graph-based sample flowsheet laboratory.
-- Evidence dossier separating publicly reported facts, engineering inference, synthetic placeholders, and unknowns.
-- Persian methodology, validation limits, readiness notes, management brief, and data-request checklist.
+## Primary user journey
+
+1. **Plant view** — open the [3D mine-to-plant scene](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/), rotate and zoom, choose a plant area, and tap equipment to inspect its description.
+2. **Engineering lab** — use the [guided engineering lab](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/lab.html) to define the question, enter only the relevant inputs, validate them, run a screening calculation, inspect warnings, save runs locally, and export JSON.
+3. **Evidence** — consult the evidence dossier for public reports, engineering inferences, synthetic placeholders, and unknowns.
+
+The legacy `simulation.html` URL redirects to the guided lab.
+
+## Engineering tests currently implemented
+
+- Solids and contained-metal balance (Cu/Zn).
+- Effective capacity and bottleneck screening.
+- Single-equipment downtime screening.
+- Recovery sensitivity using user-entered recoveries.
+- Sequential thickener/filter water-recovery balance.
+- Side-by-side capacity scenario comparison.
+
+These are transparent screening calculations, not a calibrated mineral-processing simulator. They do not model flotation kinetics, liberation, comminution size distributions, thickener settling, filter cycles, process recycle convergence, dynamic inventories, or economic optimization.
 
 ## Data integrity and safety
+
 This is **not** an as-built model, calibrated plant simulator, live digital twin, or operational control system. The 3D equipment positions, dimensions, and illustrative capacities are synthetic placeholders. Publicly reported nameplate figures are not measured current production. Unknown site geometry and equipment details remain unknown; no plant boundary or surveyed equipment coordinates are fabricated.
 
-No PLC/DCS connection or write/control capability exists. Any future data integration must be authorized, security-reviewed, and read-only.
+Every engineering-lab default is labelled SYNTHETIC. Replace these with owner-approved and traceable data, then calibrate and independently validate the relevant models before engineering use. No PLC/DCS connection or write/control capability exists. Any future data integration must be authorized, security-reviewed, and read-only.
 
-The private engineering repository remains separate. This public repository contains only the demonstration website, synthetic sample model, and selected public-evidence material.
+## Supporting technical pages
 
-## Run locally
-Serve the `site/` directory using any static HTTP server. Do not open the HTML files directly with `file://`, because the browser blocks JSON fetch requests.
-
-## License
-No license is granted by this demonstration repository unless a separate LICENSE file is added.
-
-
-## Integrated synthetic simulator
-- [Interactive mine-to-plant scenario lab](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/simulation.html)
 - [3D mine operations](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/mine.html)
-- [Simulation methodology and assumptions](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/simulation-methodology-fa.md)
+- [Flowsheet prototype](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/flowsheet.html)
+- [Evidence dossier](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/evidence.html)
+- [Simulation methodology and assumptions](site/simulation-methodology-fa.md)
 - Python engine: `simulation/integrated_twin.py`; run with `python -m simulation.integrated_twin`.
 - Tests: `python -m unittest discover -s tests -v`.
-- All default parameters are SYNTHETIC and must be replaced with owner-approved data before operational use.
+
+## Run locally
+
+Serve the `site/` directory using any static HTTP server. Do not open HTML files directly with `file://`, because browsers block JSON fetch requests.
+
+## License
+
+No license is granted by this demonstration repository unless a separate LICENSE file is added.
