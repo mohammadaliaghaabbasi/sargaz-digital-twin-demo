@@ -3,6 +3,7 @@ globalThis.window = globalThis;
 await import('../site/js/plant-scenario-engine.js');
 const run = globalThis.SargazScenarioEngine.run;
 const series = {
+  model:{feedNodeIds:['A'],productNodeIds:['C']},
   equipment: [
     {id:'A',name:'Crusher',capacity:120,availability:100},
     {id:'B',name:'Mill',capacity:80,availability:100},
@@ -15,6 +16,7 @@ assert.equal(seriesResult.value,80);
 assert.equal(seriesResult.networkMode,'SERIES_PARALLEL_NETWORK');
 assert.ok(seriesResult.limitingEquipment.some(x=>x.id==='B'));
 const parallel = {
+ model:{feedNodeIds:['A'],productNodeIds:['C']},
  equipment:[
   {id:'A',name:'Feed',capacity:200,availability:100},
   {id:'B1',name:'Parallel 1',capacity:60,availability:100},
@@ -32,4 +34,5 @@ const changed=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{capac
 assert.equal(changed.value,50);
 const disabled=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{enabled:false}}});
 assert.equal(disabled.value,0);
+assert.equal(disabled.networkMode,'NO_CONNECTED_PATH');
 console.log('scenario engine tests passed');
