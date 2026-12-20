@@ -178,6 +178,8 @@ class PublicSiteTests(unittest.TestCase):
         lab = (SITE / "lab.html").read_text(encoding="utf-8")
         self.assertIn("WEIGHTED_LEAST_SQUARES_FLOW_RECONCILIATION", engine)
         self.assertIn("SargazMassBalanceEngine.reconcile", lab)
+        self.assertIn("reconciledResiduals.cuTph", lab)
+        self.assertIn("reconciledResiduals.znTph", lab)
         self.assertIn("cuConcentrateZn", lab)
         self.assertIn("znConcentrateCu", lab)
 
