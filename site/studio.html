@@ -56,6 +56,7 @@ document.addEventListener('click',e=>{
  const button=e.target.closest('[data-idea]');if(!button)return;
  const idea=advisorSuggestions[Number(button.dataset.idea)];if(!idea)return;
  $('scenarioName').value=idea.title;$('target').value=idea.scenario.targetTph;$('feed').value=idea.scenario.feedTph;$('factor').value=(idea.scenario.availabilityFactor||1)*100;
+ loadedTopology=null;
  if(idea.type==='parallel_equipment'){
   const savedScenarios=p.scenarios||[],savedRuns=p.runs||[];
   p={...idea.project,scenarios:savedScenarios,runs:savedRuns};
