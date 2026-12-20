@@ -53,5 +53,21 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("moved>7", scene)
         self.assertIn("cameraTween", scene)
 
+    def test_shared_plant_project_store_is_used_across_workspaces(self):
+        store = (SITE / "js" / "plant-project-store.js").read_text(encoding="utf-8")
+        lab = (SITE / "lab.html").read_text(encoding="utf-8")
+        studio = (SITE / "studio.html").read_text(encoding="utf-8")
+        home = (SITE / "index.html").read_text(encoding="utf-8")
+        self.assertIn("sargaz.digitalTwin.project.v1", store)
+        self.assertIn("schemaVersion: 1", store)
+        self.assertIn("SargazProjectStore", store)
+        self.assertIn('src="js/plant-project-store.js"', lab)
+        self.assertIn('src="js/plant-project-store.js"', studio)
+        self.assertIn('src="js/plant-project-store.js"', home)
+        self.assertIn("window.SargazProjectStore.load()", studio)
+        self.assertIn("window.SargazProjectStore.save(p)", studio)
+        self.assertIn("fieldsForCurrent()", lab)
+        self.assertIn("plant_capacity_", lab)
+
 if __name__ == "__main__":
     unittest.main()
