@@ -70,6 +70,7 @@ footer{text-align:center;color:#718394;font-size:10px;padding:18px}
 </div><div class="notice warning">این محاسبات ابزار غربالگری و آموزش گردش‌کار مشاورند؛ برای تغییر واقعی نقطه تنظیم یا طراحی تجهیزات کافی نیستند. خروجی خارج از دامنه مدل نباید به توصیه عملیاتی تبدیل شود.</div></section>
 </main><footer>SARGAZ DIGITAL TWIN · ENGINEERING LAB · NO PLC/DCS CONNECTION</footer>
 <script src="js/plant-project-store.js"></script>
+<script src="js/plant-scenario-engine.js"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -81,11 +82,11 @@ const defs={
  water:{title:'موازنه آب',desc:'آب ورودی به مدار با بازیابی مرحله‌ای تیکنر و فیلترپرس بررسی می‌شود. کیفیت سرریز، شار جامد و عملکرد واقعی فیلتر در این نسخه مدل نشده است.',fields:[['waterIn','آب همراه جریان باطله/ورودی','m³/h',65,0,5000,1],['thickener','بازیابی تیکنر','%',60,0,100,1],['filter','بازیابی فیلتر از آب باقیمانده','%',50,0,100,1],['freshLimit','حد مجاز آب تازه (اختیاری)','m³/h',30,0,5000,1]]},
  compare:{title:'مقایسه دو سناریو',desc:'خوراک قابل عبور را در دو حالت با ظرفیت خردایش، آسیاب، فلوتاسیون و آبگیری مقایسه می‌کند؛ فقط ظرفیت‌های واردشده و دسترس‌پذیری ساده در نظر گرفته می‌شوند.',fields:[['target','هدف خوراک','t/h',100,1,1000,1],['millA','آسیاب · مبنا','t/h',82,1,1500,1],['flotA','فلوتاسیون · مبنا','t/h',80,1,1500,1],['dewaterA','آبگیری · مبنا','t/h',90,1,1500,1],['millB','آسیاب · پیشنهاد','t/h',100,1,1500,1],['flotB','فلوتاسیون · پیشنهاد','t/h',100,1,1500,1],['dewaterB','آبگیری · پیشنهاد','t/h',90,1,1500,1]]}
 };
-let current='mass',lastRun=null,capacityEquipment=[];
+let current='mass',lastRun=null,capacityEquipment=[],capacityProject=null;
 const historyKey='sargaz.engineeringLab.history.v1';
 const fmt=(n,d=2)=>Number(n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
 const escHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function fieldsForCurrent(){if(current==='capacity'&&window.SargazProjectStore){const project=window.SargazProjectStore.load();capacityEquipment=project.equipment.filter(e=>Number(e.capacity)>0);if(capacityEquipment.length)return [['target','هدف خوراک','t/h',100,1,100000,1],...capacityEquipment.flatMap((e,i)=>[[`plant_capacity_${i}`,`${e.name} · ظرفیت`,'t/h',Number(e.capacity),.1,100000,.1],[`plant_availability_${i}`,`${e.name} · دسترس‌پذیری`,'%',Number(e.availability),0,100,1]])];}capacityEquipment=[];return defs[current].fields;}
+function fieldsForCurrent(){if(current==='capacity'&&window.SargazProjectStore){const project=window.SargazProjectStore.load();capacityProject=project;capacityEquipment=project.equipment.filter(e=>Number(e.capacity)>0);if(capacityEquipment.length)return [['target','هدف خوراک','t/h',100,1,100000,1],...capacityEquipment.flatMap((e,i)=>[[`plant_capacity_${i}`,`${e.name} · ظرفیت`,'t/h',Number(e.capacity),.1,100000,.1],[`plant_availability_${i}`,`${e.name} · دسترس‌پذیری`,'%',Number(e.availability),0,100,1]])];}capacityEquipment=[];return defs[current].fields;}
 function renderFields(){const d=defs[current],fields=fieldsForCurrent();$('testDescription').textContent=current==='capacity'?'ظرفیت مؤثر تجهیزات ثبت‌شده در مدل مشترک کارخانه محاسبه می‌شود. اتصال‌ها و آرایش موازی هنوز در حل شبکه لحاظ نمی‌شوند.':d.desc;$('fields').innerHTML=fields.map(([id,label,unit,value,min,max,step])=>'<div class="field"><label for="'+id+'">'+escHTML(label)+' <small style="display:inline">('+unit+')</small></label><input id="'+id+'" name="'+id+'" type="number" value="'+value+'" min="'+min+'" max="'+max+'" step="'+step+'" inputmode="decimal"></div>').join('');$('validation').textContent='مقادیر پیش‌فرض نمونه‌اند. پیش از اجرا، واحد و منبع داده را بررسی کنید.';$('result').classList.add('hidden');$('resultEmpty').classList.remove('hidden');$('runState').className='state';$('runState').textContent='هنوز اجرا نشده';lastRun=null;document.querySelectorAll('[data-test]').forEach(b=>b.classList.toggle('active',b.dataset.test===current));}
 function values(){const v={};fieldsForCurrent().forEach(([id])=>v[id]=Number($(id).value));return v}
 function validate(v){const errs=[];fieldsForCurrent().forEach(([id,label,unit,def,min,max])=>{if(!Number.isFinite(v[id]))errs.push(label+': مقدار عددی معتبر نیست.');else if(v[id]<min||v[id]>max)errs.push(label+': خارج از بازه مجاز '+min+' تا '+max+' '+unit+'.')});if(current==='downtime'&&v.downHours>v.shiftHours)errs.push('مدت توقف نمی‌تواند از طول شیفت بیشتر باشد.');if(current==='mass'&&v.cuConcGrade<=0)errs.push('عیار کنسانتره مس باید بزرگ‌تر از صفر باشد.');if(current==='mass'&&v.znConcGrade<=0)errs.push('عیار کنسانتره روی باید بزرگ‌تر از صفر باشد.');return errs}
@@ -105,13 +106,22 @@ function calculate(v){
   if(current==='mass')notes.push('این محاسبه فرض می‌کند دو محصول مجزا و عیارهای کنسانتره ورودی درست هستند؛ موازنه نمونه‌برداری و خطای آزمایشگاه انجام نشده است.');
   else notes.push('بازیابی به‌عنوان ورودی ثابت در نظر گرفته شده است؛ آزمون آزمایشگاهی یا سینتیک فلوتاسیون جایگزین نشده است.');
  }else if(current==='capacity'){
-  const caps=capacityEquipment.length?Object.fromEntries(capacityEquipment.map((e,i)=>[e.name,v['plant_capacity_'+i]*v['plant_availability_'+i]/100])):{خردایش:v.crusher*v.crusherA/100,آسیاب:v.mill*v.millA/100,فلوتاسیون:v.flotation*v.flotationA/100,آبگیری:v.dewater*v.dewaterA/100};
-  const bottleneck=Object.entries(caps).sort((a,b)=>a[1]-b[1])[0],feed=Math.min(v.target,...Object.values(caps)),util=feed/v.target*100;
-  metrics=[['خوراک قابل عبور',fmt(feed),'t/h'],['گلوگاه محاسباتی',bottleneck[0],''],['ظرفیت بلااستفاده هدف',fmt(Math.max(0,v.target-feed)),'t/h'],['تحقق هدف',fmt(util,1),'%']];
+  let sim=null,caps={},feed=0,bottleneck={0:'نامشخص'};
+  if(window.SargazScenarioEngine&&capacityProject){
+   const equipmentOverrides={};capacityEquipment.forEach((e,i)=>equipmentOverrides[e.id]={capacity:v['plant_capacity_'+i],availability:v['plant_availability_'+i],enabled:true});
+   sim=window.SargazScenarioEngine.run(capacityProject,{targetTph:v.target,feedTph:v.target,equipmentOverrides});
+   caps=Object.fromEntries(sim.caps.map(x=>[x.name,x.effectiveTph]));feed=sim.throughputTph;bottleneck={0:sim.bottleneck};
+   if(sim.status==='warn')status='warn';
+  }else{
+   caps={خردایش:v.crusher*v.crusherA/100,آسیاب:v.mill*v.millA/100,فلوتاسیون:v.flotation*v.flotationA/100,آبگیری:v.dewater*v.dewaterA/100};
+   feed=Math.min(v.target,...Object.values(caps));bottleneck=Object.entries(caps).sort((a,b)=>a[1]-b[1])[0];
+  }
+  const util=feed/v.target*100;
+  metrics=[['خوراک قابل عبور شبکه',fmt(feed),'t/h'],['محدودیت اصلی',bottleneck[0],''],['ظرفیت بلااستفاده هدف',fmt(Math.max(0,v.target-feed)),'t/h'],['تحقق هدف',fmt(util,1),'%']];
   Object.entries(caps).forEach(([n,c])=>add('ظرفیت مؤثر '+n,c,'t/h'));add('هدف خوراک',v.target,'t/h');
-  headline=feed>=v.target?'هدف خوراک در این مدل ساده محدود نمی‌شود.':'هدف خوراک به علت ظرفیت مؤثر واحد محدود است.';
-  if(feed<v.target){status='warn';notes.push('افزایش ظرفیت فقط در گلوگاه کافی نیست؛ ظرفیت همه واحدهای سری و محدودیت‌های پایین‌دست باید بازبینی شوند.');}
-  notes.push('ظرفیت‌ها مستقل و سری فرض شده‌اند؛ بافر، recirculation، توزیع اندازه ذرات و عملکرد واقعی تجهیزات مدل نشده است.');
+  headline=feed>=v.target?'هدف خوراک در مدل شبکه غربالگری محدود نمی‌شود.':'هدف خوراک به علت محدودیت شبکه تجهیزات قابل تحقق نیست.';
+  if(feed<v.target){status='warn';notes.push('گلوگاه از روی مسیرهای متصل و ظرفیت گره‌ها برآورد شده است؛ تغییر توپولوژی باید با مدارک فرآیندی تأیید شود.');}
+  if(sim)notes.push(...sim.warnings);else notes.push('ظرفیت‌ها مستقل و سری فرض شده‌اند؛ بافر، recirculation، توزیع اندازه ذرات و عملکرد واقعی تجهیزات مدل نشده است.');
  }else if(current==='downtime'){
   const factor=Math.max(0,1-v.downHours/v.shiftHours),before=v.capacity*v.availability/100,after=v.capacity*v.availability/100*factor,feed=Math.min(v.target,after),lost=Math.max(0,Math.min(v.target,before)-feed);
   metrics=[['ظرفیت قبل از توقف',fmt(Math.min(v.target,before)),'t/h'],['ظرفیت بعد از توقف',fmt(feed),'t/h'],['افت ظرفیت نسبت به مبنا',fmt(lost),'t/h'],['کاهش دسترس‌پذیری زمانی',fmt(v.downHours/v.shiftHours*100,1),'%']];
