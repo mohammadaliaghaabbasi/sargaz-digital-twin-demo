@@ -50,6 +50,16 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn('data-touch-mode="scroll"', page)
         self.assertIn('touchMode?.addEventListener', page)
 
+    def test_mine_page_uses_event_queue_and_shared_plant_network(self):
+        page = (SITE / "mine.html").read_text(encoding="utf-8")
+        self.assertIn('src="js/mine-haulage-engine.js"', page)
+        self.assertIn("SargazMineHaulageEngine.simulate", page)
+        self.assertIn("SargazScenarioEngine.run(project", page)
+        self.assertIn("SargazProjectStore.subscribe(calc)", page)
+        self.assertIn('id="plantFeed"', page)
+        self.assertIn('id="touchMode"', page)
+        self.assertIn('data-touch-mode="orbit"', page)
+
     def test_flowsheet_reads_shared_capacity_model_and_labels_material_balance_bench(self):
         page = (SITE / "flowsheet.html").read_text(encoding="utf-8")
         self.assertIn('src="js/plant-project-store.js"', page)
