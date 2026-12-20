@@ -60,7 +60,7 @@ async function loadEvidenceRegister(){
  document.getElementById("registerSummary").innerHTML=Object.entries(labels).map(([k,v])=>'<div class="card"><div class="muted">'+v+'</div><div class="num">'+(counts[k]||0)+'</div></div>').join("");
  document.getElementById("registerRows").innerHTML=items.map(x=>{
   const value=x.value===null||x.value===undefined?"نامعلوم":(x.comparator||"")+x.value+" "+(x.unit||"");
-  const refs=(x.source_ids||[]).map(id=>sources[id]?'<a href="'+esc(sources[id].url)+'" target="_blank" rel="noopener">'+esc(id)+'</a>':esc(id)).join("، ")||"بدون منبع عمومی";
+  const refs=(x.source_ids||[]).map(id=>sources[id]?'<span class="tag">'+esc(id)+'</span>':esc(id)).join("، ")||"بدون منبع عمومی";
   return '<tr><td>'+esc(x.id)+'</td><td>'+esc(x.area)+'<br>'+esc(x.parameter)+'</td><td>'+esc(value)+'</td><td>'+esc(labels[x.status]||x.status)+'</td><td>'+esc(x.confidence||"نامشخص")+'</td><td>'+refs+'<br>'+esc(x.limitation||x.required_action||"")+'</td></tr>';
  }).join("");
  document.getElementById("measurementRows").innerHTML=(data.measurement_points||[]).map(x=>'<tr><td>'+esc(x.id)+'</td><td>'+esc(x.stage)+'</td><td>'+esc(x.samples)+'</td><td>'+esc(x.measurements)+'</td><td>'+esc(x.purpose)+'</td><td>'+esc(x.status)+'</td></tr>').join("");
