@@ -168,6 +168,16 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("scenarioEquipment=Array.isArray(topology.equipment)", engine)
         self.assertIn("projectLinks=Array.isArray(topology.links)", engine)
 
+    def test_mass_balance_uses_measured_streams_and_reports_residuals(self):
+        lab = (SITE / "lab.html").read_text(encoding="utf-8")
+        self.assertIn("cuConcTph", lab)
+        self.assertIn("znConcTph", lab)
+        self.assertIn("tailTph", lab)
+        self.assertIn("solidsResidualPct", lab)
+        self.assertIn("cuResidualPct", lab)
+        self.assertIn("znResidualPct", lab)
+        self.assertIn("weighted least-squares reconciliation", lab)
+
     def test_lab_has_blank_crm_and_duplicate_qaqc_checks(self):
         lab = (SITE / "lab.html").read_text(encoding="utf-8")
         self.assertIn('data-test="qaqc"', lab)
