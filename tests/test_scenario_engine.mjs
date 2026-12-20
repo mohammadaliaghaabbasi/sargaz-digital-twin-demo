@@ -36,6 +36,10 @@ assert.equal(changed.value,50);
 const disabled=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{enabled:false}}});
 assert.equal(disabled.value,0);
 assert.equal(disabled.networkMode,'NO_CONNECTED_PATH');
+const advice=globalThis.SargazScenarioEngine.suggest(series,{targetTph:100,feedTph:100});
+assert.ok(advice.suggestions.some(x=>x.type==='parallel_equipment'));
+assert.ok(advice.suggestions.some(x=>x.type==='capacity_upgrade'));
+assert.ok(advice.suggestions.every(x=>x.deltaTph>0));
 
 const inline = html => {
  const start=html.lastIndexOf('<script>')+8;
