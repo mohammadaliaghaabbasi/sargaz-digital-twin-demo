@@ -8,7 +8,7 @@
     schemaVersion: 1,
     projectId: 'SARGAZ-CONCEPT-DEMO',
     datasetStatus: 'SYNTHETIC',
-    model: { name: 'Sargaz conceptual plant', revision: 1, geometryStatus: 'CONCEPTUAL_NOT_ASBUILT' },
+    model: { name: 'Sargaz conceptual plant', revision: 1, geometryStatus: 'CONCEPTUAL_NOT_ASBUILT', feedNodeIds: ['CR-01'], productNodeIds: ['TH-TL'] },
     equipment: [
       { id: 'CR-01', name: 'خردایش اولیه', type: 'crusher', capacity: 150, availability: 92, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
       { id: 'ML-01', name: 'آسیاب', type: 'mill', capacity: 115, availability: 90, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
@@ -31,6 +31,7 @@
       ...seed(),
       ...value,
       schemaVersion: 1,
+      model: { ...seed().model, ...(value.model || {}), feedNodeIds: Array.isArray(value.model?.feedNodeIds) ? value.model.feedNodeIds : ['CR-01'], productNodeIds: Array.isArray(value.model?.productNodeIds) ? value.model.productNodeIds : ['TH-TL'] },
       equipment: value.equipment.map((item, index) => ({
         id: String(item.id || ('EQ-' + (index + 1))),
         name: String(item.name || item.id || ('تجهیز ' + (index + 1))),
