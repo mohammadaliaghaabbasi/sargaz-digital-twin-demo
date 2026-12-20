@@ -31,8 +31,9 @@ class PublicSiteTests(unittest.TestCase):
 
     def test_studio_supports_custom_equipment_connections_and_scenarios(self):
         page = (SITE / "studio.html").read_text(encoding="utf-8")
-        for marker in ("add", "connect", "run", "advise", "localStorage", "sargaz.plantStudio.project.v1"):
+        for marker in ("add", "connect", "run", "advise"):
             self.assertIn(marker, page)
+        self.assertIn("SargazProjectStore", page)
         self.assertIn("CONCEPT_DESIGN", page)
 
     def test_scene_controls_are_outside_canvas_and_mobile_scroll_is_explicit(self):
