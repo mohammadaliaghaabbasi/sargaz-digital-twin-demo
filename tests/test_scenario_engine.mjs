@@ -31,6 +31,12 @@ const parallel = {
 };
 const parallelResult=run(parallel,{targetTph:180,feedTph:180});
 assert.equal(parallelResult.value,110);
+const dualOutput={equipment:[
+ {id:'F',name:'Feed',capacity:200,availability:100},
+ {id:'P1',name:'Product 1',capacity:60,availability:100},
+ {id:'P2',name:'Product 2',capacity:50,availability:100}
+],model:{feedNodeIds:['F'],productNodeIds:['P1','P2']},links:[{from:'F',to:'P1',rate:0},{from:'F',to:'P2',rate:0}]};
+assert.equal(run(dualOutput,{targetTph:180,feedTph:180}).value,110);
 const changed=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{capacity:100,availability:50,enabled:true}}});
 assert.equal(changed.value,50);
 const disabled=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{enabled:false}}});
