@@ -36,6 +36,7 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("SargazProjectStore", page)
         self.assertIn("CONCEPT_DESIGN", page)
         self.assertIn("data-edit", page)
+        self.assertIn("ویرایش", page.split("function render()")[1].split("function tab")[0])
         self.assertIn("ذخیره تغییرات", page)
         self.assertIn("→", page)
         self.assertIn("صفر = بدون محدودیت تعریف‌شده", page)
