@@ -4,6 +4,7 @@
   const KEY = 'sargaz.digitalTwin.project.v1';
   const LEGACY_KEY = 'sargaz.plantStudio.project.v1';
   const clone = value => JSON.parse(JSON.stringify(value));
+  const numberOr = (value, fallback) => value === undefined || value === null || value === '' ? fallback : Number(value);
   const seed = () => ({
     schemaVersion: 1,
     projectId: 'SARGAZ-CONCEPT-DEMO',
@@ -36,10 +37,10 @@
         id: String(item.id || ('EQ-' + (index + 1))),
         name: String(item.name || item.id || ('تجهیز ' + (index + 1))),
         type: String(item.type || 'other'),
-        capacity: Number(item.capacity) || 0,
-        availability: Number.isFinite(Number(item.availability)) ? Number(item.availability) : 90,
-        power: Number(item.power) || 0,
-        eff: Number.isFinite(Number(item.eff)) ? Number(item.eff) : 0,
+        capacity: numberOr(item.capacity, 0),
+        availability: numberOr(item.availability, 90),
+        power: numberOr(item.power, 0),
+        eff: numberOr(item.eff, 0),
         dims: Array.isArray(item.dims) ? item.dims.map(Number) : [4,3,3],
         status: String(item.status || 'USER_ASSUMED'),
         source: String(item.source || 'USER_DEFINED'),
