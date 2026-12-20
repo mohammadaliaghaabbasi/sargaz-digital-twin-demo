@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+globalThis.window = globalThis;
+await import('../site/js/plant-scenario-engine.js');
+const run = globalThis.SargazScenarioEngine.run;
+const series = {
+  equipment: [
+    {id:'A',name:'Crusher',capacity:120,availability:100},
+    {id:'B',name:'Mill',capacity:80,availability:100},
+    {id:'C',name:'Flotation',capacity:100,availability:100}
+  ],
+  links:[{from:'A',to:'B',rate:0},{from:'B',to:'C',rate:0}]
+};
+const seriesResult=run(series,{targetTph:100,feedTph:100});
+assert.equal(seriesResult.value,80);
+assert.equal(seriesResult.networkMode,'SERIES_PARALLEL_NETWORK');
+assert.ok(seriesResult.limitingEquipment.some(x=>x.id==='B'));
+const parallel = {
+ equipment:[
+  {id:'A',name:'Feed',capacity:200,availability:100},
+  {id:'B1',name:'Parallel 1',capacity:60,availability:100},
+  {id:'B2',name:'Parallel 2',capacity:50,availability:100},
+  {id:'C',name:'Product',capacity:200,availability:100}
+ ],
+ links:[
+  {from:'A',to:'B1',rate:0},{from:'B1',to:'C',rate:0},
+  {from:'A',to:'B2',rate:0},{from:'B2',to:'C',rate:0}
+ ]
+};
+const parallelResult=run(parallel,{targetTph:180,feedTph:180});
+assert.equal(parallelResult.value,110);
+const changed=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{capacity:100,availability:50,enabled:true}}});
+assert.equal(changed.value,50);
+const disabled=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{enabled:false}}});
+assert.equal(disabled.value,0);
+console.log('scenario engine tests passed');
