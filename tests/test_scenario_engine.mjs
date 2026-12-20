@@ -89,6 +89,16 @@ assert.throws(()=>projectStore.save(invalidRateProject),/ظرفیت جریان/)
 const invalidDimsProject=structuredClone(baseProject);
 invalidDimsProject.equipment[0].dims=[4,0,3];
 assert.throws(()=>projectStore.save(invalidDimsProject),/ابعاد تجهیز/);
+const topologySnapshot={equipment:[
+ {id:'A',name:'Snapshot feed',capacity:50,availability:100,enabled:true},
+ {id:'C',name:'Snapshot product',capacity:50,availability:100,enabled:true}
+],links:[{from:'A',to:'C',kind:'snapshot stream',rate:0}],model:{feedNodeIds:['A'],productNodeIds:['C']}};
+const restoredScenario=run(series,{targetTph:100,feedTph:100,topology:topologySnapshot});
+assert.equal(restoredScenario.value,50);
+assert.equal(restoredScenario.activeEquipmentCount,2);
+assert.equal(restoredScenario.activeLinkCount,1);
+const disabledSnapshot={...topologySnapshot,equipment:topologySnapshot.equipment.map(x=>({...x,enabled:x.id!=='A'}))};
+assert.equal(run(series,{targetTph:100,feedTph:100,topology:disabledSnapshot}).networkMode,'NO_CONNECTED_PATH');
 const changed=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{capacity:100,availability:50,enabled:true}}});
 assert.equal(changed.value,50);
 const disabled=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{enabled:false}}});
