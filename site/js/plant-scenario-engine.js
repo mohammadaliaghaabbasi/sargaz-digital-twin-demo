@@ -35,7 +35,8 @@
   }else{
    const incoming=new Map(active.map(e=>[e.id,0])),outgoing=new Map(active.map(e=>[e.id,0]));
    links.forEach(l=>{incoming.set(l.to,(incoming.get(l.to)||0)+1);outgoing.set(l.from,(outgoing.get(l.from)||0)+1)});
-   const sources=active.filter(e=>(incoming.get(e.id)||0)===0&&(outgoing.get(e.id)||0)>0),sinks=active.filter(e=>(outgoing.get(e.id)||0)===0&&(incoming.get(e.id)||0)>0);
+   const configuredSources=new Set(project.model?.feedNodeIds?.length?project.model.feedNodeIds:active.filter(e=>(incoming.get(e.id)||0)===0&&(outgoing.get(e.id)||0)>0).map(e=>e.id)),configuredSinks=new Set(project.model?.productNodeIds?.length?project.model.productNodeIds:active.filter(e=>(outgoing.get(e.id)||0)===0&&(incoming.get(e.id)||0)>0).map(e=>e.id));
+   const sources=active.filter(e=>configuredSources.has(e.id)),sinks=active.filter(e=>configuredSinks.has(e.id));
    if(!sources.length||!sinks.length){
     networkMode='NO_CONNECTED_PATH';
     flow=0;
