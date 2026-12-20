@@ -31,7 +31,7 @@ footer{text-align:center;color:#748696;border-top:1px solid #243343;padding:17px
 /* Focused interface: plant scene first, engineering lab as the only primary action. */
 nav{max-width:60%;gap:5px}
 .viewer{height:clamp(440px,68vh,720px);min-height:440px}
-#world{touch-action:pan-y;cursor:grab}
+#world{order:1;flex:1;height:auto;min-height:0;touch-action:pan-y;cursor:grab}
 #world:active{cursor:grabbing}
 .tools{max-width:360px;gap:5px}
 .tools button{padding:7px 9px}
@@ -44,7 +44,7 @@ nav{max-width:60%;gap:5px}
 @media(max-width:600px){nav{max-width:100%;width:100%;justify-content:flex-start}.viewer{height:58svh;min-height:370px;max-height:560px}.scene-overlay{inset:8px;flex-direction:column}.scene-overlay .legend{max-width:100%}.tools{max-width:100%;justify-content:flex-start}.tools button{font-size:10px;padding:5px 7px;min-height:32px}.lab-cta{align-items:stretch;flex-direction:column;padding:14px}.lab-cta a{text-align:center}.intro{gap:7px}.pill{white-space:normal}}
 
 /* Mobile readability: separate overlays from model and wrap every label. */
-@media(max-width:700px){.viewer{height:58vh;min-height:360px;max-height:560px}.scene-overlay{position:relative;inset:auto;display:grid;gap:7px;padding:8px;background:#0b1520;border-bottom:1px solid var(--line)}.scene-overlay .legend{max-width:100%;gap:4px}.scene-overlay .legend span{font-size:9px;padding:4px 6px}.scene-overlay .tools{justify-content:flex-start;gap:4px}.scene-overlay .tools button{white-space:normal;line-height:1.35;min-height:34px}.caption{display:grid;grid-template-columns:1fr;gap:5px;padding:9px 11px}.caption span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.55}.scene-head{align-items:flex-start;flex-direction:column;gap:3px}.scene-head span{white-space:normal;line-height:1.5}#world{touch-action:pan-y;cursor:grab}}
+@media(max-width:700px){.viewer{display:flex;flex-direction:column;height:58vh;min-height:360px;max-height:560px}.scene-overlay{position:relative;inset:auto;order:0;display:grid;gap:7px;padding:8px;background:#0b1520;border-bottom:1px solid var(--line)}.scene-overlay .legend{max-width:100%;gap:4px}.scene-overlay .legend span{font-size:9px;padding:4px 6px}.scene-overlay .tools{justify-content:flex-start;gap:4px}.scene-overlay .tools button{white-space:normal;line-height:1.35;min-height:34px}.caption{display:grid;grid-template-columns:1fr;gap:5px;padding:9px 11px}.caption span{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.55}.scene-head{align-items:flex-start;flex-direction:column;gap:3px}.scene-head span{white-space:normal;line-height:1.5}#world{touch-action:pan-y;cursor:grab}}
 @media(max-width:390px){.viewer{height:52vh;min-height:320px}.scene-overlay .tools button{font-size:9px;padding:5px 6px}.legend span{font-size:8px}}
 </style>
 </head>
