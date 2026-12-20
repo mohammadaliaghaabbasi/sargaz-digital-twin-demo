@@ -173,6 +173,14 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("scenarioEquipment=Array.isArray(topology.equipment)", engine)
         self.assertIn("projectLinks=Array.isArray(topology.links)", engine)
 
+    def test_mass_balance_engine_is_loaded_and_reconciles(self):
+        engine = (SITE / "js" / "mass-balance-engine.js").read_text(encoding="utf-8")
+        lab = (SITE / "lab.html").read_text(encoding="utf-8")
+        self.assertIn("WEIGHTED_LEAST_SQUARES_FLOW_RECONCILIATION", engine)
+        self.assertIn("SargazMassBalanceEngine.reconcile", lab)
+        self.assertIn("cuConcentrateZn", lab)
+        self.assertIn("znConcentrateCu", lab)
+
     def test_mass_balance_uses_measured_streams_and_reports_residuals(self):
         lab = (SITE / "lab.html").read_text(encoding="utf-8")
         self.assertIn("cuConcTph", lab)
@@ -181,7 +189,8 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("solidsResidualPct", lab)
         self.assertIn("cuResidualPct", lab)
         self.assertIn("znResidualPct", lab)
-        self.assertIn("weighted least-squares reconciliation", lab)
+        self.assertIn("Weighted Least Squares", lab)
+        self.assertIn('src="js/mass-balance-engine.js"', lab)
         self.assertIn("measured-balance-screening-1.0", lab)
         self.assertIn("assay-qaqc-screening-1.0", lab)
 
