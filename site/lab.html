@@ -169,7 +169,6 @@ function calculate(v){
    if(!duplicatePass)notes.push('RPD نمونه تکراری از حد مجاز بیشتر است؛ همگنی نمونه، تقسیم، آماده‌سازی و دقت روش بررسی شود.');
    notes.push('این کنترل غربالگری است؛ معیار نهایی باید متناسب با روش، محدوده عیار، نوع ماده مرجع و SOP آزمایشگاه تعیین شود. پیش‌فرض‌ها مصنوعی‌اند و نتیجه جای تأیید مسئول آزمایشگاه را نمی‌گیرد.');
   }
- }
  return {status,headline,metrics,rows,notes};
 }
 function run(){lastRun=null;const v=values(),errs=validate(v);if(errs.length){$('validation').className='notice warning';$('validation').textContent=errs.join(' ');$('runState').className='state bad';$('runState').textContent='ورودی نامعتبر';return}
