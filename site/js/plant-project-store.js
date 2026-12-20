@@ -31,7 +31,7 @@
       ...seed(),
       ...value,
       schemaVersion: 1,
-      model: { ...seed().model, ...(value.model || {}), feedNodeIds: Array.isArray(value.model?.feedNodeIds) ? value.model.feedNodeIds : ['CR-01'], productNodeIds: Array.isArray(value.model?.productNodeIds) ? value.model.productNodeIds : ['TH-TL'] },
+      model: { ...seed().model, ...(value.model || {}), feedNodeIds: Array.isArray(value.model?.feedNodeIds) ? value.model.feedNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'CR-01') ? ['CR-01'] : []), productNodeIds: Array.isArray(value.model?.productNodeIds) ? value.model.productNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'TH-TL') ? ['TH-TL'] : []) },
       equipment: value.equipment.map((item, index) => ({
         id: String(item.id || ('EQ-' + (index + 1))),
         name: String(item.name || item.id || ('تجهیز ' + (index + 1))),
