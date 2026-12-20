@@ -74,6 +74,21 @@ const advice=globalThis.SargazScenarioEngine.suggest(series,{targetTph:100,feedT
 assert.ok(advice.suggestions.some(x=>x.type==='parallel_equipment'));
 assert.ok(advice.suggestions.some(x=>x.type==='capacity_upgrade'));
 assert.ok(advice.suggestions.every(x=>x.deltaTph>0));
+const parallelProposal=advice.suggestions.find(x=>x.type==='parallel_equipment');
+assert.ok(parallelProposal, 'advisor should produce a connected parallel-equipment proposal');
+assert.ok(parallelProposal.result.value>advice.baseline.value);
+assert.ok(parallelProposal.project.equipment.some(x=>x.source==='ADVISOR_PROPOSAL'));
+const savedProposal=projectStore.save({...parallelProposal.project,scenarios:[{
+  id:'SCN-ACCEPTANCE',name:'Advisor parallel mill acceptance',
+  target:parallelProposal.scenario.targetTph,feed:parallelProposal.scenario.feedTph,
+  equipmentOverrides:parallelProposal.scenario.equipmentOverrides,
+  activeEquipmentIds:parallelProposal.project.equipment.map(x=>x.id),
+  equipmentSnapshot:parallelProposal.project.equipment.map(x=>({id:x.id,capacity:x.capacity,availability:x.availability})),
+  result:parallelProposal.result.value,dataStatus:'SYNTHETIC'
+}]});
+assert.ok(savedProposal.model.revision>0);
+assert.equal(run(savedProposal,{targetTph:100,feedTph:100}).value,parallelProposal.result.value);
+assert.ok(projectStore.load().scenarios.some(x=>x.id==='SCN-ACCEPTANCE'));
 
 const inline = html => {
  const start=html.lastIndexOf('<script>')+8;
