@@ -11,7 +11,7 @@
   const scenarioEquipment=Array.isArray(topology.equipment)?topology.equipment:(project.equipment||[]);
   const active=scenarioEquipment.filter(e=>{
    const o=overrides[e.id]||{};
-   return o.enabled!==false && e.enabled!==false && Number(o.capacity??e.capacity)>0;
+   return (o.enabled??e.enabled)!==false && Number(o.capacity??e.capacity)>0;
   });
   const target=Number(scenario.targetTph??scenario.target??0);
   const feed=Number(scenario.feedTph??scenario.feed??target);
