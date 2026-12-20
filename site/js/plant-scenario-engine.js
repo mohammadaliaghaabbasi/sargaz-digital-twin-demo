@@ -23,20 +23,23 @@
   const totalCap=caps.reduce((sum,x)=>sum+x.effectiveTph,0);
   const big=Math.max(1,target,feed,totalCap)*100;
   let flow=0,limiting=[],networkMode='SERIES_PARALLEL_NETWORK';
-  if(!links.length){
+  if(!(project.links||[]).length){
    networkMode='FALLBACK_MINIMUM_CAPACITY';
    flow=Math.min(feed,target,...caps.map(x=>x.effectiveTph));
    const min=Math.min(...caps.map(x=>x.effectiveTph));
    limiting=caps.filter(x=>x.effectiveTph<=min+1e-8);
+  }else if(!links.length){
+   networkMode='NO_CONNECTED_PATH';
+   flow=0;
+   limiting=[];
   }else{
    const incoming=new Map(active.map(e=>[e.id,0])),outgoing=new Map(active.map(e=>[e.id,0]));
    links.forEach(l=>{incoming.set(l.to,(incoming.get(l.to)||0)+1);outgoing.set(l.from,(outgoing.get(l.from)||0)+1)});
-   const sources=active.filter(e=>(incoming.get(e.id)||0)===0),sinks=active.filter(e=>(outgoing.get(e.id)||0)===0);
+   const sources=active.filter(e=>(incoming.get(e.id)||0)===0&&(outgoing.get(e.id)||0)>0),sinks=active.filter(e=>(outgoing.get(e.id)||0)===0&&(incoming.get(e.id)||0)>0);
    if(!sources.length||!sinks.length){
-    networkMode='FALLBACK_MINIMUM_CAPACITY';
-    flow=Math.min(feed,target,...caps.map(x=>x.effectiveTph));
-    const min=Math.min(...caps.map(x=>x.effectiveTph));
-    limiting=caps.filter(x=>x.effectiveTph<=min+1e-8);
+    networkMode='NO_CONNECTED_PATH';
+    flow=0;
+    limiting=[];
    }else{
     const n=active.length,source=2*n,sink=source+1,graph=Array.from({length:2*n+2},()=>[]);
     const add=(u,v,c,meta=null)=>{const a={to:v,rev:graph[v].length,cap:c,initial:c,meta},b={to:u,rev:graph[u].length,cap:0,initial:0,meta:null};graph[u].push(a);graph[v].push(b)};
@@ -72,7 +75,7 @@
    bottleneck:names.join('، ')||'نامشخص',limitingEquipment:limiting,caps,
    networkMode,activeEquipmentCount:active.length,activeLinkCount:links.length,
    warnings:[
-    networkMode==='FALLBACK_MINIMUM_CAPACITY'?'شبکه کامل یا بدون چرخه از مبدأ تا مقصد شناسایی نشد؛ حداقل ظرفیت تجهیزات فعال استفاده شد.':'ظرفیت شبکه با مدل جریان بیشینه و محدودیت ظرفیت گره‌ها غربالگری شد.',
+    networkMode==='FALLBACK_MINIMUM_CAPACITY'?'مدل شبکه تعریف نشده است؛ حداقل ظرفیت تجهیزات فعال استفاده شد.':networkMode==='NO_CONNECTED_PATH'?'با تجهیزات فعال انتخاب‌شده، مسیر پیوسته‌ای از خوراک تا محصول وجود ندارد.':'ظرفیت شبکه با مدل جریان بیشینه و محدودیت ظرفیت گره‌ها غربالگری شد.',
     'بافر، recycle، سینتیک، دانه‌بندی، بازیابی متالورژیکی، انرژی، آب و رفتار دینامیکی در این محاسبه حل نشده‌اند.',
     shortfall>0?'هدف خوراک در شبکه فعلی قابل تحقق نیست.':'هدف خوراک در محدوده مدل غربالگری قابل عبور است.'
    ],
