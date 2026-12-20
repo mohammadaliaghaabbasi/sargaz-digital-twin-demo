@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 globalThis.window = globalThis;
 await import('../site/js/plant-scenario-engine.js');
 const run = globalThis.SargazScenarioEngine.run;
@@ -35,4 +36,14 @@ assert.equal(changed.value,50);
 const disabled=run(series,{targetTph:100,feedTph:100,equipmentOverrides:{B:{enabled:false}}});
 assert.equal(disabled.value,0);
 assert.equal(disabled.networkMode,'NO_CONNECTED_PATH');
-console.log('scenario engine tests passed');
+
+const inline = html => {
+ const start=html.lastIndexOf('<script>')+8;
+ const end=html.indexOf('</script>',start);
+ return html.slice(start,end);
+};
+new Function(inline(readFileSync(new URL('../site/lab.html',import.meta.url),'utf8')));
+new Function(inline(readFileSync(new URL('../site/studio.html',import.meta.url),'utf8')));
+const sceneSource=readFileSync(new URL('../site/js/sargaz-integrated-scene.js',import.meta.url),'utf8').replace(/^import .*;\\s*$/gm,'');
+new Function(sceneSource);
+console.log('scenario engine and browser script syntax tests passed');
