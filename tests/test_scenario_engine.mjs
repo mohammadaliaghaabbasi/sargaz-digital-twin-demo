@@ -142,7 +142,7 @@ assert.equal(importedProject.equipment.length,savedProposal.equipment.length);
 assert.equal(importedProject.links.length,savedProposal.links.length);
 assert.ok(importedProject.scenarios.some(x=>x.id==='SCN-ACCEPTANCE'));
 storage.delete(projectStore.key);
-storage.setItem('sargaz.plantStudio.project.v1',JSON.stringify(importedProject));
+storage.set('sargaz.plantStudio.project.v1',JSON.stringify(importedProject));
 const migratedProject=projectStore.load();
 assert.equal(migratedProject.datasetStatus,'SYNTHETIC');
 assert.equal(migratedProject.equipment.length,importedProject.equipment.length);
