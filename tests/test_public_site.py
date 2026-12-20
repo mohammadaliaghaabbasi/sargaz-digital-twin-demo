@@ -120,6 +120,11 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("project.links.forEach", scene)
         self.assertIn("data-camera=" + chr(34) + "custom" + chr(34), home)
 
+    def test_advisor_outputs_evidence_assumptions_risks_and_verification(self):
+        studio = (SITE / "studio.html").read_text(encoding="utf-8")
+        for marker in ("شواهد پایه:", "فرض سناریو:", "اثر محاسباتی غربالگری", "آزمون لازم:", "ریسک و موارد باز:", "روش تأیید:"):
+            self.assertIn(marker, studio)
+
     def test_studio_cleans_deleted_endpoints_and_recalculates_before_saving(self):
         studio = (SITE / "studio.html").read_text(encoding="utf-8")
         self.assertIn("feedNodeIds:(p.model?.feedNodeIds||[]).filter(x=>x!==id)", studio)
