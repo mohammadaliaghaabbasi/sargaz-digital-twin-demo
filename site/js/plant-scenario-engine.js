@@ -94,10 +94,10 @@
    }
   }
   const value=Number(flow.toFixed(3)),shortfall=Math.max(0,target-value);
-  const names=limiting.map(x=>x.name);
-  const streamNames=limitingStreams.map(x=>(x.kind||'جریان')+' ('+x.from+' → '+x.to+')');
   const externalLimit=networkFlow+1e-8>=Math.min(feed,target);
   if(externalLimit){limiting=[];limitingStreams=[];}
+  const names=limiting.map(x=>x.name);
+  const streamNames=limitingStreams.map(x=>(x.kind||'جریان')+' ('+x.from+' → '+x.to+')');
   const bottleneck=names.length?names.join('، '):streamNames.length?streamNames.join('، '):externalLimit?(feed<=target?'محدودیت خوراک ورودی':'محدودیت هدف تولید'):'نامشخص';
   return {
    status:value+1e-8>=target?'ok':'warn',value,throughputTph:value,targetTph:target,feedTph:feed,
