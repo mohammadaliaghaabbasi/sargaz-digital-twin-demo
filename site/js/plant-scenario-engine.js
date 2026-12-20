@@ -9,10 +9,11 @@
    const o=overrides[e.id]||{};
    return o.enabled!==false && Number(o.capacity??e.capacity)>0;
   });
-  const target=Math.max(0,Number(scenario.targetTph??scenario.target??0));
-  const feed=Math.max(0,Number(scenario.feedTph??scenario.feed??target));
-  const factor=Math.max(0,Number(scenario.availabilityFactor??1));
-  if(!active.length||!target||!feed)return {status:'invalid',throughputTph:0,value:0,bottleneck:'نامشخص',limitingEquipment:[],caps:[],warnings:['خوراک، هدف یا تجهیزات فعال معتبر نیستند.'],networkMode:'INVALID'};
+  const target=Number(scenario.targetTph??scenario.target??0);
+  const feed=Number(scenario.feedTph??scenario.feed??target);
+  const factor=Number(scenario.availabilityFactor??1);
+  if(!Number.isFinite(target)||!Number.isFinite(feed)||!Number.isFinite(factor)||target<=0||feed<=0||factor<0||factor>1||!active.length)
+   return {status:'invalid',throughputTph:0,value:0,bottleneck:'نامشخص',limitingEquipment:[],limitingStreams:[],caps:[],warnings:['خوراک، هدف، ضریب دسترس‌پذیری یا تجهیزات فعال معتبر نیستند.'],networkMode:'INVALID'};
   const byId=new Map(active.map(e=>[e.id,e]));
   const caps=active.map(e=>{
    const o=overrides[e.id]||{},capacity=Math.max(0,Number(o.capacity??e.capacity)||0),availability=Math.max(0,Math.min(100,Number(o.availability??e.availability??90)));
@@ -22,16 +23,19 @@
   const links=(project.links||[]).filter(l=>byId.has(l.from)&&byId.has(l.to));
   const totalCap=caps.reduce((sum,x)=>sum+x.effectiveTph,0);
   const big=Math.max(1,target,feed,totalCap)*100;
-  let flow=0,limiting=[],networkMode='SERIES_PARALLEL_NETWORK';
+  let flow=0,networkFlow=0,limiting=[],limitingStreams=[],networkMode='SERIES_PARALLEL_NETWORK';
   if(!(project.links||[]).length){
    networkMode='FALLBACK_MINIMUM_CAPACITY';
-   flow=Math.min(feed,target,...caps.map(x=>x.effectiveTph));
+   networkFlow=Math.min(...caps.map(x=>x.effectiveTph));
+   flow=Math.min(feed,target,networkFlow);
    const min=Math.min(...caps.map(x=>x.effectiveTph));
    limiting=caps.filter(x=>x.effectiveTph<=min+1e-8);
   }else if(!links.length){
    networkMode='NO_CONNECTED_PATH';
    flow=0;
+   networkFlow=0;
    limiting=[];
+   limitingStreams=[];
   }else{
    const incoming=new Map(active.map(e=>[e.id,0])),outgoing=new Map(active.map(e=>[e.id,0]));
    links.forEach(l=>{incoming.set(l.to,(incoming.get(l.to)||0)+1);outgoing.set(l.from,(outgoing.get(l.from)||0)+1)});
@@ -40,7 +44,9 @@
    if(!sources.length||!sinks.length){
     networkMode='NO_CONNECTED_PATH';
     flow=0;
+    networkFlow=0;
     limiting=[];
+    limitingStreams=[];
    }else{
     const n=active.length,source=2*n,sink=source+1,graph=Array.from({length:2*n+2},()=>[]);
     const add=(u,v,c,meta=null)=>{const a={to:v,rev:graph[v].length,cap:c,initial:c,meta},b={to:u,rev:graph[u].length,cap:0,initial:0,meta:null};graph[u].push(a);graph[v].push(b)};
@@ -62,18 +68,30 @@
      for(let v=sink;v!==source;){const p=parent[v],edge=graph[p.node][p.edge];edge.cap-=amount;graph[v][edge.rev].cap+=amount;v=p.node}
      total+=amount;
     }
-    flow=Math.min(feed,target,total);
+    networkFlow=total;
+    flow=Math.min(feed,target,networkFlow);
     const reachable=new Set([source]),queue=[source];
     for(let q=0;q<queue.length;q++){const u=queue[q];for(const edge of graph[u])if(edge.cap>1e-9&&!reachable.has(edge.to)){reachable.add(edge.to);queue.push(edge.to)}}
-    active.forEach((e,i)=>{const edge=graph[2*i].find(x=>x.meta?.type==='equipment');if(edge&&reachable.has(2*i)&&!reachable.has(2*i+1))limiting.push(caps.find(x=>x.id===edge.meta.id))});
-    if(!limiting.length){const min=Math.min(...caps.map(x=>x.effectiveTph));limiting=caps.filter(x=>x.effectiveTph<=min+1e-8)}
+    active.forEach((e,i)=>{
+     const edge=graph[2*i].find(x=>x.meta?.type==='equipment');
+     if(edge&&reachable.has(2*i)&&!reachable.has(2*i+1))limiting.push(caps.find(x=>x.id===edge.meta.id));
+    });
+    links.forEach(l=>{
+     const u=2*index.get(l.from)+1,v=2*index.get(l.to);
+     const edge=graph[u].find(x=>x.meta?.type==='stream'&&x.meta.from===l.from&&x.meta.to===l.to);
+     if(edge&&reachable.has(u)&&!reachable.has(v))limitingStreams.push({from:l.from,to:l.to,kind:l.kind,capacityTph:edge.initial});
+    });
    }
   }
   const value=Number(flow.toFixed(3)),shortfall=Math.max(0,target-value);
   const names=limiting.map(x=>x.name);
+  const streamNames=limitingStreams.map(x=>(x.kind||'جریان')+' ('+x.from+' → '+x.to+')');
+  const externalLimit=networkFlow+1e-8>=Math.min(feed,target);
+  const bottleneck=names.length?names.join('، '):streamNames.length?streamNames.join('، '):externalLimit?(feed<=target?'محدودیت خوراک ورودی':'محدودیت هدف تولید'):'نامشخص';
   return {
    status:value+1e-8>=target?'ok':'warn',value,throughputTph:value,targetTph:target,feedTph:feed,
-   bottleneck:names.join('، ')||'نامشخص',limitingEquipment:limiting,caps,
+   bottleneck,limitingEquipment:limiting,limitingStreams,caps,
+   networkFlowTph:Number(networkFlow.toFixed(3)),externalLimit:externalLimit?(feed<=target?'FEED':'TARGET'):null,
    networkMode,activeEquipmentCount:active.length,activeLinkCount:links.length,
    warnings:[
     networkMode==='FALLBACK_MINIMUM_CAPACITY'?'مدل شبکه تعریف نشده است؛ حداقل ظرفیت تجهیزات فعال استفاده شد.':networkMode==='NO_CONNECTED_PATH'?'با تجهیزات فعال انتخاب‌شده، مسیر پیوسته‌ای از خوراک تا محصول وجود ندارد.':'ظرفیت شبکه با مدل جریان بیشینه و محدودیت ظرفیت گره‌ها غربالگری شد.',
