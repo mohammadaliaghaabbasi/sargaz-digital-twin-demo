@@ -134,5 +134,268 @@
       "date": "1404-06-24",
       "url": "https://goftegoyekhabar.ir/fa/content/511711/"
     }
+  ],
+  "data_register": [
+    {
+      "id": "GEO-001",
+      "area": "زمین‌شناسی",
+      "parameter": "نوع کانسار",
+      "value": "VMS Cu-Zn sulfide",
+      "unit": "-",
+      "status": "PUBLISHED_STUDY",
+      "confidence": "HIGH_FOR_DEPOSIT_TYPE",
+      "source_ids": [
+        "SRC-008"
+      ],
+      "as_of": "2025",
+      "limitation": "نوع کانسار، روش استخراج یا رفتار فرآوری را به‌تنهایی تعیین نمی‌کند."
+    },
+    {
+      "id": "PLT-001",
+      "area": "محصول",
+      "parameter": "ظرفیت اسمی کنسانتره مس",
+      "value": 20000,
+      "unit": "t/y",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-006"
+      ],
+      "as_of": "1404-04-25",
+      "limitation": "ظرفیت اسمی گزارش‌شده است؛ تولید فعلی یا ظرفیت پایدار اندازه‌گیری‌شده نیست."
+    },
+    {
+      "id": "PLT-002",
+      "area": "محصول",
+      "parameter": "ظرفیت اسمی کنسانتره روی",
+      "value": 10000,
+      "unit": "t/y",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-006"
+      ],
+      "as_of": "1404-04-25",
+      "limitation": "ظرفیت اسمی گزارش‌شده است؛ تولید فعلی یا ظرفیت پایدار اندازه‌گیری‌شده نیست."
+    },
+    {
+      "id": "WTR-001",
+      "area": "آبگیری",
+      "parameter": "قطر تیکنر بازیابی آب",
+      "value": 30,
+      "unit": "m",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-010"
+      ],
+      "as_of": "1405-06-06",
+      "limitation": "قطر گزارش‌شده؛ ابعاد واقعی، وضعیت نصب و مدارک سازنده باید بررسی شوند."
+    },
+    {
+      "id": "WTR-002",
+      "area": "آبگیری",
+      "parameter": "ظرفیت بازیابی آب اعلامی",
+      "value": 16000,
+      "unit": "m³/d",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-010"
+      ],
+      "as_of": "1405-06-06",
+      "limitation": "مبنای ظرفیت، دوره کارکرد و نرخ واقعی فلومتر در دسترس نیست."
+    },
+    {
+      "id": "WTR-003",
+      "area": "آبگیری",
+      "parameter": "بازیابی آب تیکنر",
+      "value": 60,
+      "unit": "%",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-010"
+      ],
+      "as_of": "1405-06-06",
+      "limitation": "مخرج درصد و شرایط پایدار عملیاتی مشخص نیست."
+    },
+    {
+      "id": "WTR-004",
+      "area": "آبگیری",
+      "parameter": "بازیابی آب پس از فیلترپرس",
+      "value": 80,
+      "comparator": ">",
+      "unit": "%",
+      "status": "REPORTED_PUBLIC",
+      "confidence": "MEDIUM",
+      "source_ids": [
+        "SRC-010"
+      ],
+      "as_of": "1405-06-06",
+      "limitation": "عبارت گزارش‌شده «بیش از ۸۰٪» است؛ تعریف مخرج و آزمون عملکرد لازم است."
+    },
+    {
+      "id": "MINE-001",
+      "area": "معدن",
+      "parameter": "روش استخراج جاری",
+      "value": null,
+      "unit": "-",
+      "status": "UNKNOWN",
+      "confidence": "NOT_ESTABLISHED",
+      "source_ids": [],
+      "as_of": null,
+      "required_action": "دریافت طرح معدن مصوب، نقشه پیت/زیرزمینی و بازدید میدانی."
+    },
+    {
+      "id": "MINE-002",
+      "area": "معدن",
+      "parameter": "تعداد و مشخصات ناوگان",
+      "value": null,
+      "unit": "count / datasheet",
+      "status": "UNKNOWN",
+      "confidence": "NOT_ESTABLISHED",
+      "source_ids": [],
+      "as_of": null,
+      "required_action": "دریافت فهرست ماشین‌آلات، ساعات کار، payload و گزارش Dispatch."
+    },
+    {
+      "id": "PROC-001",
+      "area": "فرآوری",
+      "parameter": "آرایش خردایش و آسیاکنی",
+      "value": null,
+      "unit": "PFD / equipment tags",
+      "status": "UNKNOWN",
+      "confidence": "NOT_ESTABLISHED",
+      "source_ids": [],
+      "as_of": null,
+      "required_action": "دریافت PFD، P&ID، فهرست تجهیزات و بازدید مسیر فرآیند."
+    },
+    {
+      "id": "PROC-002",
+      "area": "فرآوری",
+      "parameter": "مدار جدایش Cu/Zn",
+      "value": null,
+      "unit": "flowsheet",
+      "status": "UNKNOWN",
+      "confidence": "NOT_ESTABLISHED",
+      "source_ids": [],
+      "as_of": null,
+      "required_action": "تأیید مدار بالک/انتخابی از PFD، نمونه‌برداری جریان‌ها و نتایج آزمایشگاه."
+    },
+    {
+      "id": "PROC-003",
+      "area": "فرآوری",
+      "parameter": "عیار و بازیابی جاری Cu و Zn",
+      "value": null,
+      "unit": "% / shift",
+      "status": "UNKNOWN",
+      "confidence": "NOT_ESTABLISHED",
+      "source_ids": [],
+      "as_of": null,
+      "required_action": "دریافت نتایج آزمایشگاه و تناژ/نمونه‌های هم‌زمان خوراک، کنسانتره و باطله."
+    },
+    {
+      "id": "SYN-001",
+      "area": "نمونه آزمایشگاهی",
+      "parameter": "ظرفیت فرضی خردایش اولیه",
+      "value": 150,
+      "unit": "dry t/h",
+      "status": "SYNTHETIC",
+      "confidence": "ILLUSTRATIVE_ONLY",
+      "source_ids": [],
+      "as_of": "demo-baseline-v1",
+      "limitation": "فقط مقدار پیش‌فرض نمونه نرم‌افزاری است؛ ظرفیت واقعی کارخانه نیست."
+    },
+    {
+      "id": "SYN-002",
+      "area": "نمونه آزمایشگاهی",
+      "parameter": "ظرفیت فرضی آسیاب",
+      "value": 115,
+      "unit": "dry t/h",
+      "status": "SYNTHETIC",
+      "confidence": "ILLUSTRATIVE_ONLY",
+      "source_ids": [],
+      "as_of": "demo-baseline-v1",
+      "limitation": "فقط مقدار پیش‌فرض نمونه نرم‌افزاری است؛ ظرفیت واقعی کارخانه نیست."
+    },
+    {
+      "id": "SYN-003",
+      "area": "نمونه آزمایشگاهی",
+      "parameter": "ظرفیت فرضی فلوتاسیون",
+      "value": 110,
+      "unit": "dry t/h",
+      "status": "SYNTHETIC",
+      "confidence": "ILLUSTRATIVE_ONLY",
+      "source_ids": [],
+      "as_of": "demo-baseline-v1",
+      "limitation": "فقط مقدار پیش‌فرض نمونه نرم‌افزاری است؛ ظرفیت واقعی کارخانه نیست."
+    }
+  ],
+  "measurement_points": [
+    {
+      "id": "MP-01",
+      "stage": "معدن / جبهه استخراج",
+      "samples": "نمونه کانسنگ، باطله و دامنه ژئومتالورژیکی",
+      "measurements": "عیار چندعنصری، کانی‌شناسی، چگالی، رطوبت، سختی و PSD",
+      "purpose": "کنترل تغییرپذیری خوراک و ارتباط بلوک/پله با ROM",
+      "status": "PROPOSED_NOT_INSTALLED"
+    },
+    {
+      "id": "MP-02",
+      "stage": "ROM و خوراک سنگ‌شکن",
+      "samples": "نمونه مرکب و تکراری در بازه زمانی تعریف‌شده",
+      "measurements": "تناژ، عیار Cu/Zn، رطوبت، PSD و نرخ خوراک",
+      "purpose": "تطبیق تحویل معدن با خوراک واقعی کارخانه",
+      "status": "PROPOSED_NOT_INSTALLED"
+    },
+    {
+      "id": "MP-03",
+      "stage": "خروجی خردایش / خوراک آسیاب",
+      "samples": "نمونه هم‌زمان جریان و نمونه تکراری",
+      "measurements": "دبی جرمی، PSD، درصد جامد، سختی و توان",
+      "purpose": "تعیین ظرفیت و انرژی خردایش/آسیاکنی",
+      "status": "PROPOSED_NOT_INSTALLED"
+    },
+    {
+      "id": "MP-04",
+      "stage": "خوراک فلوتاسیون",
+      "samples": "نمونه نماینده پالپ",
+      "measurements": "دبی، درصد جامد، PSD، عیار، pH، دما و معرف",
+      "purpose": "تعریف مبنای تست فلوتاسیون و کنترل شرایط خوراک",
+      "status": "PROPOSED_NOT_INSTALLED"
+    },
+    {
+      "id": "MP-05",
+      "stage": "کنسانتره Cu و Zn",
+      "samples": "نمونه محصول مستقل و مرکب شیفت",
+      "measurements": "تناژ خشک، رطوبت، عیار Cu/Zn و عناصر مزاحم",
+      "purpose": "موازنه فلز و کنترل کیفیت محصول قابل فروش",
+      "status": "PROPOSED_NOT_INSTALLED"
+    },
+    {
+      "id": "MP-06",
+      "stage": "باطله فلوتاسیون",
+      "samples": "نمونه هم‌زمان با خوراک و کنسانتره",
+      "measurements": "تناژ خشک، درصد جامد، آب، عیار فلزات و PSD",
+      "purpose": "محاسبه افت فلز و بستن موازنه",
+      "status": "PROPOSED_NOT_INSTALLED"
+    },
+    {
+      "id": "MP-07",
+      "stage": "تیکنر",
+      "samples": "خوراک، سرریز و ته‌ریز در بازه هم‌زمان",
+      "measurements": "دبی، درصد جامد، دانسیته، سطح بستر، کیفیت آب و ته‌نشینی",
+      "purpose": "موازنه آب و جامد و بررسی عملکرد تیکنر",
+      "status": "PROPOSED_NOT_INSTALLED"
+    },
+    {
+      "id": "MP-08",
+      "stage": "فیلترپرس",
+      "samples": "خوراک، کیک و فیلتریت به تفکیک سیکل",
+      "measurements": "جرم کیک، رطوبت، زمان سیکل، فشار و حجم فیلتریت",
+      "purpose": "ظرفیت آبگیری، کیفیت کیک و بازیابی آب",
+      "status": "PROPOSED_NOT_INSTALLED"
+    }
   ]
 }
