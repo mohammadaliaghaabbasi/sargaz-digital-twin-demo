@@ -69,7 +69,7 @@ function renderSharedNetwork(){
    "ظرفیت مؤثر تجهیزات: "+(result.caps||[]).map(x=>x.name+" "+Number(x.effectiveTph).toFixed(1)).join(" | "),
    ...(result.warnings||[])
   ];
-  $("networkResult").textContent=lines.join("\\n");
+  $("networkResult").textContent=lines.join("\n");
  }catch(error){$("networkResult").textContent="خطا در خواندن مدل مشترک: "+error.message}
 }
 $("runNetwork").onclick=renderSharedNetwork;
