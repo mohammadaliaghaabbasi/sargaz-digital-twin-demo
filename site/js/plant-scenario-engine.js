@@ -65,7 +65,7 @@
     flow=Math.min(feed,target,total);
     const reachable=new Set([source]),queue=[source];
     for(let q=0;q<queue.length;q++){const u=queue[q];for(const edge of graph[u])if(edge.cap>1e-9&&!reachable.has(edge.to)){reachable.add(edge.to);queue.push(edge.to)}}
-    active.forEach((e,i)=>{const edge=graph[2*i].find(x=>x.meta?.type==='equipment');if(edge&&reachable.has(2*i)&&!reachable.has(2*i+1))limiting.push(caps.find(x=>x.id===e.meta.id))});
+    active.forEach((e,i)=>{const edge=graph[2*i].find(x=>x.meta?.type==='equipment');if(edge&&reachable.has(2*i)&&!reachable.has(2*i+1))limiting.push(caps.find(x=>x.id===edge.meta.id))});
     if(!limiting.length){const min=Math.min(...caps.map(x=>x.effectiveTph));limiting=caps.filter(x=>x.effectiveTph<=min+1e-8)}
    }
   }
