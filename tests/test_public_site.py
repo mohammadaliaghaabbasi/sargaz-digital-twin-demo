@@ -50,6 +50,16 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn('data-touch-mode="scroll"', page)
         self.assertIn('touchMode?.addEventListener', page)
 
+    def test_flowsheet_reads_shared_capacity_model_and_labels_material_balance_bench(self):
+        page = (SITE / "flowsheet.html").read_text(encoding="utf-8")
+        self.assertIn('src="js/plant-project-store.js"', page)
+        self.assertIn('src="js/plant-scenario-engine.js"', page)
+        self.assertIn("SargazProjectStore.load()", page)
+        self.assertIn("SargazScenarioEngine.run(project", page)
+        self.assertIn("شبکه ظرفیت مشترک پروژه", page)
+        self.assertIn("میز آزمون مستقل موازنه مواد", page)
+        self.assertIn("subscribe(renderSharedNetwork)", page)
+
     def test_legacy_simulation_url_redirects_to_lab(self):
         page = (SITE / "simulation.html").read_text(encoding="utf-8")
         self.assertIn("url=lab.html", page)
