@@ -84,7 +84,7 @@ const externalTargetLimit=run(series,{targetTph:80,feedTph:100,equipmentOverride
 }});
 assert.equal(externalTargetLimit.externalLimit,'TARGET');
 assert.equal(externalTargetLimit.limitingEquipment.length,0);
-const streamLimited=run({...series,links:[{from:'A',to:'B',rate:60},{from:'B',to:'C',rate:0}]},{targetTph:150,feedTph:150});
+const streamLimited=run({...series,links:[{from:'A',to:'B',kind:'جریان فرآیند',rate:60},{from:'B',to:'C',kind:'جریان فرآیند',rate:0}]},{targetTph:150,feedTph:150});
 assert.equal(streamLimited.value,60);
 assert.equal(streamLimited.limitingEquipment.length,0);
 assert.equal(streamLimited.limitingStreams.length,1);
