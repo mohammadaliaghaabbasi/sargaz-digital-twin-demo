@@ -30,11 +30,11 @@
    return {id:e.id,name:e.name,capacityTph:capacity,effectiveTph:capacity*availability/100*factor,availability};
   });
   const capById=new Map(caps.map(x=>[x.id,x.effectiveTph]));
-  const links=(project.links||[]).filter(l=>byId.has(l.from)&&byId.has(l.to));
+  const links=projectLinks.filter(l=>byId.has(l.from)&&byId.has(l.to));
   const totalCap=caps.reduce((sum,x)=>sum+x.effectiveTph,0);
   const big=Math.max(1,target,feed,totalCap)*100;
   let flow=0,networkFlow=0,limiting=[],limitingStreams=[],networkMode='SERIES_PARALLEL_NETWORK';
-  if(!(project.links||[]).length){
+  if(!projectLinks.length){
    networkMode='FALLBACK_MINIMUM_CAPACITY';
    networkFlow=Math.min(...caps.map(x=>x.effectiveTph));
    flow=Math.min(feed,target,networkFlow);
@@ -49,7 +49,7 @@
   }else{
    const incoming=new Map(active.map(e=>[e.id,0])),outgoing=new Map(active.map(e=>[e.id,0]));
    links.forEach(l=>{incoming.set(l.to,(incoming.get(l.to)||0)+1);outgoing.set(l.from,(outgoing.get(l.from)||0)+1)});
-   const configuredSources=new Set(projectModel.feedNodeIds?.length?project.model.feedNodeIds:active.filter(e=>(incoming.get(e.id)||0)===0&&(outgoing.get(e.id)||0)>0).map(e=>e.id)),configuredSinks=new Set(projectModel.productNodeIds?.length?project.model.productNodeIds:active.filter(e=>(outgoing.get(e.id)||0)===0&&(incoming.get(e.id)||0)>0).map(e=>e.id));
+   const configuredSources=new Set(projectModel.feedNodeIds?.length?projectModel.feedNodeIds:active.filter(e=>(incoming.get(e.id)||0)===0&&(outgoing.get(e.id)||0)>0).map(e=>e.id)),configuredSinks=new Set(projectModel.productNodeIds?.length?projectModel.productNodeIds:active.filter(e=>(outgoing.get(e.id)||0)===0&&(incoming.get(e.id)||0)>0).map(e=>e.id));
    const sources=active.filter(e=>configuredSources.has(e.id)),sinks=active.filter(e=>configuredSinks.has(e.id));
    if(!sources.length||!sinks.length){
     networkMode='NO_CONNECTED_PATH';
