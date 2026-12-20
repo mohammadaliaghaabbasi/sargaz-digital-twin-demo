@@ -97,7 +97,7 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("feedNodeIds:(p.model?.feedNodeIds||[]).filter(x=>x!==id)", studio)
         self.assertIn("productNodeIds:(p.model?.productNodeIds||[]).filter(x=>x!==id)", studio)
         self.assertIn("const r=run();if(!r)return;", studio)
-        self.assertIn("linksSnapshot:p.links.map", studio)
+        self.assertIn("linksSnapshot:(r.scenario.topology?.links||p.links).map", studio)
         self.assertIn("modelRevision:p.model?.revision??0", studio)
 
     def test_store_rejects_invalid_equipment_dimensions_and_stream_rates(self):
@@ -122,7 +122,7 @@ class PublicSiteTests(unittest.TestCase):
     def test_studio_saved_scenarios_restore_equipment_and_topology_snapshots(self):
         studio = (SITE / "studio.html").read_text(encoding="utf-8")
         engine = (SITE / "js" / "plant-scenario-engine.js").read_text(encoding="utf-8")
-        self.assertIn("loadedTopology={equipment:s.equipmentSnapshot.map", studio)
+        self.assertIn("loadedTopology=Array.isArray(s.equipmentSnapshot)&&Array.isArray(s.linksSnapshot)?{equipment:s.equipmentSnapshot.map", studio)
         self.assertIn("scenario.topology=loadedTopology", studio)
         self.assertIn("linksSnapshot:(r.scenario.topology?.links||p.links)", studio)
         self.assertIn("scenarioEquipment=Array.isArray(topology.equipment)", engine)
