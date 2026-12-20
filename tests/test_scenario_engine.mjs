@@ -44,6 +44,6 @@ const inline = html => {
 };
 new Function(inline(readFileSync(new URL('../site/lab.html',import.meta.url),'utf8')));
 new Function(inline(readFileSync(new URL('../site/studio.html',import.meta.url),'utf8')));
-const sceneSource=readFileSync(new URL('../site/js/sargaz-integrated-scene.js',import.meta.url),'utf8').replace(/^import .*;\\s*$/gm,'');
+const sceneSource=readFileSync(new URL('../site/js/sargaz-integrated-scene.js',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
 new Function(sceneSource);
 console.log('scenario engine and browser script syntax tests passed');
