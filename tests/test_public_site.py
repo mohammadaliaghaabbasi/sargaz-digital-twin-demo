@@ -27,6 +27,17 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("localStorage", page)
         self.assertIn("application/json", page)
 
+    def test_studio_supports_custom_equipment_connections_and_scenarios(self):
+        page = (SITE / "studio.html").read_text(encoding="utf-8")
+        for marker in ("add", "connect", "run", "advise", "localStorage", "sargaz.plantStudio.project.v1"):
+            self.assertIn(marker, page)
+        self.assertIn("CONCEPT_DESIGN", page)
+
+    def test_mobile_scene_labels_use_separate_responsive_layout(self):
+        page = (SITE / "index.html").read_text(encoding="utf-8")
+        self.assertIn("Mobile readability", page)
+        self.assertIn(".caption{display:grid;grid-template-columns:1fr", page)
+
     def test_legacy_simulation_url_redirects_to_lab(self):
         page = (SITE / "simulation.html").read_text(encoding="utf-8")
         self.assertIn("url=lab.html", page)
