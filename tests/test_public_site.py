@@ -113,6 +113,21 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("محدودیت خوراک ورودی", engine)
         self.assertIn("محدودیت هدف تولید", engine)
 
+    def test_lab_save_and_export_recalculate_current_inputs(self):
+        lab = (SITE / "lab.html").read_text(encoding="utf-8")
+        self.assertIn("function run(){lastRun=null;", lab)
+        self.assertIn("function save(){run();if(!lastRun)return;", lab)
+        self.assertIn("function download(){run();if(!lastRun)return;", lab)
+
+    def test_studio_saved_scenarios_restore_equipment_and_topology_snapshots(self):
+        studio = (SITE / "studio.html").read_text(encoding="utf-8")
+        engine = (SITE / "js" / "plant-scenario-engine.js").read_text(encoding="utf-8")
+        self.assertIn("loadedTopology={equipment:s.equipmentSnapshot.map", studio)
+        self.assertIn("scenario.topology=loadedTopology", studio)
+        self.assertIn("linksSnapshot:(r.scenario.topology?.links||p.links)", studio)
+        self.assertIn("scenarioEquipment=Array.isArray(topology.equipment)", engine)
+        self.assertIn("projectLinks=Array.isArray(topology.links)", engine)
+
     def test_lab_capacity_uses_network_and_records_model_revision_snapshot(self):
         lab = (SITE / "lab.html").read_text(encoding="utf-8")
         self.assertIn("اتصال‌های سری و موازی", lab)
