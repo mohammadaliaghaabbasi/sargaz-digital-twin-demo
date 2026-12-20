@@ -44,6 +44,7 @@ footer{text-align:center;color:#718394;font-size:10px;padding:18px}
 <button class="test" data-test="recovery"><b>بازیابی فلزات</b><small>با تغییر بازیابی، فلز بازیافتی و باقیمانده چه می‌شود؟</small></button>
 <button class="test" data-test="water"><b>موازنه آب</b><small>آب برگشتی و نیاز آب تازه چقدر است؟</small></button>
 <button class="test" data-test="compare"><b>مقایسه دو سناریو</b><small>آیا تغییر ظرفیت واحدها واقعاً خوراک را بیشتر می‌کند؟</small></button>
+<button class="test" data-test="qaqc"><b>کنترل کیفیت آنالیز (QA/QC)</b><small>بلانک، ماده مرجع و نمونه تکراری معتبرند؟</small></button>
 </div>
 <div class="result-block"><h3>شرح آزمون انتخاب‌شده</h3><div id="testDescription" class="notice">کنترل بسته‌شدن موازنه جامد و فلزات مس و روی با استفاده از عیار و بازیابی ورودی.</div></div>
 <h3>۲. ورودی‌های آزمون</h3>
@@ -80,7 +81,7 @@ const defs={
  downtime:{title:'توقف تجهیز',desc:'اثر کاهش دسترس‌پذیری یک واحد بر ظرفیت قابل عبور را به‌صورت غربالگری پایا محاسبه می‌کند؛ زمان‌بندی تعمیر و موجودی بافر در این مدل نیست.',fields:[['target','هدف خوراک','t/h',100,1,1000,1],['capacity','ظرفیت تجهیز انتخابی','t/h',82,1,1500,1],['availability','دسترس‌پذیری پایه','%',90,1,100,1],['shiftHours','مدت شیفت','h',8,1,24,1],['downHours','مدت توقف در شیفت','h',2,0,24,1]]},
  recovery:{title:'بازیابی فلزات',desc:'اثر بازیابی واردشده بر جرم فلز بازیافتی و باقیمانده در باطله را محاسبه می‌کند. این آزمون منحنی سینتیکی یا پیش‌بینی فلوتاسیون نیست.',fields:[['feed','خوراک خشک','t/h',100,1,1000,1],['cuGrade','عیار مس خوراک','%',.85,.01,10,.01],['znGrade','عیار روی خوراک','%',1.3,.01,15,.01],['cuRecovery','بازیابی مس','%',86,0,100,1],['znRecovery','بازیابی روی','%',78,0,100,1]]},
  water:{title:'موازنه آب',desc:'آب ورودی به مدار با بازیابی مرحله‌ای تیکنر و فیلترپرس بررسی می‌شود. کیفیت سرریز، شار جامد و عملکرد واقعی فیلتر در این نسخه مدل نشده است.',fields:[['waterIn','آب همراه جریان باطله/ورودی','m³/h',65,0,5000,1],['thickener','بازیابی تیکنر','%',60,0,100,1],['filter','بازیابی فیلتر از آب باقیمانده','%',50,0,100,1],['freshLimit','حد مجاز آب تازه (اختیاری)','m³/h',30,0,5000,1]]},
- compare:{title:'مقایسه دو سناریو',desc:'خوراک قابل عبور را در دو حالت با ظرفیت خردایش، آسیاب، فلوتاسیون و آبگیری مقایسه می‌کند؛ فقط ظرفیت‌های واردشده و دسترس‌پذیری ساده در نظر گرفته می‌شوند.',fields:[['target','هدف خوراک','t/h',100,1,1000,1],['millA','آسیاب · مبنا','t/h',82,1,1500,1],['flotA','فلوتاسیون · مبنا','t/h',80,1,1500,1],['dewaterA','آبگیری · مبنا','t/h',90,1,1500,1],['millB','آسیاب · پیشنهاد','t/h',100,1,1500,1],['flotB','فلوتاسیون · پیشنهاد','t/h',100,1,1500,1],['dewaterB','آبگیری · پیشنهاد','t/h',90,1,1500,1]]}
+ qaqc:{title:'کنترل کیفیت آنالیز (QA/QC)',desc:'کنترل غربالگری آلودگی بلانک، بایاس ماده مرجع گواهی‌شده و تکرارپذیری نمونه تکراری را بررسی می‌کند. حدود پذیرش باید از روش آزمایشگاه و گواهی CRM گرفته شوند؛ مقادیر پیش‌فرض صرفاً مصنوعی‌اند.',fields:[['blankCu','نتیجه بلانک Cu','ppm',0.02,0,1000,0.01],['blankLimit','حد پذیرش بلانک Cu','ppm',0.05,0,1000,0.01],['crmCertified','عیار گواهی‌شده CRM Cu','%',1.25,0.001,100,0.001],['crmMeasured','عیار اندازه‌گیری‌شده CRM Cu','%',1.22,0,100,0.001],['crmTolerance','حد بایاس مجاز CRM','%',5,0,100,0.1],['duplicateA','نتیجه نمونه تکراری A Cu','%',1.18,0,100,0.001],['duplicateB','نتیجه نمونه تکراری B Cu','%',1.21,0,100,0.001],['duplicateTolerance','حد RPD مجاز','%',5,0,100,0.1]]}
 };
 let current='mass',lastRun=null,capacityEquipment=[],capacityProject=null;
 const historyKey='sargaz.engineeringLab.history.v1';
@@ -89,7 +90,7 @@ const escHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">
 function fieldsForCurrent(){if((current==='capacity'||current==='compare')&&window.SargazProjectStore){const project=window.SargazProjectStore.load();capacityProject=project;capacityEquipment=project.equipment.filter(e=>Number(e.capacity)>0);if(capacityEquipment.length){const fields=[['target','هدف خوراک','t/h',100,1,100000,1]];if(current==='capacity')capacityEquipment.forEach((e,i)=>fields.push([`plant_capacity_${i}`,`${e.name} · ظرفیت`,'t/h',Number(e.capacity),.1,100000,.1],[`plant_availability_${i}`,`${e.name} · دسترس‌پذیری`,'%',Number(e.availability),0,100,1]));else capacityEquipment.forEach((e,i)=>fields.push([`compareA_capacity_${i}`,`${e.name} · مبنا · ظرفیت`,'t/h',Number(e.capacity),.1,100000,.1],[`compareA_availability_${i}`,`${e.name} · مبنا · دسترس‌پذیری`,'%',Number(e.availability),0,100,1],[`compareB_capacity_${i}`,`${e.name} · پیشنهاد · ظرفیت`,'t/h',Number(e.capacity),.1,100000,.1],[`compareB_availability_${i}`,`${e.name} · پیشنهاد · دسترس‌پذیری`,'%',Number(e.availability),0,100,1]));return fields;}}capacityEquipment=[];return defs[current].fields;}
 function renderFields(){const d=defs[current],fields=fieldsForCurrent();$('testDescription').textContent=current==='capacity'?'ظرفیت تجهیزات، اتصال‌های سری و موازی و گره‌های خوراک/محصول از مدل مشترک پروژه خوانده می‌شوند. تغییرات این آزمون فقط برای همین اجراست و مدل پایه را تغییر نمی‌دهد.':current==='compare'?'دو مجموعه ظرفیت و دسترس‌پذیری روی یک توپولوژی مشترک و با موتور شبکه واقعی مقایسه می‌شوند. تغییرات فقط برای اجرا هستند.':d.desc;$('fields').innerHTML=fields.map(([id,label,unit,value,min,max,step])=>'<div class="field"><label for="'+id+'">'+escHTML(label)+' <small style="display:inline">('+unit+')</small></label><input id="'+id+'" name="'+id+'" type="number" value="'+value+'" min="'+min+'" max="'+max+'" step="'+step+'" inputmode="decimal"></div>').join('');$('validation').textContent='مقادیر پیش‌فرض نمونه‌اند. پیش از اجرا، واحد و منبع داده را بررسی کنید.';$('result').classList.add('hidden');$('resultEmpty').classList.remove('hidden');$('runState').className='state';$('runState').textContent='هنوز اجرا نشده';lastRun=null;document.querySelectorAll('[data-test]').forEach(b=>b.classList.toggle('active',b.dataset.test===current));}
 function values(){const v={};fieldsForCurrent().forEach(([id])=>v[id]=Number($(id).value));return v}
-function validate(v){const errs=[];fieldsForCurrent().forEach(([id,label,unit,def,min,max])=>{if(!Number.isFinite(v[id]))errs.push(label+': مقدار عددی معتبر نیست.');else if(v[id]<min||v[id]>max)errs.push(label+': خارج از بازه مجاز '+min+' تا '+max+' '+unit+'.')});if(current==='downtime'&&v.downHours>v.shiftHours)errs.push('مدت توقف نمی‌تواند از طول شیفت بیشتر باشد.');if(current==='mass'&&v.cuConcGrade<=0)errs.push('عیار کنسانتره مس باید بزرگ‌تر از صفر باشد.');if(current==='mass'&&v.znConcGrade<=0)errs.push('عیار کنسانتره روی باید بزرگ‌تر از صفر باشد.');return errs}
+function validate(v){const errs=[];fieldsForCurrent().forEach(([id,label,unit,def,min,max])=>{if(!Number.isFinite(v[id]))errs.push(label+': مقدار عددی معتبر نیست.');else if(v[id]<min||v[id]>max)errs.push(label+': خارج از بازه مجاز '+min+' تا '+max+' '+unit+'.')});if(current==='downtime'&&v.downHours>v.shiftHours)errs.push('مدت توقف نمی‌تواند از طول شیفت بیشتر باشد.');if(current==='mass'&&v.cuConcGrade<=0)errs.push('عیار کنسانتره مس باید بزرگ‌تر از صفر باشد.');if(current==='mass'&&v.znConcGrade<=0)errs.push('عیار کنسانتره روی باید بزرگ‌تر از صفر باشد.');if(current==='qaqc'&&v.crmCertified<=0)errs.push('عیار گواهی‌شده CRM باید بزرگ‌تر از صفر باشد.');if(current==='qaqc'&&(v.duplicateA+v.duplicateB)<=0)errs.push('میانگین دو نتیجه تکراری باید بزرگ‌تر از صفر باشد.');return errs}
 function calculate(v){
  let metrics=[],rows=[],notes=[],status='ok',headline='';
  const add=(name,value,unit)=>rows.push([name,fmt(value),unit]);
@@ -151,6 +152,21 @@ function calculate(v){
     notes.push('هر دو سناریو با توپولوژی مشترک و موتور شبکه سری/موازی اجرا شدند. این مقایسه CAPEX/OPEX، انرژی، کیفیت محصول و مدل دینامیکی را محاسبه نمی‌کند.');
     notes.push(...(proposal.warnings||[]));
    }
+  }
+  }else if(current==='qaqc'){
+   const blankPass=v.blankCu<=v.blankLimit;
+   const crmBias=Math.abs(v.crmMeasured-v.crmCertified)/v.crmCertified*100;
+   const duplicateMean=(v.duplicateA+v.duplicateB)/2;
+   const duplicateRpd=Math.abs(v.duplicateA-v.duplicateB)/duplicateMean*100;
+   const crmPass=crmBias<=v.crmTolerance,duplicatePass=duplicateRpd<=v.duplicateTolerance;
+   status=blankPass&&crmPass&&duplicatePass?'ok':'warn';
+   metrics=[['بلانک Cu',blankPass?'قبول':'رد',''],['بایاس CRM',fmt(crmBias,2),'%'],['RPD نمونه تکراری',fmt(duplicateRpd,2),'%'],['نتیجه کلی',status==='ok'?'قبول غربالگری':'نیازمند بررسی','']];
+   add('نتیجه بلانک',v.blankCu,'ppm');add('حد پذیرش بلانک',v.blankLimit,'ppm');add('عیار CRM گواهی‌شده',v.crmCertified,'%');add('عیار CRM اندازه‌گیری‌شده',v.crmMeasured,'%');add('حد بایاس CRM',v.crmTolerance,'%');add('نتیجه تکراری A',v.duplicateA,'%');add('نتیجه تکراری B',v.duplicateB,'%');add('حد RPD',v.duplicateTolerance,'%');
+   headline=status==='ok'?'سه کنترل QA/QC در حدود واردشده قبول شدند.':'حداقل یکی از کنترل‌های QA/QC از حد واردشده خارج است.';
+   if(!blankPass)notes.push('بلانک از حد پذیرش بیشتر است؛ احتمال آلودگی، carry-over یا خطای آماده‌سازی باید بررسی شود.');
+   if(!crmPass)notes.push('بایاس CRM از حد مجاز بیشتر است؛ کالیبراسیون، روش آماده‌سازی و گواهی ماده مرجع بررسی شود.');
+   if(!duplicatePass)notes.push('RPD نمونه تکراری از حد مجاز بیشتر است؛ همگنی نمونه، تقسیم، آماده‌سازی و دقت روش بررسی شود.');
+   notes.push('این کنترل غربالگری است؛ معیار نهایی باید متناسب با روش، محدوده عیار، نوع ماده مرجع و SOP آزمایشگاه تعیین شود. پیش‌فرض‌ها مصنوعی‌اند و نتیجه جای تأیید مسئول آزمایشگاه را نمی‌گیرد.');
   }
  }
  return {status,headline,metrics,rows,notes};
