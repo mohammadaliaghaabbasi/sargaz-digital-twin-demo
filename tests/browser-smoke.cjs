@@ -19,25 +19,29 @@ const assert = require('node:assert/strict');
     assert.match(await desktop.locator('#publicFacts').innerText(), /20,000 t\/y Cu/);
     await desktop.goto('http://127.0.0.1:4173/editor.html', { waitUntil: 'domcontentloaded' });
     await desktop.locator('#scene').waitFor({ state: 'visible' });
-    assert.equal(await desktop.locator('#equipmentList .equipment').count(), 5,
-      'editor must load its five synthetic seed assets');
-    try { await desktop.waitForFunction(() => document.querySelector('#scene')?.dataset.equipmentCount === '5', { timeout: 10000 }); }
-    catch (error) { throw new Error('initial 3D scene did not render five assets: ' + errors.join(' | ') + ' | ' + error.message); }
+    assert.equal(await desktop.locator('#equipmentList .equipment').count(), 4,
+      'editor must load the four baseline assets from the shared project store');
+    try { await desktop.waitForFunction(() => document.querySelector('#scene')?.dataset.equipmentCount === '4', { timeout: 10000 }); }
+    catch (error) { throw new Error('initial 3D scene did not render four shared assets: ' + errors.join(' | ') + ' | ' + error.message); }
     let addPromptSeen = false;
     desktop.once('dialog', dialog => { addPromptSeen = true; return dialog.accept('custom'); });
     await desktop.locator('#add').click();
     assert.equal(addPromptSeen, true, 'add button must request an equipment type');
-    try { await desktop.waitForFunction(() => document.querySelectorAll('#equipmentList .equipment').length === 6, { timeout: 10000 }); }
+    try { await desktop.waitForFunction(() => document.querySelectorAll('#equipmentList .equipment').length === 5, { timeout: 10000 }); }
     catch (error) { throw new Error('add dialog did not append an equipment record: ' + errors.join(' | ') + ' | ' + error.message); }
-    try { await desktop.waitForFunction(() => document.querySelector('#scene')?.dataset.equipmentCount === '6', { timeout: 10000 }); }
+    try { await desktop.waitForFunction(() => document.querySelector('#scene')?.dataset.equipmentCount === '5', { timeout: 10000 }); }
     catch (error) { throw new Error('added equipment did not create a 3D mesh: ' + errors.join(' | ') + ' | ' + error.message); }
-    assert.equal(await desktop.locator('#equipmentList .equipment').count(), 6,
-      'adding equipment must update the equipment list');
+    assert.equal(await desktop.locator('#equipmentList .equipment').count(), 5,
+      'adding equipment must update the shared equipment list');
     assert.match(await desktop.locator('#validation').innerText(), /به مدل و صحنه سه‌بعدی افزوده شد/,
       'editor must confirm that the equipment was added to the 3D scene');
-    assert.equal(await desktop.locator('#scene').getAttribute('data-equipment-count'), '6',
+    assert.equal(await desktop.locator('#scene').getAttribute('data-equipment-count'), '5',
       'new equipment must produce a Three.js scene mesh');
     await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+    await desktop.locator('[data-camera="custom"]').waitFor({ state: 'visible', timeout: 10000 });
+    await desktop.goto('http://127.0.0.1:4173/studio.html', { waitUntil: 'domcontentloaded' });
+    await desktop.locator('[data-tab="layout"]').click();
+    await desktop.frameLocator('iframe[title="ویرایشگر سه‌بعدی مدل مشترک سرگز"]').locator('#scene').waitFor({ state: 'visible', timeout: 15000 });
     await desktop.goto('http://127.0.0.1:4173/evidence.html', { waitUntil: 'domcontentloaded' });
     await desktop.locator('#registerRows tr').first().waitFor({ state: 'attached' });
     assert.match(await desktop.locator('body').innerText(), /تولید ماهانه تاریخی/);
