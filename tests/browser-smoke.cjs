@@ -23,8 +23,12 @@ const assert = require('node:assert/strict');
       'editor must load its five synthetic seed assets');
     try { await desktop.waitForFunction(() => document.querySelector('#scene')?.dataset.equipmentCount === '5', { timeout: 10000 }); }
     catch (error) { throw new Error('initial 3D scene did not render five assets: ' + errors.join(' | ') + ' | ' + error.message); }
-    desktop.once('dialog', dialog => dialog.accept());
+    let addPromptSeen = false;
+    desktop.once('dialog', dialog => { addPromptSeen = true; return dialog.accept('custom'); });
     await desktop.locator('#add').click();
+    assert.equal(addPromptSeen, true, 'add button must request an equipment type');
+    try { await desktop.waitForFunction(() => document.querySelectorAll('#equipmentList .equipment').length === 6, { timeout: 10000 }); }
+    catch (error) { throw new Error('add dialog did not append an equipment record: ' + errors.join(' | ') + ' | ' + error.message); }
     try { await desktop.waitForFunction(() => document.querySelector('#scene')?.dataset.equipmentCount === '6', { timeout: 10000 }); }
     catch (error) { throw new Error('added equipment did not create a 3D mesh: ' + errors.join(' | ') + ' | ' + error.message); }
     assert.equal(await desktop.locator('#equipmentList .equipment').count(), 6,
