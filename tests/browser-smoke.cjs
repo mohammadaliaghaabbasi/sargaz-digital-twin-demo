@@ -12,6 +12,15 @@ const assert = require('node:assert/strict');
     assert.equal(home.status(), 200, 'homepage must return HTTP 200');
     await desktop.locator('#world').waitFor({ state: 'attached' });
     assert.match(await desktop.locator('h1').first().innerText(), /نمای سه‌بعدی معدن تا کارخانه/);
+    await desktop.locator('#publicFacts .public-fact').first().waitFor({ state: 'visible', timeout: 10000 });
+    assert.ok(await desktop.locator('#publicFacts .public-fact').count() >= 5,
+      'homepage must render source-backed public mine and plant facts');
+    assert.match(await desktop.locator('#publicFacts').innerText(), /20,000 t\/y Cu/);
+    await desktop.goto('http://127.0.0.1:4173/evidence.html', { waitUntil: 'domcontentloaded' });
+    await desktop.locator('#registerRows tr').first().waitFor({ state: 'attached' });
+    assert.match(await desktop.locator('body').innerText(), /تولید ماهانه تاریخی/);
+    await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+    await desktop.locator('#world').waitFor({ state: 'attached' });
     await desktop.locator('a[href="lab.html"]').first().click();
     await desktop.waitForURL('**/lab.html');
     await desktop.locator('#run').waitFor({ state: 'visible' });
