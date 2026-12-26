@@ -18,10 +18,25 @@ label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}input{wi
 .note{color:#d9c79e;background:#302819;border:1px solid #6c552d;border-radius:8px;padding:9px;font-size:11px;margin-top:10px}
 @media(max-width:900px){main{grid-template-columns:1fr;padding:8px}.side{order:2}#sceneWrap{height:56svh;min-height:340px;max-height:560px}}
 @media(max-width:480px){header{padding:10px}h1{font-size:14px}main{padding:6px;gap:8px}.panel{padding:9px}#sceneWrap{height:54svh;min-height:320px}.toolbar button{flex:1 1 30%;font-size:12px;padding:7px 5px}}
+
+#mineEvidence{grid-column:1/-1}
+.mine-evidence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.mine-evidence-row{background:#0b1727;border:1px solid #2c4058;border-radius:8px;padding:10px;min-width:0}
+.mine-evidence-row b{display:block;color:var(--gold);font-size:13px}
+.mine-evidence-row small{display:block;color:var(--muted);font-size:10px;margin-top:5px;overflow-wrap:anywhere}
+.mine-unknown{color:#e8c98d}
+@media(max-width:900px){.mine-evidence-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.mine-evidence-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header><div><h1>معدن سه‌بعدی | دوقلوی دیجیتال سرگز</h1><small>محیط مستقل برای استخراج، بارگیری، حمل و تغذیه کارخانه</small></div><div class="toolbar"><a href="index.html">بازگشت به نقشه کل سایت</a><a href="studio.html">استودیو کارخانه</a><a href="lab.html">آزمایشگاه</a><button id="touchMode">حالت لمس: اسکرول</button><button id="reset">نمای کامل معدن</button></div></header>
 <main>
+<section class="panel" id="mineEvidence">
+ <h2 style="color:var(--gold);margin:0 0 6px;font-size:17px">پرونده زمین‌شناسی و اطلاعات مستند معدن سرگز</h2>
+ <p class="mine-unknown" style="font-size:12px;margin:0">مهم: منابع عمومی تیپ کانسار و کانی‌شناسی را توصیف می‌کنند، اما روش استخراج جاری، مرز پیت/کارگاه، ذخیره، عیار عملیاتی و ناوگان را تعیین نمی‌کنند. پیت، پله‌ها و کامیون‌های صحنه سه‌بعدی زیر صرفاً ماکت مصنوعی‌اند و بازنمایی معدن واقعی سرگز نیستند.</p>
+ <div class="mine-evidence-grid" id="mineEvidenceRows"><div class="mine-evidence-row">در حال بارگذاری داده‌های زمین‌شناسی…</div></div>
+ <p class="muted" style="font-size:11px">منابع: <a href="https://www.magiran.com/paper/2890500/" target="_blank" rel="noopener">زمین‌شیمی و میزبان کانسار</a> · <a href="https://www.magiran.com/volume/244029" target="_blank" rel="noopener">کانی‌شناسی VMS سرگز</a> · <a href="evidence.html">دفتر کامل شواهد</a></p>
+</section>
 <section class="panel">
 <div class="toolbar"><button class="active" data-layer="all">کل معدن</button><button data-layer="pit">پله‌ها و پیت</button><button data-layer="drill">حفاری و آتشباری</button><button data-layer="haul">بارگیری و حمل</button><button data-layer="dump">دپو و باطله</button><button data-view="top">نمای بالا</button><button data-view="iso">سه‌ربع</button></div>
 <div id="sceneWrap"><canvas id="mine"></canvas><div id="hint">با لمس و کشیدن بچرخانید؛ با دو انگشت بزرگ‌نمایی کنید؛ تجهیزات را انتخاب کنید.</div></div>
@@ -47,6 +62,15 @@ label{display:block;color:var(--muted);font-size:12px;margin:10px 0 4px}input{wi
 <div class="note">هندسه معدن و پارامترهای پیش‌فرض مصنوعی‌اند. محاسبه ناوگان یک صف رویداد ساده با یک منبع بارگیری و یک خدمت‌دهی سنگ‌شکن است؛ مسیر واقعی، dispatch، خرابی ناوگان، شیفت‌بندی و طرح آتشباری را مدل نمی‌کند. ظرفیت کارخانه از شبکه مشترک استودیو خوانده می‌شود، اما داده واقعی یا کنترل عملیاتی وجود ندارد.</div>
 </aside>
 </main>
+<script>
+(()=>{const root=document.getElementById('mineEvidenceRows');if(!root)return;const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ids=['GEO-001','GEO-002','GEO-003','GEO-004','MINE-001','MINE-002'];
+fetch('data/site-evidence.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{
+ const items=(data.data_register||[]).filter(x=>ids.includes(x.id));
+ root.innerHTML=items.map(x=>'<article class="mine-evidence-row"><b>'+esc(x.parameter)+'</b><div>'+esc(x.value===null?'نامعلوم':x.value)+' '+esc(x.unit||'')+'</div><small>'+esc(x.status)+' · '+esc(x.confidence||'')+'</small><small>'+esc(x.limitation||x.required_action||'')+'</small></article>').join('');
+}).catch(e=>{root.textContent='بارگذاری پرونده زمین‌شناسی ناموفق بود: '+e.message});
+})();
+</script>
 <script src="js/plant-project-store.js"></script>
 <script src="js/plant-scenario-engine.js"></script>
 <script src="js/mine-haulage-engine.js"></script>
@@ -55,9 +79,9 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 const $=id=>document.getElementById(id),canvas=$('mine'),scene=new THREE.Scene();scene.background=new THREE.Color(0x111c29);scene.fog=new THREE.Fog(0x111c29,55,120);
 const camera=new THREE.PerspectiveCamera(48,1,.1,300);camera.position.set(38,34,48);
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const smallGpu=window.innerWidth<760||((navigator.deviceMemory||8)<=4);const renderer=new THREE.WebGLRenderer({canvas,antialias:!smallGpu,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,smallGpu?1.1:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=!smallGpu;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;controls.target.set(0,2,0);
-scene.add(new THREE.HemisphereLight(0xc9dcff,0x51402c,1.7));const sun=new THREE.DirectionalLight(0xffe1b0,2.4);sun.position.set(-25,45,20);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xc9dcff,0x51402c,1.7));const sun=new THREE.DirectionalLight(0xffe1b0,2.4);sun.position.set(-25,45,20);sun.castShadow=renderer.shadowMap.enabled;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mats={rock:new THREE.MeshStandardMaterial({color:0x786c5b,roughness:1}),cut:new THREE.MeshStandardMaterial({color:0x9b896d,roughness:1}),road:new THREE.MeshStandardMaterial({color:0x4c4a43,roughness:1}),ore:new THREE.MeshStandardMaterial({color:0x927b5b,roughness:.95}),steel:new THREE.MeshStandardMaterial({color:0x738596,metalness:.65,roughness:.4}),yellow:new THREE.MeshStandardMaterial({color:0xd3a344,metalness:.35,roughness:.48}),dark:new THREE.MeshStandardMaterial({color:0x202a34,roughness:.85}),glass:new THREE.MeshStandardMaterial({color:0x5e8a9e,metalness:.4,roughness:.25}),green:new THREE.MeshStandardMaterial({color:0x4c8b70,roughness:.8})};
 const world=new THREE.Group();scene.add(world);const objects=new Map(),layers={pit:[],drill:[],haul:[],dump:[]};
 function mesh(g,geo,mat,x,y,z){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
@@ -93,5 +117,5 @@ function calc(){
 ['fleet','cycle','payload','hours','availability','oreFraction','crusherCapacity'].forEach(id=>$(id).addEventListener('input',()=>{$(id+'Val').textContent=$(id).value;calc()}));
 $('dispatch').onclick=calc;window.SargazProjectStore.subscribe(calc);
 $('touchMode').onclick=()=>{const orbit=$('sceneWrap').dataset.touchMode!=='orbit';$('sceneWrap').dataset.touchMode=orbit?'orbit':'scroll';$('touchMode').textContent=orbit?'حالت لمس: چرخش':'حالت لمس: اسکرول'};
-let tick=0;function animate(){requestAnimationFrame(animate);tick+=.004;objects.forEach(g=>{if(g.userData.id?.startsWith('TRUCK')){const o=g.userData.routeOffset,ang=tick+o*1.5;g.position.x=-23+Math.cos(ang)*7;g.position.z=19+Math.sin(ang)*5;g.rotation.y=-Math.atan2(Math.cos(ang)*5,-Math.sin(ang)*7)}});controls.update();renderer.render(scene,camera)}calc();animate();
+let tick=0,lastFrame=0;const frameInterval=smallGpu?1000/24:1000/30;function animate(now=0){requestAnimationFrame(animate);if(document.hidden)return;if(now-lastFrame<frameInterval)return;const frameScale=lastFrame?Math.min((now-lastFrame)/16.67,2):1;lastFrame=now;tick+=.004*frameScale;objects.forEach(g=>{if(g.userData.id?.startsWith('TRUCK')){const o=g.userData.routeOffset,ang=tick+o*1.5;g.position.x=-23+Math.cos(ang)*7;g.position.z=19+Math.sin(ang)*5;g.rotation.y=-Math.atan2(Math.cos(ang)*5,-Math.sin(ang)*7)}});controls.update();renderer.render(scene,camera)}document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastFrame=0;requestAnimationFrame(animate)}});calc();animate();
 </script></body></html>
