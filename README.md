@@ -65,3 +65,7 @@ No license is granted by this demonstration repository unless a separate LICENSE
 - The public 3D renderer now disables antialiasing/shadows on small-GPU/mobile profiles and caps rendering at 24 FPS on mobile / 30 FPS on desktop. Animation pauses while the document is hidden.
 - Browser smoke coverage now checks the facts panel and historical evidence entry.
 - Runtime status: changes committed; the GitHub Actions run must pass before the update is called verified.
+
+- The mine page now displays the published VMS host-rock/mineralogy evidence and explicitly labels the open-pit scene, benches, roads, and fleet as synthetic placeholders because the actual mining method is not established by public sources.
+- Both 3D pages cap frame rate and stop scheduling animation frames while the browser tab is hidden; small-GPU/mobile profiles use lower pixel ratio and no shadow maps.
+- Added a Python data-integrity test for source references, historical-vs-nameplate separation, geology fields, and mine-model disclaimers.
