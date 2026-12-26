@@ -99,6 +99,36 @@
         "SRC-017"
       ],
       "notes": "Historical reported monthly figures only. Product moisture basis, exact reporting period, sustained performance and independent verification are unknown. Do not treat as current production or combine with annual nameplate capacity."
+    },
+    {
+      "id": "F-010",
+      "claim": "Published studies describe pillow basalts of Late Triassic–Early Jurassic age and jasper/basalt horizons hosting Cu-Zn VMS mineralization",
+      "status": "PUBLISHED_STUDY",
+      "confidence": "HIGH_FOR_PUBLISHED_GEOLOGICAL_DESCRIPTION",
+      "source_ids": [
+        "SRC-018"
+      ],
+      "notes": "Regional and deposit-scale published description; not a current mine block model or surveyed geological boundary."
+    },
+    {
+      "id": "F-011",
+      "claim": "Reported sulfide minerals include chalcopyrite, pyrite and sphalerite, with lesser galena and tennantite",
+      "status": "PUBLISHED_STUDY",
+      "confidence": "HIGH_FOR_PUBLISHED_MINERAL_ASSEMBLAGE",
+      "source_ids": [
+        "SRC-019"
+      ],
+      "notes": "Published mineralogical description; modal abundance and variability in current mined ore are unknown."
+    },
+    {
+      "id": "F-012",
+      "claim": "The deposit is reported approximately 30 km aerial distance northwest of Jiroft",
+      "status": "PUBLISHED_STUDY",
+      "confidence": "MEDIUM_FOR_REGIONAL_LOCATION",
+      "source_ids": [
+        "SRC-018"
+      ],
+      "notes": "Regional location description only; not a surveyed mine or plant coordinate."
     }
   ],
   "sources": [
@@ -155,6 +185,12 @@
       "title": "Rostamipour and Behzadi — Oxygen isotope geochemistry and fluid inclusions in Sargaz Cu-Zn deposit",
       "date": "2025",
       "url": "https://www.magiran.com/paper/2890500/"
+    },
+    {
+      "id": "SRC-019",
+      "title": "Rostamipour and Behzadi — Cu-Zn genetic relationship in the Sargaz VMS deposit",
+      "date": "2025",
+      "url": "https://www.magiran.com/volume/244029"
     }
   ],
   "data_register": [
@@ -381,6 +417,48 @@
       ],
       "as_of": "1403-08-10",
       "limitation": "گزارش رسانه‌ای از بازدید؛ مبنای تناژ/رطوبت، استمرار و راستی‌آزمایی مستقل مشخص نیست؛ تولید جاری یا ظرفیت اسمی نیست."
+    },
+    {
+      "id": "GEO-002",
+      "area": "زمین‌شناسی",
+      "parameter": "سنگ میزبان گزارش‌شده",
+      "value": "بازالت‌های بالشی تریاس پسین–ژوراسیک پیشین؛ افق‌های ژاسپر/بازالت",
+      "unit": "شرح زمین‌شناسی",
+      "status": "PUBLISHED_STUDY",
+      "confidence": "HIGH_FOR_PUBLISHED_DESCRIPTION",
+      "source_ids": [
+        "SRC-018"
+      ],
+      "as_of": "2025",
+      "limitation": "شرح مقاله علمی است؛ مرزها، ضخامت‌ها و هندسه واقعی بلوک‌های معدن نیازمند نقشه زمین‌شناسی و مدل بلوکی است."
+    },
+    {
+      "id": "GEO-003",
+      "area": "کانی‌شناسی",
+      "parameter": "کانی‌های سولفیدی گزارش‌شده",
+      "value": "کالکوپیریت، پیریت، اسفالریت؛ مقادیر کمتر گالن و تنانتیت",
+      "unit": "کانی‌شناسی",
+      "status": "PUBLISHED_STUDY",
+      "confidence": "HIGH_FOR_PUBLISHED_MINERAL_ASSEMBLAGE",
+      "source_ids": [
+        "SRC-019"
+      ],
+      "as_of": "2025",
+      "limitation": "فراوانی نسبی، توزیع مکانی و تغییرپذیری در خوراک فعلی کارخانه نامعلوم است."
+    },
+    {
+      "id": "GEO-004",
+      "area": "موقعیت منطقه‌ای",
+      "parameter": "فاصله هوایی تا شمال‌غرب جیرفت",
+      "value": 30,
+      "unit": "km",
+      "status": "PUBLISHED_STUDY",
+      "confidence": "MEDIUM_FOR_REGIONAL_LOCATION",
+      "source_ids": [
+        "SRC-018"
+      ],
+      "as_of": "2025",
+      "limitation": "فاصله منطقه‌ای نقل‌شده در مقاله است؛ مختصات دقیق معدن، مرز محدوده و محل کارخانه نیست."
     }
   ],
   "measurement_points": [
