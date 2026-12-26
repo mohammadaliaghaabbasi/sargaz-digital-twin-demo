@@ -57,3 +57,11 @@ Serve the `site/` directory using any static HTTP server. Do not open HTML files
 ## License
 
 No license is granted by this demonstration repository unless a separate LICENSE file is added.
+
+
+## Public site update — 2026-12-26
+- The homepage now displays a compact source-backed mine/plant facts panel.
+- The evidence register adds the historical monthly Cu/Zn concentrate figures quoted in a November 2024 site-visit report. These remain historical media-reported figures, separate from 2024/2025 nameplate capacity.
+- The public 3D renderer now disables antialiasing/shadows on small-GPU/mobile profiles and caps rendering at 24 FPS on mobile / 30 FPS on desktop. Animation pauses while the document is hidden.
+- Browser smoke coverage now checks the facts panel and historical evidence entry.
+- Runtime status: changes committed; the GitHub Actions run must pass before the update is called verified.
