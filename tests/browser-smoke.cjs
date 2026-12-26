@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
   try {
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     desktop.on('pageerror', error => errors.push('desktop: ' + error.message));
+    desktop.on('console', message => { if (message.type() === 'error') errors.push('console: ' + message.text()); });
     const home = await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     assert.equal(home.status(), 200, 'homepage must return HTTP 200');
     await desktop.locator('#world').waitFor({ state: 'attached' });
@@ -20,9 +21,12 @@ const assert = require('node:assert/strict');
     await desktop.locator('#scene').waitFor({ state: 'visible' });
     assert.equal(await desktop.locator('#equipmentList .equipment').count(), 5,
       'editor must load its five synthetic seed assets');
+    try { await desktop.waitForFunction(() => document.querySelector('#scene')?.dataset.equipmentCount === '5', { timeout: 10000 }); }
+    catch (error) { throw new Error('initial 3D scene did not render five assets: ' + errors.join(' | ') + ' | ' + error.message); }
     desktop.once('dialog', dialog => dialog.accept());
     await desktop.locator('#add').click();
-    await desktop.waitForFunction(() => document.querySelector('#scene')?.dataset.equipmentCount === '6');
+    try { await desktop.waitForFunction(() => document.querySelector('#scene')?.dataset.equipmentCount === '6', { timeout: 10000 }); }
+    catch (error) { throw new Error('added equipment did not create a 3D mesh: ' + errors.join(' | ') + ' | ' + error.message); }
     assert.equal(await desktop.locator('#equipmentList .equipment').count(), 6,
       'adding equipment must update the equipment list');
     assert.match(await desktop.locator('#validation').innerText(), /به مدل و صحنه سه‌بعدی افزوده شد/,
