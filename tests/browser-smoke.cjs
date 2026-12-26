@@ -1,4 +1,5 @@
 const { chromium, devices } = require('playwright');
+const fs = require('node:fs');
 const assert = require('node:assert/strict');
 
 (async () => {
@@ -19,6 +20,8 @@ const assert = require('node:assert/strict');
     await desktop.locator('#result').waitFor({ state: 'visible' });
     await desktop.locator('#save').click();
     assert.doesNotMatch(await desktop.locator('#history').innerText(), /هنوز اجرایی ذخیره نشده/);
+    await desktop.reload({ waitUntil: 'domcontentloaded' });
+    assert.doesNotMatch(await desktop.locator('#history').innerText(), /هنوز اجرایی ذخیره نشده/, 'saved run must survive page reload');
     const downloadPromise = desktop.waitForEvent('download');
     await desktop.locator('#export').click();
     const download = await downloadPromise;
@@ -41,7 +44,7 @@ const assert = require('node:assert/strict');
     await mobile.locator('#run').click();
     await mobile.locator('#result').waitFor({ state: 'visible' });
     assert.deepEqual(errors, [], 'no uncaught browser JavaScript errors');
-    console.log('Browser smoke passed: desktop navigation, capacity run, local save, JSON export, mobile layout and lab interaction.');
+    console.log('Browser smoke passed: desktop navigation, capacity run, local save/reload, JSON export/import, mobile layout and lab interaction.');
   } finally {
     await browser.close();
   }
