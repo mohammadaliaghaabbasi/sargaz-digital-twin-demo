@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "site_id": "SARGAZ-JIROFT",
-  "updated_at": "2026-12-17",
+  "updated_at": "2026-12-26",
   "notice": "Publicly reported facts are not equivalent to verified as-built data or live plant telemetry.",
   "location": {
     "name": "Sargaz / Esfandaqeh / Jiroft / Kerman / Iran",
@@ -89,6 +89,16 @@
         "SRC-011"
       ],
       "notes": "POI only; not a surveyed mine or plant centroid."
+    },
+    {
+      "id": "F-009",
+      "claim": "A November 2024 site-visit report quoted approximately 2500 tonnes per month of copper concentrate and 1000 tonnes per month of zinc concentrate",
+      "status": "REPORTED_HISTORICAL_MONTHLY_OUTPUT",
+      "confidence": "MEDIUM_AS_MEDIA_QUOTE",
+      "source_ids": [
+        "SRC-017"
+      ],
+      "notes": "Historical reported monthly figures only. Product moisture basis, exact reporting period, sustained performance and independent verification are unknown. Do not treat as current production or combine with annual nameplate capacity."
     }
   ],
   "sources": [
@@ -133,6 +143,18 @@
       "title": "Report on sealing copper cathode expansion phase",
       "date": "1404-06-24",
       "url": "https://goftegoyekhabar.ir/fa/content/511711/"
+    },
+    {
+      "id": "SRC-017",
+      "title": "Tasnim report on visit to Sargaz mine and concentrate production line",
+      "date": "1403-08-10",
+      "url": "https://www.tasnimnews.ir/fa/news/1403/08/10/3190541/"
+    },
+    {
+      "id": "SRC-018",
+      "title": "Rostamipour and Behzadi — Oxygen isotope geochemistry and fluid inclusions in Sargaz Cu-Zn deposit",
+      "date": "2025",
+      "url": "https://www.magiran.com/paper/2890500/"
     }
   ],
   "data_register": [
@@ -145,7 +167,8 @@
       "status": "PUBLISHED_STUDY",
       "confidence": "HIGH_FOR_DEPOSIT_TYPE",
       "source_ids": [
-        "SRC-008"
+        "SRC-008",
+        "SRC-018"
       ],
       "as_of": "2025",
       "limitation": "نوع کانسار، روش استخراج یا رفتار فرآوری را به‌تنهایی تعیین نمی‌کند."
@@ -330,6 +353,34 @@
       "source_ids": [],
       "as_of": "demo-baseline-v1",
       "limitation": "فقط مقدار پیش‌فرض نمونه نرم‌افزاری است؛ ظرفیت واقعی کارخانه نیست."
+    },
+    {
+      "id": "PLT-003",
+      "area": "محصول",
+      "parameter": "تولید ماهانه نقل‌شده کنسانتره مس",
+      "value": 2500,
+      "unit": "t/month",
+      "status": "REPORTED_HISTORICAL",
+      "confidence": "MEDIUM_AS_MEDIA_QUOTE",
+      "source_ids": [
+        "SRC-017"
+      ],
+      "as_of": "1403-08-10",
+      "limitation": "گزارش رسانه‌ای از بازدید؛ مبنای تناژ/رطوبت، استمرار و راستی‌آزمایی مستقل مشخص نیست؛ تولید جاری یا ظرفیت اسمی نیست."
+    },
+    {
+      "id": "PLT-004",
+      "area": "محصول",
+      "parameter": "تولید ماهانه نقل‌شده کنسانتره روی",
+      "value": 1000,
+      "unit": "t/month",
+      "status": "REPORTED_HISTORICAL",
+      "confidence": "MEDIUM_AS_MEDIA_QUOTE",
+      "source_ids": [
+        "SRC-017"
+      ],
+      "as_of": "1403-08-10",
+      "limitation": "گزارش رسانه‌ای از بازدید؛ مبنای تناژ/رطوبت، استمرار و راستی‌آزمایی مستقل مشخص نیست؛ تولید جاری یا ظرفیت اسمی نیست."
     }
   ],
   "measurement_points": [
