@@ -16,6 +16,20 @@ const assert = require('node:assert/strict');
     assert.ok(await desktop.locator('#publicFacts .public-fact').count() >= 5,
       'homepage must render source-backed public mine and plant facts');
     assert.match(await desktop.locator('#publicFacts').innerText(), /20,000 t\/y Cu/);
+    await desktop.goto('http://127.0.0.1:4173/editor.html', { waitUntil: 'domcontentloaded' });
+    await desktop.locator('#scene').waitFor({ state: 'visible' });
+    assert.equal(await desktop.locator('#equipmentList .equipment').count(), 5,
+      'editor must load its five synthetic seed assets');
+    desktop.once('dialog', dialog => dialog.accept());
+    await desktop.locator('#add').click();
+    await desktop.waitForFunction(() => document.querySelector('#scene')?.dataset.equipmentCount === '6');
+    assert.equal(await desktop.locator('#equipmentList .equipment').count(), 6,
+      'adding equipment must update the equipment list');
+    assert.match(await desktop.locator('#validation').innerText(), /به مدل و صحنه سه‌بعدی افزوده شد/,
+      'editor must confirm that the equipment was added to the 3D scene');
+    assert.equal(await desktop.locator('#scene').getAttribute('data-equipment-count'), '6',
+      'new equipment must produce a Three.js scene mesh');
+    await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     await desktop.goto('http://127.0.0.1:4173/evidence.html', { waitUntil: 'domcontentloaded' });
     await desktop.locator('#registerRows tr').first().waitFor({ state: 'attached' });
     assert.match(await desktop.locator('body').innerText(), /تولید ماهانه تاریخی/);
