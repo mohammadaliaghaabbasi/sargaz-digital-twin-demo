@@ -4,15 +4,15 @@ A browser-based, conceptual demonstration of a copper–zinc mineral-processing 
 
 **Open the live demo:** https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 
-## Primary user journey
+## مسیر واحد استفاده
 
-1. **Plant view** — open the [3D mine-to-plant scene](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/), rotate and zoom, choose a plant area, and tap equipment to inspect its description.
-2. **Engineering lab** — use the [guided engineering lab](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/lab.html) to define the question, enter only the relevant inputs, validate them, run a screening calculation, inspect warnings, save runs locally, and export JSON.
-3. **Mine operations** — open the [mine operations module](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/mine.html), change haulage fleet assumptions, and see how ROM supply is constrained by the shared plant capacity network.
-4. **Studio** — edit baseline equipment, connect process nodes, define feed/product boundaries, and compare scenarios on the shared capacity network.
-5. **Evidence** — consult the parameter register for reported facts, synthetic placeholders, unknowns, source quality, and proposed sampling points.
+1. **نمای یکپارچه** — [نمای سه‌بعدی معدن تا کارخانه](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/) و مشاهده اطلاعات مستند.
+2. **عملیات معدن** — [مدل معدن و حمل](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/mine.html)؛ خوراک قابل تحویل از اینجا به شبکه ظرفیت کارخانه منتقل می‌شود.
+3. **کارگاه یکپارچه مهندسی** — [مدل تجهیزات](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/studio.html)؛ تعریف/ویرایش تجهیزات، اتصال‌ها، جانمایی سه‌بعدی، سناریوها و مشاور در یک محیط و با یک پروژه مشترک.
+4. **آزمایشگاه مهندسی** — [آزمون‌ها و تاریخچه](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/lab.html)؛ آزمون‌های غربالگری، ذخیره و خروجی نتایج. حل‌گر تخصصی موازنه چندجریانی از همین محیط در دسترس است.
+5. **شواهد** — [دفتر منابع و داده](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/evidence.html)؛ تفکیک داده گزارش‌شده، مصنوعی و نامعلوم.
 
-The legacy `simulation.html` URL redirects to the guided lab.
+`editor.html` دیگر مسیر مستقل کاربر نیست و به‌صورت تب جانمایی سه‌بعدی داخل کارگاه باز می‌شود. `flowsheet.html` ابزار تخصصی زیرمجموعه آزمایشگاه است؛ موتور موازنه چندجریانی آن هنوز از نظر مدل محاسباتی با شبکه ظرفیت کارگاه یکی نشده است. مسیر قدیمی `simulation.html` به آزمایشگاه هدایت می‌شود.
 
 ## Quality assurance
 
