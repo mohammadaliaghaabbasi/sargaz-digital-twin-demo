@@ -69,6 +69,17 @@ nav{max-width:60%;gap:5px}
  .lab-cta a{text-align:center}
  .intro{gap:7px}.pill{white-space:normal}
 }
+
+/* Evidence-backed facts on the public landing page */
+.public-facts{border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#142333,#101b28);padding:15px}
+.public-facts-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.public-fact{min-width:0;background:#0b1520;border:1px solid #34495c;border-radius:10px;padding:11px}
+.public-fact b{display:block;color:var(--gold);font-size:clamp(16px,2vw,22px);line-height:1.5}
+.public-fact span{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.public-fact small{display:block;color:#d4c49e;font-size:9px;margin-top:6px;overflow-wrap:anywhere}
+.public-facts .note{margin-top:10px}
+@media(max-width:600px){.public-facts{padding:10px}.public-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.public-fact{padding:9px}}
+@media(max-width:380px){.public-facts-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -81,9 +92,13 @@ nav{max-width:60%;gap:5px}
 <div class="scene-tools"><button data-camera="overview" class="selected">نمای کل</button><button data-camera="mine">معدن</button><button data-camera="crushing">خردایش</button><button data-camera="flotation">فلوتاسیون</button><button data-camera="water">آب و باطله</button><button data-camera="custom" hidden>تجهیزات افزوده</button><button id="touch-mode" class="touch-mode" type="button" aria-pressed="false">کنترل کامل مدل</button></div>
 </div>
 <div class="viewer" data-touch-mode="scroll"><div class="loading" id="loading">در حال ساخت محیط سه‌بعدی یکپارچه…</div><canvas id="world" aria-label="مدل سه بعدی پیوسته معدن و کارخانه سرگز"></canvas></div>
-<div class="scene-status"><span>معدن ← جاده حمل ← ROM ← خردایش ← آسیاب ← فلوتاسیون Cu/Zn ← آبگیری و محصولات</span><span id="selection">برای انتخاب تجهیز، روی آن ضربه بزنید</span></div></section>
-
-
+<div class="scene-status"><span>معدن ← جاده حمل ← ROM ← خردایش ← آسیاب ← فلوتاسیون Cu/Zn ← آبگیری و محصولات</span><span id="selection">برای انتخاب تجهیز، روی آن ضربه بزنید</span></div>
+</section>
+<section class="public-facts" aria-labelledby="publicFactsTitle">
+ <div class="section-title"><h2 id="publicFactsTitle">اطلاعات مستند معدن و کارخانه</h2><small>داده عمومی · غیرعملیاتی · با ارجاع به منبع</small></div>
+ <div class="public-facts-grid" id="publicFacts" aria-live="polite"><div class="public-fact">در حال بارگذاری دفتر شواهد…</div></div>
+ <div class="note">ظرفیت اسمی ۱۴۰۴، تولید ماهانه گزارش‌شده در ۱۴۰۳ و مشخصات بازیابی آب ۱۴۰۵ داده‌های متفاوت‌اند؛ هیچ‌کدام تولید لحظه‌ای یا ظرفیت تأییدشده تجهیزات نیستند. <a href="evidence.html">مشاهده دفتر کامل شواهد</a></div>
+</section>
 <section class="lab-cta"><div><div class="eyebrow">ENGINEERING WORKSPACE</div><h2>یک مسئله مهندسی دارید؟</h2><p>آزمون مناسب را انتخاب کنید، ورودی‌ها را بررسی کنید و نتیجه را با محدودیت‌ها و فرضیات ببینید.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="lab.html">ورود به آزمایشگاه مهندسی ←</a><a href="studio.html">توسعه کارخانه و افزودن ماشین ←</a></div></section>
 <div class="note">مدل مکانی و تجهیزات مفهومی و مصنوعی‌اند؛ این صفحه نقشه As-built یا مدل کالیبره کارخانه نیست. هیچ اتصال PLC/SCADA یا امکان صدور فرمان عملیاتی وجود ندارد.</div>
 </main><footer>SARGAZ DIGITAL TWIN · CONCEPTUAL INTEGRATED MODEL · SYNTHETIC DEMONSTRATOR</footer>
@@ -91,5 +106,21 @@ nav{max-width:60%;gap:5px}
 (()=>{const touchMode=document.getElementById('touch-mode');const viewer=document.querySelector('.viewer');touchMode?.addEventListener('click',()=>{const orbit=viewer.dataset.touchMode!=='orbit';viewer.dataset.touchMode=orbit?'orbit':'scroll';touchMode.textContent=orbit?'بازگشت به اسکرول':'کنترل کامل مدل';touchMode.setAttribute('aria-pressed',String(orbit));});const show=(message)=>{const box=document.getElementById('loading');if(!box)return;box.classList.remove('hidden');box.classList.add('error');box.textContent='بارگذاری مدل سه‌بعدی متوقف شد.\n'+String(message||'خطای نامشخص')+'\nبرای عیب‌یابی، متن خطا را ارسال کنید.';};window.addEventListener('error',e=>show((e.message||'خطای بارگذاری فایل سه‌بعدی')+(e.filename?'\n'+e.filename+':'+e.lineno:'')));window.addEventListener('unhandledrejection',e=>show(e.reason?.stack||e.reason?.message||e.reason||'خطای اجرای ماژول سه‌بعدی'));const moduleScript=document.querySelector('script[type="module"][src*="sargaz-integrated-scene"]');moduleScript?.addEventListener('error',()=>show('فایل موتور سه‌بعدی دریافت نشد؛ مسیر فایل یا دسترسی شبکه به کتابخانه‌ها را بررسی کنید.'));setTimeout(()=>{const box=document.getElementById('loading');if(box&&!box.classList.contains('hidden')&&!box.classList.contains('error'))show('زمان بارگذاری بیش از حد طول کشید؛ احتمال اختلال WebGL یا دریافت کتابخانه سه‌بعدی وجود دارد.');},18000);})();
 </script>
 <script type="module" src="js/sargaz-integrated-scene.js?v=grounded-mine-views-20261217-r3"></script>
+<script>
+(()=>{const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cards=[
+ {id:'F-001',value:'VMS · Cu/Zn',title:'تیپ کانسار',source:'مطالعات زمین‌شناسی'},
+ {id:'F-003',value:'20,000 t/y Cu',title:'ظرفیت اسمی کنسانتره مس',source:'گزارش افتتاح ۱۴۰۴'},
+ {id:'F-003',value:'10,000 t/y Zn',title:'ظرفیت اسمی کنسانتره روی',source:'گزارش افتتاح ۱۴۰۴'},
+ {id:'F-005',value:'16,000 m³/day',title:'ظرفیت بازیابی آب اعلامی',source:'گزارش طرح آب ۱۴۰۵'},
+ {id:'F-009',value:'2,500 t/month Cu',title:'تولید ماهانه نقل‌شده در ۱۴۰۳',source:'گزارش بازدید؛ تاریخی و تأییدنشده'},
+ {id:'F-009',value:'1,000 t/month Zn',title:'تولید ماهانه نقل‌شده در ۱۴۰۳',source:'گزارش بازدید؛ تاریخی و تأییدنشده'}
+];
+fetch('data/site-evidence.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{
+ const ids=new Set((data.facts||[]).map(x=>x.id));const root=document.getElementById('publicFacts');if(!root)return;
+ root.innerHTML=cards.filter(x=>ids.has(x.id)).map(x=>'<article class="public-fact"><b>'+esc(x.value)+'</b><span>'+esc(x.title)+'</span><small>'+esc(x.source)+' · '+esc(x.id)+'</small></article>').join('');
+}).catch(error=>{const root=document.getElementById('publicFacts');if(root)root.textContent='دفتر شواهد بارگذاری نشد: '+error.message;});
+})();
+</script>
 <script src="js/plant-project-store.js"></script>
 </body></html>
