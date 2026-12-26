@@ -211,8 +211,12 @@ function makeUserEquipment(){
  for(let x=150-yardWidth/2+4;x<=150+yardWidth/2-4;x+=12)B(yard,x,.58,yardCenterZ,.12,.08,yardDepth-4,M.yellowDark,'خط‌کشی کف محوطه');
  label('تجهیزات افزوده‌شده · جانمایی مفهومی',150,17,yardStartZ+yardDepth+4,17);
  const positions=new Map();
+ const editorXs=custom.map(e=>Number(e.position?.x)).filter(Number.isFinite),editorZs=custom.map(e=>Number(e.position?.z)).filter(Number.isFinite);
+ const minX=editorXs.length?Math.min(...editorXs):0,maxX=editorXs.length?Math.max(...editorXs):0,minZ=editorZs.length?Math.min(...editorZs):0,maxZ=editorZs.length?Math.max(...editorZs):0;
  custom.forEach((e,i)=>{
-  const col=i%columns,row=Math.floor(i/columns),x=105+col*30,z=75+row*24;
+  const col=i%columns,row=Math.floor(i/columns),fallbackX=105+col*30,fallbackZ=75+row*24;
+  const x=Number.isFinite(Number(e.position?.x))&&maxX-minX>0?150+((Number(e.position.x)-minX)/(maxX-minX)-.5)*(yardWidth-18):fallbackX;
+  const z=Number.isFinite(Number(e.position?.z))&&maxZ-minZ>0?yardCenterZ+((Number(e.position.z)-minZ)/(maxZ-minZ)-.5)*(yardDepth-12):fallbackZ;
   const dims=Array.isArray(e.dims)?e.dims:[4,3,3];
   const w=THREE.MathUtils.clamp(Number(dims[0])||4,2,18),d=THREE.MathUtils.clamp(Number(dims[1])||3,2,18),h=THREE.MathUtils.clamp(Number(dims[2])||3,2,16);
   const primary=e.status==='VENDOR_DATA_UNVERIFIED'?M.blue:e.status==='CONCEPT_DESIGN'?M.yellow:M.steelDark;
