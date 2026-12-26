@@ -41,7 +41,16 @@ const assert = require('node:assert/strict');
     await desktop.locator('[data-camera="custom"]').waitFor({ state: 'visible', timeout: 10000 });
     await desktop.goto('http://127.0.0.1:4173/studio.html', { waitUntil: 'domcontentloaded' });
     await desktop.locator('[data-tab="layout"]').click();
-    await desktop.frameLocator('iframe[title="ویرایشگر سه‌بعدی مدل مشترک سرگز"]').locator('#scene').waitFor({ state: 'visible', timeout: 15000 });
+    const editorFrame = desktop.frameLocator('iframe[title="ویرایشگر سه‌بعدی مدل مشترک سرگز"]');
+    await editorFrame.locator('#scene').waitFor({ state: 'visible', timeout: 15000 });
+    let embeddedPromptSeen = false;
+    desktop.once('dialog', dialog => { embeddedPromptSeen = true; return dialog.accept('custom'); });
+    await editorFrame.locator('#add').click();
+    assert.equal(embeddedPromptSeen, true, 'embedded 3D editor must accept equipment creation');
+    await editorFrame.locator('#equipmentList .equipment').nth(5).waitFor({ state: 'visible', timeout: 10000 });
+    await desktop.waitForFunction(() => document.querySelector('#count')?.innerText.includes('6'), { timeout: 10000 });
+    assert.match(await desktop.locator('#count').innerText(), /6/,
+      'studio equipment register must refresh from changes made in the embedded editor');
     await desktop.goto('http://127.0.0.1:4173/evidence.html', { waitUntil: 'domcontentloaded' });
     await desktop.locator('#registerRows tr').first().waitFor({ state: 'attached' });
     assert.match(await desktop.locator('body').innerText(), /تولید ماهانه تاریخی/);
