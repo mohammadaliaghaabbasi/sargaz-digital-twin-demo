@@ -1,0 +1,48 @@
+const { chromium, devices } = require('playwright');
+const assert = require('node:assert/strict');
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const errors = [];
+  try {
+    const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    desktop.on('pageerror', error => errors.push('desktop: ' + error.message));
+    const home = await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+    assert.equal(home.status(), 200, 'homepage must return HTTP 200');
+    await desktop.locator('#world').waitFor({ state: 'attached' });
+    assert.match(await desktop.locator('h1').first().innerText(), /نمای سه‌بعدی معدن تا کارخانه/);
+    await desktop.locator('a[href="lab.html"]').first().click();
+    await desktop.waitForURL('**/lab.html');
+    await desktop.locator('#run').waitFor({ state: 'visible' });
+    await desktop.locator('[data-test="capacity"]').click();
+    await desktop.locator('#run').click();
+    await desktop.locator('#result').waitFor({ state: 'visible' });
+    await desktop.locator('#save').click();
+    assert.doesNotMatch(await desktop.locator('#history').innerText(), /هنوز اجرایی ذخیره نشده/);
+    const downloadPromise = desktop.waitForEvent('download');
+    await desktop.locator('#export').click();
+    const download = await downloadPromise;
+    assert.match(download.suggestedFilename(), /\.json$/i, 'study export must be JSON');
+
+    const mobile = await browser.newPage({ ...devices['iPhone 13'] });
+    mobile.on('pageerror', error => errors.push('mobile: ' + error.message));
+    const mobileHome = await mobile.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
+    assert.equal(mobileHome.status(), 200);
+    await mobile.locator('#world').waitFor({ state: 'attached' });
+    const dimensions = await mobile.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth
+    }));
+    assert.ok(dimensions.document <= dimensions.viewport + 2,
+      'mobile homepage must not overflow horizontally: ' + JSON.stringify(dimensions));
+    await mobile.goto('http://127.0.0.1:4173/lab.html', { waitUntil: 'domcontentloaded' });
+    await mobile.locator('#run').waitFor({ state: 'visible' });
+    await mobile.locator('[data-test="capacity"]').click();
+    await mobile.locator('#run').click();
+    await mobile.locator('#result').waitFor({ state: 'visible' });
+    assert.deepEqual(errors, [], 'no uncaught browser JavaScript errors');
+    console.log('Browser smoke passed: desktop navigation, capacity run, local save, JSON export, mobile layout and lab interaction.');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exit(1); });
