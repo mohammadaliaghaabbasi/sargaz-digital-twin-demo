@@ -487,6 +487,50 @@
       }))
     };
   }
+  function modelSnapshot(project) {
+    return clone({
+      schemaVersion:project.schemaVersion,projectId:project.projectId,revision:Number(project.model?.revision||0),
+      model:project.model,datasetStatus:project.datasetStatus,equipment:project.equipment,
+      sceneObjects:project.sceneObjects||[],links:project.links,dataCatalog:project.dataCatalog||[],domains:project.domains||{}
+    });
+  }
+  function fingerprint(value) {
+    const source=JSON.stringify(value);let hash=2166136261;
+    for(let i=0;i<source.length;i++){hash^=source.charCodeAt(i);hash=Math.imul(hash,16777619);}
+    return 'FNV1A32-'+(hash>>>0).toString(16).padStart(8,'0');
+  }
+  function recordSimulationRun(input) {
+    const project=read(),snapshot=input.model_snapshot?{...modelSnapshot(project),...clone(input.model_snapshot)}:modelSnapshot(project);
+    snapshot.sceneObjects=snapshot.sceneObjects||clone(project.sceneObjects||[]);
+    const revision=Number(input.model_revision??snapshot.revision??project.model.revision);
+    const record={
+      ...clone(input),run_id:String(input.run_id||('RUN-'+Date.now().toString(36).toUpperCase())),
+      created_at:input.created_at||new Date().toISOString(),model_revision:revision,
+      baseline_revision:input.baseline_revision??project.modelBaseline?.sourceRevision??null,
+      solver:String(input.solver||input.type||'UNSPECIFIED'),
+      solver_version:String(input.solver_version||'UNVERSIONED'),
+      model_fingerprint:fingerprint(snapshot),model_snapshot:snapshot,
+      data_status:String(input.data_status||project.datasetStatus||'UNKNOWN'),
+      run_validity:input.run_validity||{status:String(input.result?.status||'SCREENING_ONLY'),operationallyValidated:false},
+      immutableSnapshot:true
+    };
+    if(project.runs.some(x=>x.run_id===record.run_id))throw new Error('شناسه اجرای شبیه‌سازی تکراری است: '+record.run_id);
+    project.runs=[...(project.runs||[]),record].slice(-30);
+    project.updatedAt=new Date().toISOString();
+    root.localStorage.setItem(KEY,JSON.stringify(project));
+    root.dispatchEvent(new CustomEvent('sargaz:project-updated',{detail:{key:KEY,revision:project.model.revision,runCreated:record.run_id}}));
+    return clone(record);
+  }
+  function recordScenario(input) {
+    const project=read(),scenario={...clone(input),id:String(input.id||('SCN-'+Date.now().toString(36).toUpperCase())),createdAt:input.createdAt||new Date().toISOString(),modelRevision:Number(input.modelRevision??project.model.revision),modelSnapshot:modelSnapshot(project)};
+    if(project.scenarios.some(x=>x.id===scenario.id))throw new Error('شناسه سناریوی تکراری است: '+scenario.id);
+    project.scenarios=[...(project.scenarios||[]),scenario].slice(-30);project.updatedAt=new Date().toISOString();
+    root.localStorage.setItem(KEY,JSON.stringify(project));
+    root.dispatchEvent(new CustomEvent('sargaz:project-updated',{detail:{key:KEY,revision:project.model.revision,scenarioCreated:scenario.id}}));
+    return clone(scenario);
+  }
+  function getSimulationRun(id) { return clone(read().runs.find(x=>x.run_id===String(id))||null); }
+  function isSimulationRunStale(id) { const project=read(),run=project.runs.find(x=>x.run_id===String(id));return run?Number(run.model_revision)!==Number(project.model.revision):null; }
   function addSceneObject(input) {
     const project=read(), item=normalizeSceneObject({...input,id:input?.id||('OBJ-'+Date.now().toString(36).toUpperCase())},project.sceneObjects.length);
     if(project.sceneObjects.some(x=>x.id===item.id))throw new Error('شناسه شیء صحنه تکراری است: '+item.id);
@@ -534,6 +578,8 @@
     exportDataTemplate,
     getDataCatalog() { return clone(read().dataCatalog); },
     addSceneObject, updateSceneObject, duplicateSceneObject, removeSceneObject, clearSceneObjects, setSceneObjectVisibility, setTwinLayerVisibility,
+    recordSimulationRun, recordScenario, getSimulationRun, isSimulationRunStale,
+    getSimulationRuns() { return clone(read().runs); },
     getSceneObjects() { return clone(read().sceneObjects); },
     getBaseline() { return clone(read().modelBaseline); },
     ensureBaselineGeometry,
