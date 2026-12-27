@@ -47,16 +47,18 @@ function saveEdit(){
 function deleteEquipment(){if(!selected)return;const id=selected;window.SargazSceneAPI.removeEquipment(id);selected=null;renderEquipment();message('تجهیز و اتصال‌های وابسته از مدل پروژه حذف شدند.');}
 function renderConnectionOptions(){if(!$('ws-link-from'))return;project=window.SargazProjectStore.load();const opts=project.equipment.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('');$('ws-link-from').innerHTML=opts;$('ws-link-to').innerHTML=opts;}
 function connect(){try{const p=window.SargazProjectStore.load(),from=$('ws-link-from').value,to=$('ws-link-to').value;if(from===to)throw Error('مبدأ و مقصد باید متفاوت باشند.');p.links.push({from,to,kind:$('ws-link-kind').value,rate:Number($('ws-link-rate').value||0)});window.SargazProjectStore.save(p);message('اتصال فرآیند به مدل مشترک افزوده شد.');}catch(e){message('خطا: '+e.message);}}
-function mineInput(){return {fleet:Number($('ws-fleet').value),cycle:Number($('ws-cycle').value),payload:Number($('ws-payload').value),availability:Number($('ws-mine-availability').value),oreFraction:Number($('ws-ore-fraction').value),crusherCapacity:Number($('ws-crusher-capacity').value)};}
+function mineInput(){return {fleet:Number($('ws-fleet').value),cycle:Number($('ws-cycle').value),payload:Number($('ws-payload').value),hours:Number($('ws-hours').value),availability:Number($('ws-mine-availability').value),oreFraction:Number($('ws-ore-fraction').value),crusherCapacity:Number($('ws-crusher-capacity').value)};}
 function runMine(){
- const m=mineInput();if([m.fleet,m.cycle,m.payload,m.availability,m.oreFraction,m.crusherCapacity].some(x=>!Number.isFinite(x)||x<0)||m.cycle<=0||m.availability>100||m.oreFraction>1){message('ورودی عملیات معدن نامعتبر است.');return;}
- const delivered=m.fleet*m.payload*60/m.cycle*m.availability/100*m.oreFraction;
- const p=window.SargazProjectStore.load(),network=window.SargazScenarioEngine.run(p,{targetTph:Math.max(delivered,1),feedTph:Math.max(delivered,1),equipmentOverrides:{'CR-01':{capacity:m.crusherCapacity}}});
- const feed=Math.min(delivered,network.value),result={mineFeedTph:Number(delivered.toFixed(2)),plantFeedTph:Number(feed.toFixed(2)),network,inputs:m,modelRevision:p.model.revision};
+ const m=mineInput();if([m.fleet,m.cycle,m.payload,m.hours,m.availability,m.oreFraction,m.crusherCapacity].some(x=>!Number.isFinite(x)||x<0)||m.cycle<=0||m.hours<=0||m.availability>100||m.oreFraction>1||m.fleet<=0||m.payload<=0||m.crusherCapacity<=0){message('ورودی عملیات معدن نامعتبر است.');return;}
+ const travel=Math.max(1.5,m.cycle-6.5);
+ const mine=window.SargazMineHaulageEngine.simulate({truckCount:m.fleet,truckPayloadT:m.payload,shiftHours:m.hours,truckAvailability:m.availability/100,loadingMinutes:4,loadedTravelMinutes:travel*.6,spotDumpMinutes:2,crusherQueueServiceMinutes:1.5,emptyTravelMinutes:travel*.4,crusherCapacityTph:m.crusherCapacity,crusherAvailability:.92,oreFraction:m.oreFraction,wasteFraction:1-m.oreFraction});
+ if(!mine.success){message(mine.error);return;}
+ const p=window.SargazProjectStore.load(),plant=window.SargazScenarioEngine.run(p,{targetTph:100,feedTph:mine.mineSupplyTph});
+ const result={mine,plant,modelRevision:p.model.revision},feed=Number(plant.throughputTph||0);
  p.model.mineInputs=m;p.model.mineResult=result;p.runs.push({run_id:'MINE-'+Date.now(),type:'mine_to_plant',model_revision:p.model.revision,inputs:m,result,data_status:'SYNTHETIC'});p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
- $('ws-mine-result').innerHTML='<b>خوراک تحویلی معدن: '+delivered.toFixed(2)+' t/h</b><br>خوراک قابل عبور شبکه کارخانه: '+feed.toFixed(2)+' t/h<br>گلوگاه کارخانه: '+esc(network.bottleneck)+'<br><small>محاسبه ناوگان ساده و مصنوعی است؛ dispatch یا برنامه‌ریزی واقعی معدن نیست.</small>';
- const bottleneck=network.limitingEquipment[0]?.id;if(bottleneck)window.SargazSceneAPI.focusEquipment(bottleneck);
- message('محاسبه معدن به نسخه پروژه متصل و نتیجه روی Workspace ثبت شد.');
+ $('ws-mine-result').innerHTML='<b>تناژ جابه‌جا‌شده: '+Math.round(mine.totalMovedT).toLocaleString('en-US')+' t</b><br>چرخه تکمیل‌شده: '+mine.cycles+'<br>خوراک کانسنگ به ROM: '+mine.mineSupplyTph.toFixed(2)+' t/h<br>خوراک قابل عبور کارخانه: '+feed.toFixed(2)+' t/h<br>انتظار بارگیری: '+mine.shovelWaitMin.toFixed(1)+' min · انتظار سنگ‌شکن: '+mine.crusherWaitMin.toFixed(1)+' min<br>گلوگاه کارخانه: '+esc(plant.bottleneck)+'<br><small>موتور رویدادگسسته ساده با داده مصنوعی؛ نه dispatch واقعی معدن.</small>';
+ const bottleneck=plant.limitingEquipment[0]?.id;if(bottleneck)window.SargazSceneAPI.focusEquipment(bottleneck);
+ message('مدل رویدادگسسته معدن اجرا شد؛ خوراک ROM به موتور ظرفیت کارخانه و همان نسخه پروژه متصل شد.');
 }
 function runTest(){
  const kind=$('ws-test-kind').value,p=window.SargazProjectStore.load(),feed=Number($('ws-test-feed').value),target=Number($('ws-test-target').value);
