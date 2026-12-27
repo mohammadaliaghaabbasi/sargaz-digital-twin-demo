@@ -1,0 +1,87 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const storage = new Map(), events = [];
+const window = {
+  localStorage: {
+    getItem: key => storage.has(key) ? storage.get(key) : null,
+    setItem: (key, value) => storage.set(key, String(value)),
+    removeItem: key => storage.delete(key)
+  },
+  addEventListener() {}, removeEventListener() {},
+  dispatchEvent(event) { events.push(event); return true; }
+};
+class CustomEvent { constructor(type, options={}) { this.type=type; this.detail=options.detail; } }
+vm.runInNewContext(fs.readFileSync(new URL('../site/js/plant-project-store.js', import.meta.url), 'utf8'), {
+  window, CustomEvent, Date, JSON, Set, Map, Object, Array, String, Number, Math, console
+});
+const store=window.SargazProjectStore;
+const initial=store.load(),initialRevision=initial.model.revision;
+assert.deepEqual(Object.keys(initial.model.layerVisibility).sort(),[
+  'geometryDocuments','mineTerrain','operationalState','plantEquipment','processConnections','simulationResults'
+].sort());
+
+const object=store.addSceneObject({
+  id:'BENCH-TEST-01',name:'Test bench',kind:'bench',layer:'mineTerrain',
+  position:{x:12,y:-4,z:18},dims:[30,12,4],geometryStatus:'CONCEPTUAL'
+});
+assert.equal(object.id,'BENCH-TEST-01');
+assert.equal(store.load().sceneObjects.length,1);
+assert.equal(store.load().model.revision,initialRevision+1);
+assert.throws(()=>store.addSceneObject({
+  id:'UNVERIFIED-SURVEY',name:'Invalid survey',kind:'road',layer:'mineTerrain',
+  position:{x:0,y:0,z:0},dims:[10,4,1],geometryStatus:'SURVEYED'
+}),/مرجع مدرک و تأییدکننده/);
+
+const duplicate=store.duplicateSceneObject(object.id,{offset:5});
+assert.notEqual(duplicate.id,object.id);
+assert.equal(duplicate.position.x,17);
+assert.equal(duplicate.position.z,23);
+store.updateSceneObject(object.id,{position:{x:42,y:-4,z:18},visible:false});
+assert.equal(store.getSceneObjects().find(x=>x.id===object.id).position.x,42);
+assert.equal(store.getSceneObjects().find(x=>x.id===object.id).visible,false);
+assert.equal(store.compareBaseline().sceneObjects.filter(x=>x.status==='ADDED').length,2);
+
+store.setTwinLayerVisibility('mineTerrain',false);
+assert.equal(store.load().model.layerVisibility.mineTerrain,false);
+store.setTwinLayerVisibility('mineTerrain',true);
+assert.equal(store.load().model.layerVisibility.mineTerrain,true);
+
+const promoted=store.load();
+promoted.sceneObjects[0].geometryStatus='SURVEYED';
+promoted.sceneObjects[0].sourceRef='SURVEY-REPORT-001';
+promoted.sceneObjects[0].approvedBy='Owner surveyor';
+store.save(promoted);
+assert.equal(store.load().sceneObjects[0].geometryStatus,'SURVEYED');
+store.setBaselineFromCurrent();
+assert.equal(store.getBaseline().sceneObjects.length,2);
+
+store.removeSceneObject(duplicate.id);
+assert.equal(store.getSceneObjects().length,1);
+store.undo();
+assert.equal(store.getSceneObjects().length,2,'undo must restore deleted scene objects');
+const removed=store.clearSceneObjects({layer:'mineTerrain'});
+assert.equal(removed,2);
+assert.equal(store.getSceneObjects().length,0);
+store.undo();
+assert.equal(store.getSceneObjects().length,2,'undo must restore a cleared layer');
+assert.equal(store.clearSceneObjects({}),0,'an empty filter must never clear the scene');
+
+const revisionBeforeRun=store.load().model.revision;
+const run=store.recordSimulationRun({
+  run_id:'RUN-IMMUTABLE-01',type:'acceptance',solver:'test-solver',solver_version:'1.2.3',
+  model_revision:revisionBeforeRun,inputs:{feedTph:100},result:{status:'ok'},data_status:'SYNTHETIC'
+});
+assert.equal(store.load().model.revision,revisionBeforeRun,'recording a run must not mutate the Working model revision');
+assert.equal(run.model_snapshot.sceneObjects.length,2);
+assert.match(run.model_fingerprint,/^FNV1A32-/);
+assert.equal(run.run_validity.status,'SYNTHETIC_SCREENING');
+assert.equal(store.isSimulationRunStale(run.run_id),false);
+const snapshotCopy=JSON.stringify(run.model_snapshot);
+const edit=store.load();edit.sceneObjects[0].position.x+=1;store.save(edit);
+assert.equal(store.isSimulationRunStale(run.run_id),true);
+assert.equal(JSON.stringify(store.getSimulationRun(run.run_id).model_snapshot),snapshotCopy,
+  'a later Working edit must not mutate a previous simulation snapshot');
+assert.ok(events.some(e=>e.detail?.runCreated===run.run_id));
+console.log('PASS scene object registry and simulation ledger: CRUD, provenance gates, six-layer state, immutable snapshots and stale-run tracking');
