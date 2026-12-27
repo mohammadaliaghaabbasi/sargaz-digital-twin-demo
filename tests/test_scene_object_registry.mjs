@@ -47,9 +47,11 @@ assert.equal(store.load().links.filter(x=>x.kind==='test stream').length,2,'undo
 const objectRevisionBefore=store.load().model.revision;
 const object=store.addSceneObject({
   id:'BENCH-TEST-01',name:'Test bench',kind:'bench',layer:'mineTerrain',
-  position:{x:12,y:-4,z:18},dims:[30,12,4],geometryStatus:'CONCEPTUAL'
+  position:{x:12,y:-4,z:18},dims:[30,12,4],geometryStatus:'CONCEPTUAL',geometryRef:'assets/bench.glb',lod:2
 });
 assert.equal(object.id,'BENCH-TEST-01');
+assert.equal(object.geometryRef,'assets/bench.glb');
+assert.equal(object.lod,2);
 assert.equal(store.load().sceneObjects.length,1);
 assert.equal(store.load().model.revision,objectRevisionBefore+1);
 assert.throws(()=>store.addSceneObject({
