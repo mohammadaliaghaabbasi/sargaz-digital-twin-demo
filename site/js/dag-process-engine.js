@@ -108,7 +108,7 @@
    const result=processEquipment(e,inStream,outgoing,nodeCfg,warnings);
    result.routes.forEach(({link,stream})=>{const s=validStream(stream,link._key);produced.set(link._key,s);edgeResults[link._key]={id:link._key,from:link.from,to:link.to,stream:s,streamRole:link.streamRole||null};});
    terminal.push(...result.terminal);
-   nodeResults[id]={equipmentId:id,name:e.name,type:e.type,input:inStream,output:result.outputs,products:result.products||null,utilizationPct:utilization===null?null:util*100,capacityTph:capacity||null,availabilityPct:availability*100};
+   nodeResults[id]={equipmentId:id,name:e.name,type:e.type,input:inStream,output:result.outputs,products:result.products||null,utilizationPct:utilization===null?null:utilization*100,capacityTph:capacity||null,availabilityPct:availability*100};
   }
   const terminalTotal=sum(terminal.map(x=>x.stream)),residual=Object.fromEntries(FIELDS.map(k=>[k,sourceTotals[k]-terminalTotal[k]]));
   const closure=Object.fromEntries(FIELDS.map(k=>[k,{residual:residual[k],closed:Math.abs(residual[k])<1e-6}]));
