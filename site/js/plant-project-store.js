@@ -268,18 +268,41 @@
     return { imported: incoming.length, total: project.dataCatalog.length };
   }
   function exportDataTemplate() {
+    const fields = [
+      ['site','SITE-01','crs','site.crs','text'],['site','SITE-01','elevation','site.elevation','m'],
+      ['geology','HOLE-001','collar_east','geology.HOLE-001.collar_east','m'],['geology','HOLE-001','cu_grade','geology.HOLE-001.cu_grade','%'],
+      ['minePlanning','PHASE-001','bench_elevation','minePlanning.PHASE-001.bench_elevation','m'],['minePlanning','PHASE-001','ore_tonnage','minePlanning.PHASE-001.ore_tonnage','t'],
+      ['drillingBlasting','PATTERN-001','hole_diameter','drillingBlasting.PATTERN-001.hole_diameter','mm'],['drillingBlasting','PATTERN-001','burden','drillingBlasting.PATTERN-001.burden','m'],
+      ['fleet','TRUCK-001','payload','fleet.TRUCK-001.payload','t'],['fleet','TRUCK-001','cycle_time','fleet.TRUCK-001.cycle_time','min'],
+      ['romBlending','STOCKPILE-001','tonnage','romBlending.STOCKPILE-001.tonnage','t'],['romBlending','STOCKPILE-001','cu_grade','romBlending.STOCKPILE-001.cu_grade','%'],
+      ['assets','EQ-001','capacity','assets.EQ-001.capacity','t/h'],['assets','EQ-001','availability','assets.EQ-001.availability','%'],['assets','EQ-001','power','assets.EQ-001.power','kW'],
+      ['process','STREAM-001','solids_rate','process.STREAM-001.solids_rate','t/h'],['process','STREAM-001','water_flow','process.STREAM-001.water_flow','m3/h'],
+      ['laboratory','SAMPLE-001','cu_assay','laboratory.SAMPLE-001.cu_assay','%'],['laboratory','SAMPLE-001','zn_assay','laboratory.SAMPLE-001.zn_assay','%'],
+      ['massBalance','STREAM-001','solids_rate','massBalance.STREAM-001.solids_rate','t/h'],['massBalance','STREAM-001','cu_grade','massBalance.STREAM-001.cu_grade','%'],
+      ['comminution','TEST-COM-001','bond_work_index','comminution.TEST-COM-001.bond_work_index','kWh/t'],['comminution','TEST-COM-001','p80','comminution.TEST-COM-001.p80','um'],
+      ['flotation','TEST-FLOT-001','cu_recovery','flotation.TEST-FLOT-001.cu_recovery','%'],['flotation','TEST-FLOT-001','collector_dosage','flotation.TEST-FLOT-001.collector_dosage','g/t'],
+      ['dewatering','TEST-DEW-001','cake_moisture','dewatering.TEST-DEW-001.cake_moisture','%'],['dewatering','TEST-DEW-001','settling_rate','dewatering.TEST-DEW-001.settling_rate','m/h'],
+      ['utilities','METER-001','water_flow','utilities.METER-001.water_flow','m3/h'],['utilities','METER-001','power','utilities.METER-001.power','kW'],
+      ['reliability','EQ-001','mtbf','reliability.EQ-001.mtbf','h'],['reliability','EQ-001','mttr','reliability.EQ-001.mttr','h'],
+      ['hseEnvironment','MONITOR-001','dust','hseEnvironment.MONITOR-001.dust','mg/m3'],['hseEnvironment','MONITOR-001','noise','hseEnvironment.MONITOR-001.noise','dB(A)'],
+      ['simulation','SCENARIO-001','feed_target','simulation.SCENARIO-001.feed_target','t/h'],['simulation','SCENARIO-001','duration','simulation.SCENARIO-001.duration','h'],
+      ['advisor','DECISION-001','confidence','advisor.DECISION-001.confidence','%'],['advisor','DECISION-001','recommendation','advisor.DECISION-001.recommendation','text'],
+      ['economics','COSTBASE-001','capex','economics.COSTBASE-001.capex','USD'],['economics','COSTBASE-001','opex','economics.COSTBASE-001.opex','USD/t'],
+      ['reporting','REPORT-001','period','reporting.REPORT-001.period','date'],['reporting','REPORT-001','kpi_value','reporting.REPORT-001.kpi_value','dimensionless'],
+      ['changeManagement','CHANGE-001','approval_status','changeManagement.CHANGE-001.approval_status','text'],['changeManagement','CHANGE-001','change_reason','changeManagement.CHANGE-001.change_reason','text'],
+      ['integrations','TAG-001','source_system','integrations.TAG-001.source_system','text'],['integrations','TAG-001','tag_name','integrations.TAG-001.tag_name','text']
+    ];
     return {
       schemaVersion: 1,
       projectId: read().projectId,
       datasetStatus: 'EMPTY_TEMPLATE',
-      instructions: 'Replace example rows with owner-approved data. Use MEASURED with sourceRef and measuredAt, or APPROVED with sourceRef and approvedBy. Do not label assumptions as measured.',
-      records: [{
-        id: 'DATA-001', domain: 'process', entityRef: 'EQ-001', field: 'capacity',
-        key: 'process.EQ-001.capacity', value: null, unit: 't/h',
+      instructions: 'Replace UNKNOWN values with source-backed owner data. IDs may be blank; they will be generated on import. Do not mark assumptions as measured. Apply-to-model is false by default.',
+      records: fields.map(([domain, entityRef, field, key, unit]) => ({
+        domain, entityRef, field, key, value: null, unit,
         dataStatus: 'UNKNOWN', sourceType: 'OWNER_DATA', sourceRef: null,
         measuredAt: null, validFrom: null, validTo: null,
-        quality: 'UNVERIFIED', approvedBy: null, notes: ''
-      }]
+        quality: 'UNVERIFIED', approvedBy: null, applyToModel: false, notes: ''
+      }))
     };
   }
   root.SargazProjectStore = Object.freeze({
