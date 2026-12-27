@@ -70,7 +70,7 @@ const assert = require('node:assert/strict');
     await desktop.locator('#ws-data-save').click();
     await desktop.waitForFunction(() => window.SargazProjectStore.load().equipment.find(x => x.id === 'CR-01')?.capacity === 124);
     assert.equal(await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.entityRef === 'CR-01' && x.field === 'capacity')?.value), 124);
-    const revisionAudit = await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.key === 'process.CR-01.capacity.owner-test'));
+    const revisionAudit = await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.entityRef === 'CR-01' && x.field === 'capacity'));
     assert.equal(revisionAudit.recordRevision, 2);
     assert.equal(revisionAudit.revisions.length, 1, 'data edits must retain a prior record snapshot');
 
