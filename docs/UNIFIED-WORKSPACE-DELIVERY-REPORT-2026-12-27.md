@@ -86,3 +86,19 @@ https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 **مستندات:** [راهنمای ورود داده واقعی متخصص](EXPERT-DATA-IMPORT-GUIDE-FA-EN.md) · [قرارداد مدل ۲۲ حوزه](CANONICAL-22-DOMAIN-MODEL-FA-EN.md).
 
 **وضعیت آزمون:** Browser smoke desktop/mobile، Integrated Simulator Tests، Public Site Quality Checks و GitHub Pages Deployment روی commit `4c21018` موفق شدند؛ [Browser Smoke Run 52076014221](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52076014221) و [Integrated Tests 52076014237](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52076014237). این اجرا CRUD داده، اعمال صریح ظرفیت، metadata کیفیت/عدم‌قطعیت، template coverage برای ۲۲ حوزه و CSV import/export را پوشش داد. آزمون تکمیلی structured JSON import/export نیز PASS شد: [Run 52076213280](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52076213280). آزمون projection رکوردهای Data Hub به دامنه‌های canonical نیز PASS شد: [Run 52076456553](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52076456553). این تست ورود داده survey به Data Hub و خواندن همان رکورد از `project.domains.site.records` را کنترل کرد. آزمون داده واقعی مالک/متخصص و validation فیزیکی هنوز انجام نشده است.
+
+## کنترل اثرات بین‌حوزه‌ای و محدوده مهندسی / Cross-domain impact & scope governance
+
+تاریخ اجرا / Date: 2026-12-27
+
+- فایل `site/js/project-governance-engine.js` به‌عنوان کنترل‌گر read-only در همان Workspace مرکزی بارگذاری شد؛ صفحه یا renderer جدیدی ایجاد نشده است.
+- تغییرات تجهیزات، اتصال‌های فرآیند، مرز خوراک/محصول، ورودی‌های معدن، رکوردهای Data Hub، سناریوها و projectionهای دامنه‌ای با snapshot قبلی مقایسه می‌شوند.
+- گراف وابستگی، حوزه‌های مستقیم و غیرمستقیم متأثر را مشخص می‌کند. این مورد «تحلیل اثر تغییر» است؛ برای حوزه فاقد solver به معنی محاسبه مجدد فیزیکی نیست.
+- پنل کنترل اثرات، severityهای BLOCK / WARNING / INFO، علت، حوزه، شناسه رکورد/تجهیز، پوشش solver و تعداد نتایج قدیمی را نشان می‌دهد.
+- قواعد شامل اتصال داده SYNTHETIC/UNKNOWN به مدل، داده MEASURED/APPROVED بدون provenance لازم، بازه اعتبار معکوس، استفاده از ASSUMED، دبی اتصال بالاتر از ظرفیت ثبت‌شده، هندسه مفهومی و نبود solver adapter برای حوزه دارای داده است.
+- audit trail آخرین ۵۰ رویداد فقط در localStorage مرورگر ثبت می‌شود؛ audit سازمانی/چندکاربره یا immutable server log نیست.
+- تست مستقل `tests/test_governance_engine.mjs` برای dependency propagation، stale-run، provenance blocks و solver gap اضافه شد.
+
+**محدودیت مهم:** اتصال واقعی محاسباتی فعلاً به شبکه ظرفیت، موتور ساده معدن، reconciliation چهار جریان، حساسیت بازیابی، بازیابی ترتیبی آب، QA/QC پایه و موتور سناریو محدود است. حل‌گر DAG در `flowsheet.html` هنوز به مدل تجهیزات و صحنه سه‌بعدی مرکزی متصل نشده و حوزه‌هایی مانند GIS، geology، mine planning، comminution، utilities، reliability، HSE، economics و change management هنوز solver تخصصی ندارند. پنل این شکاف‌ها را آشکار می‌کند؛ آن‌ها را به‌عنوان اتصال تکمیل‌شده جا نمی‌زند.
+
+مستندات: [گراف اثرات و قواعد محدوده مهندسی](CROSS-DOMAIN-IMPACT-AND-SCOPE-GOVERNANCE-FA-EN.md).
