@@ -33,8 +33,9 @@ SargazProjectStore.compareBaseline() compares:
 - Connections: additions, removals and declared rate changes.
 - Data catalog: added, removed and modified records, including provenance/status fields.
 - Aggregate asset indicators: enabled equipment count, sum of rated equipment capacities, and sum of capacity weighted by availability.
+- Same-input capacity-network solver comparison: the exact same feed and target are run against the baseline equipment/link graph and the current working graph; throughput, bottleneck and delta are saved with both model snapshots and revision references.
 
-**Important:** capacity sums are equipment-level indicators. They are not plant throughput, solved stream flow, reconciled mass balance, production forecast, or a validated process KPI. The existing capacity-network solver must be run separately for a throughput claim. The comparison UI labels this boundary explicitly.
+**Important:** capacity sums are equipment-level indicators. They are not plant throughput, solved stream flow, reconciled mass balance, production forecast, or a validated process KPI. The existing capacity-network solver must be run separately for a throughput claim. The comparison UI labels this boundary explicitly. The same-input solver result is marked SCREENING_ONLY and is not a dynamic process simulation or a solved multi-stream DAG/mass balance.
 
 ## Geometry comparison boundary / محدوده مقایسه هندسی
 
@@ -53,7 +54,7 @@ Current geometry coverage is limited to equipment objects that exist in the cano
 ## Tests / آزمون‌ها
 
 - tests/test_baseline_model.mjs: first capture, baseline preservation under edits, added equipment, numeric deltas, explicit baseline promotion and reset.
-- tests/browser-smoke.cjs: baseline world-bounds capture, comparison summary, and same-viewport working geometry overlay.
+- tests/browser-smoke.cjs: baseline world-bounds capture, detailed same-viewport reference/working geometry overlay, and a same-input capacity-solver delta.
 - Browser emulation is not a physical Safari/iOS acceptance test.
 - No real Sargaz calibration or physical-model acceptance is claimed by these tests.
 
