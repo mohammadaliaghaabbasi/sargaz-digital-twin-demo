@@ -522,6 +522,8 @@ window.SargazSceneAPI=Object.freeze({
  showBaselineComparison,getEquipmentGeometrySnapshot,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,setEquipmentVisibility:setProjectEquipmentVisibility,
+ duplicateEquipment(id,options){const item=window.SargazProjectStore.duplicateEquipment(id,options);selectSceneEquipment(item.id);return item;},
+ clearEquipment(filter){return window.SargazProjectStore.clearEquipment(filter);},
  addSceneObject(data){const item=window.SargazProjectStore.addSceneObject(data);selectSceneEquipment(item.id);return item;},
  updateSceneObject(id,patch){const item=window.SargazProjectStore.updateSceneObject(id,patch);return item;},
  duplicateSceneObject(id,options){const item=window.SargazProjectStore.duplicateSceneObject(id,options);selectSceneEquipment(item.id);return item;},
