@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import path from 'node:path';
 
 const read = p => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const json = p => JSON.parse(read(p));
@@ -42,11 +41,11 @@ test('the protected 3D asset inventory cannot be reduced or lose declared subcom
 
 test('the public application has one canonical WebGL renderer; legacy entry points do not create parallel scenes', () => {
   const home = read('site/index.html');
-  assert.equal((home.match(/new THREE\\.WebGLRenderer\\s*\\(/g) || []).length, 1, 'homepage must own exactly one renderer');
+  assert.equal((home.match(/new THREE\.WebGLRenderer\s*\(/g) || []).length, 1, 'homepage must own exactly one renderer');
   for (const page of ['site/mine.html', 'site/studio.html', 'site/editor.html', 'site/lab.html', 'site/flowsheet.html']) {
     const html = read(page);
-    assert.doesNotMatch(html, /new THREE\\.WebGLRenderer\\s*\\(/, page + ' must not create another renderer');
-    assert.match(html, /index\\.html|location\\.replace|location\\.href/i, page + ' must route into the canonical workspace');
+    assert.doesNotMatch(html, /new THREE\.WebGLRenderer\s*\(/, page + ' must not create another renderer');
+    assert.match(html, /index\.html|location\.replace|location\.href/i, page + ' must route into the canonical workspace');
   }
 });
 
@@ -56,11 +55,11 @@ test('reference, working model and immutable solver snapshots are wired into the
   const scene = read('site/js/sargaz-integrated-scene.js');
   assert.match(store, /function createBaseline/);
   assert.match(store, /sourceKind/);
-  assert.match(store, /if \\(previous\\?\\.modelBaseline && !options\\.replaceBaseline\\)/);
+  assert.match(store, /if \(previous\?\.modelBaseline && !options\.replaceBaseline\)/);
   assert.match(store, /resetWorkingToBaseline/);
   assert.match(workspace, /reference_snapshot/);
   assert.match(workspace, /model_snapshot/);
-  assert.match(workspace, /SargazSceneAPI\\.showDagResults/);
+  assert.match(workspace, /SargazSceneAPI\.showDagResults/);
   assert.match(scene, /version:'UWS-02'/);
   assert.match(scene, /sceneModelRevision/);
 });
@@ -69,7 +68,7 @@ test('survey CRS, detailed geometry and real-device validation are not falsely m
   const referenceContract = read('docs/REFERENCE-AND-WORKING-MODEL-FA-EN.md');
   const architecture = read('docs/UNIFIED_SCENE_ARCHITECTURE_DECISION_FA_EN.md');
   assert.match(referenceContract, /survey surfaces/i);
-  assert.match(referenceContract, /source-coordinate\\/CRS contracts/i);
+  assert.match(referenceContract, /source-coordinate\/CRS contracts/i);
   assert.match(referenceContract, /cryptographically immutable/i);
   assert.match(architecture, /Safari iOS/i);
   assert.match(architecture, /As-built/i);
