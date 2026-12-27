@@ -126,6 +126,12 @@ assert.match(run.model_fingerprint,/^FNV1A32-/);
 assert.equal(run.run_validity.status,'SYNTHETIC_SCREENING');
 assert.equal(store.isSimulationRunStale(run.run_id),false);
 const snapshotCopy=JSON.stringify(run.model_snapshot);
+const tamperedProject=store.load();
+tamperedProject.runs.find(x=>x.run_id===run.run_id).result.status='tampered';
+tamperedProject.runs=[];
+store.save(tamperedProject);
+assert.equal(store.getSimulationRun(run.run_id).result.status,'ok','normal project writes must not mutate or delete a recorded run');
+
 const edit=store.load();edit.sceneObjects[0].position.x+=1;store.save(edit);
 assert.equal(store.isSimulationRunStale(run.run_id),true);
 assert.equal(JSON.stringify(store.getSimulationRun(run.run_id).model_snapshot),snapshotCopy,
