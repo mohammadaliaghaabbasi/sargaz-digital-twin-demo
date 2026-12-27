@@ -11,13 +11,14 @@
     schemaVersion: 2,
     projectId: 'SARGAZ-CONCEPT-DEMO',
     datasetStatus: 'SYNTHETIC',
-    model: { name: 'Sargaz conceptual plant', revision: 1, geometryStatus: 'CONCEPTUAL_NOT_ASBUILT', feedNodeIds: ['CR-01'], productNodeIds: ['TH-TL'] },
+    model: { name: 'Sargaz conceptual plant', revision: 1, geometryStatus: 'CONCEPTUAL_NOT_ASBUILT', feedNodeIds: ['CR-01'], productNodeIds: ['TH-TL'], layerVisibility: { mineTerrain:true, plantEquipment:true, processConnections:true, operationalState:true, geometryDocuments:true, simulationResults:true } },
     equipment: [
       { id: 'CR-01', name: 'خردایش اولیه', type: 'crusher', capacity: 150, availability: 92, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
       { id: 'ML-01', name: 'آسیاب', type: 'mill', capacity: 115, availability: 90, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
       { id: 'FLOT-CU', name: 'فلوتاسیون مس', type: 'flotation', capacity: 110, availability: 94, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
       { id: 'TH-TL', name: 'تیکنر باطله', type: 'thickener', capacity: 125, availability: 93, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' }
     ],
+    sceneObjects: [],
     links: [
       { from: 'CR-01', to: 'ML-01', kind: 'جریان فرآیند', rate: 0 },
       { from: 'ML-01', to: 'FLOT-CU', kind: 'جریان فرآیند', rate: 0 },
@@ -85,13 +86,36 @@
       return [key, { ...clone(defaults), ...current }];
     }));
   }
+  const SCENE_LAYERS = ['mineTerrain','plantEquipment','processConnections','operationalState','geometryDocuments','simulationResults'];
+  function normalizeSceneObject(input, index=0, previous=null) {
+    const item = { ...(previous || {}), ...(input || {}) };
+    const position = item.position || {};
+    const dims = Array.isArray(item.dims) ? item.dims.map(Number) : [];
+    const id = String(item.id || ('OBJ-' + (index + 1)));
+    if (!id.trim()) throw new Error('شناسه شیء صحنه الزامی است.');
+    if (!['x','y','z'].every(k => Number.isFinite(Number(position[k])))) throw new Error('مختصات XYZ شیء باید صریح و عددی باشد: ' + id);
+    if (dims.length !== 3 || dims.some(v => !Number.isFinite(v) || v <= 0)) throw new Error('ابعاد طول، عرض و ارتفاع باید مثبت و معتبر باشند: ' + id);
+    const layer = String(item.layer || 'geometryDocuments');
+    if (!SCENE_LAYERS.includes(layer)) throw new Error('لایه صحنه ناشناخته است: ' + layer);
+    return {
+      ...item, id, name:String(item.name || id), kind:String(item.kind || 'generic'), layer,
+      position:{x:Number(position.x),y:Number(position.y),z:Number(position.z)}, dims,
+      rotation:item.rotation && ['x','y','z'].every(k=>Number.isFinite(Number(item.rotation[k]??0))) ? {x:Number(item.rotation.x||0),y:Number(item.rotation.y||0),z:Number(item.rotation.z||0)} : {x:0,y:0,z:0},
+      visible:item.visible !== false, enabled:item.enabled !== false,
+      geometryStatus:String(item.geometryStatus || 'USER_ASSUMED'),
+      source:String(item.source || 'USER_DEFINED'), sourceRef:item.sourceRef || null,
+      documentRefs:Array.isArray(item.documentRefs)?item.documentRefs.map(String):[],
+      properties:item.properties && typeof item.properties==='object' && !Array.isArray(item.properties) ? item.properties : {},
+      createdAt:item.createdAt || new Date().toISOString(), updatedAt:new Date().toISOString()
+    };
+  }
   function normalize(value) {
     if (!value || !Array.isArray(value.equipment) || !Array.isArray(value.links)) throw new Error('ساختار مدل کارخانه معتبر نیست.');
     const project = {
       ...seed(),
       ...value,
       schemaVersion: 2,
-      model: { ...seed().model, ...(value.model || {}), feedNodeIds: Array.isArray(value.model?.feedNodeIds) ? value.model.feedNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'CR-01') ? ['CR-01'] : []), productNodeIds: Array.isArray(value.model?.productNodeIds) ? value.model.productNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'TH-TL') ? ['TH-TL'] : []) },
+      model: { ...seed().model, ...(value.model || {}), layerVisibility: { ...seed().model.layerVisibility, ...(value.model?.layerVisibility || {}) }, feedNodeIds: Array.isArray(value.model?.feedNodeIds) ? value.model.feedNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'CR-01') ? ['CR-01'] : []), productNodeIds: Array.isArray(value.model?.productNodeIds) ? value.model.productNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'TH-TL') ? ['TH-TL'] : []) },
       equipment: value.equipment.map((item, index) => ({
         ...item,
         id: String(item.id || ('EQ-' + (index + 1))),
@@ -109,6 +133,7 @@
         source: String(item.source || 'USER_DEFINED'),
         notes: String(item.notes || '')
       })),
+      sceneObjects: Array.isArray(value.sceneObjects) ? value.sceneObjects.map((item,index)=>normalizeSceneObject(item,index)) : [],
       links: value.links.map(link => ({
         ...link,
         from: String(link.from), to: String(link.to),
@@ -134,6 +159,8 @@
       id: 'EDGE-' + (index + 1), fromNode: link.from, toNode: link.to,
       kind: link.kind, rate: link.rate, unit: 't/h'
     }));
+    const sceneIds = new Set();
+    project.sceneObjects.forEach(item => { if(sceneIds.has(item.id)) throw new Error('شناسه اشیای صحنه باید یکتا باشد: '+item.id); sceneIds.add(item.id); });
     const ids = new Set();
     project.equipment.forEach(item => {
       if (!item.id || ids.has(item.id)) throw new Error('شناسه تجهیزات باید یکتا باشد: ' + item.id);
@@ -443,6 +470,42 @@
       }))
     };
   }
+  function addSceneObject(input) {
+    const project=read(), item=normalizeSceneObject({...input,id:input?.id||('OBJ-'+Date.now().toString(36).toUpperCase())},project.sceneObjects.length);
+    if(project.sceneObjects.some(x=>x.id===item.id))throw new Error('شناسه شیء صحنه تکراری است: '+item.id);
+    project.sceneObjects.push(item);write(project);return clone(item);
+  }
+  function updateSceneObject(id, patch) {
+    const project=read(),index=project.sceneObjects.findIndex(x=>x.id===String(id));
+    if(index<0)throw new Error('شیء صحنه پیدا نشد: '+id);
+    project.sceneObjects[index]=normalizeSceneObject({...project.sceneObjects[index],...patch,id:String(id)},index,project.sceneObjects[index]);
+    write(project);return clone(project.sceneObjects[index]);
+  }
+  function duplicateSceneObject(id, options={}) {
+    const project=read(),source=project.sceneObjects.find(x=>x.id===String(id));
+    if(!source)throw new Error('شیء مبدأ برای تکثیر پیدا نشد: '+id);
+    let nextId=String(options.id||('OBJ-'+Date.now().toString(36).toUpperCase())),n=2;
+    while(project.sceneObjects.some(x=>x.id===nextId))nextId=String(options.id||('OBJ-'+Date.now().toString(36).toUpperCase()))+'-'+n++;
+    const offset=Number(options.offset??5);
+    const copy=normalizeSceneObject({...clone(source),id:nextId,name:String(options.name||source.name+' · کپی'),position:{x:source.position.x+offset,y:source.position.y,z:source.position.z+offset},sourceObjectId:source.id},project.sceneObjects.length);
+    project.sceneObjects.push(copy);write(project);return clone(copy);
+  }
+  function removeSceneObject(id) {
+    const project=read(),before=project.sceneObjects.length;
+    project.sceneObjects=project.sceneObjects.filter(x=>x.id!==String(id));
+    if(project.sceneObjects.length===before)return false;write(project);return true;
+  }
+  function clearSceneObjects(filter={}) {
+    const project=read(),ids=Array.isArray(filter.ids)?new Set(filter.ids.map(String)):null;
+    const before=project.sceneObjects.length;
+    project.sceneObjects=project.sceneObjects.filter(x=>ids?!ids.has(x.id):filter.layer?x.layer!==filter.layer:filter.kind?x.kind!==filter.kind:false);
+    const removed=before-project.sceneObjects.length;if(removed)write(project);return removed;
+  }
+  function setSceneObjectVisibility(id,visible) { return updateSceneObject(id,{visible:!!visible}).visible; }
+  function setTwinLayerVisibility(layer,visible) {
+    if(!SCENE_LAYERS.includes(String(layer)))throw new Error('لایه ناشناخته است: '+layer);
+    const project=read();project.model.layerVisibility={...(project.model.layerVisibility||{}),[layer]:!!visible};write(project);return !!project.model.layerVisibility[layer];
+  }
   root.SargazProjectStore = Object.freeze({
     key: KEY,
     load: read,
@@ -453,6 +516,8 @@
     importDataRecords,
     exportDataTemplate,
     getDataCatalog() { return clone(read().dataCatalog); },
+    addSceneObject, updateSceneObject, duplicateSceneObject, removeSceneObject, clearSceneObjects, setSceneObjectVisibility, setTwinLayerVisibility,
+    getSceneObjects() { return clone(read().sceneObjects); },
     getBaseline() { return clone(read().modelBaseline); },
     ensureBaselineGeometry,
     compareBaseline,
