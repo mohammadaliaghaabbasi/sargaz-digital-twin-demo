@@ -106,7 +106,7 @@
       source:String(item.source || 'USER_DEFINED'), sourceRef:item.sourceRef || null,
       documentRefs:Array.isArray(item.documentRefs)?item.documentRefs.map(String):[],
       properties:item.properties && typeof item.properties==='object' && !Array.isArray(item.properties) ? item.properties : {},
-      createdAt:item.createdAt || new Date().toISOString(), updatedAt:new Date().toISOString()
+      createdAt:item.createdAt || new Date().toISOString(), updatedAt:item.updatedAt || item.createdAt || new Date().toISOString()
     };
   }
   function normalize(value) {
@@ -228,7 +228,7 @@
     const byId = list => new Map((list || []).map(item => [String(item.id), item]));
     const before = byId(baseline.equipment), after = byId(project.equipment);
     const equipment = [];
-    const fields = ['name','type','capacity','availability','power','eff','enabled','dims','position'];
+    const fields = ['name','type','capacity','availability','power','eff','enabled','visible','dims','position'];
     const equal = (a,b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
     for (const id of new Set([...before.keys(), ...after.keys()])) {
       const a = before.get(id), b = after.get(id);
@@ -488,7 +488,7 @@
   function updateSceneObject(id, patch) {
     const project=read(),index=project.sceneObjects.findIndex(x=>x.id===String(id));
     if(index<0)throw new Error('شیء صحنه پیدا نشد: '+id);
-    project.sceneObjects[index]=normalizeSceneObject({...project.sceneObjects[index],...patch,id:String(id)},index,project.sceneObjects[index]);
+    project.sceneObjects[index]=normalizeSceneObject({...project.sceneObjects[index],...patch,id:String(id),updatedAt:new Date().toISOString()},index,project.sceneObjects[index]);
     write(project);return clone(project.sceneObjects[index]);
   }
   function duplicateSceneObject(id, options={}) {
@@ -497,7 +497,7 @@
     let nextId=String(options.id||('OBJ-'+Date.now().toString(36).toUpperCase())),n=2;
     while(project.sceneObjects.some(x=>x.id===nextId))nextId=String(options.id||('OBJ-'+Date.now().toString(36).toUpperCase()))+'-'+n++;
     const offset=Number(options.offset??5);
-    const copy=normalizeSceneObject({...clone(source),id:nextId,name:String(options.name||source.name+' · کپی'),position:{x:source.position.x+offset,y:source.position.y,z:source.position.z+offset},sourceObjectId:source.id},project.sceneObjects.length);
+    const copy=normalizeSceneObject({...clone(source),id:nextId,name:String(options.name||source.name+' · کپی'),position:{x:source.position.x+offset,y:source.position.y,z:source.position.z+offset},sourceObjectId:source.id,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()},project.sceneObjects.length);
     project.sceneObjects.push(copy);write(project);return clone(copy);
   }
   function removeSceneObject(id) {
