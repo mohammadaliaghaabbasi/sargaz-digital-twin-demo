@@ -242,11 +242,15 @@ function runDagBalance(){
   }
   const metrics=['solids_tph','water_m3ph','cu_kgph','zn_kgph'];
   const delta=reference?Object.fromEntries(metrics.map(k=>[k,Number((working.terminalTotal[k]-reference.terminalTotal[k]).toFixed(6))])):null;
+  const utilizationMap=r=>Object.fromEntries(Object.entries(r?.nodeResults||{}).map(([id,n])=>[id,{capacityTph:n.capacityTph,availabilityPct:n.availabilityPct,utilizationPct:n.utilizationPct}]));
+  const workingUtilization=utilizationMap(working),referenceUtilization=utilizationMap(reference);
+  const utilizationDelta=reference?Object.fromEntries(Object.keys(workingUtilization).map(id=>[id,workingUtilization[id]?.utilizationPct===null||referenceUtilization[id]?.utilizationPct===null?null:Number((workingUtilization[id].utilizationPct-referenceUtilization[id].utilizationPct).toFixed(3))])):null;
   const summary={
    status:working.status,projectId:p.projectId,workingRevision:p.model.revision,
    referenceRevision:baseline?.sourceRevision??null,referenceStatus:reference?.status||'UNAVAILABLE',
    sameInputs:inputs,referenceTerminalTotal:reference?.terminalTotal||null,
    workingTerminalTotal:working.terminalTotal,deltaWorkingMinusReference:delta,
+   referenceNodeUtilization:referenceUtilization,workingNodeUtilization:workingUtilization,deltaUtilizationPct:utilizationDelta,
    referenceError,warnings:[...working.warnings,...(reference?.warnings||[])],
    closure:working.closure,scope:'حل پایای DAG بدون recycle؛ مدل مفهومی/غربالگری، نه مدل As-built یا کنترل عملیاتی.'
   };
