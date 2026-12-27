@@ -203,6 +203,7 @@
       datasetStatus: project.datasetStatus || 'UNKNOWN',
       model: clone(project.model || {}),
       equipment: clone(project.equipment || []),
+      sceneObjects: clone(project.sceneObjects || []),
       links: clone(project.links || []),
       dataCatalog: clone(project.dataCatalog || []),
       domains: clone(project.domains || {}),
@@ -246,6 +247,15 @@
       else if(!b)links.push({key,status:'REMOVED',baseline:clone(a),working:null});
       else if(!equal(a.rate,b.rate))links.push({key,status:'MODIFIED',baseline:clone(a),working:clone(b),delta:Number(b.rate||0)-Number(a.rate||0)});
     }
+    const beforeObjects=new Map((baseline.sceneObjects||[]).map(x=>[String(x.id),x]));
+    const afterObjects=new Map((project.sceneObjects||[]).map(x=>[String(x.id),x]));
+    const sceneObjects=[];
+    for(const id of new Set([...beforeObjects.keys(),...afterObjects.keys()])){
+      const a=beforeObjects.get(id),b=afterObjects.get(id);
+      if(!a)sceneObjects.push({id,status:'ADDED',baseline:null,working:clone(b)});
+      else if(!b)sceneObjects.push({id,status:'REMOVED',baseline:clone(a),working:null});
+      else if(!equal(a,b))sceneObjects.push({id,status:'MODIFIED',baseline:clone(a),working:clone(b)});
+    }
     const dataKey = x => String(x.id || [x.domain,x.entityRef,x.key].join('|'));
     const beforeData=new Map((baseline.dataCatalog||[]).map(x=>[dataKey(x),x]));
     const afterData=new Map((project.dataCatalog||[]).map(x=>[dataKey(x),x]));
@@ -269,7 +279,7 @@
     return {
       available:true,baselineId:baseline.id,baselineRevision:baseline.sourceRevision,baselineSource:baseline.sourceKind,
       baselineCreatedAt:baseline.createdAt,workingRevision:project.model?.revision||0,
-      equipment,links,data,counts:{equipment:equipment.length,links:links.length,data:data.length,addedEquipment:equipment.filter(x=>x.status==='ADDED').length,removedEquipment:equipment.filter(x=>x.status==='REMOVED').length,modifiedEquipment:equipment.filter(x=>x.status==='MODIFIED').length},
+      equipment,sceneObjects,links,data,counts:{equipment:equipment.length,sceneObjects:sceneObjects.length,links:links.length,data:data.length,addedEquipment:equipment.filter(x=>x.status==='ADDED').length,removedEquipment:equipment.filter(x=>x.status==='REMOVED').length,modifiedEquipment:equipment.filter(x=>x.status==='MODIFIED').length},
       metrics:{baseline:baselineMetrics,working:workingMetrics,delta:Object.fromEntries(Object.keys(baselineMetrics).map(k=>[k,Number((workingMetrics[k]-baselineMetrics[k]).toFixed(3))]))},
       interpretation:'ظرفیت وزنی، جمع ظرفیت تجهیزات فعال پس از اعمال دسترس‌پذیری است؛ throughput واقعی کارخانه یا حل جریان شبکه نیست.'
     };
@@ -498,7 +508,7 @@
   function clearSceneObjects(filter={}) {
     const project=read(),ids=Array.isArray(filter.ids)?new Set(filter.ids.map(String)):null;
     const before=project.sceneObjects.length;
-    project.sceneObjects=project.sceneObjects.filter(x=>ids?!ids.has(x.id):filter.layer?x.layer!==filter.layer:filter.kind?x.kind!==filter.kind:false);
+    project.sceneObjects=project.sceneObjects.filter(x=>filter.all===true?false:ids?!ids.has(x.id):filter.layer?x.layer!==filter.layer:filter.kind?x.kind!==filter.kind:true);
     const removed=before-project.sceneObjects.length;if(removed)write(project);return removed;
   }
   function setSceneObjectVisibility(id,visible) { return updateSceneObject(id,{visible:!!visible}).visible; }
@@ -527,6 +537,7 @@
       if(!baseline) throw new Error('مدل مرجع ثبت نشده است.');
       project.model=clone(baseline.model||project.model);
       project.equipment=clone(baseline.equipment||[]);
+      project.sceneObjects=clone(baseline.sceneObjects||[]);
       project.links=clone(baseline.links||[]);
       project.dataCatalog=clone(baseline.dataCatalog||[]);
       project.domains=clone(baseline.domains||{});
