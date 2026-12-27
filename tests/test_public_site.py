@@ -47,8 +47,11 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("sargaz.digitalTwin.project.v1", store)
         self.assertIn("schemaVersion: 1", store)
         self.assertIn("window.SargazProjectStore?.subscribe?.(()=>refreshProjectScene())", scene)
+        self.assertIn("function restoreStack", store)
+        self.assertIn("undo()", store)
+        self.assertIn("redo()", store)
         for marker in ("addEquipment", "updateEquipment", "removeEquipment", "commitPlacement",
-                       "exportProject", "importProject", "renderHistory"):
+                       "exportProject", "importProject", "renderHistory", "runAdvisor", "saveEndpoints"):
             self.assertIn(marker, controller)
 
     def test_workspace_includes_mine_event_simulation_and_shared_capacity(self):
