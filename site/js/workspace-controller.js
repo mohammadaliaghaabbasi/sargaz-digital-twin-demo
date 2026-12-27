@@ -273,7 +273,7 @@ function runDagBalance(){
    referenceError,warnings:[...working.warnings,...(reference?.warnings||[])],
    closure:working.closure,scope:'حل پایای DAG بدون recycle؛ مدل مفهومی/غربالگری، نه مدل As-built یا کنترل عملیاتی.'
   };
-  const record={run_id:'DAG-'+Date.now(),type:'dag_balance',model_revision:p.model.revision,baseline_revision:baseline?.sourceRevision??null,inputs,result:{summary,reference,working},data_status:p.datasetStatus||'UNKNOWN',model_snapshot:{projectId:p.projectId,revision:p.model.revision,equipment:p.equipment.map(e=>({...e})),links:p.links.map(l=>({...l})),dataCatalog:(p.dataCatalog||[]).map(x=>({...x}))}};
+  const record={run_id:'DAG-'+Date.now(),type:'dag_balance',model_revision:p.model.revision,baseline_revision:baseline?.sourceRevision??null,inputs,result:{summary,reference,working},data_status:p.datasetStatus||'UNKNOWN',model_snapshot:{projectId:p.projectId,revision:p.model.revision,model:{...p.model},datasetStatus:p.datasetStatus||'UNKNOWN',equipment:p.equipment.map(e=>({...e})),links:p.links.map(l=>({...l})),dataCatalog:(p.dataCatalog||[]).map(x=>({...x}))},reference_snapshot:baseline?{revision:baseline.sourceRevision,model:{...(baseline.model||{})},datasetStatus:baseline.datasetStatus||'UNKNOWN',equipment:(baseline.equipment||[]).map(e=>({...e})),links:(baseline.links||[]).map(l=>({...l})),dataCatalog:(baseline.dataCatalog||[]).map(x=>({...x}))}:null};
   p.runs.push(record);p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
   $('ws-dag-summary').textContent=[
    'مدل کاری: '+working.status+' · نسخه '+working.modelRevision,
