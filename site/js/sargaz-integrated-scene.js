@@ -327,18 +327,21 @@ function drawBaselineComparison(){
   const currentBox=new THREE.Box3().setFromObject(sourceGroup);if(currentBox.isEmpty())return false;
   const currentCenter=currentBox.getCenter(new THREE.Vector3()),currentSize=currentBox.getSize(new THREE.Vector3());
   const targetCenter=new THREE.Vector3(...targetGeometry.center.map(Number)),targetSize=new THREE.Vector3(...targetGeometry.size.map(Number));
-  const clone=sourceGroup.clone(true),worldPosition=sourceGroup.getWorldPosition(new THREE.Vector3()),worldQuaternion=sourceGroup.getWorldQuaternion(new THREE.Quaternion()),worldScale=sourceGroup.getWorldScale(new THREE.Vector3());
-  clone.position.copy(worldPosition);clone.quaternion.copy(worldQuaternion);clone.scale.copy(worldScale);
+  const worldPosition=sourceGroup.getWorldPosition(new THREE.Vector3()),worldQuaternion=sourceGroup.getWorldQuaternion(new THREE.Quaternion()),worldScale=sourceGroup.getWorldScale(new THREE.Vector3());
+  const clone=new THREE.Group();clone.position.copy(worldPosition);clone.quaternion.copy(worldQuaternion);clone.scale.copy(worldScale);
   clone.scale.multiply(new THREE.Vector3(targetSize.x/Math.max(currentSize.x,.001),targetSize.y/Math.max(currentSize.y,.001),targetSize.z/Math.max(currentSize.z,.001)));
-  clone.position.add(targetCenter.sub(currentCenter));clone.userData={baselineComparisonGhost:true};
-  clone.traverse(o=>{
-   if(o.isMesh){
-    if(o.geometry)o.geometry=o.geometry.clone();
-    const make=()=>new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity,depthWrite:false});
-    o.material=Array.isArray(o.material)?o.material.map(make):make();o.castShadow=false;o.receiveShadow=false;
-   }
-  });
-  clone.renderOrder=19;baselineComparisonGroup.add(clone);return true;
+  clone.position.add(targetCenter.sub(currentCenter));
+  const copyTree=(source,parent)=>{
+   let target;
+   if(source.isMesh){
+    const material=new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity,depthWrite:false});
+    target=new THREE.Mesh(source.geometry.clone(),material);target.castShadow=false;target.receiveShadow=false;target.renderOrder=19;
+   }else target=new THREE.Group();
+   target.position.copy(source.position);target.quaternion.copy(source.quaternion);target.scale.copy(source.scale);target.visible=source.visible;
+   parent.add(target);source.children.forEach(child=>copyTree(child,target));
+  };
+  sourceGroup.children.forEach(child=>copyTree(child,clone));
+  baselineComparisonGroup.add(clone);return true;
  };
  (baseline.equipment||[]).forEach((e,index)=>{
   const change=changed.get(String(e.id));if(!change||e.enabled===false)return;
