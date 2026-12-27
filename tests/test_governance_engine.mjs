@@ -28,6 +28,8 @@ assert.ok(report.warnings.some(x=>x.code==='DOMAIN_DATA_NOT_CONSUMED'&&x.affecte
 assert.ok(report.impact.affected.includes('reliability'),'asset changes must propagate to reliability impact analysis');
 assert.ok(report.impact.affected.includes('process'),'asset changes must propagate to process impact analysis');
 assert.ok(report.impact.affected.includes('massBalance'),'process impact must propagate downstream to mass balance');
+assert.ok(report.warnings.some(x=>x.code==='CONCEPTUAL_GEOMETRY'&&x.severity==='medium'));
+assert.equal(report.coverage.connectedDomains,9);
 assert.equal(report.coverage.domains,22);
 assert.equal(typeof window.SargazIntegrityEngine.expandAffected,'function');
 console.log('PASS unified integrity engine: dependency propagation, provenance blocks, adapter gaps, stale runs');
