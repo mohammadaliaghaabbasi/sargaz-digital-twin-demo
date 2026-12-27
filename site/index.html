@@ -247,14 +247,14 @@ body>footer{display:none}
 </div></details>
   <div class="ws-card" id="ws-dag-panel">
  <h3>حل‌گر DAG و موازنه چندجریانی · همان مدل و همان صحنه</h3>
- <p class="muted">این حل‌گر از تجهیزات، اتصالات و مرز خوراک همین پروژه استفاده می‌کند. مدل مرجع و مدل کاری با ورودی یکسان حل و اختلاف عددی آن‌ها ثبت می‌شود. مقادیر اولیه این فرم مصنوعی‌اند؛ هیچ‌کدام داده واقعی سرگز تلقی نمی‌شوند.</p>
+ <p class="muted">این حل‌گر از تجهیزات، اتصالات و مرز خوراک همین پروژه استفاده می‌کند. مدل مرجع و مدل کاری با ورودی یکسان حل و اختلاف عددی آن‌ها ثبت می‌شود. مقادیر اولیه این فرم مصنوعی‌اند؛ هیچ‌کدام داده واقعی سرگز تلقی نمی‌شوند. در مدل فعلی فقط گره FLOT-CU وجود دارد؛ بازیابی Zn تا زمان تعریف و تأیید مدار FLOT-ZN اعمال نمی‌شود.</p>
  <div class="ws-fields">
   <label>خوراک جامد خشک (t/h)<input id="ws-dag-feed" type="number" min="0.01" step="0.1" value="100"></label>
   <label>آب خوراک (m³/h)<input id="ws-dag-water" type="number" min="0" step="0.1" value="80"></label>
   <label>عیار Cu خوراک (%)<input id="ws-dag-cu-grade" type="number" min="0" max="100" step="0.01" value="1.2"></label>
   <label>عیار Zn خوراک (%)<input id="ws-dag-zn-grade" type="number" min="0" max="100" step="0.01" value="1.8"></label>
   <label>بازیابی Cu (%)<input id="ws-dag-cu-rec" type="number" min="0" max="100" step="0.1" value="86"></label>
-  <label>بازیابی Zn (%)<input id="ws-dag-zn-rec" type="number" min="0" max="100" step="0.1" value="78"></label>
+  <label>بازیابی Zn در مدار Zn (%)<input id="ws-dag-zn-rec" type="number" min="0" max="100" step="0.1" value="78"></label>
   <label>سهم جامد کنسانتره فلوتاسیون (%)<input id="ws-dag-conc-solids" type="number" min="0" max="100" step="0.1" value="12"></label>
   <label>سهم آب کنسانتره (%)<input id="ws-dag-conc-water" type="number" min="0" max="100" step="0.1" value="10"></label>
   <label>بازیابی آب تیکنر (%)<input id="ws-dag-thk-water" type="number" min="0" max="100" step="0.1" value="60"></label>
