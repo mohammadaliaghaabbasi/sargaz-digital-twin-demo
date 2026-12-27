@@ -94,7 +94,7 @@ https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 - فایل `site/js/system-integrity-engine.js` به‌عنوان کنترل‌گر read-only در همان Workspace مرکزی بارگذاری شد؛ صفحه یا renderer جدیدی ایجاد نشده است.
 - تغییرات تجهیزات، اتصال‌های فرآیند، مرز خوراک/محصول، ورودی‌های معدن، رکوردهای Data Hub، سناریوها و projectionهای دامنه‌ای با snapshot قبلی مقایسه می‌شوند.
 - گراف وابستگی، حوزه‌های مستقیم و غیرمستقیم متأثر را مشخص می‌کند. این مورد «تحلیل اثر تغییر» است؛ برای حوزه فاقد solver به معنی محاسبه مجدد فیزیکی نیست.
-- پنل یکپارچگی Data Hub، severityهای critical / high / medium / info، علت، حوزه، شناسه رکورد/تجهیز، پوشش solver و تعداد نتایج قدیمی را نشان می‌دهد.
+- پنل یکپارچگی Data Hub، severityهای critical / high / medium / info، علت، حوزه، شناسه رکورد/تجهیز، پوشش solver و تعداد نتایج قدیمی را نشان می‌دهد؛ تاریخچه بازشونده ۲۰ تغییر اخیر را همراه حوزه‌های متأثر نشان می‌دهد و دفتر پروژه تا ۱۰۰ تغییر را نگه می‌دارد.
 - قواعد شامل اتصال داده SYNTHETIC/UNKNOWN به مدل، داده MEASURED/APPROVED بدون provenance لازم، بازه اعتبار معکوس، استفاده از ASSUMED، دبی اتصال بالاتر از ظرفیت ثبت‌شده، هندسه مفهومی و نبود solver adapter برای حوزه دارای داده است.
 - دفتر تغییرات revisionدار تا ۱۰۰ رویداد در مدل پروژه و localStorage مرورگر ثبت می‌شود؛ audit سازمانی/چندکاربره یا immutable server log نیست.
 - تست مستقل `tests/test_governance_engine.mjs` برای dependency propagation، stale-run، provenance blocks و solver gap اضافه شد.
