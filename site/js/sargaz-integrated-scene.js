@@ -459,7 +459,7 @@ function drawDagResults(result=lastDagResult){
  window.dispatchEvent(new CustomEvent('sargaz:dag-results',{detail:{status:result.status,drawn,skipped,modelRevision:result.modelRevision}}));
  return {drawn,skipped,status:result.status};
 }
-function showDagResults(result,visible=true){lastDagResult=visible?result:null;const p=window.SargazProjectStore?.load?.();if(p?.model?.layerVisibility?.simulationResults===false){disposeDagOverlay();return {drawn:0,skipped:0,hidden:true};}return drawDagResults(lastDagResult);}
+function showDagResults(result,visible=true){lastDagResult=visible?result:null;const p=window.SargazProjectStore?.load?.();if(!lastDagResult){disposeDagOverlay();return {drawn:0,skipped:0,hidden:true};}const runRevision=Number(lastDagResult.modelRevision??lastDagResult.sceneModelRevision??lastDagResult.model_revision);const stale=Number.isFinite(runRevision)&&runRevision!==Number(p?.model?.revision);if(p?.model?.layerVisibility?.simulationResults===false||stale){disposeDagOverlay();return {drawn:0,skipped:0,hidden:p?.model?.layerVisibility?.simulationResults===false,stale,runRevision,currentRevision:p?.model?.revision};}return drawDagResults(lastDagResult);}
 function disposeOperationalOverlay(){
  if(!operationalOverlayGroup)return;
  operationalOverlayGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});
@@ -504,7 +504,7 @@ function applyTwinLayerVisibility(){
  processOverlayVisible=processOverlayRequested&&state.processConnections!==false;
  drawProcessOverlay();
  if(state.operationalState===false||state.plantEquipment===false)disposeOperationalOverlay();else drawOperationalOverlay();
- if(state.simulationResults===false)disposeDagOverlay();else if(lastDagResult)drawDagResults(lastDagResult);
+ if(state.simulationResults===false)disposeDagOverlay();else if(lastDagResult){const rr=Number(lastDagResult.modelRevision??lastDagResult.sceneModelRevision??lastDagResult.model_revision);if(Number.isFinite(rr)&&rr!==Number(project.model.revision))disposeDagOverlay();else drawDagResults(lastDagResult);}
  document.querySelectorAll('[data-twin-layer]').forEach(button=>{
   const visible=state[button.dataset.twinLayer]!==false;button.setAttribute('aria-pressed',String(visible));
  });
