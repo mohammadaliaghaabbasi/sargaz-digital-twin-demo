@@ -176,6 +176,8 @@ const assert = require('node:assert/strict');
     await desktop.locator('#ws-edit-capacity').fill('91');
     await desktop.locator('#ws-save-edit').click();
     await desktop.waitForFunction(id => window.SargazProjectStore.load().equipment.find(x => x.id === id)?.capacity === 91, addedId);
+    const redoImpact = await desktop.evaluate(() => window.SargazProjectStore.load().lastChange);
+    assert.ok(redoImpact?.changed?.some(x => x.startsWith('equipment:')), 'redo must be recorded as an engineering change');
     await desktop.locator('#ws-undo').click();
     await desktop.waitForFunction(id => window.SargazProjectStore.load().equipment.find(x => x.id === id)?.capacity === 88, addedId);
     const undoImpact = await desktop.evaluate(() => window.SargazProjectStore.load().lastChange);
@@ -233,8 +235,6 @@ const assert = require('node:assert/strict');
       await control.click();
       await desktop.waitForFunction(key => window.SargazProjectStore.load().model.layerVisibility[key] === true, layer);
     }
-    const redoImpact = await desktop.evaluate(() => window.SargazProjectStore.load().lastChange);
-    assert.ok(redoImpact?.changed?.some(x => x.startsWith('equipment:')), 'redo must be recorded as an engineering change');
     const baselineState = await desktop.evaluate(() => ({ baseline: window.SargazProjectStore.getBaseline(), comparison: window.SargazProjectStore.compareBaseline() }));
     assert.equal(baselineState.baseline.sourceKind, 'INITIAL_SYNTHETIC_TEMPLATE');
     assert.ok(Object.keys(baselineState.baseline.sceneGeometry || {}).length >= 4, 'baseline must capture real bounds from the master scene');
