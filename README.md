@@ -96,3 +96,5 @@ No license is granted by this demonstration repository unless a separate LICENSE
 
 - [Global Capability Benchmark (FA/EN)](docs/GLOBAL-CAPABILITY-BENCHMARK-FA-EN-2026-12-27.md) — مقایسه مستند با Hexagon, GEOVIA, ABB, AVEVA و Bentley و نقشه راه شکاف قابلیت‌ها.
 
+
+- [Cross-domain integrity & change impact (FA/EN)](docs/CROSS-DOMAIN-INTEGRITY-AND-CHANGE-IMPACT-FA-EN.md) — change ledger, impact propagation, boundary warnings, adapter coverage and remaining integration gaps.
