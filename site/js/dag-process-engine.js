@@ -119,7 +119,8 @@
   }
   const terminalTotal=sum(terminal.map(x=>x.stream)),residual=Object.fromEntries(FIELDS.map(k=>[k,sourceTotals[k]-terminalTotal[k]]));
   const closure=Object.fromEntries(FIELDS.map(k=>[k,{residual:residual[k],closed:Math.abs(residual[k])<1e-6}]));
-  const powerKw=equipment.reduce((a,e)=>a+Math.max(0,num(e.powerKw,0)),0);\n  if(equipment.some(e=>num(e.power,0)>0&&!Number.isFinite(Number(e.powerKw))))warnings.push('فیلد power بدون واحد صریح است؛ در جمع kW وارد نشد. برای محاسبه انرژی از powerKw استفاده کنید.');
+  const powerKw=equipment.reduce((a,e)=>a+Math.max(0,num(e.powerKw,0)),0);
+  if(equipment.some(e=>num(e.power,0)>0&&!Number.isFinite(Number(e.powerKw))))warnings.push('فیلد power بدون واحد صریح است؛ در جمع kW وارد نشد. برای محاسبه انرژی از powerKw استفاده کنید.');
   const energy=powerKw>0?powerKw/feed.solids_tph:null;
   const edgeList=Object.values(edgeResults);
   return {engine:'SARGAZ-DAG-1.0',status:Object.values(closure).every(x=>x.closed)?'CLOSED':'UNBALANCED',datasetStatus:project.datasetStatus||'UNKNOWN',projectId:project.projectId,modelRevision:project.model?.revision??0,feed,sourceTotals,terminalStreams:terminal,terminalTotal,nodeResults,edgeResults:edgeList,order:graph.order,closure,residuals:residual,warnings,powerKw,energyKwhPerDryTonne:energy,assumptions:['چگالی آب برای تبدیل جرمی 1 t/m³ فرض شده است.','بازیابی‌ها و سهم جامد کنسانتره فقط پارامتر سناریو هستند مگر منبع تأییدشده برای آن‌ها ثبت شود.','چرخه‌های recycle و مدل دینامیکی در این نسخه پشتیبانی نمی‌شوند.']};
