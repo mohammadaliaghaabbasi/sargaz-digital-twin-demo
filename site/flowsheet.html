@@ -48,6 +48,7 @@ table{width:100%;border-collapse:collapse;font-size:12px;display:block;max-width
 </section>
 <section class="card"><h2>تعریف و محدودیت مدل</h2><p class="muted">حل‌گر از گراف DAG، پورت‌های تایپ‌شده، کنترل اتصال، کنترل چرخه، کنترل ظرفیت و موازنه اجزای جریان استفاده می‌کند. این نسخه سینتیک فلوتاسیون، آزادسازی کانی، دانه‌بندی، شیمی معرف، مدل ته‌نشینی، منحنی فیلتراسیون، recycle convergence و رفتار دینامیکی را حل نمی‌کند.</p><p><a href="model-methodology-fa.md">روش محاسباتی</a> · <a href="validation-report-fa.md">گزارش آزمون</a> · <a href="evidence.html">پرونده شواهد</a> · <a href="data/demo-flowsheet.v1.json">فایل ورودی نمونه</a></p></section>
 </main><footer>SDT · Evidence-bounded prototype · Synthetic scenario only · No live plant connection</footer>
+<script src="js/system-integrity-engine.js"></script>
 <script src="js/plant-project-store.js"></script>
 <script src="js/plant-scenario-engine.js"></script>
 <script>
@@ -67,7 +68,8 @@ function renderSharedNetwork(){
    "گلوگاه: "+(result.bottleneck||"نامشخص"),
    "حالت حل: "+result.networkMode,
    "ظرفیت مؤثر تجهیزات: "+(result.caps||[]).map(x=>x.name+" "+Number(x.effectiveTph).toFixed(1)).join(" | "),
-   ...(result.warnings||[])
+   ...(result.warnings||[]),
+   ...((window.SargazIntegrityEngine?.analyze(project)?.warnings||[]).filter(w=>w.severity==='critical'||w.severity==='high').map(w=>'هشدار یکپارچگی: '+w.title+' — '+w.reason))
   ];
   $("networkResult").textContent=lines.join("\n");
  }catch(error){$("networkResult").textContent="خطا در خواندن مدل مشترک: "+error.message}
