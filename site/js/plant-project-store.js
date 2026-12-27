@@ -187,10 +187,45 @@
     root.localStorage.setItem(KEY, JSON.stringify(initial));
     return clone(initial);
   }
+  function registerDataRecord(input) {
+    const record = input && typeof input === 'object' ? { ...input } : {};
+    const allowed = new Set(['MEASURED','APPROVED','SYNTHETIC','ASSUMED','UNKNOWN']);
+    const status = String(record.dataStatus || 'UNKNOWN').toUpperCase();
+    if (!record.key || !String(record.key).trim()) throw new Error('کلید داده الزامی است.');
+    if (!record.unit || !String(record.unit).trim()) throw new Error('واحد داده الزامی است؛ برای داده بدون واحد از "dimensionless" استفاده کنید.');
+    if (!allowed.has(status)) throw new Error('وضعیت داده نامعتبر است.');
+    if (status === 'UNKNOWN') record.value = null;
+    else if (record.value === null || record.value === undefined || (typeof record.value === 'number' && !Number.isFinite(record.value))) throw new Error('مقدار داده معتبر نیست.');
+    if (status === 'MEASURED' && (!record.sourceRef || !record.measuredAt)) throw new Error('داده اندازه‌گیری‌شده به منبع و زمان اندازه‌گیری نیاز دارد.');
+    if (status === 'APPROVED' && (!record.sourceRef || !record.approvedBy)) throw new Error('داده تأییدشده به مرجع و تأییدکننده نیاز دارد.');
+    const project = read();
+    const saved = {
+      id: String(record.id || ('DATA-' + Date.now().toString(36).toUpperCase())),
+      key: String(record.key).trim(),
+      value: record.value,
+      unit: String(record.unit).trim(),
+      dataStatus: status,
+      sourceType: String(record.sourceType || 'UNSPECIFIED'),
+      sourceRef: record.sourceRef || null,
+      measuredAt: record.measuredAt || null,
+      validFrom: record.validFrom || null,
+      validTo: record.validTo || null,
+      quality: String(record.quality || (status === 'APPROVED' ? 'REVIEWED' : status === 'MEASURED' ? 'UNVERIFIED' : status)),
+      approvedBy: record.approvedBy || null,
+      notes: String(record.notes || ''),
+      createdAt: new Date().toISOString()
+    };
+    if (project.dataCatalog.some(item => item.id === saved.id)) throw new Error('شناسه رکورد داده تکراری است.');
+    project.dataCatalog.push(saved);
+    write(project);
+    return clone(saved);
+  }
   root.SargazProjectStore = Object.freeze({
     key: KEY,
     load: read,
     save: write,
+    registerDataRecord,
+    getDataCatalog() { return clone(read().dataCatalog); },
     undo() { return restoreStack(HISTORY_KEY, FUTURE_KEY); },
     redo() { return restoreStack(FUTURE_KEY, HISTORY_KEY); },
     canUndo() { return readStack(HISTORY_KEY).length > 0; },
