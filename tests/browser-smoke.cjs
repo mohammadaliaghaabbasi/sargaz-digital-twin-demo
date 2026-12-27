@@ -284,6 +284,8 @@ const assert = require('node:assert/strict');
     assert.equal(dagRun.sceneApi, 'function');
     const dagOverlay = await desktop.evaluate(() => window.SargazSceneAPI.showDagResults(window.SargazProjectStore.load().runs.at(-1).result.working));
     assert.ok(dagOverlay.drawn > 0, 'solved streams must be drawn on existing equipment connections in the master scene');
+    const staleOverlay = await desktop.evaluate(() => { const result = window.SargazProjectStore.load().runs.at(-1).result.working; return window.SargazSceneAPI.showDagResults({ ...result, sceneModelRevision: -1 }); });
+    assert.equal(staleOverlay.stale, true, 'a DAG overlay from an older model revision must be rejected');
     assert.ok(await desktop.locator('#ws-dag-streams tr').count() >= 2, 'terminal streams must be listed in the same workspace');
     assert.match(await desktop.locator('#ws-dag-summary').innerText(), /باقیمانده/);
     await desktop.locator('[data-workspace-tab="scenarios"]').click();
