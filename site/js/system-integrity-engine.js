@@ -1,0 +1,87 @@
+/* Sargaz cross-domain integrity and impact engine.
+   Explicitly separates connected screening adapters from stored-only domains. */
+(function(root){
+ 'use strict';
+ const DOMAIN_LABELS={
+  site:'سایت و GIS',geology:'زمین‌شناسی',minePlanning:'برنامه‌ریزی معدن',drillingBlasting:'حفاری و انفجار',
+  fleet:'ناوگان',romBlending:'ROM و اختلاط',assets:'تجهیزات',process:'فرآیند و جریان‌ها',
+  laboratory:'آزمایشگاه',massBalance:'موازنه جرم و فلز',comminution:'خردایش و آسیاکنی',
+  flotation:'فلوتاسیون',dewatering:'آبگیری و باطله',utilities:'آب، انرژی و مواد',
+  reliability:'قابلیت اطمینان',hseEnvironment:'HSE و محیط‌زیست',simulation:'شبیه‌سازی',
+  advisor:'مشاور مهندسی',economics:'اقتصاد پروژه',reporting:'گزارش‌گیری',
+  changeManagement:'مدیریت تغییر',integrations:'یکپارچه‌سازی'
+ };
+ const ADAPTERS={
+  site:'STORED_ONLY',geology:'STORED_ONLY',minePlanning:'STORED_ONLY',drillingBlasting:'STORED_ONLY',
+  fleet:'MINE_HAULAGE_SCREENING',romBlending:'STORED_ONLY',assets:'EQUIPMENT_REGISTRY',
+  process:'CAPACITY_NETWORK_SCREENING',laboratory:'QAQC_SCREENING',massBalance:'FOUR_STREAM_WLS_SCREENING',
+  comminution:'STORED_ONLY',flotation:'RECOVERY_SENSITIVITY_ONLY',dewatering:'SEQUENTIAL_WATER_RECOVERY_ONLY',
+  utilities:'STORED_ONLY',reliability:'STORED_ONLY',hseEnvironment:'STORED_ONLY',
+  simulation:'CAPACITY_AND_MINE_SCREENING',advisor:'RULE_BASED_SCREENING',economics:'STORED_ONLY',
+  reporting:'LOCAL_EXPORTS_ONLY',changeManagement:'STORED_ONLY',integrations:'NOT_CONNECTED'
+ };
+ const clone=x=>JSON.parse(JSON.stringify(x));
+ function changedDomains(before,after){
+  const out=new Set(),changed=[];
+  const oldEq=new Map((before?.equipment||[]).map(x=>[x.id,x])),newEq=new Map((after?.equipment||[]).map(x=>[x.id,x]));
+  for(const id of new Set([...oldEq.keys(),...newEq.keys()])){
+   if(JSON.stringify(oldEq.get(id))!==JSON.stringify(newEq.get(id))){changed.push('equipment:'+id);out.add('assets');out.add('process');out.add('simulation');out.add('advisor');out.add('reporting');}
+  }
+  if(JSON.stringify(before?.links||[])!==JSON.stringify(after?.links||[])){changed.push('process:links');['process','massBalance','simulation','advisor','reporting'].forEach(x=>out.add(x));}
+  if(JSON.stringify(before?.model?.feedNodeIds||[])!==JSON.stringify(after?.model?.feedNodeIds||[])||JSON.stringify(before?.model?.productNodeIds||[])!==JSON.stringify(after?.model?.productNodeIds||[])){changed.push('process:endpoints');['process','simulation','advisor','reporting'].forEach(x=>out.add(x));}
+  const oldRecords=new Map((before?.dataCatalog||[]).map(x=>[x.id,x])),newRecords=new Map((after?.dataCatalog||[]).map(x=>[x.id,x]));
+  for(const id of new Set([...oldRecords.keys(),...newRecords.keys()])){
+   const a=oldRecords.get(id),b=newRecords.get(id);if(JSON.stringify(a)!==JSON.stringify(b)){const r=b||a;changed.push('data:'+r.key);out.add(r.domain||'general');if(r.applyToModel){['assets','process','simulation','advisor','reporting'].forEach(x=>out.add(x));}}
+  }
+  if(JSON.stringify(before?.model?.mineInputs||null)!==JSON.stringify(after?.model?.mineInputs||null)){changed.push('mine:inputs');['fleet','romBlending','process','simulation','advisor','reporting'].forEach(x=>out.add(x));}
+  if(JSON.stringify(before?.scenarios||[])!==JSON.stringify(after?.scenarios||[])){changed.push('simulation:scenarios');['simulation','advisor','reporting'].forEach(x=>out.add(x));}
+  if(JSON.stringify(before?.domains||{})!==JSON.stringify(after?.domains||{})){changed.push('domain:records');}
+  if(!out.size&&changed.length)out.add('general');
+  return {changed,affected:[...out]};
+ }
+ function analyze(project,previous){
+  const p=project||{},warnings=[],issues=[],domainStatus={};
+  const add=(code,severity,title,reason,affected,action)=>warnings.push({code,severity,title,reason,affected:affected||[],action:action||''});
+  const eq=p.equipment||[],links=p.links||[],ids=new Set(eq.map(e=>String(e.id)));
+  const active=eq.filter(e=>e.enabled!==false);
+  if(!eq.length)add('NO_EQUIPMENT','critical','هیچ تجهیزی در مدل وجود ندارد','شبکه ظرفیت و مسیر فرآیند قابل محاسبه نیست.',['assets','process','simulation'],'تجهیزات معتبر را تعریف کنید.');
+  const incoming=new Map(eq.map(e=>[String(e.id),0])),outgoing=new Map(eq.map(e=>[String(e.id),0]));
+  links.forEach(l=>{incoming.set(String(l.to),(incoming.get(String(l.to))||0)+1);outgoing.set(String(l.from),(outgoing.get(String(l.from))||0)+1);});
+  const feed=(p.model?.feedNodeIds||[]).map(String),products=(p.model?.productNodeIds||[]).map(String);
+  if(links.length&&(!feed.length||!products.length))add('MISSING_ENDPOINTS','high','مرز خوراک/محصول ناقص است','شبکه لینک دارد اما گره خوراک یا محصول تعیین نشده است.',['process','simulation'],'در تنظیمات اتصال‌ها endpointهای خوراک و محصول را تعیین کنید.');
+  if(links.length&&feed.length&&products.length&&(!feed.some(id=>ids.has(id))||!products.some(id=>ids.has(id))))add('INVALID_ENDPOINTS','critical','مرز شبکه به تجهیز موجود متصل نیست','یکی از endpointها در رجیستری تجهیزات وجود ندارد.',['process','simulation'],'شناسه گره‌ها را با رجیستری تجهیزات یکسان کنید.');
+  links.forEach(l=>{
+   if(Number(l.rate)>0){const target=eq.find(e=>String(e.id)===String(l.to));if(target&&target.enabled!==false&&Number(l.rate)>Number(target.capacity)*1.000001)add('STREAM_EXCEEDS_EQUIPMENT','high','دبی جریان از ظرفیت تجهیز پایین‌دست بیشتر است',String(l.from)+' → '+String(l.to)+' برابر '+l.rate+' t/h است، درحالی‌که ظرفیت ثبت‌شده تجهیز '+target.id+' برابر '+target.capacity+' t/h است.',['process','assets','simulation'],'دبی، واحد یا ظرفیت مجاز تجهیز را با سند معتبر بازبینی کنید.');}
+   if(l.from===l.to)add('SELF_LOOP','critical','اتصال خودارجاع','یک تجهیز به خودش متصل شده است.',['process'],'اتصال را اصلاح کنید.');
+  });
+  const color=new Map();let cycle=false;
+  function visit(id){color.set(id,1);for(const l of links.filter(x=>String(x.from)===id)){const n=String(l.to);if(color.get(n)===1)cycle=true;else if(!color.has(n))visit(n);}color.set(id,2);}
+  eq.forEach(e=>{if(!color.has(String(e.id)))visit(String(e.id));});
+  if(cycle)add('PROCESS_CYCLE','high','چرخه در شبکه فرآیند شناسایی شد','شبکه ظرفیت سری/موازی فعلی برای مدارهای بازگشتی و recycle مدل معتبر ندارد.',['process','massBalance','simulation'],'برای recycle از حل‌گر DAG/موازنه تخصصی و مدل حلقه بسته استفاده کنید؛ فعلاً این نتیجه را معتبر تلقی نکنید.');
+  const disconnected=eq.filter(e=>e.enabled!==false&&links.length&&!feed.includes(String(e.id))&&!products.includes(String(e.id))&&(incoming.get(String(e.id))||0)===0&&(outgoing.get(String(e.id))||0)===0);
+  if(disconnected.length)add('ORPHAN_EQUIPMENT','medium','تجهیزات بدون اتصال فرآیندی',disconnected.map(x=>x.id).join('، ')+' در گراف جریان فرآیند نقشی ندارند.',['assets','process'],'اتصال فرآیندی تعریف کنید یا تجهیز را به‌عنوان دارایی خارج از مدار علامت‌گذاری کنید.');
+  const records=p.dataCatalog||[];
+  records.forEach(r=>{
+   const d=r.domain||'general',adapter=ADAPTERS[d]||'STORED_ONLY';
+   if(r.dataStatus==='MEASURED'&&(!r.sourceRef||!r.measuredAt))add('MEASURED_WITHOUT_PROVENANCE','critical','داده اندازه‌گیری‌شده فاقد منشأ کامل است',r.key+' مرجع یا زمان اندازه‌گیری ندارد.',[d],'مرجع سند و timestamp معتبر را ثبت کنید.');
+   if(r.dataStatus==='APPROVED'&&(!r.sourceRef||!r.approvedBy))add('APPROVAL_INCOMPLETE','high','داده تأییدشده فاقد تأییدکننده/مرجع است',r.key+' شواهد تأیید کافی ندارد.',[d],'مرجع و نام/شناسه تأییدکننده را تکمیل کنید.');
+   if(r.applyToModel&&!['assets','process'].includes(d)&&!['assets','equipment'].includes(String(r.field||'')))add('UNSUPPORTED_BINDING','high','اتصال داده به مدل پشتیبانی نمی‌شود',r.key+' به مدل متصل علامت خورده، اما adapter محاسباتی برای این فیلد/حوزه فعال نیست.',['assets',d,'simulation'],'اتصال را خاموش کنید یا adapter تخصصی و آزمون آن را پیاده کنید.');
+   if(adapter==='STORED_ONLY'&&r.dataStatus!=='UNKNOWN')add('DOMAIN_DATA_NOT_CONSUMED','medium','داده ثبت شده اما در solver مصرف نمی‌شود',DOMAIN_LABELS[d]+' این داده را نگهداری می‌کند، اما موتور محاسباتی متصل ندارد؛ مقدار در نتایج شبیه‌سازی اثر ندارد.',[d,'simulation'],'تا زمان تکمیل adapter، آن را فقط داده مرجع تلقی کنید.');
+   if(r.validFrom&&r.validTo&&Date.parse(r.validFrom)>Date.parse(r.validTo))add('INVALID_VALIDITY_WINDOW','high','بازه اعتبار داده نامعتبر است',r.key+' تاریخ شروع بعد از پایان است.',[d],'بازه validFrom/validTo را اصلاح کنید.');
+  });
+  const mine=p.model?.mineResult?.mine;
+  if(mine&&Number.isFinite(Number(mine.mineSupplyTph))){const plantCap=Math.min(...active.map(e=>Number(e.capacity||0)*Number(e.availability??90)/100).filter(x=>x>=0));if(active.length&&mine.mineSupplyTph>plantCap+1e-6)add('MINE_FEED_ABOVE_PLANT_CAPACITY','high','خوراک معدن از ظرفیت مؤثر کارخانه بیشتر است','خوراک ROM برابر '+Number(mine.mineSupplyTph).toFixed(2)+' t/h و حداقل ظرفیت مؤثر تجهیزات فعال حدود '+plantCap.toFixed(2)+' t/h است.',['fleet','romBlending','process','simulation'],'ناوگان/شیفت، ظرفیت سنگ‌شکن و ظرفیت‌های پایین‌دست را با هم تطبیق دهید.');}
+  const counts={MEASURED:0,APPROVED:0,ASSUMED:0,SYNTHETIC:0,UNKNOWN:0};records.forEach(r=>{const s=String(r.dataStatus||'UNKNOWN').toUpperCase();counts[counts[s]===undefined?'UNKNOWN':s]++;});
+  Object.keys(DOMAIN_LABELS).forEach(d=>{
+   const adapter=ADAPTERS[d],domainRecords=records.filter(r=>r.domain===d);
+   domainStatus[d]={label:DOMAIN_LABELS[d],adapter,recordCount:domainRecords.length,consumption:adapter==='STORED_ONLY'?'NOT_CONSUMED':'SCREENING_ONLY'};
+  });
+  if(p.datasetStatus==='SYNTHETIC'||counts.SYNTHETIC)add('SYNTHETIC_DATA_BOUNDARY','medium','محدودیت داده مصنوعی','حداقل بخشی از پروژه مصنوعی است؛ نتیجه برای سایت واقعی یا تصمیم بهره‌برداری قابل تعمیم نیست.',['all'],'داده مصنوعی را با داده مالک جایگزین و مدل را کالیبره و مستقل اعتبارسنجی کنید.');
+  if(counts.ASSUMED)add('ASSUMPTION_BOUNDARY','medium','فرض مهندسی در ورودی‌ها وجود دارد',counts.ASSUMED+' رکورد ASSUMED ثبت شده است؛ عدم‌قطعیت نتیجه باید گزارش شود.',['all'],'فرض‌ها را با اندازه‌گیری/تأیید جایگزین کنید یا تحلیل حساسیت اجرا کنید.');
+  add('NO_OPERATIONAL_CONTROL','info','مرز سامانه','این ابزار فقط شبیه‌سازی/غربالگری است و به PLC/DCS فرمان نمی‌دهد.',['integrations'],'هیچ خروجی این نمونه را مستقیماً به کنترل فرآیند وصل نکنید.');
+  const impact=previous?changedDomains(previous,p):{changed:[],affected:[]};
+  const connected=Object.entries(ADAPTERS).filter(([,v])=>v!=='STORED_ONLY').map(([k])=>k);
+  return {engineVersion:'INTEGRITY-1.0',revision:Number(p.model?.revision||0),generatedAt:new Date().toISOString(),counts,domainStatus,warnings,impact,coverage:{domains:Object.keys(ADAPTERS).length,connectedDomains:connected.length,storedOnlyDomains:Object.keys(ADAPTERS).length-connected.length,connected},summary:{critical:warnings.filter(x=>x.severity==='critical').length,high:warnings.filter(x=>x.severity==='high').length,medium:warnings.filter(x=>x.severity==='medium').length,info:warnings.filter(x=>x.severity==='info').length}};
+ }
+ root.SargazIntegrityEngine=Object.freeze({analyze,changedDomains,domainLabels:DOMAIN_LABELS,adapters:ADAPTERS});
+})(window);
