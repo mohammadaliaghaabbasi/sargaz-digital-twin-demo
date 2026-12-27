@@ -23,17 +23,74 @@
       { from: 'ML-01', to: 'FLOT-CU', kind: 'جریان فرآیند', rate: 0 },
       { from: 'FLOT-CU', to: 'TH-TL', kind: 'جریان فرآیند', rate: 0 }
     ],
+    // Shared domain model for all 22 capabilities. Empty arrays are intentional until sourced data exists.
+    domains: {
+      site: { status: 'DATA_GATED', crs: null, survey: [], surfaces: [], boundaries: [] },
+      geology: { status: 'DATA_GATED', domains: [], drillholes: [], blocks: [], gradeModels: [] },
+      minePlanning: { status: 'DATA_GATED', benches: [], phases: [], schedules: [], constraints: [] },
+      drillingBlasting: { status: 'CONCEPTUAL', patterns: [], holes: [], blastRecords: [] },
+      fleet: { status: 'SCREENING', routes: [], vehicles: [], cycles: [], dispatchRules: [] },
+      romBlending: { status: 'PARTIAL', stockpiles: [], parcels: [], blendPlans: [] },
+      assets: { status: 'PARTIAL', datasheets: [], maintenancePlans: [] },
+      process: { status: 'PARTIAL', nodes: [], edges: [], ports: [], streams: [] },
+      laboratory: { status: 'SCREENING', samples: [], assays: [], qaQcBatches: [] },
+      massBalance: { status: 'SCREENING', balances: [], constraints: [], reconciliations: [] },
+      comminution: { status: 'DATA_GATED', testwork: [], models: [] },
+      flotation: { status: 'SCREENING', testwork: [], kinetics: [], products: [] },
+      dewatering: { status: 'SCREENING', thickeningTests: [], filtrationTests: [], tailings: [] },
+      utilities: { status: 'DATA_GATED', water: [], energy: [], reagents: [] },
+      reliability: { status: 'DATA_GATED', failureEvents: [], workOrders: [], indicators: [] },
+      hseEnvironment: { status: 'DATA_GATED', hazards: [], incidents: [], environmentalSamples: [] },
+      simulation: { status: 'PARTIAL', scenarios: [], snapshots: [], runs: [] },
+      advisor: { status: 'SCREENING', recommendations: [], decisions: [] },
+      economics: { status: 'DATA_GATED', costBases: [], capexItems: [], opexItems: [], evaluations: [] },
+      reporting: { status: 'PARTIAL', reportDefinitions: [], exports: [] },
+      changeManagement: { status: 'NOT_IMPLEMENTED', requests: [], approvals: [], actions: [] },
+      integrations: { status: 'NOT_CONNECTED', connectors: [], dataContracts: [] }
+    },
+    dataCatalog: [],
     scenarios: [],
     runs: [],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   });
+  const DOMAIN_DEFAULTS = {
+    site: { status:'DATA_GATED', crs:null, survey:[], surfaces:[], boundaries:[] },
+    geology: { status:'DATA_GATED', domains:[], drillholes:[], blocks:[], gradeModels:[] },
+    minePlanning: { status:'DATA_GATED', benches:[], phases:[], schedules:[], constraints:[] },
+    drillingBlasting: { status:'CONCEPTUAL', patterns:[], holes:[], blastRecords:[] },
+    fleet: { status:'SCREENING', routes:[], vehicles:[], cycles:[], dispatchRules:[] },
+    romBlending: { status:'PARTIAL', stockpiles:[], parcels:[], blendPlans:[] },
+    assets: { status:'PARTIAL', datasheets:[], maintenancePlans:[] },
+    process: { status:'PARTIAL', nodes:[], edges:[], ports:[], streams:[] },
+    laboratory: { status:'SCREENING', samples:[], assays:[], qaQcBatches:[] },
+    massBalance: { status:'SCREENING', balances:[], constraints:[], reconciliations:[] },
+    comminution: { status:'DATA_GATED', testwork:[], models:[] },
+    flotation: { status:'SCREENING', testwork:[], kinetics:[], products:[] },
+    dewatering: { status:'SCREENING', thickeningTests:[], filtrationTests:[], tailings:[] },
+    utilities: { status:'DATA_GATED', water:[], energy:[], reagents:[] },
+    reliability: { status:'DATA_GATED', failureEvents:[], workOrders:[], indicators:[] },
+    hseEnvironment: { status:'DATA_GATED', hazards:[], incidents:[], environmentalSamples:[] },
+    simulation: { status:'PARTIAL', scenarios:[], snapshots:[], runs:[] },
+    advisor: { status:'SCREENING', recommendations:[], decisions:[] },
+    economics: { status:'DATA_GATED', costBases:[], capexItems:[], opexItems:[], evaluations:[] },
+    reporting: { status:'PARTIAL', reportDefinitions:[], exports:[] },
+    changeManagement: { status:'NOT_IMPLEMENTED', requests:[], approvals:[], actions:[] },
+    integrations: { status:'NOT_CONNECTED', connectors:[], dataContracts:[] }
+  };
+  function mergeDomains(input) {
+    const source = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+    return Object.fromEntries(Object.entries(DOMAIN_DEFAULTS).map(([key, defaults]) => {
+      const current = source[key] && typeof source[key] === 'object' && !Array.isArray(source[key]) ? source[key] : {};
+      return [key, { ...clone(defaults), ...current }];
+    }));
+  }
   function normalize(value) {
     if (!value || !Array.isArray(value.equipment) || !Array.isArray(value.links)) throw new Error('ساختار مدل کارخانه معتبر نیست.');
     const project = {
       ...seed(),
       ...value,
-      schemaVersion: 1,
+      schemaVersion: 2,
       model: { ...seed().model, ...(value.model || {}), feedNodeIds: Array.isArray(value.model?.feedNodeIds) ? value.model.feedNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'CR-01') ? ['CR-01'] : []), productNodeIds: Array.isArray(value.model?.productNodeIds) ? value.model.productNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'TH-TL') ? ['TH-TL'] : []) },
       equipment: value.equipment.map((item, index) => ({
         id: String(item.id || ('EQ-' + (index + 1))),
@@ -54,6 +111,8 @@
         from: String(link.from), to: String(link.to),
         kind: String(link.kind || 'جریان فرآیند'), rate: link.rate === undefined || link.rate === null || link.rate === '' ? 0 : Number(link.rate)
       })),
+      domains: mergeDomains(value.domains),
+      dataCatalog: Array.isArray(value.dataCatalog) ? value.dataCatalog : [],
       scenarios: Array.isArray(value.scenarios) ? value.scenarios : [],
       runs: Array.isArray(value.runs) ? value.runs : []
     };
