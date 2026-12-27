@@ -212,6 +212,7 @@
       domain: String(record.domain || existing?.domain || 'general'),
       entityRef: record.entityRef || null,
       field: String(record.field || existing?.field || ''),
+      applyToModel: record.applyToModel === true,
       key: String(record.key).trim(),
       value: record.value,
       unit: String(record.unit).trim(),
