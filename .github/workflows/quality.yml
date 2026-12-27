@@ -20,4 +20,4 @@ jobs:
       - name: Run Python model and public-site tests
         run: python -m unittest discover -s tests -v
       - name: Test shared browser scenario engine
-        run: node tests/test_scenario_engine.mjs && node --check site/js/plant-project-store.js && node --check site/js/plant-scenario-engine.js
+        run: node tests/test_scenario_engine.mjs && node --check site/js/plant-project-store.js && node --check site/js/plant-scenario-engine.js && node --check site/js/workspace-controller.js && node --check site/js/mine-haulage-engine.js && node --check site/js/mass-balance-engine.js
