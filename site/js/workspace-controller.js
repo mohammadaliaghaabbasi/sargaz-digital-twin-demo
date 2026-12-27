@@ -234,6 +234,7 @@ function runDagBalance(){
   };
   if(Object.values(inputs).some(v=>!Number.isFinite(v)))throw new Error('تمام ورودی‌های حل‌گر باید عددی باشند.');
   const working=window.SargazDagEngine.run(p,inputs);
+  working.sceneModelRevision=p.model.revision+1;
   let reference=null,referenceError=null;
   if(baseline){
    try{reference=window.SargazDagEngine.run({...p,model:baseline.model,equipment:baseline.equipment,links:baseline.links,datasetStatus:baseline.datasetStatus||p.datasetStatus},inputs);}
