@@ -166,6 +166,23 @@
       runs: Array.isArray(value.runs) ? value.runs : [],
       modelBaseline: value.modelBaseline && typeof value.modelBaseline === 'object' ? value.modelBaseline : null
     };
+    const dataIds=new Set();
+    project.dataCatalog=project.dataCatalog.map((record,index)=>{
+      if(!record||typeof record!=='object'||Array.isArray(record))throw new Error('ساختار رکورد داده معتبر نیست.');
+      const item={...record},status=String(item.dataStatus||'UNKNOWN').toUpperCase(),domain=String(item.domain||'general');
+      if(!['MEASURED','APPROVED','SYNTHETIC','ASSUMED','UNKNOWN'].includes(status))throw new Error('وضعیت داده نامعتبر است.');
+      if(domain!=='general'&&!Object.prototype.hasOwnProperty.call(DOMAIN_DEFAULTS,domain))throw new Error('حوزه داده ناشناخته است: '+domain);
+      if(!item.key||!String(item.key).trim()||!item.unit||!String(item.unit).trim())throw new Error('کلید و واحد هر رکورد داده الزامی است.');
+      if(status==='UNKNOWN')item.value=null;
+      else if(item.value===null||item.value===undefined||(typeof item.value==='number'&&!Number.isFinite(item.value)))throw new Error('مقدار داده معتبر نیست.');
+      if(status==='MEASURED'&&(!item.sourceRef||!item.measuredAt))throw new Error('داده اندازه‌گیری‌شده به منبع و زمان اندازه‌گیری نیاز دارد.');
+      if(status==='APPROVED'&&(!item.sourceRef||!item.approvedBy))throw new Error('داده تأییدشده به مرجع و تأییدکننده نیاز دارد.');
+      if(item.uncertainty!==undefined&&item.uncertainty!==null&&item.uncertainty!==''&&(!Number.isFinite(Number(item.uncertainty))||Number(item.uncertainty)<0))throw new Error('عدم‌قطعیت باید عددی نامنفی باشد.');
+      item.id=String(item.id||('DATA-IMPORT-'+(index+1)));
+      if(dataIds.has(item.id))throw new Error('شناسه رکورد داده تکراری است: '+item.id);
+      dataIds.add(item.id);item.dataStatus=status;item.domain=domain;item.key=String(item.key).trim();item.unit=String(item.unit).trim();
+      return item;
+    });
     const qualityCounts = { MEASURED:0, APPROVED:0, ASSUMED:0, SYNTHETIC:0, UNKNOWN:0 };
     project.dataCatalog.forEach(record => { const status = String(record.dataStatus || 'UNKNOWN').toUpperCase(); if (Object.prototype.hasOwnProperty.call(qualityCounts, status)) qualityCounts[status]++; else qualityCounts.UNKNOWN++; });
     project.dataQualitySummary = { total: project.dataCatalog.length, ...qualityCounts };
