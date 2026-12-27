@@ -38,7 +38,7 @@ SargazProjectStore.compareBaseline() compares:
 
 ## Geometry comparison boundary / محدوده مقایسه هندسی
 
-The overlay uses world-space bounds captured from the **same master Three.js scene**. It does not create a second renderer or a separate simplified mine. Amber reference bounds remain visible while green working bounds follow the edited equipment in the live scene.
+The overlay uses detailed wireframe ghost meshes reconstructed from the **same master Three.js scene** and transformed against captured world-space bounds. It does not create a second renderer or a separate simplified mine. Amber geometry represents the reference state; green geometry represents the working state. If an asset has been removed or its type changed, the reference is shown as a bounds proxy rather than pretending the original mesh can be reconstructed.
 
 Current geometry coverage is limited to equipment objects that exist in the canonical project and can be resolved in the master scene. It does not yet create a full baseline/working pair for survey surfaces, pit/underground solids, block models, stockpiles, roads, process streams, water networks, buildings or all detailed plant assets. A record in dataCatalog does not automatically create 3D geometry. Those domains need explicit, unit-aware geometry adapters and source-coordinate/CRS contracts before being visualized as real geometry.
 
