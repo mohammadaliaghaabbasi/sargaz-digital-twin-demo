@@ -51,7 +51,7 @@ function mineInput(){return {fleet:Number($('ws-fleet').value),cycle:Number($('w
 function runMine(){
  const m=mineInput();if([m.fleet,m.cycle,m.payload,m.availability,m.oreFraction,m.crusherCapacity].some(x=>!Number.isFinite(x)||x<0)||m.cycle<=0||m.availability>100||m.oreFraction>1){message('ورودی عملیات معدن نامعتبر است.');return;}
  const delivered=m.fleet*m.payload*60/m.cycle*m.availability/100*m.oreFraction;
- const p=window.SargazProjectStore.load(),network=window.SargazScenarioEngine.run(p,{targetTph:Math.max(delivered,1),feedTph:Math.max(delivered,1)});
+ const p=window.SargazProjectStore.load(),network=window.SargazScenarioEngine.run(p,{targetTph:Math.max(delivered,1),feedTph:Math.max(delivered,1),equipmentOverrides:{'CR-01':{capacity:m.crusherCapacity}}});
  const feed=Math.min(delivered,network.value),result={mineFeedTph:Number(delivered.toFixed(2)),plantFeedTph:Number(feed.toFixed(2)),network,inputs:m,modelRevision:p.model.revision};
  p.model.mineInputs=m;p.model.mineResult=result;p.runs.push({run_id:'MINE-'+Date.now(),type:'mine_to_plant',model_revision:p.model.revision,inputs:m,result,data_status:'SYNTHETIC'});p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
  $('ws-mine-result').innerHTML='<b>خوراک تحویلی معدن: '+delivered.toFixed(2)+' t/h</b><br>خوراک قابل عبور شبکه کارخانه: '+feed.toFixed(2)+' t/h<br>گلوگاه کارخانه: '+esc(network.bottleneck)+'<br><small>محاسبه ناوگان ساده و مصنوعی است؛ dispatch یا برنامه‌ریزی واقعی معدن نیست.</small>';
