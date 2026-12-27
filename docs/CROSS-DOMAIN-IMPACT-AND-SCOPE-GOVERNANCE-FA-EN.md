@@ -36,9 +36,11 @@ The UI distinguishes **changed domains** from **impacted domains**. A downstream
 | Dewatering | Sequential water recovery | Screening only; no physical thickener/filter model |
 | Laboratory | Basic blank/CRM/duplicate QA/QC | Screening; no full LIMS chain-of-custody |
 | Simulation | Scenario/capacity engine | Partial; no comprehensive dynamic process/reliability simulation |
-| Remaining domains | No solver adapter | Data can be catalogued/projected, but does not yet change engineering calculations |
+| Advisor | Rule-based screening | Screening only; no validated root-cause or cost model |
+| Reporting | Local JSON/CSV exports | Output adapter only; no full KPI/PDF reporting engine |
+| Remaining stored-only domains | No calculation solver | Data can be catalogued/projected, but does not yet change engineering calculations |
 
-**Important:** The separate DAG solver in `flowsheet.html` still uses its sample flowsheet JSON and remains separate from the canonical central 3D equipment model. The governance panel explicitly reports this gap rather than pretending it is integrated.
+**Important:** The central 3D scene can overlay canonical equipment connections and declared link limits, but this is topology visualization only—not solved stream flow. The separate DAG solver in `flowsheet.html` still uses its sample flowsheet JSON and remains separate from the canonical central 3D equipment model. The governance panel explicitly reports this gap rather than pretending it is integrated.
 
 ## Severity policy / سیاست شدت هشدار
 - **critical:** blocking input/provenance issue (e.g. synthetic/unknown value applied to a model, measured data without provenance, no equipment). Do not treat affected output as valid until corrected.
