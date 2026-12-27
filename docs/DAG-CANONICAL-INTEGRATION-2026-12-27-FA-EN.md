@@ -21,6 +21,22 @@
 
 ## قواعد داده / Data rules
 
+حل‌گر فقط رکوردهای `MEASURED` یا `APPROVED` را که `applyToModel=true` دارند و کلید و واحدشان دقیقاً با قرارداد زیر منطبق است، به‌صورت خودکار مصرف می‌کند. در غیر این صورت مقدار فرم فقط ورودی سناریو است:
+
+| کلید / Key | واحد / Unit |
+|---|---|
+| `process.feed.dry_tph` | `t/h` |
+| `process.feed.water_m3h` | `m³/h` یا `m3/h` |
+| `process.feed.cu_grade_pct` | `%` |
+| `process.feed.zn_grade_pct` | `%` |
+| `process.flotation.cu_recovery_pct` | `%` |
+| `process.flotation.zn_recovery_pct` | `%` |
+| `process.flotation.concentrate_solids_pct` | `%` |
+| `process.flotation.concentrate_water_pct` | `%` |
+| `process.thickener.water_recovery_pct` | `%` |
+| `process.filter.water_recovery_pct` | `%` |
+
+
 - فرم اولیه سناریو SYNTHETIC است؛ مقدارهای پیش‌فرض به معنی داده واقعی سرگز نیستند.
 - تقسیم چندشاخه فقط با `splitFraction` صریح و مجموع برابر ۱ پذیرفته می‌شود.
 - چرخه/recycle در این نسخه رد می‌شود.
