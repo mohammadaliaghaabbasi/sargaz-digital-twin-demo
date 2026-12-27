@@ -4,13 +4,19 @@ A browser-based, conceptual demonstration of a copper–zinc mineral-processing 
 
 **Open the live demo:** https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 
-## وضعیت واقعی یکپارچگی رابط
+## وضعیت واقعی یکپارچگی رابط — 2026-12-27
 
-صفحات زیر هنوز محیط‌های کاری جدا هستند و فقط بخشی از داده‌ها را از پروژه مشترک مرورگر می‌خوانند: [نمای اصلی سه‌بعدی](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/)، [عملیات معدن](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/mine.html)، [کارگاه](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/studio.html) و [آزمایشگاه](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/lab.html). اشتراک داده به معنی اشتراک viewport نیست؛ معدن و ویرایشگر هنوز renderer/scene جدا دارند و نتایج آزمایش در پنل عددی مستقل نمایش داده می‌شوند.
+**ورودی اصلی و تنها viewport سه‌بعدی:** [Workspace یکپارچه](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/).
 
-**تصمیم معماری جدید:** همه این قابلیت‌ها باید به یک Workspace و یک viewport سه‌بعدی مرجع منتقل شوند. سند [تصمیم معماری محیط سه‌بعدی واحد](docs/UNIFIED_SCENE_ARCHITECTURE_DECISION_FA_EN.md) ممیزی، اصول و مراحل UWS-01 تا UWS-05 را ثبت می‌کند. تا پیش از تکمیل و آزمون این مراحل، محصول یکپارچه سه‌بعدی محسوب نمی‌شود.
+- نمای اصلی معدن تا کارخانه در `index.html` تنها مرجع Scene/Renderer است.
+- پنل‌های تجهیزات، عملیات معدن، آزمایشگاه و مقایسه سناریو داخل همان صفحه و همان viewport هستند.
+- مسیرهای قدیمی `mine.html`، `studio.html`، `editor.html` و `lab.html` به حالت متناظر Workspace هدایت می‌شوند؛ renderer موازی نمی‌سازند.
+- `SargazSceneAPI` امکان انتخاب/تمرکز، افزودن/ویرایش/حذف، تغییر ابعاد و ظرفیت، جانمایی با preview/confirm، اتصال تجهیزات، کنترل لایه و نمایش ناحیه مرتبط با نتیجه آزمون را روی صحنه اصلی فراهم می‌کند.
+- موتور رویدادگسسته ساده معدن در همان Workspace اجرا می‌شود؛ تعداد کامیون‌های نمایشی و سرعت مسیر حمل به سناریوی ناوگان وصل شده و خوراک ROM به موتور ظرفیت شبکه کارخانه تحویل می‌شود.
+- پنل آزمایشگاه آزمون ظرفیت، توقف تجهیز، حساسیت بازیابی Cu/Zn، بازیابی آب، reconciliation چهار جریان جرم و QA/QC بلانک/CRM/تکراری را اجرا و با snapshot نسخه‌دار ذخیره می‌کند.
+- `flowsheet.html` همچنان حل‌گر تخصصی DAG و موازنه چندجریانی مستقل است؛ مدل محاسباتی آن با شبکه ظرفیت یکی نیست و هنوز به viewport مرکزی به‌عنوان لایه نتیجه متصل نشده است.
 
-`flowsheet.html` می‌تواند حل‌گر تخصصی مستقل باقی بماند، اما ورودی/خروجی آن باید به نسخه مشخص پروژه متصل و نتیجه‌اش در همان صحنه مرکزی قابل مشاهده شود. موتور موازنه چندجریانی نباید با موتور ظرفیت شبکه یکی فرض شود.
+این تغییر، یکپارچگی رابط و مسیر نمونه مصنوعی را هدف می‌گیرد؛ به معنی تکمیل همه ۲۲ ماژول دامنه مشاوره یا ساخت یک دوقلوی دیجیتال عملیاتی نیست.
 
 ## Quality assurance
 
