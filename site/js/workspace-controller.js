@@ -105,7 +105,7 @@ function runTest(){
   const bias=(measured-cert)/cert*100,rpd=Math.abs(a-b)/((a+b)/2)*100;
   result={status:blank<=blankLimit&&Math.abs(bias)<=crmLimit&&rpd<=rpdLimit?'ok':'warn',blank:{value:blank,limit:blankLimit,pass:blank<=blankLimit},crm:{certified:cert,measured,biasPct:bias,limitPct:crmLimit,pass:Math.abs(bias)<=crmLimit},duplicate:{a,b,rpdPct:rpd,limitPct:rpdLimit,pass:rpd<=rpdLimit},warning:'حدود پذیرش باید با روش آزمایشگاه و گواهی CRM تطبیق داده شوند؛ مقادیر پیش‌فرض مصنوعی‌اند.'};
   inputs={...inputs,blank,blankLimit,crmCertified:cert,crmMeasured:measured,crmLimit,duplicateA:a,duplicateB:b,rpdLimit};
- }
+ }else{message('نوع آزمون پشتیبانی نمی‌شود.');return;}
  const record={run_id:'TEST-'+Date.now(),type:kind,model_revision:p.model.revision,inputs,result,data_status:'SYNTHETIC',model_snapshot:{projectId:p.projectId,revision:p.model.revision,equipment:p.equipment.map(e=>({id:e.id,capacity:e.capacity,availability:e.availability})),links:p.links.map(l=>({...l}))}};
  p.runs.push(record);p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);lastResult=result;
  $('ws-test-result').textContent=JSON.stringify(result,null,2);
