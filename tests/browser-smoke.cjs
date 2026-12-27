@@ -20,6 +20,21 @@ const assert = require('node:assert/strict');
     assert.equal(canonical.domainCount, 22, 'all 22 capability domains must exist in the shared project');
     assert.equal(canonical.siteStatus, 'DATA_GATED');
     assert.equal(canonical.processStatus, 'PARTIAL');
+    const provenance = await desktop.evaluate(() => {
+      const row = window.SargazProjectStore.registerDataRecord({
+        key: 'browser.acceptance.synthetic.parameter', value: 12.5, unit: 't/h',
+        dataStatus: 'SYNTHETIC', sourceType: 'BROWSER_ACCEPTANCE', notes: 'Test fixture only'
+      });
+      return { row, count: window.SargazProjectStore.getDataCatalog().length };
+    });
+    assert.equal(provenance.row.dataStatus, 'SYNTHETIC');
+    assert.equal(provenance.row.unit, 't/h');
+    assert.equal(provenance.count, 1);
+    const invalidMeasured = await desktop.evaluate(() => {
+      try { window.SargazProjectStore.registerDataRecord({ key:'bad.measurement', value:1, unit:'t/h', dataStatus:'MEASURED' }); return false; }
+      catch { return true; }
+    });
+    assert.equal(invalidMeasured, true, 'measured records must require source and timestamp');
     await desktop.waitForFunction(() => document.querySelector('#ws-revision')?.textContent.includes('نسخه پروژه'), { timeout: 10000 });
     // UWS-03: the 3D viewport remains fixed while tools/results change; the document itself does not scroll.
     const fixedLayout = await desktop.evaluate(() => {
