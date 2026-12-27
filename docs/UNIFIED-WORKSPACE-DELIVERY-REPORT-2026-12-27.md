@@ -2,7 +2,8 @@
 
 تاریخ / Date: 2026-12-27  
 مخزن / Repository: `mohammadaliaghaabbasi/sargaz-digital-twin-demo`  
-آخرین commit مستندات / Latest documentation commit: `161b51a7a07cdc0542d6d455d09f8388ad7a6fda`  
+آخرین commit وضعیت قبل از گزارش / Status baseline commit: `161b51a7a07cdc0542d6d455d09f8388ad7a6fda`
+commit گزارش / Report commit: `31fd4076748627d830330d4d27e9c8623637afa3`  
 آخرین commit کد Workspace / Latest workspace code commit: `9a7f0851027c69a0cd62a89595a4a0ec92318217`  
 commit تست مرورگر / Browser-smoke test commit: `87ffc8d7c4ecd6150660c43145adfb46fe3bef05`
 
