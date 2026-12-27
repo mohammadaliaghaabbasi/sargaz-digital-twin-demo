@@ -211,6 +211,7 @@
     else if (record.value === null || record.value === undefined || (typeof record.value === 'number' && !Number.isFinite(record.value))) throw new Error('مقدار داده معتبر نیست.');
     if (status === 'MEASURED' && (!record.sourceRef || !record.measuredAt)) throw new Error('داده اندازه‌گیری‌شده به منبع و زمان اندازه‌گیری نیاز دارد.');
     if (status === 'APPROVED' && (!record.sourceRef || !record.approvedBy)) throw new Error('داده تأییدشده به مرجع و تأییدکننده نیاز دارد.');
+    if (record.uncertainty !== undefined && record.uncertainty !== null && record.uncertainty !== '' && (!Number.isFinite(Number(record.uncertainty)) || Number(record.uncertainty) < 0)) throw new Error('عدم‌قطعیت باید عددی نامنفی باشد.');
     return {
       id: String(record.id || existing?.id || ('DATA-' + Date.now().toString(36).toUpperCase())),
       domain: String(record.domain || existing?.domain || 'general'),
@@ -227,6 +228,8 @@
       validFrom: record.validFrom || null,
       validTo: record.validTo || null,
       quality: String(record.quality || (status === 'APPROVED' ? 'REVIEWED' : status === 'MEASURED' ? 'UNVERIFIED' : status)),
+      uncertainty: record.uncertainty === '' || record.uncertainty === undefined || record.uncertainty === null ? null : Number(record.uncertainty),
+      uncertaintyUnit: String(record.uncertaintyUnit || ''),
       approvedBy: record.approvedBy || null,
       notes: String(record.notes || ''),
       recordRevision: Number(existing?.recordRevision || 0) + 1,
@@ -310,7 +313,7 @@
         domain, entityRef, field, key, value: null, unit,
         dataStatus: 'UNKNOWN', sourceType: 'OWNER_DATA', sourceRef: null,
         measuredAt: null, validFrom: null, validTo: null,
-        quality: 'UNVERIFIED', approvedBy: null, applyToModel: false, notes: ''
+        quality: 'UNVERIFIED', uncertainty: null, uncertaintyUnit: '', approvedBy: null, applyToModel: false, notes: ''
       }))
     };
   }
