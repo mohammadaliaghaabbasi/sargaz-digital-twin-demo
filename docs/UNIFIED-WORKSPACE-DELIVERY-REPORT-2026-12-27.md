@@ -168,3 +168,18 @@ https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 راهنمای فنی: [مدل مرجع و مدل کاری](REFERENCE-AND-WORKING-MODEL-FA-EN.md).
 
 **تست‌ها:** tests/test_baseline_model.mjs و tests/browser-smoke.cjs شامل baseline protection، مقایسه هندسه و مقایسه ظرفیت با ورودی یکسان هستند. اجرای نهایی browser workflow و انتشار Pages در بخش وضعیت نهایی ثبت خواهد شد.
+
+
+### تأیید نهایی مدل مرجع/کاری / Reference-working verification
+
+| کنترل | وضعیت | مدرک |
+|---|---|---|
+| Baseline regression: حفظ مرجع، delta عددی، promotion و reset | PASS | [Browser workflow run 52084665841](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52084665841) |
+| Browser smoke: ثبت هندسه مرجع، overlay هندسه مرجع/کاری، مقایسه ظرفیت با ورودی یکسان، CRUD و mobile emulation | PASS | [Run 52084665841](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52084665841) |
+| Governance regression و syntax checks | PASS | [Run 52084665841](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52084665841) |
+| Site validation | PASS | [Run 52084688802](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52084688802) |
+| Integrated simulator tests | PASS | [Run 52084665818](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52084665818) |
+| Public site quality checks | PASS | [Run 52084839505](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52084839505) |
+| GitHub Pages deployment including this report | PASS | [Run 52084839491](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52084839491) |
+
+**وضعیت انتشار:** نسخه شامل baseline مستقل، مش‌های ghost جزئیات‌دار در همان viewport، مقایسه عددی و اجرای یکسان موتور ظرفیت روی مدل مرجع/کاری منتشر شد. آزمون مرورگر فیزیکی Safari/iOS و تأیید مهندسی با داده مصوب مالک همچنان خارج از این CI هستند.
