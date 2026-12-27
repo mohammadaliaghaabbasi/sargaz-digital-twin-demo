@@ -61,6 +61,7 @@ const assert = require('node:assert/strict');
     await desktop.locator('[data-workspace-tab="data"]').click();
     await desktop.locator('#ws-integrity-panel').waitFor({ state: 'visible' });
     assert.match(await desktop.locator('#ws-integrity-summary').innerText(), /Revision/);
+    assert.match(await desktop.locator('#ws-integrity-history').textContent(), /CHANGE-/, 'the impact ledger must expose revisioned changes');
     assert.match(await desktop.locator('#ws-integrity-warnings').innerText(), /محدودیت داده مصنوعی/);
     await desktop.locator('#ws-data-entity').fill('CR-01');
     await desktop.locator('#ws-data-field').fill('capacity');
