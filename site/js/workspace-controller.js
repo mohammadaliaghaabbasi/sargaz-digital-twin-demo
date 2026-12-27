@@ -19,6 +19,7 @@ function init(){
  $('ws-commit').addEventListener('click',()=>{if(window.SargazSceneAPI.commitPlacement())message('جانمایی تأیید و ذخیره شد.');});
  $('ws-cancel').addEventListener('click',()=>{window.SargazSceneAPI.cancelPlacement();message('جانمایی لغو شد.');});
  $('ws-connect').addEventListener('click',connect);
+ $('ws-overlay').addEventListener('click',()=>{const result=window.SargazSceneAPI.showProcessOverlay(true);message('مسیرهای اتصال canonical روی صحنه نمایش داده شد ('+result.drawn+' مسیر). این لایه توپولوژی و محدودیت ثبت‌شده اتصال را نشان می‌دهد، نه دبی حل‌شده واقعی. '+(result.skipped?'مسیر غیرقابل ترسیم: '+result.skipped:''));});
  $('ws-save-endpoints').addEventListener('click',saveEndpoints);
  $('ws-advise').addEventListener('click',runAdvisor);
  $('ws-links').addEventListener('click',e=>{const b=e.target.closest('[data-link-index]');if(!b)return;const p=window.SargazProjectStore.load();p.links.splice(Number(b.dataset.linkIndex),1);window.SargazProjectStore.save(p);message('اتصال حذف شد.');});
