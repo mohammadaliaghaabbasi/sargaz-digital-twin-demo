@@ -109,8 +109,8 @@ function runTest(){
  const record={run_id:'TEST-'+Date.now(),type:kind,model_revision:p.model.revision,inputs,result,data_status:'SYNTHETIC',model_snapshot:{projectId:p.projectId,revision:p.model.revision,equipment:p.equipment.map(e=>({id:e.id,capacity:e.capacity,availability:e.availability})),links:p.links.map(l=>({...l}))}};
  p.runs.push(record);p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);lastResult=result;
  $('ws-test-result').textContent=JSON.stringify(result,null,2);
- if(result.limitingEquipment?.[0])window.SargazSceneAPI.focusEquipment(result.limitingEquipment[0].id);
- message('آزمون اجرا و با snapshot نسخه‌دار در تاریخچه پروژه ذخیره شد.');
+ window.SargazSceneAPI.showAnalysisResult(kind,result);
+ message('آزمون اجرا و با snapshot نسخه‌دار در تاریخچه پروژه ذخیره شد؛ تجهیز/ناحیه مرتبط در صحنه مرکزی مشخص شد.');
 }
 function compare(){
  const p=window.SargazProjectStore.load(),feed=Number($('ws-compare-feed').value),target=Number($('ws-compare-target').value),id=$('ws-compare-equipment').value,capacity=Number($('ws-compare-capacity').value);
