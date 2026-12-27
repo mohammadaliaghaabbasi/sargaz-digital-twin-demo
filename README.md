@@ -4,15 +4,13 @@ A browser-based, conceptual demonstration of a copper–zinc mineral-processing 
 
 **Open the live demo:** https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 
-## مسیر واحد استفاده
+## وضعیت واقعی یکپارچگی رابط
 
-1. **نمای یکپارچه** — [نمای سه‌بعدی معدن تا کارخانه](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/) و مشاهده اطلاعات مستند.
-2. **عملیات معدن** — [مدل معدن و حمل](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/mine.html)؛ خوراک قابل تحویل از اینجا به شبکه ظرفیت کارخانه منتقل می‌شود.
-3. **کارگاه یکپارچه مهندسی** — [مدل تجهیزات](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/studio.html)؛ تعریف/ویرایش تجهیزات، اتصال‌ها، جانمایی سه‌بعدی، سناریوها و مشاور در یک محیط و با یک پروژه مشترک.
-4. **آزمایشگاه مهندسی** — [آزمون‌ها و تاریخچه](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/lab.html)؛ آزمون‌های غربالگری، ذخیره و خروجی نتایج. حل‌گر تخصصی موازنه چندجریانی از همین محیط در دسترس است.
-5. **شواهد** — [دفتر منابع و داده](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/evidence.html)؛ تفکیک داده گزارش‌شده، مصنوعی و نامعلوم.
+صفحات زیر هنوز محیط‌های کاری جدا هستند و فقط بخشی از داده‌ها را از پروژه مشترک مرورگر می‌خوانند: [نمای اصلی سه‌بعدی](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/)، [عملیات معدن](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/mine.html)، [کارگاه](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/studio.html) و [آزمایشگاه](https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/lab.html). اشتراک داده به معنی اشتراک viewport نیست؛ معدن و ویرایشگر هنوز renderer/scene جدا دارند و نتایج آزمایش در پنل عددی مستقل نمایش داده می‌شوند.
 
-`editor.html` دیگر مسیر مستقل کاربر نیست و به‌صورت تب جانمایی سه‌بعدی داخل کارگاه باز می‌شود. `flowsheet.html` ابزار تخصصی زیرمجموعه آزمایشگاه است؛ موتور موازنه چندجریانی آن هنوز از نظر مدل محاسباتی با شبکه ظرفیت کارگاه یکی نشده است. مسیر قدیمی `simulation.html` به آزمایشگاه هدایت می‌شود.
+**تصمیم معماری جدید:** همه این قابلیت‌ها باید به یک Workspace و یک viewport سه‌بعدی مرجع منتقل شوند. سند [تصمیم معماری محیط سه‌بعدی واحد](docs/UNIFIED_SCENE_ARCHITECTURE_DECISION_FA_EN.md) ممیزی، اصول و مراحل UWS-01 تا UWS-05 را ثبت می‌کند. تا پیش از تکمیل و آزمون این مراحل، محصول یکپارچه سه‌بعدی محسوب نمی‌شود.
+
+`flowsheet.html` می‌تواند حل‌گر تخصصی مستقل باقی بماند، اما ورودی/خروجی آن باید به نسخه مشخص پروژه متصل و نتیجه‌اش در همان صحنه مرکزی قابل مشاهده شود. موتور موازنه چندجریانی نباید با موتور ظرفیت شبکه یکی فرض شود.
 
 ## Quality assurance
 
