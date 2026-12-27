@@ -376,7 +376,7 @@ function drawDagResults(result=lastDagResult){
  disposeDagOverlay();
  if(!result)return {drawn:0,skipped:0};
  const currentRevision=window.SargazProjectStore?.load?.()?.model?.revision;
- if(result.sceneModelRevision!==undefined&&currentRevision!==result.sceneModelRevision){lastDagResult=null;window.dispatchEvent(new CustomEvent('sargaz:dag-results',{detail:{status:'STALE',drawn:0,skipped:0,modelRevision:currentRevision}}));return {drawn:0,skipped:0,stale:true};}
+ if(result.sceneModelRevision!==undefined&&currentRevision!==result.sceneModelRevision){lastDagResult=null;registry.forEach(g=>{delete g.userData.dagResult;});window.dispatchEvent(new CustomEvent('sargaz:dag-results',{detail:{status:'STALE',drawn:0,skipped:0,modelRevision:currentRevision}}));return {drawn:0,skipped:0,stale:true};}
  dagOverlayGroup=new THREE.Group();dagOverlayGroup.name='SARGAZ-DAG-SOLVED-STREAMS';world.add(dagOverlayGroup);
  registry.forEach(g=>{delete g.userData.dagResult;});
  Object.entries(result.nodeResults||{}).forEach(([id,value])=>{
