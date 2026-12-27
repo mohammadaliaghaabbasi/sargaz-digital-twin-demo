@@ -4,7 +4,7 @@ let project=null,selected=null,lastResult=null,initialized=false,editingDataId=n
 function init(){
  if(initialized)return;
  if(!window.SargazSceneAPI||!window.SargazProjectStore){setTimeout(init,100);return;}
- project=window.SargazProjectStore.load();initialized=true;
+ project=window.SargazProjectStore.load();initialized=true;$('ws-data-value').disabled=$('ws-data-status').value==='UNKNOWN';
  document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.workspaceTab)));
  const params=new URLSearchParams(location.search),requested=params.get('mode');
  if(requested&&['equipment','mine','tests','scenarios','data'].includes(requested))showTab(requested);
