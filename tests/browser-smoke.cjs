@@ -103,6 +103,7 @@ const assert = require('node:assert/strict');
     });
     await desktop.waitForFunction(() => window.SargazProjectStore.getDataCatalog().some(x => x.key === 'site.SURVEY-TEST.control_points'));
     assert.equal(await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.key === 'site.SURVEY-TEST.control_points')?.value.points[0].z), 30);
+    assert.equal(await desktop.evaluate(() => window.SargazProjectStore.load().domains.site.records.find(x => x.key === 'site.SURVEY-TEST.control_points')?.value.points[0].z), 30, 'site data must be projected into the canonical site domain');
     const jsonDataPromise = desktop.waitForEvent('download');
     await desktop.locator('#ws-data-export-json').click();
     const jsonDataDownload = await jsonDataPromise;
