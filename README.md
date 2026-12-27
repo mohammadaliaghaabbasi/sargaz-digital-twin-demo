@@ -40,7 +40,7 @@ The [22-module implementation status matrix](docs/22-module-status-matrix-fa-en.
 
 The [cross-domain impact and engineering-scope governance](docs/CROSS-DOMAIN-IMPACT-AND-SCOPE-GOVERNANCE-FA-EN.md) documents the dependency graph, change-impact panel, severity rules, stale-run detection, and the domains that still lack solver adapters.
 
-The [reference and working-model contract](docs/REFERENCE-AND-WORKING-MODEL-FA-EN.md) documents the protected baseline, live 3D geometry overlay, numeric deltas, explicit baseline promotion/reset, and current geometry coverage boundaries.
+The [Sargaz canonical DAG integration report](docs/DAG-CANONICAL-INTEGRATION-2026-12-27-FA-EN.md) records solver-to-project and solver-to-scene integration, reference/working comparison, and acceptance boundaries. The [reference and working-model contract](docs/REFERENCE-AND-WORKING-MODEL-FA-EN.md) documents the protected baseline, live 3D geometry overlay, numeric deltas, explicit baseline promotion/reset, and current geometry coverage boundaries.
 
 The Persian [mine-to-product consulting scope and module specification](docs/consulting-scope-and-module-spec-fa.md) defines the real consulting workflow, sampling and laboratory testwork menu, 22 product modules, model-engine boundaries, advisor decision-card requirements, and staged development priorities. It is a target specification, not a claim that every module is already implemented.
 
