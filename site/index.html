@@ -82,10 +82,34 @@ nav{max-width:60%;gap:5px}
 @media(max-width:380px){.public-facts-grid{grid-template-columns:1fr}}
 
 html,body{max-width:100%;overflow-x:clip}nav{min-width:0;max-width:100%}
+
+/* Unified workspace controls */
+.workspace{border:1px solid var(--line);border-radius:14px;background:#111e2c;padding:14px;display:grid;gap:12px}
+.workspace-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.workspace-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.workspace-tabs button,.ws-action{border:1px solid #53677a;background:#1a2a3c;color:#edf2f5;border-radius:8px;padding:8px 12px;cursor:pointer}
+.workspace-tabs button.active,.ws-action.primary{background:#80652f;border-color:#c49c50}
+.ws-grid{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:10px}
+.ws-card{min-width:0;background:#0b1724;border:1px solid #304254;border-radius:10px;padding:12px}
+.ws-card h3{margin:0 0 8px;color:#e8d5ae;font-size:13px}
+.ws-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ws-fields label{display:grid;gap:3px;color:var(--muted);font-size:10px;min-width:0}
+.ws-fields input,.ws-fields select{width:100%;min-width:0;background:#142438;color:#edf2f5;border:1px solid #42576d;border-radius:7px;padding:8px;font:inherit;font-size:12px}
+.ws-equipment-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:230px;overflow:auto}
+.ws-equipment{display:grid;text-align:right;gap:2px;background:#142438;color:#edf2f5;border:1px solid #34495c;border-radius:8px;padding:8px;cursor:pointer;min-width:0}
+.ws-equipment.selected{border-color:#d8b46c;background:#302a1d}
+.ws-equipment small{color:var(--muted);overflow-wrap:anywhere}
+.ws-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ws-result{white-space:pre-wrap;overflow-wrap:anywhere;background:#07111d;border:1px solid #2e4358;border-radius:8px;padding:10px;font:11px/1.7 ui-monospace,monospace;min-height:54px}
+.ws-message{color:#e8d5ae;font-size:11px;min-height:22px}
+[data-workspace-panel][hidden]{display:none!important}
+@media(max-width:700px){.ws-grid{grid-template-columns:1fr}.ws-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.ws-equipment-list{grid-template-columns:1fr}}
+@media(max-width:380px){.ws-fields{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">SDT</div><div><b>SARGAZ DIGITAL TWIN</b><small>دوقلوی دیجیتال معدن و کارخانه فرآوری</small></div></div><nav><a class="active" href="index.html">نمای یکپارچه معدن تا کارخانه</a><a href="mine.html">عملیات معدن</a><a href="studio.html">کارگاه یکپارچه مهندسی</a><a href="lab.html">آزمایشگاه و آزمون‌ها</a><a href="evidence.html">شواهد و منابع</a></nav></header>
+<header><div class="brand"><div class="logo">SDT</div><div><b>SARGAZ DIGITAL TWIN</b><small>دوقلوی دیجیتال معدن و کارخانه فرآوری</small></div></div><nav><a class="active" href="index.html">نمای یکپارچه معدن تا کارخانه</a><a href="index.html?mode=mine">عملیات معدن</a><a href="index.html?mode=equipment">کارگاه مهندسی</a><a href="index.html?mode=tests">آزمایشگاه و آزمون‌ها</a><a href="evidence.html">شواهد و منابع</a></nav></header>
 <main>
 <section class="intro"><div><div class="eyebrow">SARGAZ · PROCESS DIGITAL TWIN</div><h1>نمای سه‌بعدی معدن تا کارخانه</h1><p>مجموعه را بچرخانید، روی ناحیه موردنظر زوم کنید و برای دیدن توضیح هر تجهیز آن را انتخاب کنید. برای تغییر مدل، تجهیزات و سناریوها از کارگاه یکپارچه استفاده کنید؛ آزمون‌های مهندسی در آزمایشگاه اجرا می‌شوند.</p></div><div class="pill">مدل مفهومی · داده مصنوعی · غیرعملیاتی</div></section>
 <section class="scene-card"><div class="scene-head"><strong>مدل سه‌بعدی معدن تا کارخانه</strong><span>چرخش و بزرگ‌نمایی آزاد · انتخاب ناحیه از دکمه‌ها</span></div>
@@ -96,12 +120,50 @@ html,body{max-width:100%;overflow-x:clip}nav{min-width:0;max-width:100%}
 <div class="viewer" data-touch-mode="scroll"><div class="loading" id="loading">در حال ساخت محیط سه‌بعدی یکپارچه…</div><canvas id="world" aria-label="مدل سه بعدی پیوسته معدن و کارخانه سرگز"></canvas></div>
 <div class="scene-status"><span>معدن ← جاده حمل ← ROM ← خردایش ← آسیاب ← فلوتاسیون Cu/Zn ← آبگیری و محصولات</span><span id="selection">برای انتخاب تجهیز، روی آن ضربه بزنید</span></div>
 </section>
+
+<section class="workspace" id="workspace">
+ <div class="workspace-head"><div><div class="eyebrow">ONE PROJECT · ONE VIEWPORT</div><h2 style="margin:3px 0">محیط کار یکپارچه</h2><div class="note" id="ws-revision">در حال اتصال به مدل پروژه…</div></div><div class="workspace-tabs"><button data-workspace-tab="equipment" class="active">تجهیزات و جانمایی</button><button data-workspace-tab="mine">عملیات معدن</button><button data-workspace-tab="tests">آزمایشگاه</button><button data-workspace-tab="scenarios">مقایسه سناریو</button></div></div>
+ <div data-workspace-panel="equipment">
+  <div class="ws-grid">
+   <div class="ws-card"><h3>تجهیزات موجود در همان صحنه</h3><div id="ws-equipment-list" class="ws-equipment-list"></div><div class="ws-actions"><button class="ws-action" id="ws-place">جانمایی روی مدل</button><button class="ws-action primary" id="ws-commit">تأیید جانمایی</button><button class="ws-action" id="ws-cancel">لغو جانمایی</button><button class="ws-action" id="ws-delete">حذف تجهیز انتخاب‌شده</button></div></div>
+   <div class="ws-card"><h3>افزودن ماشین‌آلات</h3><div class="ws-fields">
+    <label>نام تجهیز<input id="ws-new-name" value="تجهیز جدید"></label><label>نوع تجهیز<select id="ws-new-type"><option value="crusher">سنگ‌شکن</option><option value="mill">آسیاب</option><option value="flotation">فلوتاسیون</option><option value="pump">پمپ</option><option value="thickener">تیکنر</option><option value="filter">فیلترپرس</option><option value="tank">مخزن</option><option value="other">سفارشی</option></select></label>
+    <label>ظرفیت t/h<input id="ws-new-capacity" type="number" min="0.1" value="80"></label><label>دسترس‌پذیری %<input id="ws-new-availability" type="number" min="0" max="100" value="90"></label>
+    <label>طول m<input id="ws-new-length" type="number" min="0.1" value="6"></label><label>عرض m<input id="ws-new-width" type="number" min="0.1" value="4"></label><label>ارتفاع m<input id="ws-new-height" type="number" min="0.1" value="4"></label>
+   </div><div class="ws-actions"><button class="ws-action primary" id="ws-add">افزودن به صحنه اصلی</button></div>
+   <h3 style="margin-top:14px">ویرایش تجهیز انتخاب‌شده</h3><div class="ws-fields">
+    <label>نام<input id="ws-edit-name"></label><label>ظرفیت t/h<input id="ws-edit-capacity" type="number" min="0"></label><label>دسترس‌پذیری %<input id="ws-edit-availability" type="number" min="0" max="100"></label>
+    <label>طول m<input id="ws-edit-length" type="number" min="0.1"></label><label>عرض m<input id="ws-edit-width" type="number" min="0.1"></label><label>ارتفاع m<input id="ws-edit-height" type="number" min="0.1"></label>
+    <label>مختصات X<input id="ws-edit-x" type="number" step="0.1"></label><label>مختصات Z<input id="ws-edit-z" type="number" step="0.1"></label>
+   </div><div class="ws-actions"><button class="ws-action primary" id="ws-save-edit">ذخیره مشخصات و ابعاد</button></div></div>
+  </div>
+  <div class="ws-card"><h3>اتصال تجهیزات در مدار</h3><div class="ws-fields"><label>از تجهیز<select id="ws-link-from"></select></label><label>به تجهیز<select id="ws-link-to"></select></label><label>نوع جریان<select id="ws-link-kind"><option>خوراک جامد خشک</option><option>پالپ · مبنای ظرفیت جامد خشک</option><option>کنسانتره · جامد خشک</option><option>باطله · جامد خشک</option><option>آب برگشتی</option></select></label><label>ظرفیت اتصال t/h<input id="ws-link-rate" type="number" min="0" value="0"></label></div><div class="ws-actions"><button class="ws-action primary" id="ws-connect">ثبت اتصال در مدل</button></div></div>
+ </div>
+ <div data-workspace-panel="mine" hidden><div class="ws-grid">
+  <div class="ws-card"><h3>ورودی‌های ناوگان معدن</h3><div class="ws-fields">
+   <label>تعداد کامیون<input id="ws-fleet" type="number" min="0" value="4"></label><label>چرخه حمل دقیقه<input id="ws-cycle" type="number" min="1" value="35"></label><label>بار هر کامیون تن<input id="ws-payload" type="number" min="0" value="45"></label><label>دسترس‌پذیری %<input id="ws-mine-availability" type="number" min="0" max="100" value="85"></label><label>سهم کانسنگ (۰ تا ۱)<input id="ws-ore-fraction" type="number" min="0" max="1" step="0.01" value="0.8"></label><label>ظرفیت سنگ‌شکن t/h<input id="ws-crusher-capacity" type="number" min="0" value="150"></label>
+  </div><div class="ws-actions"><button class="ws-action primary" id="ws-mine-run">محاسبه معدن تا کارخانه</button></div></div>
+  <div class="ws-card"><h3>نتیجه روی مدل مرکزی</h3><div id="ws-mine-result" class="ws-result">پس از اجرا، خوراک معدن و محدودیت شبکه کارخانه در همین Workspace نمایش داده می‌شود.</div></div>
+ </div></div>
+ <div data-workspace-panel="tests" hidden><div class="ws-grid">
+  <div class="ws-card"><h3>آزمون مهندسی</h3><div class="ws-fields">
+   <label>نوع آزمون<select id="ws-test-kind"><option value="capacity">ظرفیت و گلوگاه شبکه</option><option value="downtime">افت دسترس‌پذیری تجهیز</option><option value="recovery">حساسیت بازیابی فلز</option><option value="water">بازیابی آب تیکنر و فیلتر</option></select></label><label>تجهیز برای آزمون<select id="ws-test-equipment"></select></label>
+   <label>خوراک t/h<input id="ws-test-feed" type="number" min="0.1" value="100"></label><label>هدف t/h<input id="ws-test-target" type="number" min="0.1" value="100"></label>
+   <label>دسترس‌پذیری آزمایشی %<input id="ws-test-availability" type="number" min="0" max="100" value="75"></label><label>عیار خوراک %<input id="ws-test-grade" type="number" min="0" value="1.2" step="0.01"></label>
+   <label>بازیابی فلز %<input id="ws-test-recovery" type="number" min="0" max="100" value="85"></label><label>بازیابی تیکنر %<input id="ws-water-thickener" type="number" min="0" max="100" value="60"></label><label>بازیابی فیلتر %<input id="ws-water-filter" type="number" min="0" max="100" value="85"></label>
+  </div><div class="ws-actions"><button class="ws-action primary" id="ws-test-run">اجرای آزمون روی نسخه فعلی پروژه</button></div></div>
+  <div class="ws-card"><h3>نتیجه آزمون و تجهیز مرتبط</h3><pre id="ws-test-result" class="ws-result">نتیجه آزمون پس از اجرا در این بخش ثبت می‌شود و تجهیز گلوگاه در صحنه مرکزی برجسته خواهد شد.</pre></div>
+ </div></div>
+ <div data-workspace-panel="scenarios" hidden><div class="ws-card"><h3>مقایسه مبنا و پیشنهاد روی یک snapshot</h3><div class="ws-fields"><label>تجهیز مورد تغییر<select id="ws-compare-equipment"></select></label><label>ظرفیت پیشنهادی t/h<input id="ws-compare-capacity" type="number" min="0" value="180"></label><label>خوراک t/h<input id="ws-compare-feed" type="number" min="0.1" value="100"></label><label>هدف t/h<input id="ws-compare-target" type="number" min="0.1" value="100"></label></div><div class="ws-actions"><button class="ws-action primary" id="ws-compare">مقایسه دو سناریو</button></div><pre id="ws-compare-result" class="ws-result">نتیجه مبنا و پیشنهاد در اینجا نمایش داده می‌شود.</pre></div></div>
+ <div class="ws-message" id="ws-message" aria-live="polite"></div>
+</section>
+
 <section class="public-facts" aria-labelledby="publicFactsTitle">
  <div class="section-title"><h2 id="publicFactsTitle">اطلاعات مستند معدن و کارخانه</h2><small>داده عمومی · غیرعملیاتی · با ارجاع به منبع</small></div>
  <div class="public-facts-grid" id="publicFacts" aria-live="polite"><div class="public-fact">در حال بارگذاری دفتر شواهد…</div></div>
  <div class="note">ظرفیت اسمی ۱۴۰۴، تولید ماهانه گزارش‌شده در ۱۴۰۳ و مشخصات بازیابی آب ۱۴۰۵ داده‌های متفاوت‌اند؛ هیچ‌کدام تولید لحظه‌ای یا ظرفیت تأییدشده تجهیزات نیستند. <a href="evidence.html">مشاهده دفتر کامل شواهد</a></div>
 </section>
-<section class="lab-cta"><div><div class="eyebrow">ENGINEERING WORKSPACE</div><h2>یک مسئله مهندسی دارید؟</h2><p>آزمون مناسب را انتخاب کنید، ورودی‌ها را بررسی کنید و نتیجه را با محدودیت‌ها و فرضیات ببینید.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="mine.html">مدل عملیات معدن و حمل ←</a><a href="studio.html">کارگاه یکپارچه: تجهیزات، اتصالات، جانمایی و سناریو ←</a><a href="lab.html">آزمایشگاه مهندسی و موازنه‌ها ←</a></div></section>
+<section class="lab-cta"><div><div class="eyebrow">ENGINEERING WORKSPACE</div><h2>یک مسئله مهندسی دارید؟</h2><p>آزمون مناسب را انتخاب کنید، ورودی‌ها را بررسی کنید و نتیجه را با محدودیت‌ها و فرضیات ببینید.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="index.html?mode=mine">عملیات معدن و حمل ←</a><a href="index.html?mode=equipment">تجهیزات و جانمایی ←</a><a href="index.html?mode=tests">آزمایشگاه و آزمون‌ها ←</a></div></section>
 <div class="note">مدل مکانی و تجهیزات مفهومی و مصنوعی‌اند؛ این صفحه نقشه As-built یا مدل کالیبره کارخانه نیست. هیچ اتصال PLC/SCADA یا امکان صدور فرمان عملیاتی وجود ندارد.</div>
 </main><footer>SARGAZ DIGITAL TWIN · CONCEPTUAL INTEGRATED MODEL · SYNTHETIC DEMONSTRATOR</footer>
 <script>
@@ -126,4 +188,6 @@ fetch('data/site-evidence.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Erro
 })();
 </script>
 <script src="js/plant-project-store.js"></script>
+<script src="js/plant-scenario-engine.js"></script>
+<script src="js/workspace-controller.js"></script>
 </body></html>
