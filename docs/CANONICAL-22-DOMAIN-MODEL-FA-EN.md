@@ -16,7 +16,8 @@ All 22 domains live under one project document and share the project revision, e
 - `equipment[]` — شناسه پایدار تجهیز، نوع، ظرفیت، availability، توان، ابعاد، موقعیت و metadata.
 - `links[]` — یال‌های ارتباطی با ارجاع به شناسه تجهیز؛ مقصد/مبدأ نامعتبر رد می‌شود.
 - `domains` — دقیقاً ۲۲ ظرف دامنه با کلیدهای پایدار و وضعیت مستقل.
-- `dataCatalog[]` — ثبت منابع داده و قرارداد منشأ.
+- `dataCatalog[]` — ثبت منابع داده و قرارداد منشأ؛ API ثبت داده، واحد و status را اجباری می‌کند و برای MEASURED منبع/زمان و برای APPROVED مرجع/تأییدکننده را الزام می‌کند.
+- APIهای `registerDataRecord()` و `getDataCatalog()` برای ثبت و خواندن provenance در دسترس‌اند.
 - `scenarios[]` و `runs[]` — سناریوها و اجرای محاسبات با revision مرجع.
 - ذخیره‌سازی فعلی همچنان localStorage مرورگر است؛ این schema به‌تنهایی backend، هم‌زمانی چندکاربره یا audit trail سازمانی ایجاد نمی‌کند.
 
@@ -89,6 +90,6 @@ All 22 domains live under one project document and share the project revision, e
 ## تحویل و آزمون / Delivery & verification
 
 - Store schema v2، حفظ backward compatibility در مسیر load/normalize، و نگهداری domainهای ناشناخته در سطح پروژه.
-- آزمون مرورگر اکنون وجود هر ۲۲ domain و وضعیت‌های آغازین Site و Process را بررسی می‌کند.
+- آزمون مرورگر اکنون وجود هر ۲۲ domain، وضعیت‌های آغازین Site و Process، ثبت داده مصنوعی، و رد داده MEASURED فاقد منبع/زمان را بررسی می‌کند.
 - این آزمون، صحت داده معدن/کارخانه یا اعتبار فیزیکی مدل‌ها را اثبات نمی‌کند.
 - گام اجرایی بعد: اتصال جریان‌های DAG به equipment IDs و ترسیم stream overlay روی همان scene مرکزی؛ سپس آزمون‌های regression برای سازگاری خروجی‌ها.
