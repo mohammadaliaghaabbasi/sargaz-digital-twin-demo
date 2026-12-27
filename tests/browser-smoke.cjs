@@ -57,6 +57,7 @@ const assert = require('node:assert/strict');
     assert.equal(boundRecord.dataStatus, 'ASSUMED');
     assert.equal(boundRecord.applyToModel, true);
     assert.equal(boundRecord.entityRef, 'CR-01');
+    assert.equal(await desktop.evaluate(() => window.SargazProjectStore.load().datasetStatus), 'MIXED_UNVALIDATED');
     const templatePromise = desktop.waitForEvent('download');
     await desktop.locator('#ws-data-template').click();
     const templateDownload = await templatePromise;
