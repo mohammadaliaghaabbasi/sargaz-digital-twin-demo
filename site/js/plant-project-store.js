@@ -11,13 +11,14 @@
     schemaVersion: 2,
     projectId: 'SARGAZ-CONCEPT-DEMO',
     datasetStatus: 'SYNTHETIC',
-    model: { name: 'Sargaz conceptual plant', revision: 1, geometryStatus: 'CONCEPTUAL_NOT_ASBUILT', feedNodeIds: ['CR-01'], productNodeIds: ['TH-TL'] },
+    model: { name: 'Sargaz conceptual plant', revision: 1, geometryStatus: 'CONCEPTUAL_NOT_ASBUILT', feedNodeIds: ['CR-01'], productNodeIds: ['TH-TL'], layerVisibility: { mineTerrain:true, plantEquipment:true, processConnections:true, operationalState:true, geometryDocuments:true, simulationResults:true } },
     equipment: [
       { id: 'CR-01', name: 'خردایش اولیه', type: 'crusher', capacity: 150, availability: 92, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
       { id: 'ML-01', name: 'آسیاب', type: 'mill', capacity: 115, availability: 90, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
       { id: 'FLOT-CU', name: 'فلوتاسیون مس', type: 'flotation', capacity: 110, availability: 94, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' },
       { id: 'TH-TL', name: 'تیکنر باطله', type: 'thickener', capacity: 125, availability: 93, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' }
     ],
+    sceneObjects: [],
     links: [
       { from: 'CR-01', to: 'ML-01', kind: 'جریان فرآیند', rate: 0 },
       { from: 'ML-01', to: 'FLOT-CU', kind: 'جریان فرآیند', rate: 0 },
@@ -85,13 +86,61 @@
       return [key, { ...clone(defaults), ...current }];
     }));
   }
+  const SCENE_LAYERS = ['mineTerrain','plantEquipment','processConnections','operationalState','geometryDocuments','simulationResults'];
+  function normalizeSceneObject(input, index=0, previous=null) {
+    const item = { ...(previous || {}), ...(input || {}) };
+    const position = item.position || {};
+    const dims = Array.isArray(item.dims) ? item.dims.map(Number) : [];
+    const id = String(item.id || ('OBJ-' + (index + 1)));
+    if (!id.trim()) throw new Error('شناسه شیء صحنه الزامی است.');
+    if (!['x','y','z'].every(k => Number.isFinite(Number(position[k])))) throw new Error('مختصات XYZ شیء باید صریح و عددی باشد: ' + id);
+    if (dims.length !== 3 || dims.some(v => !Number.isFinite(v) || v <= 0)) throw new Error('ابعاد طول، عرض و ارتفاع باید مثبت و معتبر باشند: ' + id);
+    const layer = String(item.layer || 'geometryDocuments');
+    if (!SCENE_LAYERS.includes(layer)) throw new Error('لایه صحنه ناشناخته است: ' + layer);
+    const geometryStatus=String(item.geometryStatus || 'USER_ASSUMED').toUpperCase();
+    const allowedGeometryStatuses=['USER_ASSUMED','CONCEPTUAL','SYNTHETIC','DESIGN','AS_BUILT','SURVEYED','OPERATING'];
+    if(!allowedGeometryStatuses.includes(geometryStatus))throw new Error('وضعیت هندسه ناشناخته است: '+geometryStatus);
+    const sourceRef=item.sourceRef?String(item.sourceRef).trim():'';
+    const approvedBy=item.approvedBy?String(item.approvedBy).trim():'';
+    if(['DESIGN','AS_BUILT','SURVEYED','OPERATING'].includes(geometryStatus)&&(!sourceRef||!approvedBy))
+      throw new Error('برای وضعیت '+geometryStatus+' ثبت مرجع مدرک و تأییدکننده الزامی است.');
+    return {
+      ...item, id, name:String(item.name || id), kind:String(item.kind || 'generic'), layer,
+      position:{x:Number(position.x),y:Number(position.y),z:Number(position.z)}, dims,
+      rotation:item.rotation && ['x','y','z'].every(k=>Number.isFinite(Number(item.rotation[k]??0))) ? {x:Number(item.rotation.x||0),y:Number(item.rotation.y||0),z:Number(item.rotation.z||0)} : {x:0,y:0,z:0},
+      visible:item.visible !== false, enabled:item.enabled !== false,
+      geometryStatus, approvedBy:approvedBy||null, lod:[1,2,3].includes(Number(item.lod))?Number(item.lod):1, geometryRef:item.geometryRef||null,
+      source:String(item.source || 'USER_DEFINED'), sourceRef:sourceRef||null,
+      documentRefs:Array.isArray(item.documentRefs)?item.documentRefs.map(String):[],
+      properties:item.properties && typeof item.properties==='object' && !Array.isArray(item.properties) ? item.properties : {},
+      createdAt:item.createdAt || new Date().toISOString(), updatedAt:item.updatedAt || item.createdAt || new Date().toISOString()
+    };
+  }
+  function stableProcessLinkId(link, index, used) {
+    const raw=[link.from,link.to,link.kind||'جریان فرآیند'].join('|');let hash=2166136261;
+    for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
+    let id=String(link.id||('LINK-'+(hash>>>0).toString(16).padStart(8,'0'))),n=2;
+    while(used.has(id))id=String(link.id||('LINK-'+(hash>>>0).toString(16).padStart(8,'0')))+'-'+n++;
+    used.add(id);return id;
+  }
+  function normalizeProcessLink(link,index,used) {
+    const item={...(link||{})},from=String(item.from||''),to=String(item.to||'');
+    return {...item,id:stableProcessLinkId({...item,from,to},index,used),from,to,
+      kind:String(item.kind||'جریان فرآیند'),
+      rate:item.rate===undefined||item.rate===null||item.rate===''?0:Number(item.rate),
+      visible:item.visible!==false,enabled:item.enabled!==false,
+      direction:String(item.direction||'FROM_TO'),streamRole:item.streamRole||null,
+      fromPort:item.fromPort||null,toPort:item.toPort||null,
+      source:String(item.source||'USER_DEFINED'),sourceRef:item.sourceRef||null,
+      status:String(item.status||'USER_ASSUMED')};
+  }
   function normalize(value) {
     if (!value || !Array.isArray(value.equipment) || !Array.isArray(value.links)) throw new Error('ساختار مدل کارخانه معتبر نیست.');
     const project = {
       ...seed(),
       ...value,
       schemaVersion: 2,
-      model: { ...seed().model, ...(value.model || {}), feedNodeIds: Array.isArray(value.model?.feedNodeIds) ? value.model.feedNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'CR-01') ? ['CR-01'] : []), productNodeIds: Array.isArray(value.model?.productNodeIds) ? value.model.productNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'TH-TL') ? ['TH-TL'] : []) },
+      model: { ...seed().model, ...(value.model || {}), layerVisibility: { ...seed().model.layerVisibility, ...(value.model?.layerVisibility || {}) }, feedNodeIds: Array.isArray(value.model?.feedNodeIds) ? value.model.feedNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'CR-01') ? ['CR-01'] : []), productNodeIds: Array.isArray(value.model?.productNodeIds) ? value.model.productNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'TH-TL') ? ['TH-TL'] : []) },
       equipment: value.equipment.map((item, index) => ({
         ...item,
         id: String(item.id || ('EQ-' + (index + 1))),
@@ -104,21 +153,36 @@
         dims: Array.isArray(item.dims) ? item.dims.map(Number) : [4,3,3],
         position: item.position && [item.position.x,item.position.y,item.position.z].every(v => Number.isFinite(Number(v))) ? {x:Number(item.position.x),y:Number(item.position.y),z:Number(item.position.z)} : null,
         enabled: item.enabled !== false,
+        visible: item.visible !== false,
         status: String(item.status || 'USER_ASSUMED'),
         source: String(item.source || 'USER_DEFINED'),
         notes: String(item.notes || '')
       })),
-      links: value.links.map(link => ({
-        ...link,
-        from: String(link.from), to: String(link.to),
-        kind: String(link.kind || 'جریان فرآیند'), rate: link.rate === undefined || link.rate === null || link.rate === '' ? 0 : Number(link.rate)
-      })),
+      sceneObjects: Array.isArray(value.sceneObjects) ? value.sceneObjects.map((item,index)=>normalizeSceneObject(item,index)) : [],
+      links: (()=>{const used=new Set();return value.links.map((link,index)=>normalizeProcessLink(link,index,used));})(),
       domains: mergeDomains(value.domains),
       dataCatalog: Array.isArray(value.dataCatalog) ? value.dataCatalog : [],
       scenarios: Array.isArray(value.scenarios) ? value.scenarios : [],
       runs: Array.isArray(value.runs) ? value.runs : [],
       modelBaseline: value.modelBaseline && typeof value.modelBaseline === 'object' ? value.modelBaseline : null
     };
+    const dataIds=new Set();
+    project.dataCatalog=project.dataCatalog.map((record,index)=>{
+      if(!record||typeof record!=='object'||Array.isArray(record))throw new Error('ساختار رکورد داده معتبر نیست.');
+      const item={...record},status=String(item.dataStatus||'UNKNOWN').toUpperCase(),domain=String(item.domain||'general');
+      if(!['MEASURED','APPROVED','SYNTHETIC','ASSUMED','UNKNOWN'].includes(status))throw new Error('وضعیت داده نامعتبر است.');
+      if(domain!=='general'&&!Object.prototype.hasOwnProperty.call(DOMAIN_DEFAULTS,domain))throw new Error('حوزه داده ناشناخته است: '+domain);
+      if(!item.key||!String(item.key).trim()||!item.unit||!String(item.unit).trim())throw new Error('کلید و واحد هر رکورد داده الزامی است.');
+      if(status==='UNKNOWN')item.value=null;
+      else if(item.value===null||item.value===undefined||(typeof item.value==='number'&&!Number.isFinite(item.value)))throw new Error('مقدار داده معتبر نیست.');
+      if(status==='MEASURED'&&(!item.sourceRef||!item.measuredAt))throw new Error('داده اندازه‌گیری‌شده به منبع و زمان اندازه‌گیری نیاز دارد.');
+      if(status==='APPROVED'&&(!item.sourceRef||!item.approvedBy))throw new Error('داده تأییدشده به مرجع و تأییدکننده نیاز دارد.');
+      if(item.uncertainty!==undefined&&item.uncertainty!==null&&item.uncertainty!==''&&(!Number.isFinite(Number(item.uncertainty))||Number(item.uncertainty)<0))throw new Error('عدم‌قطعیت باید عددی نامنفی باشد.');
+      item.id=String(item.id||('DATA-IMPORT-'+(index+1)));
+      if(dataIds.has(item.id))throw new Error('شناسه رکورد داده تکراری است: '+item.id);
+      dataIds.add(item.id);item.dataStatus=status;item.domain=domain;item.key=String(item.key).trim();item.unit=String(item.unit).trim();
+      return item;
+    });
     const qualityCounts = { MEASURED:0, APPROVED:0, ASSUMED:0, SYNTHETIC:0, UNKNOWN:0 };
     project.dataCatalog.forEach(record => { const status = String(record.dataStatus || 'UNKNOWN').toUpperCase(); if (Object.prototype.hasOwnProperty.call(qualityCounts, status)) qualityCounts[status]++; else qualityCounts.UNKNOWN++; });
     project.dataQualitySummary = { total: project.dataCatalog.length, ...qualityCounts };
@@ -130,9 +194,11 @@
       status: item.status, enabled: item.enabled !== false
     }));
     project.domains.process.edges = project.links.map((link, index) => ({
-      id: 'EDGE-' + (index + 1), fromNode: link.from, toNode: link.to,
-      kind: link.kind, rate: link.rate, unit: 't/h'
+      id: link.id, fromNode: link.from, toNode: link.to,
+      kind: link.kind, rate: link.rate, unit: 't/h', visible:link.visible!==false, streamRole:link.streamRole||null
     }));
+    const sceneIds = new Set();
+    project.sceneObjects.forEach(item => { if(sceneIds.has(item.id)) throw new Error('شناسه اشیای صحنه باید یکتا باشد: '+item.id); sceneIds.add(item.id); });
     const ids = new Set();
     project.equipment.forEach(item => {
       if (!item.id || ids.has(item.id)) throw new Error('شناسه تجهیزات باید یکتا باشد: ' + item.id);
@@ -175,6 +241,7 @@
       datasetStatus: project.datasetStatus || 'UNKNOWN',
       model: clone(project.model || {}),
       equipment: clone(project.equipment || []),
+      sceneObjects: clone(project.sceneObjects || []),
       links: clone(project.links || []),
       dataCatalog: clone(project.dataCatalog || []),
       domains: clone(project.domains || {}),
@@ -199,7 +266,7 @@
     const byId = list => new Map((list || []).map(item => [String(item.id), item]));
     const before = byId(baseline.equipment), after = byId(project.equipment);
     const equipment = [];
-    const fields = ['name','type','capacity','availability','power','eff','enabled','dims','position'];
+    const fields = ['name','type','capacity','availability','power','eff','enabled','visible','dims','position'];
     const equal = (a,b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
     for (const id of new Set([...before.keys(), ...after.keys()])) {
       const a = before.get(id), b = after.get(id);
@@ -208,15 +275,24 @@
       const changed = fields.filter(field => !equal(a[field], b[field])).map(field => ({ field, baseline: clone(a[field] ?? null), working: clone(b[field] ?? null), delta: typeof a[field] === 'number' && typeof b[field] === 'number' ? b[field] - a[field] : null }));
       if (changed.length) equipment.push({ id, status: 'MODIFIED', fields: changed });
     }
-    const linkKey = x => String(x.from)+'|'+String(x.to)+'|'+String(x.kind||'');
+    const linkKey = x => String(x.id || (String(x.from)+'|'+String(x.to)+'|'+String(x.kind||'')));
     const beforeLinks = new Map((baseline.links||[]).map(x=>[linkKey(x),x]));
     const afterLinks = new Map((project.links||[]).map(x=>[linkKey(x),x]));
     const links = [];
     for (const key of new Set([...beforeLinks.keys(),...afterLinks.keys()])) {
       const a=beforeLinks.get(key),b=afterLinks.get(key);
-      if(!a)links.push({key,status:'ADDED',baseline:null,working:clone(b)});
-      else if(!b)links.push({key,status:'REMOVED',baseline:clone(a),working:null});
-      else if(!equal(a.rate,b.rate))links.push({key,status:'MODIFIED',baseline:clone(a),working:clone(b),delta:Number(b.rate||0)-Number(a.rate||0)});
+      if(!a)links.push({id:key,key,status:'ADDED',baseline:null,working:clone(b)});
+      else if(!b)links.push({id:key,key,status:'REMOVED',baseline:clone(a),working:null});
+      else if(!equal(a,b))links.push({id:key,key,status:'MODIFIED',baseline:clone(a),working:clone(b),delta:Number(b.rate||0)-Number(a.rate||0)});
+    }
+    const beforeObjects=new Map((baseline.sceneObjects||[]).map(x=>[String(x.id),x]));
+    const afterObjects=new Map((project.sceneObjects||[]).map(x=>[String(x.id),x]));
+    const sceneObjects=[];
+    for(const id of new Set([...beforeObjects.keys(),...afterObjects.keys()])){
+      const a=beforeObjects.get(id),b=afterObjects.get(id);
+      if(!a)sceneObjects.push({id,status:'ADDED',baseline:null,working:clone(b)});
+      else if(!b)sceneObjects.push({id,status:'REMOVED',baseline:clone(a),working:null});
+      else if(!equal(a,b))sceneObjects.push({id,status:'MODIFIED',baseline:clone(a),working:clone(b)});
     }
     const dataKey = x => String(x.id || [x.domain,x.entityRef,x.key].join('|'));
     const beforeData=new Map((baseline.dataCatalog||[]).map(x=>[dataKey(x),x]));
@@ -241,10 +317,16 @@
     return {
       available:true,baselineId:baseline.id,baselineRevision:baseline.sourceRevision,baselineSource:baseline.sourceKind,
       baselineCreatedAt:baseline.createdAt,workingRevision:project.model?.revision||0,
-      equipment,links,data,counts:{equipment:equipment.length,links:links.length,data:data.length,addedEquipment:equipment.filter(x=>x.status==='ADDED').length,removedEquipment:equipment.filter(x=>x.status==='REMOVED').length,modifiedEquipment:equipment.filter(x=>x.status==='MODIFIED').length},
+      equipment,sceneObjects,links,data,counts:{equipment:equipment.length,sceneObjects:sceneObjects.length,links:links.length,data:data.length,addedEquipment:equipment.filter(x=>x.status==='ADDED').length,removedEquipment:equipment.filter(x=>x.status==='REMOVED').length,modifiedEquipment:equipment.filter(x=>x.status==='MODIFIED').length},
       metrics:{baseline:baselineMetrics,working:workingMetrics,delta:Object.fromEntries(Object.keys(baselineMetrics).map(k=>[k,Number((workingMetrics[k]-baselineMetrics[k]).toFixed(3))]))},
       interpretation:'ظرفیت وزنی، جمع ظرفیت تجهیزات فعال پس از اعمال دسترس‌پذیری است؛ throughput واقعی کارخانه یا حل جریان شبکه نیست.'
     };
+  }
+  function mergeImmutableRunLedger(previousRuns=[],incomingRuns=[]) {
+    const merged=new Map();
+    (previousRuns||[]).forEach(run=>{if(run?.run_id)merged.set(String(run.run_id),clone(run));});
+    (incomingRuns||[]).forEach(run=>{if(run?.run_id&&!merged.has(String(run.run_id)))merged.set(String(run.run_id),clone(run));});
+    return [...merged.values()].slice(-30);
   }
   function write(value, options = {}) {
     const project = normalize(value), currentRaw = root.localStorage.getItem(KEY);
@@ -252,6 +334,7 @@
     if (currentRaw) {
       try { previous = normalize(JSON.parse(currentRaw)); pushStack(HISTORY_KEY, previous); } catch {}
     }
+    if (previous && !options.replaceRunLedger) project.runs=mergeImmutableRunLedger(previous.runs||[],project.runs||[]);
     if (previous?.modelBaseline && !options.replaceBaseline) project.modelBaseline = clone(previous.modelBaseline);
     else if (!project.modelBaseline || options.replaceBaseline) project.modelBaseline = clone(project.modelBaseline || createBaseline(previous || project, previous ? 'EXPLICIT_RESET' : 'INITIAL_CAPTURE'));
     root.localStorage.removeItem(FUTURE_KEY);
@@ -281,6 +364,7 @@
     const current = read();
     pushStack(toKey, current);
     const restored = normalize(source.pop());
+    restored.runs=mergeImmutableRunLedger(current.runs||[],restored.runs||[]);
     root.localStorage.setItem(fromKey, JSON.stringify(source));
     restored.model = { ...(restored.model || {}), revision: Number(current.model?.revision || 0) + 1 };
     const integrity = root.SargazIntegrityEngine?.analyze?.(restored, current) || null;
@@ -442,6 +526,140 @@
       }))
     };
   }
+  function modelSnapshot(project) {
+    return clone({
+      schemaVersion:project.schemaVersion,projectId:project.projectId,revision:Number(project.model?.revision||0),
+      model:project.model,datasetStatus:project.datasetStatus,equipment:project.equipment,
+      sceneObjects:project.sceneObjects||[],links:project.links,dataCatalog:project.dataCatalog||[],domains:project.domains||{}
+    });
+  }
+  function fingerprint(value) {
+    const source=JSON.stringify(value);let hash=2166136261;
+    for(let i=0;i<source.length;i++){hash^=source.charCodeAt(i);hash=Math.imul(hash,16777619);}
+    return 'FNV1A32-'+(hash>>>0).toString(16).padStart(8,'0');
+  }
+  function recordSimulationRun(input) {
+    const project=read(),snapshot=input.model_snapshot?{...modelSnapshot(project),...clone(input.model_snapshot)}:modelSnapshot(project);
+    snapshot.sceneObjects=snapshot.sceneObjects||clone(project.sceneObjects||[]);
+    const revision=Number(input.model_revision??snapshot.revision??project.model.revision);
+    const record={
+      ...clone(input),run_id:String(input.run_id||('RUN-'+Date.now().toString(36).toUpperCase())),
+      created_at:input.created_at||new Date().toISOString(),model_revision:revision,
+      baseline_revision:input.baseline_revision??project.modelBaseline?.sourceRevision??null,
+      solver:String(input.solver||input.type||'UNSPECIFIED'),
+      solver_version:String(input.solver_version||'UNVERSIONED'),
+      model_fingerprint:fingerprint(snapshot),model_snapshot:snapshot,
+      data_status:String(input.data_status||project.datasetStatus||'UNKNOWN'),
+      run_validity:input.run_validity||{status:String(input.data_status||project.datasetStatus||'UNKNOWN')==='SYNTHETIC'?'SYNTHETIC_SCREENING':'UNVALIDATED',solverStatus:String(input.result?.status||'UNKNOWN'),calibrated:false,independentlyValidated:false,operationallyValidated:false},
+      immutableSnapshot:true
+    };
+    if(record.baseline_snapshot&&project.modelBaseline)record.baseline_snapshot={...clone(project.modelBaseline),...clone(record.baseline_snapshot),sceneObjects:record.baseline_snapshot.sceneObjects||clone(project.modelBaseline.sceneObjects||[])};
+    if(project.runs.some(x=>x.run_id===record.run_id))throw new Error('شناسه اجرای شبیه‌سازی تکراری است: '+record.run_id);
+    project.runs=[...(project.runs||[]),record].slice(-30);
+    project.updatedAt=new Date().toISOString();
+    root.localStorage.setItem(KEY,JSON.stringify(project));
+    root.dispatchEvent(new CustomEvent('sargaz:project-updated',{detail:{key:KEY,revision:project.model.revision,runCreated:record.run_id}}));
+    return clone(record);
+  }
+  function recordScenario(input) {
+    const project=read(),scenario={...clone(input),id:String(input.id||('SCN-'+Date.now().toString(36).toUpperCase())),createdAt:input.createdAt||new Date().toISOString(),modelRevision:Number(input.modelRevision??project.model.revision),modelSnapshot:modelSnapshot(project)};
+    if(project.scenarios.some(x=>x.id===scenario.id))throw new Error('شناسه سناریوی تکراری است: '+scenario.id);
+    project.scenarios=[...(project.scenarios||[]),scenario].slice(-30);project.updatedAt=new Date().toISOString();
+    root.localStorage.setItem(KEY,JSON.stringify(project));
+    root.dispatchEvent(new CustomEvent('sargaz:project-updated',{detail:{key:KEY,revision:project.model.revision,scenarioCreated:scenario.id}}));
+    return clone(scenario);
+  }
+  function getSimulationRun(id) { return clone(read().runs.find(x=>x.run_id===String(id))||null); }
+  function isSimulationRunStale(id) { const project=read(),run=project.runs.find(x=>x.run_id===String(id));return run?Number(run.model_revision)!==Number(project.model.revision):null; }
+  function duplicateEquipment(id, options={}) {
+    const project=read(),source=project.equipment.find(x=>x.id===String(id));
+    if(!source)throw new Error('تجهیز برای تکثیر پیدا نشد: '+id);
+    let nextId=String(options.id||('EQ-COPY-'+Date.now().toString(36).toUpperCase())),n=2;
+    while(project.equipment.some(x=>x.id===nextId))nextId=String(options.id||('EQ-COPY-'+Date.now().toString(36).toUpperCase()))+'-'+n++;
+    const copy=clone(source);copy.id=nextId;copy.name=String(options.name||source.name+' · کپی');
+    const p=source.position||{x:320,y:0,z:58};
+    copy.position={x:Number(p.x||0)+Number(options.offset??5),y:Number(p.y||0),z:Number(p.z||0)+Number(options.offset??5)};
+    copy.visible=true;copy.sourceEquipmentId=source.id;copy.status=copy.status||'USER_ASSUMED';
+    project.equipment.push(copy);write(project);return clone(copy);
+  }
+  function clearEquipment(filter={}) {
+    const project=read(),ids=Array.isArray(filter.ids)?new Set(filter.ids.map(String)):null;
+    const removed=project.equipment.filter(x=>filter.all===true?true:ids?ids.has(x.id):filter.type?x.type===filter.type:false);
+    if(!removed.length)return {removedEquipment:0,removedLinks:0,removedIds:[]};
+    const removedIds=new Set(removed.map(x=>x.id)),beforeLinks=project.links.length;
+    project.equipment=project.equipment.filter(x=>!removedIds.has(x.id));
+    project.links=project.links.filter(x=>!removedIds.has(x.from)&&!removedIds.has(x.to));
+    project.model.feedNodeIds=(project.model.feedNodeIds||[]).filter(id=>!removedIds.has(id));
+    project.model.productNodeIds=(project.model.productNodeIds||[]).filter(id=>!removedIds.has(id));
+    write(project);return {removedEquipment:removed.length,removedLinks:beforeLinks-project.links.length,removedIds:[...removedIds]};
+  }
+  function addProcessLink(input) {
+    const project=read(),used=new Set(project.links.map(x=>x.id));
+    const item=normalizeProcessLink({...input,id:input?.id||undefined},project.links.length,used);
+    project.links.push(item);write(project);return clone(item);
+  }
+  function updateProcessLink(id,patch) {
+    const project=read(),index=project.links.findIndex(x=>x.id===String(id));
+    if(index<0)throw new Error('اتصال فرآیندی پیدا نشد: '+id);
+    const prior=project.links[index],updated=normalizeProcessLink({...prior,...patch,id:prior.id},index,new Set(project.links.filter((_,i)=>i!==index).map(x=>x.id)));
+    project.links[index]=updated;write(project);return clone(updated);
+  }
+  function duplicateProcessLink(id) {
+    const project=read(),prior=project.links.find(x=>x.id===String(id));
+    if(!prior)throw new Error('اتصال برای تکثیر پیدا نشد: '+id);
+    const used=new Set(project.links.map(x=>x.id)),copy=normalizeProcessLink({...clone(prior),id:undefined,source:'USER_DUPLICATE'},project.links.length,used);
+    project.links.push(copy);write(project);return clone(copy);
+  }
+  function removeProcessLink(id) {
+    const project=read(),before=project.links.length;project.links=project.links.filter(x=>x.id!==String(id));
+    if(project.links.length===before)return false;write(project);return true;
+  }
+  function setProcessLinkVisibility(id,visible) {
+    const project=read(),link=project.links.find(x=>x.id===String(id));
+    if(!link)throw new Error('اتصال فرآیندی پیدا نشد: '+id);
+    link.visible=!!visible;write(project);return link.visible;
+  }
+  function clearProcessLinks(filter={}) {
+    const project=read(),ids=Array.isArray(filter.ids)?new Set(filter.ids.map(String)):null,before=project.links.length;
+    project.links=project.links.filter(x=>filter.all===true?false:ids?!ids.has(x.id):filter.kind?x.kind!==filter.kind:true);
+    const removed=before-project.links.length;if(removed)write(project);return removed;
+  }
+  function addSceneObject(input) {
+    const project=read(), item=normalizeSceneObject({...input,id:input?.id||('OBJ-'+Date.now().toString(36).toUpperCase())},project.sceneObjects.length);
+    if(project.sceneObjects.some(x=>x.id===item.id))throw new Error('شناسه شیء صحنه تکراری است: '+item.id);
+    project.sceneObjects.push(item);write(project);return clone(item);
+  }
+  function updateSceneObject(id, patch) {
+    const project=read(),index=project.sceneObjects.findIndex(x=>x.id===String(id));
+    if(index<0)throw new Error('شیء صحنه پیدا نشد: '+id);
+    project.sceneObjects[index]=normalizeSceneObject({...project.sceneObjects[index],...patch,id:String(id),updatedAt:new Date().toISOString()},index,project.sceneObjects[index]);
+    write(project);return clone(project.sceneObjects[index]);
+  }
+  function duplicateSceneObject(id, options={}) {
+    const project=read(),source=project.sceneObjects.find(x=>x.id===String(id));
+    if(!source)throw new Error('شیء مبدأ برای تکثیر پیدا نشد: '+id);
+    let nextId=String(options.id||('OBJ-'+Date.now().toString(36).toUpperCase())),n=2;
+    while(project.sceneObjects.some(x=>x.id===nextId))nextId=String(options.id||('OBJ-'+Date.now().toString(36).toUpperCase()))+'-'+n++;
+    const offset=Number(options.offset??5);
+    const copy=normalizeSceneObject({...clone(source),id:nextId,name:String(options.name||source.name+' · کپی'),position:{x:source.position.x+offset,y:source.position.y,z:source.position.z+offset},sourceObjectId:source.id,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()},project.sceneObjects.length);
+    project.sceneObjects.push(copy);write(project);return clone(copy);
+  }
+  function removeSceneObject(id) {
+    const project=read(),before=project.sceneObjects.length;
+    project.sceneObjects=project.sceneObjects.filter(x=>x.id!==String(id));
+    if(project.sceneObjects.length===before)return false;write(project);return true;
+  }
+  function clearSceneObjects(filter={}) {
+    const project=read(),ids=Array.isArray(filter.ids)?new Set(filter.ids.map(String)):null;
+    const before=project.sceneObjects.length;
+    project.sceneObjects=project.sceneObjects.filter(x=>filter.all===true?false:ids?!ids.has(x.id):filter.layer?x.layer!==filter.layer:filter.kind?x.kind!==filter.kind:true);
+    const removed=before-project.sceneObjects.length;if(removed)write(project);return removed;
+  }
+  function setSceneObjectVisibility(id,visible) { return updateSceneObject(id,{visible:!!visible}).visible; }
+  function setTwinLayerVisibility(layer,visible) {
+    if(!SCENE_LAYERS.includes(String(layer)))throw new Error('لایه ناشناخته است: '+layer);
+    const project=read();project.model.layerVisibility={...(project.model.layerVisibility||{}),[layer]:!!visible};write(project);return !!project.model.layerVisibility[layer];
+  }
   root.SargazProjectStore = Object.freeze({
     key: KEY,
     load: read,
@@ -452,6 +670,12 @@
     importDataRecords,
     exportDataTemplate,
     getDataCatalog() { return clone(read().dataCatalog); },
+    addSceneObject, updateSceneObject, duplicateSceneObject, removeSceneObject, clearSceneObjects, setSceneObjectVisibility, setTwinLayerVisibility,
+    recordSimulationRun, recordScenario, getSimulationRun, isSimulationRunStale,
+    addProcessLink, updateProcessLink, duplicateProcessLink, removeProcessLink, setProcessLinkVisibility, clearProcessLinks,
+    duplicateEquipment, clearEquipment,
+    getSimulationRuns() { return clone(read().runs); },
+    getSceneObjects() { return clone(read().sceneObjects); },
     getBaseline() { return clone(read().modelBaseline); },
     ensureBaselineGeometry,
     compareBaseline,
@@ -461,6 +685,7 @@
       if(!baseline) throw new Error('مدل مرجع ثبت نشده است.');
       project.model=clone(baseline.model||project.model);
       project.equipment=clone(baseline.equipment||[]);
+      project.sceneObjects=clone(baseline.sceneObjects||[]);
       project.links=clone(baseline.links||[]);
       project.dataCatalog=clone(baseline.dataCatalog||[]);
       project.domains=clone(baseline.domains||{});
