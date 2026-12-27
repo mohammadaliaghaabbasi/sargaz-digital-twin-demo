@@ -256,6 +256,13 @@ const assert = require('node:assert/strict');
     assert.equal(baselineRun.type, 'baseline_working_compare');
     assert.ok(baselineRun.baseline_snapshot && baselineRun.working_snapshot);
 
+    // Approved/Measured process records with explicit keys must override synthetic form defaults.
+    await desktop.evaluate(() => window.SargazProjectStore.registerDataRecord({
+      domain:'laboratory',entityRef:'FEED',field:'cu_grade',key:'process.feed.cu_grade_pct',
+      value:2.4,unit:'%',dataStatus:'MEASURED',sourceRef:'browser smoke test fixture',
+      measuredAt:new Date().toISOString(),applyToModel:true,sourceType:'BROWSER_ACCEPTANCE'
+    }));
+
     // DAG solver uses the same canonical project graph and overlays solved flows on the master scene.
     await desktop.locator('[data-workspace-tab="tests"]').click();
     await desktop.locator('#ws-dag-run').click();
@@ -263,10 +270,13 @@ const assert = require('node:assert/strict');
     const dagRun = await desktop.evaluate(() => {
       const p = window.SargazProjectStore.load();
       const run = p.runs.at(-1);
-      return { run, revision: p.model.revision, sceneApi: typeof window.SargazSceneAPI.showDagResults };
+      return { run, revision: p.model.revision, sceneApi: typeof window.SargazSceneAPI.showDagResults, cuGrade:run.result.summary.sameInputs.cuGradePct, cuGradeSource:run.result.summary.inputSources.cuGradePct.source, dataSnapshot:run.model_snapshot.dataCatalog };
     });
     assert.equal(dagRun.run.type, 'dag_balance');
     assert.equal(dagRun.run.result.working.status, 'CLOSED');
+    assert.equal(dagRun.cuGrade, 2.4, 'approved/measured feed assay must override the scenario default');
+    assert.equal(dagRun.cuGradeSource, 'DATA_CATALOG');
+    assert.ok(dagRun.dataSnapshot.some(x => x.key === 'process.feed.cu_grade_pct'));
     assert.equal(dagRun.run.result.working.sceneModelRevision, dagRun.revision, 'DAG overlay must bind to the exact saved project revision');
     assert.ok(dagRun.run.result.reference, 'protected reference model must be solved with the same inputs');
     assert.ok(dagRun.run.result.summary.deltaWorkingMinusReference, 'reference/working stream deltas must be recorded');
