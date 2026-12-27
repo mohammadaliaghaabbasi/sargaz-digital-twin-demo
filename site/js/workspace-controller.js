@@ -244,7 +244,7 @@ function runDagBalance(){
   const delta=reference?Object.fromEntries(metrics.map(k=>[k,Number((working.terminalTotal[k]-reference.terminalTotal[k]).toFixed(6))])):null;
   const utilizationMap=r=>Object.fromEntries(Object.entries(r?.nodeResults||{}).map(([id,n])=>[id,{capacityTph:n.capacityTph,availabilityPct:n.availabilityPct,utilizationPct:n.utilizationPct}]));
   const workingUtilization=utilizationMap(working),referenceUtilization=utilizationMap(reference);
-  const utilizationDelta=reference?Object.fromEntries(Object.keys(workingUtilization).map(id=>[id,workingUtilization[id]?.utilizationPct===null||referenceUtilization[id]?.utilizationPct===null?null:Number((workingUtilization[id].utilizationPct-referenceUtilization[id].utilizationPct).toFixed(3))])):null;
+  const utilizationDelta=reference?Object.fromEntries(Object.keys(workingUtilization).map(id=>{const w=workingUtilization[id]?.utilizationPct,r=referenceUtilization[id]?.utilizationPct;return [id,w===null||w===undefined||r===null||r===undefined?null:Number((w-r).toFixed(3))]})):null;
   const summary={
    status:working.status,projectId:p.projectId,workingRevision:p.model.revision,
    referenceRevision:baseline?.sourceRevision??null,referenceStatus:reference?.status||'UNAVAILABLE',
