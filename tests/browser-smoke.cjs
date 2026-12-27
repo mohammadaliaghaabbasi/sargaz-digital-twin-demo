@@ -183,6 +183,11 @@ const assert = require('node:assert/strict');
     assert.ok(undoImpact?.affectedDomains?.includes('hseEnvironment'), 'undo impact must propagate through the dependency graph');
     await desktop.locator('#ws-redo').click();
     await desktop.waitForFunction(id => window.SargazProjectStore.load().equipment.find(x => x.id === id)?.capacity === 91, addedId);
+    // Visibility is a visual state, independent from operational enablement, and must persist/restore.
+    await desktop.locator('#ws-equipment-list').locator('[data-eq-visibility="' + addedId + '"]').click();
+    await desktop.waitForFunction(id => { const e=window.SargazProjectStore.load().equipment.find(x=>x.id===id); return e?.visible===false && e?.enabled===true; }, addedId);
+    await desktop.locator('#ws-equipment-list').locator('[data-eq-visibility="' + addedId + '"]').click();
+    await desktop.waitForFunction(id => window.SargazProjectStore.load().equipment.find(x=>x.id===id)?.visible===true, addedId);
     const redoImpact = await desktop.evaluate(() => window.SargazProjectStore.load().lastChange);
     assert.ok(redoImpact?.changed?.some(x => x.startsWith('equipment:')), 'redo must be recorded as an engineering change');
     const baselineState = await desktop.evaluate(() => ({ baseline: window.SargazProjectStore.getBaseline(), comparison: window.SargazProjectStore.compareBaseline() }));
