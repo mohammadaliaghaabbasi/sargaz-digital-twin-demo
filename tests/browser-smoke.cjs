@@ -76,7 +76,7 @@ const assert = require('node:assert/strict');
     assert.match(dataCsvDownload.suggestedFilename(), /sargaz-engineering-data\.csv$/);
     await desktop.locator('#ws-data-csv-file').setInputFiles({
       name: 'expert-data.csv', mimeType: 'text/csv',
-      buffer: Buffer.from('\uFEFFdomain,entityRef,field,key,value,unit,dataStatus,sourceType,sourceRef,applyToModel,notes\\nprocess,STREAM-TEST,solids_rate,process.STREAM-TEST.solids_rate,75,t/h,ASSUMED,OWNER_DATA,owner-sheet-7,false,imported by test')
+      buffer: Buffer.from('\uFEFFdomain,entityRef,field,key,value,unit,dataStatus,sourceType,sourceRef,applyToModel,notes\nprocess,STREAM-TEST,solids_rate,process.STREAM-TEST.solids_rate,75,t/h,ASSUMED,OWNER_DATA,owner-sheet-7,false,imported by test')
     });
     await desktop.waitForFunction(() => window.SargazProjectStore.getDataCatalog().some(x => x.key === 'process.STREAM-TEST.solids_rate'));
     assert.equal(await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.key === 'process.STREAM-TEST.solids_rate')?.value), 75);
