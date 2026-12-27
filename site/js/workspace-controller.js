@@ -187,9 +187,10 @@ function renderConnectionOptions(){if(!$('ws-link-from'))return;const previousFr
 }
 function selectProcessLink(id){
  selectedLinkId=String(id);const link=window.SargazProjectStore.load().links.find(x=>x.id===selectedLinkId);
- if(!link){selectedLinkId=null;return;}
+ if(!link){selectedLinkId=null;$('ws-links').dataset.selectedLinkId='';return;}
  $('ws-link-from').value=link.from;$('ws-link-to').value=link.to;$('ws-link-kind').value=link.kind;$('ws-link-rate').value=link.rate;
- renderConnectionOptions();
+ $('ws-links').dataset.selectedLinkId=selectedLinkId;
+ $('ws-links').querySelectorAll('[data-link-select]').forEach(button=>button.closest('.ws-equipment')?.classList.toggle('selected',button.dataset.linkSelect===selectedLinkId));
 }
 function handleProcessLinkListClick(event){
  const visibility=event.target.closest('[data-link-visibility]');if(visibility){const link=window.SargazProjectStore.load().links.find(x=>x.id===visibility.dataset.linkVisibility);if(link){window.SargazProjectStore.setProcessLinkVisibility(link.id,!link.visible);renderConnectionOptions();message(link.visible?'اتصال فقط از نمایش سه‌بعدی مخفی شد؛ در حل‌گر باقی می‌ماند. / Connection hidden visually only; solver topology is unchanged.':'اتصال دوباره در سه‌بعدی نمایش داده شد. / Connection shown in 3D again.');}return;}
