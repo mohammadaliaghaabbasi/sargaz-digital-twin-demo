@@ -118,6 +118,10 @@
       scenarios: Array.isArray(value.scenarios) ? value.scenarios : [],
       runs: Array.isArray(value.runs) ? value.runs : []
     };
+    const qualityCounts = { MEASURED:0, APPROVED:0, ASSUMED:0, SYNTHETIC:0, UNKNOWN:0 };
+    project.dataCatalog.forEach(record => { const status = String(record.dataStatus || 'UNKNOWN').toUpperCase(); if (Object.prototype.hasOwnProperty.call(qualityCounts, status)) qualityCounts[status]++; else qualityCounts.UNKNOWN++; });
+    project.dataQualitySummary = { total: project.dataCatalog.length, ...qualityCounts };
+    if (qualityCounts.MEASURED || qualityCounts.APPROVED || qualityCounts.ASSUMED) project.datasetStatus = 'MIXED_UNVALIDATED';
     // The equipment registry and links are the canonical process graph; domain views are projections, not parallel IDs.
     project.domains.process.nodes = project.equipment.map(item => ({
       id: item.id, equipmentRef: item.id, label: item.name, type: item.type,
