@@ -8,7 +8,7 @@
   const clone = value => JSON.parse(JSON.stringify(value));
   const numberOr = (value, fallback) => value === undefined || value === null || value === '' ? fallback : Number(value);
   const seed = () => ({
-    schemaVersion: 1,
+    schemaVersion: 2,
     projectId: 'SARGAZ-CONCEPT-DEMO',
     datasetStatus: 'SYNTHETIC',
     model: { name: 'Sargaz conceptual plant', revision: 1, geometryStatus: 'CONCEPTUAL_NOT_ASBUILT', feedNodeIds: ['CR-01'], productNodeIds: ['TH-TL'] },
@@ -93,6 +93,7 @@
       schemaVersion: 2,
       model: { ...seed().model, ...(value.model || {}), feedNodeIds: Array.isArray(value.model?.feedNodeIds) ? value.model.feedNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'CR-01') ? ['CR-01'] : []), productNodeIds: Array.isArray(value.model?.productNodeIds) ? value.model.productNodeIds.filter(id => value.equipment.some(e => String(e.id) === String(id))) : (value.equipment.some(e => String(e.id) === 'TH-TL') ? ['TH-TL'] : []) },
       equipment: value.equipment.map((item, index) => ({
+        ...item,
         id: String(item.id || ('EQ-' + (index + 1))),
         name: String(item.name || item.id || ('تجهیز ' + (index + 1))),
         type: String(item.type || 'other'),
@@ -108,6 +109,7 @@
         notes: String(item.notes || '')
       })),
       links: value.links.map(link => ({
+        ...link,
         from: String(link.from), to: String(link.to),
         kind: String(link.kind || 'جریان فرآیند'), rate: link.rate === undefined || link.rate === null || link.rate === '' ? 0 : Number(link.rate)
       })),
