@@ -45,7 +45,7 @@ function makeRoadRibbon(parent,pts,width,material,name='سطح جاده',thickne
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return {mesh,curve}
 }
 function label(text,x,y,z,scale=16){const c=document.createElement('canvas');c.width=640;c.height=144;const q=c.getContext('2d');q.fillStyle='rgba(8,17,27,.91)';q.strokeStyle='#c6a567';q.lineWidth=4;q.roundRect(4,4,632,136,18);q.fill();q.stroke();q.fillStyle='#f0dfbd';q.font='bold 43px Tahoma';q.textAlign='center';q.textBaseline='middle';q.fillText(text,320,72);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.position.set(x,y,z);sp.scale.set(scale,scale*.225,1);world.add(sp);return sp}
-function group(id,name,category,status='SYNTHETIC',desc='مدل مفهومی؛ ابعاد و جزئیات باید با مدارک واقعی تطبیق داده شوند.'){const g=new THREE.Group();g.userData={id,name,category,status,desc};registry.set(id,g);layers[category]?.push(g);world.add(g);return g}
+function group(id,name,category,status='SYNTHETIC',desc='مدل مفهومی؛ ابعاد و جزئیات باید با مدارک واقعی تطبیق داده شوند.',parent=world){const g=new THREE.Group();g.userData={id,name,category,status,desc};registry.set(id,g);layers[category]?.push(g);parent.add(g);return g}
 function plinth(g,x,z,w,d,h=.6){B(g,x,h/2,z,w,h,d,M.concrete,'فونداسیون بتنی')}
 function steelFrame(g,x,z,w,d,h,spacing=4){for(let xx=-w/2;xx<=w/2+.01;xx+=spacing)for(const zz of [-d/2,d/2])beam(g,[x+xx,.4,z+zz],[x+xx,h,z+zz],.23,M.steel,'ستون سازه');for(let yy=3;yy<=h;yy+=3){beam(g,[x-w/2,yy,z-d/2],[x+w/2,yy,z-d/2],.18,M.steelDark,'تیر طولی');beam(g,[x-w/2,yy,z+d/2],[x+w/2,yy,z+d/2],.18,M.steelDark,'تیر طولی');for(let xx=-w/2;xx<w/2;xx+=spacing){beam(g,[x+xx,yy,z-d/2],[x+xx+spacing,yy-3,z-d/2],.11,M.steelDark,'بادبند');beam(g,[x+xx,yy,z+d/2],[x+xx+spacing,yy-3,z+d/2],.11,M.steelDark,'بادبند')}}}
 function stairs(g,x,y,z,h=4){for(let i=0;i<12;i++)B(g,x+i*.32,y+i*h/12,z,.65,.16,.9,M.steel,'پله دسترسی');beam(g,[x-.3,y,z-.55],[x+3.4,y+h,z-.55],.07,M.gold,'نرده');beam(g,[x-.3,y,z+.55],[x+3.4,y+h,z+.55],.07,M.gold,'نرده')}
@@ -195,124 +195,80 @@ function makeWholeSite(){
 
 makeWholeSite();
 
-// Equipment created in the shared project model is rendered in a dedicated expansion yard.
-// The four demo baseline IDs are already represented by detailed scene assets above.
+// User-defined assets live in the canonical mine-to-plant coordinate system.
+let customRoot=null;
+const pickables=[];
+function rebuildPickables(){pickables.length=0;registry.forEach(g=>{g.traverse(o=>{if(o.isMesh){o.userData.owner=g;pickables.push(o)}})});}
+function disposeCustomRoot(){
+ if(customRoot){customRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});world.remove(customRoot);customRoot=null;}
+ for(const [id] of [...registry.entries()])if(id.startsWith('USER-EQ-'))registry.delete(id);
+}
 function makeUserEquipment(){
- const project=window.SargazProjectStore?.load?.();
- if(!project||!Array.isArray(project.equipment))return;
+ disposeCustomRoot();
+ customRoot=new THREE.Group();customRoot.name='USER-PROJECT-ASSETS';world.add(customRoot);
+ const project=window.SargazProjectStore?.load?.();if(!project||!Array.isArray(project.equipment))return;
  const baseline=new Set(['CR-01','ML-01','FLOT-CU','TH-TL']);
- const custom=project.equipment.filter(e=>!baseline.has(e.id)&&e.status!=='SYNTHETIC'&&Number(e.capacity)>0);
- const cameraButton=document.querySelector('[data-camera="custom"]');
- if(cameraButton)cameraButton.hidden=custom.length===0;
- if(!custom.length)return;
- const columns=4,rows=Math.ceil(custom.length/columns),yardWidth=126,yardDepth=Math.max(42,rows*24+12),yardStartZ=67,yardCenterZ=yardStartZ+yardDepth/2;
- const yard=group('USER-EXPANSION-YARD','محوطه تجهیزات افزوده‌شده از مدل پروژه','utilities','USER_DEFINED','محل نمایش خودکار تجهیزات تعریف‌شده در استودیو؛ جانمایی صرفاً نمایشی و قابل بازتنظیم است.');
- B(yard,150,.28,yardCenterZ,yardWidth,.55,yardDepth,M.concrete,'کف محوطه توسعه');
- for(let x=150-yardWidth/2+4;x<=150+yardWidth/2-4;x+=12)B(yard,x,.58,yardCenterZ,.12,.08,yardDepth-4,M.yellowDark,'خط‌کشی کف محوطه');
- label('تجهیزات افزوده‌شده · جانمایی مفهومی',150,17,yardStartZ+yardDepth+4,17);
- const positions=new Map();
- const editorXs=custom.map(e=>Number(e.position?.x)).filter(Number.isFinite),editorZs=custom.map(e=>Number(e.position?.z)).filter(Number.isFinite);
- const minX=editorXs.length?Math.min(...editorXs):0,maxX=editorXs.length?Math.max(...editorXs):0,minZ=editorZs.length?Math.min(...editorZs):0,maxZ=editorZs.length?Math.max(...editorZs):0;
- custom.forEach((e,i)=>{
-  const col=i%columns,row=Math.floor(i/columns),fallbackX=105+col*30,fallbackZ=75+row*24;
-  const x=Number.isFinite(Number(e.position?.x))&&maxX-minX>0?150+((Number(e.position.x)-minX)/(maxX-minX)-.5)*(yardWidth-18):fallbackX;
-  const z=Number.isFinite(Number(e.position?.z))&&maxZ-minZ>0?yardCenterZ+((Number(e.position.z)-minZ)/(maxZ-minZ)-.5)*(yardDepth-12):fallbackZ;
-  const dims=Array.isArray(e.dims)?e.dims:[4,3,3];
-  const w=THREE.MathUtils.clamp(Number(dims[0])||4,2,18),d=THREE.MathUtils.clamp(Number(dims[1])||3,2,18),h=THREE.MathUtils.clamp(Number(dims[2])||3,2,16);
+ const refs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
+ project.equipment.forEach((e,index)=>{
+  const base=baseline.has(e.id)?registry.get(refs[e.id]):null;
+  if(base){base.visible=e.enabled!==false;if(e.position)base.position.set(Number(e.position.x)||0,Number(e.position.y)||0,Number(e.position.z)||0);return;}
+  if(e.enabled===false)return;
+  const p=e.position||{x:320+(index%4)*24,y:0,z:58+Math.floor(index/4)*22};
+  const dims=Array.isArray(e.dims)?e.dims:[4,3,3],w=THREE.MathUtils.clamp(Number(dims[0])||4,1,28),d=THREE.MathUtils.clamp(Number(dims[1])||3,1,28),h=THREE.MathUtils.clamp(Number(dims[2])||3,1,22);
   const primary=e.status==='VENDOR_DATA_UNVERIFIED'?M.blue:e.status==='CONCEPT_DESIGN'?M.yellow:M.steelDark;
-  const g=group('USER-EQ-'+e.id,e.name,'utilities',e.status||'USER_ASSUMED','تجهیز افزوده‌شده در مدل پروژه؛ ابعاد و ظرفیت واردشده توسط کاربر و هنوز تأیید مهندسی/سازنده نشده است.');
-  g.userData.projectEquipmentId=e.id;
+  const g=group('USER-EQ-'+e.id,e.name,'utilities',e.status||'USER_ASSUMED','تجهیز افزوده‌شده در مدل پروژه؛ مختصات و ابعاد واردشده توسط کاربر و هنوز تأیید مهندسی/سازنده نشده است.',customRoot);
+  g.userData.projectEquipmentId=e.id;g.position.set(Number(p.x)||0,Number(p.y)||0,Number(p.z)||0);
   plinth(g,0,0,w+1.6,d+1.6,.65);
-  if(e.type==='crusher'){
-   B(g,0,h*.38,0,w*.72,h*.62,d*.72,primary,'بدنه ماشین سنگ‌شکن');
-   C(g,0,h*.88,0,w*.32,w*.42,h*.22,M.steel,24,'هاپر ورودی');
-   B(g,w*.38,h*.2,0,w*.22,h*.24,d*.28,M.yellow,'محرک و گیربکس');
-   tube(g,[[-w*.35,h*.12,0],[0,h*.18,0],[w*.4,h*.3,0]],.12,M.gold,'شوت خروجی');
-  }else if(e.type==='mill'){
-   const shell=C(g,0,h*.52,0,h*.34,h*.34,w*.78,primary,36,'پوسته آسیاب');shell.rotation.z=Math.PI/2;
-   for(const side of [-1,1]){const tr=C(g,side*w*.34,h*.52,0,h*.38,h*.38,.35,M.steel,28,'هد آسیاب');tr.rotation.z=Math.PI/2}
-   B(g,-w*.22,h*.15,d*.28,w*.3,h*.24,d*.25,M.yellow,'موتور و گیربکس');
-  }else if(e.type==='flotation'){
-   const n=Math.max(2,Math.min(5,Math.floor(w/2.5)));
-   for(let j=0;j<n;j++){const xx=(j-(n-1)/2)*(w/(n+1));C(g,xx,h*.3,0,Math.min(d*.34,1.8),Math.min(d*.34,1.8),h*.6,primary,24,'سلول فلوتاسیون');C(g,xx,h*.68,0,.34,.34,.7,M.yellow,16,'موتور همزن')}
-   beam(g,[-w*.48,h*.78,0],[w*.48,h*.78,0],.12,M.steel,'پل دسترسی');
-  }else if(e.type==='pump'){
-   B(g,0,.8,0,w*.8,.7,d*.8,primary,'شاسی پمپ');C(g,-w*.15,h*.48,0,Math.min(w,d)*.25,Math.min(w,d)*.25,h*.55,M.steel,'پوسته پمپ');C(g,w*.25,h*.38,0,.45,.45,h*.45,M.yellow,20,'الکتروموتور');tube(g,[[-w*.35,h*.48,0],[-w*.5,h*.48,0],[-w*.5,h*.7,0]],.12,M.cyan,'مکش و دهش');
-  }else if(e.type==='thickener'){
-   C(g,0,.9,0,w*.44,w*.44,1.1,M.water,40,'حوضچه تیکنر');C(g,0,1.65,0,.55,.55,.5,M.gold,24,'درایو مرکزی');beam(g,[-w*.4,1.5,0],[w*.4,1.5,0],.12,M.steel,'پل تیکنر');beam(g,[0,1.45,-d*.38],[0,1.45,d*.38],.09,M.steelDark,'بازوی پارویی');
-  }else if(e.type==='filter'){
-   B(g,0,h*.48,0,w*.78,h*.72,d*.72,primary,'فریم فیلترپرس');
-   const count=Math.max(4,Math.min(12,Math.floor(w*1.1)));
-   for(let j=0;j<count;j++)B(g,(j-(count-1)/2)*(w*.68/count),h*.48,0,.13,h*.58,d*.6,j%2?M.blue:M.steel,'صفحه فیلتر');
-   B(g,0,.9,d*.34,w*.75,.25,.3,M.gold,'سینی جمع‌آوری');
-  }else if(e.type==='tank'){
-   C(g,0,h*.5,0,w*.42,w*.42,h*.9,primary,32,'مخزن');C(g,0,h*.96,0,w*.44,w*.44,.2,M.steel,32,'درپوش مخزن');
-  }else{
-   B(g,0,h*.45,0,w*.78,h*.72,d*.78,primary,'بدنه ماشین سفارشی');
-   B(g,0,h*.84,0,w*.55,.3,d*.55,M.steel,'پوشش بالایی');
-   for(const sx of [-1,1])for(const sz of [-1,1])beam(g,[sx*w*.3,.5,sz*d*.3],[sx*w*.3,h*.18,sz*d*.3],.09,M.steel,'پایه ماشین');
-  }
-  g.position.set(x,0,z);
-  label(String(e.name).slice(0,24),x,h+5,z,10);
-  positions.set(e.id,{group:g,x,z,w,d});
+  if(e.type==='crusher'){B(g,0,h*.38,0,w*.72,h*.62,d*.72,primary,'بدنه سنگ‌شکن');C(g,0,h*.88,0,w*.32,w*.42,h*.22,M.steel,24,'هاپر ورودی');B(g,w*.38,h*.2,0,w*.22,h*.24,d*.28,M.yellow,'محرک');}
+  else if(e.type==='mill'){const shell=C(g,0,h*.52,0,h*.34,h*.34,w*.78,primary,36,'پوسته آسیاب');shell.rotation.z=Math.PI/2;for(const side of [-1,1]){const tr=C(g,side*w*.34,h*.52,0,h*.38,h*.38,.35,M.steel,28,'هد آسیاب');tr.rotation.z=Math.PI/2;}B(g,-w*.22,h*.15,d*.28,w*.3,h*.24,d*.25,M.yellow,'موتور');}
+  else if(e.type==='flotation'){const n=Math.max(2,Math.min(7,Math.floor(w/2.5)));for(let j=0;j<n;j++){const xx=(j-(n-1)/2)*(w/(n+1));C(g,xx,h*.3,0,Math.min(d*.34,1.8),Math.min(d*.34,1.8),h*.6,primary,24,'سلول فلوتاسیون');C(g,xx,h*.68,0,.34,.34,.7,M.yellow,16,'موتور همزن');}beam(g,[-w*.48,h*.78,0],[w*.48,h*.78,0],.12,M.steel,'پل دسترسی');}
+  else if(e.type==='pump'){B(g,0,.8,0,w*.8,.7,d*.8,primary,'شاسی پمپ');C(g,-w*.15,h*.48,0,Math.min(w,d)*.25,Math.min(w,d)*.25,h*.55,M.steel,'پوسته پمپ');C(g,w*.25,h*.38,0,.45,.45,h*.45,M.yellow,20,'الکتروموتور');}
+  else if(e.type==='thickener'){C(g,0,.9,0,w*.44,w*.44,1.1,M.water,40,'حوضچه تیکنر');C(g,0,1.65,0,.55,.55,.5,M.gold,24,'درایو مرکزی');beam(g,[-w*.4,1.5,0],[w*.4,1.5,0],.12,M.steel,'پل تیکنر');}
+  else if(e.type==='filter'){B(g,0,h*.48,0,w*.78,h*.72,d*.72,primary,'فریم فیلترپرس');const n=Math.max(4,Math.min(16,Math.floor(w*1.1)));for(let j=0;j<n;j++)B(g,(j-(n-1)/2)*(w*.68/n),h*.48,0,.13,h*.58,d*.6,j%2?M.blue:M.steel,'صفحه فیلتر');}
+  else if(e.type==='tank'){C(g,0,h*.5,0,w*.42,w*.42,h*.9,primary,32,'مخزن');C(g,0,h*.96,0,w*.44,w*.44,.2,M.steel,32,'درپوش');}
+  else{B(g,0,h*.45,0,w*.78,h*.72,d*.78,primary,'بدنه ماشین سفارشی');B(g,0,h*.84,0,w*.55,.3,d*.55,M.steel,'پوشش بالایی');for(const sx of [-1,1])for(const sz of [-1,1])beam(g,[sx*w*.3,.5,sz*d*.3],[sx*w*.3,h*.18,sz*d*.3],.09,M.steel,'پایه ماشین');}
  });
- const sceneRefs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
+ const positions=new Map(project.equipment.filter(e=>!baseline.has(e.id)&&e.enabled!==false).map(e=>[e.id,registry.get('USER-EQ-'+e.id)]));
  project.links.forEach(link=>{
   if(!positions.has(link.from)&&!positions.has(link.to))return;
-  const from=positions.get(link.from)?.group||registry.get(sceneRefs[link.from]||'');
-  const to=positions.get(link.to)?.group||registry.get(sceneRefs[link.to]||'');
+  const from=positions.get(link.from)||registry.get(refs[link.from]||''),to=positions.get(link.to)||registry.get(refs[link.to]||'');
   if(!from||!to)return;
-  const a=from.getWorldPosition(new THREE.Vector3()),b=to.getWorldPosition(new THREE.Vector3());
-  const midX=(a.x+b.x)/2,midZ=(a.z+b.z)/2,top=Math.max(a.y,b.y)+7;
+  const a=from.getWorldPosition(new THREE.Vector3()),b=to.getWorldPosition(new THREE.Vector3()),midX=(a.x+b.x)/2,midZ=(a.z+b.z)/2,top=Math.max(a.y,b.y)+7;
   const material=/آب|water/i.test(link.kind)?M.cyan:/کنسانتره|product/i.test(link.kind)?M.gold:M.blue;
-  makeSupportedPipe(world,[[a.x,4,a.z],[midX,top,midZ],[b.x,4,b.z]],.13,material,'اتصال افزوده‌شده: '+link.kind);
+  makeSupportedPipe(customRoot,[[a.x,4,a.z],[midX,top,midZ],[b.x,4,b.z]],.13,material,'اتصال پروژه: '+link.kind);
  });
+ const cameraButton=document.querySelector('[data-camera="custom"]');if(cameraButton)cameraButton.hidden=positions.size===0;
 }
 makeUserEquipment();
-const pickables=[];registry.forEach(g=>g.traverse(o=>{if(o.isMesh){o.userData.owner=g;pickables.push(o)}}));
+rebuildPickables();
 
-// Canonical workspace contract UWS-01: every panel targets this single scene.
-let selectedEquipmentId=null,activeHighlight=null;
-const sceneRefs={ 'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER' };
-function resolveSceneGroup(id){
- const key=String(id||'');
- return registry.get(key)||registry.get('USER-EQ-'+key)||registry.get(sceneRefs[key]||'')||null;
-}
-function clearSceneHighlight(){
- if(activeHighlight){scene.remove(activeHighlight);activeHighlight.geometry.dispose();activeHighlight=null;}
-}
-function selectSceneEquipment(id){
- const g=resolveSceneGroup(id);if(!g)return false;
- selectedEquipmentId=String(id);selection.textContent=g.userData.name+' · '+g.userData.id;
- clearSceneHighlight();
- const bounds=new THREE.Box3().setFromObject(g);
- if(!bounds.isEmpty()){activeHighlight=new THREE.Box3Helper(bounds,0xe4bd70);scene.add(activeHighlight);}
- window.dispatchEvent(new CustomEvent('sargaz:scene-selection',{detail:{id:selectedEquipmentId,name:g.userData.name,category:g.userData.category,status:g.userData.status}}));
- return true;
-}
-function focusSceneEquipment(id){
- const g=resolveSceneGroup(id);if(!g)return false;
- selectSceneEquipment(id);
- const target=g.getWorldPosition(new THREE.Vector3()),direction=camera.position.clone().sub(controls.target).normalize();
- const distance=Math.max(24,Math.min(180,boundsRadius(g)*2.8));
- cameraTween={fromP:camera.position.clone(),toP:target.clone().addScaledVector(direction,distance),fromT:controls.target.clone(),toT:target,start:performance.now(),duration:560};
- controls.enabled=false;return true;
-}
+// Canonical workspace contract UWS-02: the homepage scene is the only editable viewport.
+let selectedEquipmentId=null,activeHighlight=null,placement=null;
+const sceneRefs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
+function resolveSceneGroup(id){const key=String(id||'');return registry.get(key)||registry.get('USER-EQ-'+key)||registry.get(sceneRefs[key]||'')||null;}
+function clearSceneHighlight(){if(activeHighlight){scene.remove(activeHighlight);activeHighlight.geometry.dispose();activeHighlight=null;}}
+function selectSceneEquipment(id){const g=resolveSceneGroup(id);if(!g)return false;selectedEquipmentId=String(id);selection.textContent=g.userData.name+' · '+g.userData.id;clearSceneHighlight();const bounds=new THREE.Box3().setFromObject(g);if(!bounds.isEmpty()){activeHighlight=new THREE.Box3Helper(bounds,0xe4bd70);scene.add(activeHighlight);}window.dispatchEvent(new CustomEvent('sargaz:scene-selection',{detail:{id:selectedEquipmentId,name:g.userData.name,category:g.userData.category,status:g.userData.status}}));return true;}
 function boundsRadius(g){const b=new THREE.Box3().setFromObject(g),v=b.getSize(new THREE.Vector3());return Math.max(v.x,v.y,v.z,8);}
-function setSceneLayerVisibility(key,visible){
- registry.forEach(g=>{if(key==='all'||g.userData.category===key)g.visible=!!visible;});
-}
+function focusSceneEquipment(id){const g=resolveSceneGroup(id);if(!g)return false;selectSceneEquipment(id);const target=g.getWorldPosition(new THREE.Vector3()),direction=camera.position.clone().sub(controls.target).normalize(),distance=Math.max(24,Math.min(220,boundsRadius(g)*2.8));cameraTween={fromP:camera.position.clone(),toP:target.clone().addScaledVector(direction,distance),fromT:controls.target.clone(),toT:target,start:performance.now(),duration:560};controls.enabled=false;return true;}
+function setSceneLayerVisibility(key,visible){registry.forEach(g=>{if(key==='all'||g.userData.category===key)g.visible=!!visible;});}
+function saveProject(project){return window.SargazProjectStore.save(project);}
+function addProjectEquipment(data){const p=window.SargazProjectStore.load(),id=String(data.id||('USER-'+Date.now().toString(36).toUpperCase()));if(p.equipment.some(e=>e.id===id))throw new Error('شناسه تجهیز تکراری است.');p.equipment.push({id,name:String(data.name||id),type:String(data.type||'other'),capacity:Number(data.capacity)||0,availability:Number(data.availability??90),power:Number(data.power)||0,eff:Number(data.eff??85),dims:(data.dims||[4,3,3]).map(Number),position:data.position||{x:320,y:0,z:58},enabled:true,status:String(data.status||'USER_ASSUMED'),source:'USER_DEFINED',notes:String(data.notes||'')});saveProject(p);return id;}
+function updateProjectEquipment(id,patch){const p=window.SargazProjectStore.load(),e=p.equipment.find(x=>x.id===String(id));if(!e)throw new Error('تجهیز پیدا نشد.');Object.assign(e,patch);if(patch.dims)e.dims=patch.dims.map(Number);if(patch.position)e.position={x:Number(patch.position.x),y:Number(patch.position.y||0),z:Number(patch.position.z)};saveProject(p);return e;}
+function removeProjectEquipment(id){const p=window.SargazProjectStore.load();if(!p.equipment.some(x=>x.id===String(id)))return false;p.equipment=p.equipment.filter(x=>x.id!==String(id));p.links=p.links.filter(x=>x.from!==String(id)&&x.to!==String(id));p.model.feedNodeIds=(p.model.feedNodeIds||[]).filter(x=>x!==String(id));p.model.productNodeIds=(p.model.productNodeIds||[]).filter(x=>x!==String(id));saveProject(p);return true;}
+function startPlacement(id){const g=resolveSceneGroup(id);if(!g)return false;placement={id:String(id),group:g,original:g.position.clone()};controls.enabled=false;canvas.style.cursor='crosshair';return true;}
+function commitPlacement(){if(!placement)return false;const p=window.SargazProjectStore.load(),e=p.equipment.find(x=>x.id===placement.id);if(!e){cancelPlacement();return false;}e.position={x:placement.group.position.x,y:placement.group.position.y,z:placement.group.position.z};placement=null;controls.enabled=true;canvas.style.cursor='grab';saveProject(p);return true;}
+function cancelPlacement(){if(!placement)return false;placement.group.position.copy(placement.original);placement=null;controls.enabled=true;canvas.style.cursor='grab';return true;}
+function refreshProjectScene(){makeUserEquipment();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);}
 window.SargazSceneAPI=Object.freeze({
- version:'UWS-01',
- getSnapshot(){const p=window.SargazProjectStore?.load?.();return {version:'UWS-01',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
- selectEquipment:selectSceneEquipment,
- focusEquipment:focusSceneEquipment,
- highlightEquipment:selectSceneEquipment,
- clearHighlight:clearSceneHighlight,
- setLayerVisibility:setSceneLayerVisibility,
+ version:'UWS-02',
+ getSnapshot(){const p=window.SargazProjectStore?.load?.();return {version:'UWS-02',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
+ selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,
+ addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,startPlacement,commitPlacement,cancelPlacement,refresh:refreshProjectScene,
  subscribeProject(callback){return window.SargazProjectStore?.subscribe?.(callback)||(()=>{});}
 });
-
+window.SargazProjectStore?.subscribe?.(()=>refreshProjectScene());
+canvas.addEventListener('pointermove',e=>{if(!placement)return;const rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(pointer,camera);const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();if(ray.ray.intersectPlane(plane,point)){placement.group.position.set(point.x,0,point.z);selection.textContent='پیش‌نمایش جانمایی · '+placement.id+' — تأیید یا لغو کنید';}});
+window.dispatchEvent(new CustomEvent('sargaz:scene-ready',{detail:{version:'UWS-02'}}));
 const views={
  overview:{p:[80,560,780],t:[80,0,0]},mine:{p:[-185,72,112],t:[-145,-8,0]},
  haul:{p:[-58,48,70],t:[-55,0,5]},crushing:{p:[66,78,100],t:[65,4,0]},
