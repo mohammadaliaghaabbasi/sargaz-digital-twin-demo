@@ -525,6 +525,7 @@ window.SargazSceneAPI=Object.freeze({
  subscribeProject(callback){return window.SargazProjectStore?.subscribe?.(callback)||(()=>{});}
 });
 window.SargazProjectStore?.subscribe?.(()=>refreshProjectScene());
+applyTwinLayerVisibility();
 canvas.addEventListener('pointermove',e=>{if(!placement)return;const rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(pointer,camera);const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();if(ray.ray.intersectPlane(plane,point)){placement.group.position.set(point.x,0,point.z);selection.textContent='پیش‌نمایش جانمایی · '+placement.id+' — تأیید یا لغو کنید';}});
 window.dispatchEvent(new CustomEvent('sargaz:scene-ready',{detail:{version:'UWS-02'}}));
 const views={
