@@ -45,6 +45,9 @@ const assert = require('node:assert/strict');
     await desktop.locator('#ws-link-to').selectOption('CR-01');
     await desktop.locator('#ws-connect').click();
     await desktop.waitForFunction(() => window.SargazProjectStore.load().links.length === 4);
+    await desktop.locator('#ws-save-endpoints').click();
+    assert.deepEqual(await desktop.evaluate(() => window.SargazProjectStore.load().model.feedNodeIds), ['CR-01']);
+    assert.deepEqual(await desktop.evaluate(() => window.SargazProjectStore.load().model.productNodeIds), ['TH-TL']);
     await desktop.locator('#ws-delete').click();
     await desktop.waitForFunction(id => !window.SargazProjectStore.load().equipment.some(x => x.id === id), addedId);
 
