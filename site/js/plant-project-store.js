@@ -196,20 +196,22 @@
     root.localStorage.setItem(KEY, JSON.stringify(initial));
     return clone(initial);
   }
-  function registerDataRecord(input) {
+  function normalizeDataRecord(input, existing) {
     const record = input && typeof input === 'object' ? { ...input } : {};
     const allowed = new Set(['MEASURED','APPROVED','SYNTHETIC','ASSUMED','UNKNOWN']);
-    const status = String(record.dataStatus || 'UNKNOWN').toUpperCase();
+    const status = String(record.dataStatus || existing?.dataStatus || 'UNKNOWN').toUpperCase();
     if (!record.key || !String(record.key).trim()) throw new Error('کلید داده الزامی است.');
-    if (!record.unit || !String(record.unit).trim()) throw new Error('واحد داده الزامی است؛ برای داده بدون واحد از "dimensionless" استفاده کنید.');
+    if (!record.unit || !String(record.unit).trim()) throw new Error('واحد داده الزامی است؛ برای داده بدون واحد از dimensionless استفاده کنید.');
     if (!allowed.has(status)) throw new Error('وضعیت داده نامعتبر است.');
     if (status === 'UNKNOWN') record.value = null;
     else if (record.value === null || record.value === undefined || (typeof record.value === 'number' && !Number.isFinite(record.value))) throw new Error('مقدار داده معتبر نیست.');
     if (status === 'MEASURED' && (!record.sourceRef || !record.measuredAt)) throw new Error('داده اندازه‌گیری‌شده به منبع و زمان اندازه‌گیری نیاز دارد.');
     if (status === 'APPROVED' && (!record.sourceRef || !record.approvedBy)) throw new Error('داده تأییدشده به مرجع و تأییدکننده نیاز دارد.');
-    const project = read();
-    const saved = {
-      id: String(record.id || ('DATA-' + Date.now().toString(36).toUpperCase())),
+    return {
+      id: String(record.id || existing?.id || ('DATA-' + Date.now().toString(36).toUpperCase())),
+      domain: String(record.domain || existing?.domain || 'general'),
+      entityRef: record.entityRef || null,
+      field: String(record.field || existing?.field || ''),
       key: String(record.key).trim(),
       value: record.value,
       unit: String(record.unit).trim(),
@@ -222,18 +224,72 @@
       quality: String(record.quality || (status === 'APPROVED' ? 'REVIEWED' : status === 'MEASURED' ? 'UNVERIFIED' : status)),
       approvedBy: record.approvedBy || null,
       notes: String(record.notes || ''),
-      createdAt: new Date().toISOString()
+      createdAt: existing?.createdAt || record.createdAt || new Date().toISOString(),
+      updatedAt: new Date().toISOString()
     };
+  }
+  function registerDataRecord(input) {
+    const project = read();
+    const saved = normalizeDataRecord(input);
     if (project.dataCatalog.some(item => item.id === saved.id)) throw new Error('شناسه رکورد داده تکراری است.');
     project.dataCatalog.push(saved);
     write(project);
     return clone(saved);
+  }
+  function updateDataRecord(id, input) {
+    const project = read(), index = project.dataCatalog.findIndex(item => item.id === String(id));
+    if (index < 0) throw new Error('رکورد داده پیدا نشد.');
+    const saved = normalizeDataRecord({ ...project.dataCatalog[index], ...input, id: String(id) }, project.dataCatalog[index]);
+    project.dataCatalog[index] = saved;
+    write(project);
+    return clone(saved);
+  }
+  function removeDataRecord(id) {
+    const project = read(), before = project.dataCatalog.length;
+    project.dataCatalog = project.dataCatalog.filter(item => item.id !== String(id));
+    if (project.dataCatalog.length === before) return false;
+    write(project);
+    return true;
+  }
+  function importDataRecords(records, mode) {
+    if (!Array.isArray(records) || !records.length) throw new Error('فایل هیچ رکورد داده معتبری ندارد.');
+    const project = read(), incoming = records.map(item => normalizeDataRecord(item));
+    const ids = new Set(project.dataCatalog.map(item => item.id));
+    const seen = new Set();
+    incoming.forEach(item => {
+      if (seen.has(item.id)) throw new Error('شناسه تکراری در فایل ورودی: ' + item.id);
+      seen.add(item.id);
+      if (ids.has(item.id) && mode !== 'replace') throw new Error('شناسه از قبل وجود دارد: ' + item.id + '؛ حالت جایگزینی را انتخاب کنید.');
+    });
+    const merged = mode === 'replace' ? project.dataCatalog.filter(item => !seen.has(item.id)) : project.dataCatalog.slice();
+    project.dataCatalog = merged.concat(incoming);
+    write(project);
+    return { imported: incoming.length, total: project.dataCatalog.length };
+  }
+  function exportDataTemplate() {
+    return {
+      schemaVersion: 1,
+      projectId: read().projectId,
+      datasetStatus: 'EMPTY_TEMPLATE',
+      instructions: 'Replace example rows with owner-approved data. Use MEASURED with sourceRef and measuredAt, or APPROVED with sourceRef and approvedBy. Do not label assumptions as measured.',
+      records: [{
+        id: 'DATA-001', domain: 'process', entityRef: 'EQ-001', field: 'capacity',
+        key: 'process.EQ-001.capacity', value: null, unit: 't/h',
+        dataStatus: 'UNKNOWN', sourceType: 'OWNER_DATA', sourceRef: null,
+        measuredAt: null, validFrom: null, validTo: null,
+        quality: 'UNVERIFIED', approvedBy: null, notes: ''
+      }]
+    };
   }
   root.SargazProjectStore = Object.freeze({
     key: KEY,
     load: read,
     save: write,
     registerDataRecord,
+    updateDataRecord,
+    removeDataRecord,
+    importDataRecords,
+    exportDataTemplate,
     getDataCatalog() { return clone(read().dataCatalog); },
     undo() { return restoreStack(HISTORY_KEY, FUTURE_KEY); },
     redo() { return restoreStack(FUTURE_KEY, HISTORY_KEY); },
