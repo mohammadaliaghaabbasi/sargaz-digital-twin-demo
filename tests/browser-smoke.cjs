@@ -77,6 +77,7 @@ const assert = require('node:assert/strict');
     await desktop.locator('#ws-advise').click();
     assert.notEqual(await desktop.locator('#ws-advice-result').innerText(), '');
 
+    await desktop.locator('[data-workspace-tab="equipment"]').click();
     const downloadPromise = desktop.waitForEvent('download');
     await desktop.locator('#ws-export').click();
     const download = await downloadPromise;
