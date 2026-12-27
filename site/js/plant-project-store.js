@@ -165,11 +165,29 @@
   }
   function write(value) {
     const project = normalize(value), currentRaw = root.localStorage.getItem(KEY);
+    let previous = null;
     if (currentRaw) {
-      try { pushStack(HISTORY_KEY, normalize(JSON.parse(currentRaw))); } catch {}
+      try { previous = normalize(JSON.parse(currentRaw)); pushStack(HISTORY_KEY, previous); } catch {}
     }
     root.localStorage.removeItem(FUTURE_KEY);
     project.model = { ...(project.model || {}), revision: Number(project.model?.revision || 0) + 1 };
+    const integrity = root.SargazIntegrityEngine?.analyze?.(project, previous) || null;
+    if (integrity) {
+      project.integrity = integrity;
+      const impact = integrity.impact || { changed: [], affected: [] };
+      if (impact.changed.length) {
+        const entry = {
+          id: 'CHANGE-' + String(project.model.revision).padStart(6, '0'),
+          revision: project.model.revision,
+          timestamp: new Date().toISOString(),
+          changed: impact.changed,
+          affectedDomains: impact.affected,
+          warningCodes: integrity.warnings.filter(w => w.severity === 'critical' || w.severity === 'high').map(w => w.code)
+        };
+        project.changeLedger = [...(project.changeLedger || []), entry].slice(-100);
+        project.lastChange = entry;
+      }
+    }
     return publish(project);
   }
   function restoreStack(fromKey, toKey) {
