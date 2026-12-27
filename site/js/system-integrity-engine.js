@@ -33,8 +33,11 @@
   for(const id of new Set([...oldRecords.keys(),...newRecords.keys()])){
    const a=oldRecords.get(id),b=newRecords.get(id);if(JSON.stringify(a)!==JSON.stringify(b)){const r=b||a;changed.push('data:'+r.key);out.add(r.domain||'general');if(r.applyToModel){['assets','process','simulation','advisor','reporting'].forEach(x=>out.add(x));}}
   }
-  if(JSON.stringify(before?.model?.mineInputs||null)!==JSON.stringify(after?.model?.mineInputs||null)){changed.push('mine:inputs');['fleet','romBlending','process','simulation','advisor','reporting'].forEach(x=>out.add(x));}
+  if(JSON.stringify(before?.model?.mineInputs||null)!==JSON.stringify(after?.model?.mineInputs||null)||JSON.stringify(before?.model?.mineResult||null)!==JSON.stringify(after?.model?.mineResult||null)){changed.push('mine:inputs-or-result');['fleet','romBlending','process','simulation','advisor','reporting'].forEach(x=>out.add(x));}
+  const modelBefore={...(before?.model||{})},modelAfter={...(after?.model||{})};delete modelBefore.revision;delete modelAfter.revision;
+  if(JSON.stringify(modelBefore)!==JSON.stringify(modelAfter)){changed.push('model:configuration');['site','minePlanning','fleet','process','simulation','advisor','reporting'].forEach(x=>out.add(x));}
   if(JSON.stringify(before?.scenarios||[])!==JSON.stringify(after?.scenarios||[])){changed.push('simulation:scenarios');['simulation','advisor','reporting'].forEach(x=>out.add(x));}
+  if(JSON.stringify(before?.runs||[])!==JSON.stringify(after?.runs||[])){changed.push('simulation:runs');['simulation','advisor','reporting'].forEach(x=>out.add(x));}
   if(JSON.stringify(before?.domains||{})!==JSON.stringify(after?.domains||{})){changed.push('domain:records');}
   if(!out.size&&changed.length)out.add('general');
   return {changed,affected:[...out]};
