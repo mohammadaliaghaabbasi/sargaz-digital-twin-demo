@@ -81,3 +81,9 @@ No license is granted by this demonstration repository unless a separate LICENSE
 - The mine page now displays the published VMS host-rock/mineralogy evidence and explicitly labels the open-pit scene, benches, roads, and fleet as synthetic placeholders because the actual mining method is not established by public sources.
 - Both 3D pages cap frame rate and stop scheduling animation frames while the browser tab is hidden; small-GPU/mobile profiles use lower pixel ratio and no shadow maps.
 - Added a Python data-integrity test for source references, historical-vs-nameplate separation, geology fields, and mine-model disclaimers.
+
+
+## Global capability benchmark / مقایسه با سامانه‌های جهانی
+
+- [Global Capability Benchmark (FA/EN)](docs/GLOBAL-CAPABILITY-BENCHMARK-FA-EN-2026-12-27.md) — مقایسه مستند با Hexagon, GEOVIA, ABB, AVEVA و Bentley و نقشه راه شکاف قابلیت‌ها.
+
