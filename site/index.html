@@ -265,6 +265,9 @@ body>footer{display:none}
     <label>واحد<input id="ws-data-unit" placeholder="t/h، %، m، kWh/t ..." required></label>
     <label>وضعیت داده<select id="ws-data-status"><option value="UNKNOWN">نامعلوم / UNKNOWN</option><option value="MEASURED">اندازه‌گیری‌شده / MEASURED</option><option value="APPROVED">تأییدشده / APPROVED</option><option value="ASSUMED">فرض مهندسی / ASSUMED</option><option value="SYNTHETIC">نمونه مصنوعی / SYNTHETIC</option></select></label>
     <label>نوع منبع<input id="ws-data-source-type" value="OWNER_DATA" placeholder="Survey, OEM, LIMS, Historian..."></label>
+    <label>کیفیت داده / QA status<input id="ws-data-quality" value="UNVERIFIED" placeholder="QA_PASS، CRM_OK، PENDING_REVIEW..."></label>
+    <label>عدم‌قطعیت مقدار<input id="ws-data-uncertainty" type="number" min="0" step="any" placeholder="در صورت مشخص بودن"></label>
+    <label>واحد عدم‌قطعیت<input id="ws-data-uncertainty-unit" placeholder="همان واحد مقدار یا %"></label>
     <label>مرجع منبع / شماره سند<input id="ws-data-source-ref" placeholder="شماره گزارش، فایل، تگ یا لینک"></label>
     <label>زمان اندازه‌گیری<input id="ws-data-measured-at" type="datetime-local"></label>
     <label>تأییدکننده<input id="ws-data-approved-by" placeholder="نام/سمت متخصص تأییدکننده"></label>
