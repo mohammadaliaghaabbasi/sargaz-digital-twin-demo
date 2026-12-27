@@ -102,7 +102,8 @@
  }
  function makeReport(p,change){
   const impacted=closure(change.domains),issues=scopeCheck(p);
-  const expectedRunRevision=Number(p.model?.revision||0)-1;\n  const stale=(p.runs||[]).filter(r=>Number(r.model_revision??r.model_snapshot?.revision??-1)!==expectedRunRevision).length;
+  const expectedRunRevision=Number(p.model?.revision||0)-1;
+  const stale=(p.runs||[]).filter(r=>Number(r.model_revision??r.model_snapshot?.revision??-1)!==expectedRunRevision).length;
   return {projectRevision:p.model?.revision||0,changedDomains:change.domains,impactedDomains:impacted,reasons:change.reasons,issues,staleRunCount:stale,adapterCoverage:Object.keys(DOMAIN_LABELS).filter(d=>d!=='general').map(d=>({domain:d,adapter:ADAPTERS[d]||null})),generatedAt:new Date().toISOString()};
  }
  let previous=null,lastReport=null;
