@@ -39,12 +39,15 @@ test('the protected 3D asset inventory cannot be reduced or lose declared subcom
   }
 });
 
-test('the public application has one canonical WebGL renderer; legacy entry points do not create parallel scenes', () => {
+test('the public application uses one canonical Three.js scene and renderer instance with fallback construction only', () => {
   const home = read('site/index.html');
-  assert.equal((home.match(/new THREE\.WebGLRenderer\s*\(/g) || []).length, 1, 'homepage must own exactly one renderer');
+  const scene = read('site/js/sargaz-integrated-scene.js');
+  assert.match(home, /sargaz-integrated-scene\.js/);
+  assert.equal((scene.match(/new THREE\.Scene\s*\(/g) || []).length, 1, 'canonical scene module must create exactly one Scene');
+  assert.equal((scene.match(/renderer\s*=\s*new THREE\.WebGLRenderer\s*\(/g) || []).length, 2, 'two constructor attempts are allowed only for primary/fallback initialization of the same renderer variable');
   for (const page of ['site/mine.html', 'site/studio.html', 'site/editor.html', 'site/lab.html', 'site/flowsheet.html']) {
     const html = read(page);
-    assert.doesNotMatch(html, /new THREE\.WebGLRenderer\s*\(/, page + ' must not create another renderer');
+    assert.doesNotMatch(html, /new THREE\.(?:Scene|WebGLRenderer)\s*\(/, page + ' must not create another scene or renderer');
     assert.match(html, /index\.html|location\.replace|location\.href/i, page + ' must route into the canonical workspace');
   }
 });
