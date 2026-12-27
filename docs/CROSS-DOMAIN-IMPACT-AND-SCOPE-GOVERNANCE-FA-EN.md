@@ -7,7 +7,7 @@
 - Every project revision event is diffed against the prior in-memory project snapshot. Equipment, process links, feed/product boundaries, mine inputs, data records, scenarios, and domain records are detected.
 - A dependency graph computes downstream domains that may be affected. These are impact flags, not automatic recalculation of unsupported physical models.
 - The shared project store records a revisioned change ledger in the browser-local project (last 100 entries), including changed domains, impacted domains, reasons, and critical/high warning codes.
-- The existing Data Hub integrity panel displays severity counts, latest change, impacted domains, data/model scope warnings, solver coverage, and run snapshots that are no longer current. There is one canonical panel and one canonical integrity engine.
+- The existing Data Hub integrity panel displays severity counts, latest change, impacted domains, data/model scope warnings, solver coverage, and run snapshots that are no longer current. Its expandable history shows the latest 20 revisioned changes; the project ledger retains up to 100. There is one canonical panel and one canonical integrity engine.
 - Scope checks cover synthetic/unknown values applied to calculations, measured/approved data without provenance, reversed validity dates, assumed values used by solvers, process links exceeding registered equipment capacity, conceptual geometry, and data domains without a connected solver adapter.
 - The API `window.SargazIntegrityEngine.analyze(project, previousProject)` supports deterministic checks; `changedDomains` and `expandAffected` expose the dependency impact graph.
 
