@@ -273,6 +273,7 @@ const assert = require('node:assert/strict');
     assert.equal(dagRun.sceneApi, 'function');
     assert.ok(await desktop.locator('#ws-dag-streams tr').count() >= 2, 'terminal streams must be listed in the same workspace');
     assert.match(await desktop.locator('#ws-dag-summary').innerText(), /باقیمانده/);
+    await desktop.locator('[data-workspace-tab="scenarios"]').click();
     await desktop.locator('#ws-advise').click();
     assert.notEqual(await desktop.locator('#ws-advice-result').innerText(), '');
 
