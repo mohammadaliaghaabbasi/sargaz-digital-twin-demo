@@ -66,10 +66,21 @@ const assert = require('node:assert/strict');
     await desktop.locator('#ws-data-save').click();
     await desktop.waitForFunction(() => window.SargazProjectStore.load().equipment.find(x => x.id === 'CR-01')?.capacity === 124);
     assert.equal(await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.key === 'process.CR-01.capacity.owner-test')?.value), 124);
+    const revisionAudit = await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.key === 'process.CR-01.capacity.owner-test'));
+    assert.equal(revisionAudit.recordRevision, 2);
+    assert.equal(revisionAudit.revisions.length, 1, 'data edits must retain a prior record snapshot');
+
     const dataCsvPromise = desktop.waitForEvent('download');
     await desktop.locator('#ws-data-export').click();
     const dataCsvDownload = await dataCsvPromise;
     assert.match(dataCsvDownload.suggestedFilename(), /sargaz-engineering-data\.csv$/);
+    await desktop.locator('#ws-data-csv-file').setInputFiles({
+      name: 'expert-data.csv', mimeType: 'text/csv',
+      buffer: Buffer.from('\uFEFFdomain,entityRef,field,key,value,unit,dataStatus,sourceType,sourceRef,applyToModel,notes\\nprocess,STREAM-TEST,solids_rate,process.STREAM-TEST.solids_rate,75,t/h,ASSUMED,OWNER_DATA,owner-sheet-7,false,imported by test')
+    });
+    await desktop.waitForFunction(() => window.SargazProjectStore.getDataCatalog().some(x => x.key === 'process.STREAM-TEST.solids_rate'));
+    assert.equal(await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.key === 'process.STREAM-TEST.solids_rate')?.value), 75);
+
 
 
     await desktop.waitForFunction(() => document.querySelector('#ws-revision')?.textContent.includes('نسخه پروژه'), { timeout: 10000 });
