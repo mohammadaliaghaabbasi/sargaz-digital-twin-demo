@@ -42,6 +42,26 @@ const assert = require('node:assert/strict');
       catch { return true; }
     });
     assert.equal(invalidMeasured, true, 'measured records must require source and timestamp');
+    await desktop.locator('[data-workspace-tab="data"]').click();
+    await desktop.locator('#ws-data-entity').fill('CR-01');
+    await desktop.locator('#ws-data-field').fill('capacity');
+    await desktop.locator('#ws-data-key').fill('process.CR-01.capacity.owner-test');
+    await desktop.locator('#ws-data-value').fill('123');
+    await desktop.locator('#ws-data-unit').fill('t/h');
+    await desktop.locator('#ws-data-status').selectOption('ASSUMED');
+    await desktop.locator('#ws-data-source-ref').fill('browser acceptance fixture');
+    await desktop.locator('#ws-data-apply').check();
+    await desktop.locator('#ws-data-save').click();
+    await desktop.waitForFunction(() => window.SargazProjectStore.load().equipment.find(x => x.id === 'CR-01')?.capacity === 123);
+    const boundRecord = await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.key === 'process.CR-01.capacity.owner-test'));
+    assert.equal(boundRecord.dataStatus, 'ASSUMED');
+    assert.equal(boundRecord.applyToModel, true);
+    assert.equal(boundRecord.entityRef, 'CR-01');
+    const templatePromise = desktop.waitForEvent('download');
+    await desktop.locator('#ws-data-template').click();
+    const templateDownload = await templatePromise;
+    assert.match(templateDownload.suggestedFilename(), /sargaz-owner-data-template\.json$/);
+
     await desktop.waitForFunction(() => document.querySelector('#ws-revision')?.textContent.includes('نسخه پروژه'), { timeout: 10000 });
     // UWS-03: the 3D viewport remains fixed while tools/results change; the document itself does not scroll.
     const fixedLayout = await desktop.evaluate(() => {
