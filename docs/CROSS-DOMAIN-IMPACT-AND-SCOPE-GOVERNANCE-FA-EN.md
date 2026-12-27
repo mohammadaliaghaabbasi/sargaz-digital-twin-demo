@@ -9,7 +9,7 @@
 - The shared project store records a revisioned change ledger in the browser-local project (last 100 entries), including changed domains, impacted domains, reasons, and critical/high warning codes.
 - The existing Data Hub integrity panel displays severity counts, latest change, impacted domains, data/model scope warnings, solver coverage, and run snapshots that are no longer current. There is one canonical panel and one canonical integrity engine.
 - Scope checks cover synthetic/unknown values applied to calculations, measured/approved data without provenance, reversed validity dates, assumed values used by solvers, process links exceeding registered equipment capacity, conceptual geometry, and data domains without a connected solver adapter.
-- The API `window.SargazGovernance.analyze(project, change)` supports deterministic checks and regression tests.
+- The API `window.SargazIntegrityEngine.analyze(project, previousProject)` supports deterministic checks; `changedDomains` and `expandAffected` expose the dependency impact graph.
 
 ## Impact graph / گراف وابستگی
 The graph is declared in `site/js/system-integrity-engine.js` as `DEPENDENCIES`. Examples:
@@ -41,19 +41,20 @@ The UI distinguishes **changed domains** from **impacted domains**. A downstream
 **Important:** The separate DAG solver in `flowsheet.html` still uses its sample flowsheet JSON and remains separate from the canonical central 3D equipment model. The governance panel explicitly reports this gap rather than pretending it is integrated.
 
 ## Severity policy / سیاست شدت هشدار
-- **BLOCK:** invalid provenance or structurally unsafe input for a supported model. Do not treat affected output as valid until corrected.
-- **WARNING:** out-of-scope or assumption-driven conditions (e.g. conceptual geometry, unvalidated mixed data, assumed values used in calculations, connection flow above registered capacity). Output remains screening-only.
-- **INFO:** a domain has records but no calculation adapter. Data is retained, but it does not propagate into a solver yet.
+- **critical:** blocking input/provenance issue (e.g. synthetic/unknown value applied to a model, measured data without provenance, no equipment). Do not treat affected output as valid until corrected.
+- **high:** strong warning or out-of-scope condition (e.g. unsupported binding, process cycle, incomplete approval, flow above registered equipment capacity). Review before relying on output.
+- **medium:** model/data limitation or assumption (e.g. conceptual geometry, uncalibrated dataset, assumed inputs, data stored without a solver adapter). Output remains screening-only.
+- **info:** system boundary or informational note (e.g. no operational PLC/DCS control).
 
 ## Revision and result validity / اعتبار نسخه نتایج
 Runs are stored with the project revision used to calculate them. Because saving the run itself increments the project revision once, the governance layer compares a run to the immediately preceding revision. A later model/data change makes the old run stale. The UI reports the stale count; it does not rewrite historical results.
 
 ## Persistence and limitations / ذخیره‌سازی و محدودیت
-- Project state, governance audit, and run history are browser-local. There is no shared cloud audit, multi-user locking, RBAC, or server-side immutable event log.
+- Project state, the revisioned change ledger (last 100 entries), and run history are browser-local. There is no shared cloud audit, multi-user locking, RBAC, or server-side immutable event log.
 - The dependency graph is a conservative engineering impact map. It is not a substitute for discipline-specific sign-off, safety analysis, design codes, or calibrated process models.
 - The public model remains conceptual/synthetic until owner-approved survey, geological, OEM, laboratory, process, water, energy, maintenance, HSE and economic records are entered and independently validated.
 - No PLC/SCADA write path or operational command capability is introduced.
 - A scope warning does not prove a physical failure; it explains why the current model cannot support the requested claim or calculation.
 
 ## Verification / آزمون
-Regression test: `tests/test_governance_engine.mjs` checks impact propagation, stale-run handling, provenance blocks, and missing solver-adapter notices. Browser-level UI and real device verification are still required before claiming production readiness.
+Regression test: `tests/test_governance_engine.mjs` checks impact propagation, stale-run handling, provenance blocks, conceptual geometry warnings, and missing solver-adapter notices. Browser-level UI and real device verification are still required before claiming production readiness.
