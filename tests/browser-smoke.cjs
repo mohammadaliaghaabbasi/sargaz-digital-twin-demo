@@ -77,6 +77,11 @@ const assert = require('node:assert/strict');
     await desktop.locator('#ws-advise').click();
     assert.notEqual(await desktop.locator('#ws-advice-result').innerText(), '');
 
+    await desktop.locator('[data-workspace-tab="tests"]').click();
+    const csvPromise = desktop.waitForEvent('download');
+    await desktop.locator('#ws-export-runs').click();
+    const csvDownload = await csvPromise;
+    assert.match(csvDownload.suggestedFilename(), /sargaz-runs-revision-.*\.csv$/);
     await desktop.locator('[data-workspace-tab="equipment"]').click();
     const downloadPromise = desktop.waitForEvent('download');
     await desktop.locator('#ws-export').click();
