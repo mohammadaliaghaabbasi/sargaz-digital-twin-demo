@@ -12,7 +12,7 @@ class PublicSiteTests(unittest.TestCase):
         for mode in ("equipment", "mine", "tests", "scenarios"):
             self.assertIn('data-workspace-tab="' + mode + '"', page)
             self.assertIn('data-workspace-panel="' + mode + '"', page)
-        self.assertRegex(page, r'src="js/workspace-controller\\.js(?:\\?[^\"]*)?"')
+        self.assertRegex(page, r'src="js/workspace-controller\.js(?:\?[^"]*)?"')
         self.assertIn('src="js/mine-haulage-engine.js"', page)
         self.assertIn('src="js/plant-scenario-engine.js"', page)
         self.assertIn('src="js/mass-balance-engine.js"', page)
