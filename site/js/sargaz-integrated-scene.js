@@ -245,7 +245,7 @@ rebuildPickables();
 
 // Canonical workspace contract UWS-02: the homepage scene is the only editable viewport.
 let selectedEquipmentId=null,activeHighlight=null,placement=null;
-let processOverlayVisible=false,processOverlayGroup=null;
+let processOverlayVisible=false,processOverlayRequested=false,processOverlayGroup=null,operationalOverlayGroup=null;
 const sceneRefs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
 function disposeSceneObjectsRoot(){
  if(sceneObjectsRoot){sceneObjectsRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});world.remove(sceneObjectsRoot);sceneObjectsRoot=null;}
@@ -331,7 +331,7 @@ function drawProcessOverlay(){
  });
  return {drawn,skipped,meaning:'TOPOLOGY_AND_DECLARED_LINK_LIMITS_ONLY_NOT_SOLVED_STREAM_FLOWS'};
 }
-function showProcessOverlay(visible=true){processOverlayVisible=!!visible;return drawProcessOverlay();}
+function showProcessOverlay(visible=true){processOverlayRequested=!!visible;const p=window.SargazProjectStore?.load?.();processOverlayVisible=processOverlayRequested&&p?.model?.layerVisibility?.processConnections!==false;return drawProcessOverlay();}
 let baselineComparisonVisible=false,baselineComparisonGroup=null;
 function disposeBaselineComparison(){
  if(!baselineComparisonGroup)return;
@@ -458,12 +458,60 @@ function drawDagResults(result=lastDagResult){
  window.dispatchEvent(new CustomEvent('sargaz:dag-results',{detail:{status:result.status,drawn,skipped,modelRevision:result.modelRevision}}));
  return {drawn,skipped,status:result.status};
 }
-function showDagResults(result,visible=true){lastDagResult=visible?result:null;return drawDagResults(lastDagResult);}
-function refreshProjectScene(){makeUserEquipment();makeUserSceneObjects();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);if(processOverlayVisible)drawProcessOverlay();if(lastDagResult)drawDagResults(lastDagResult);if(baselineComparisonVisible)drawBaselineComparison();}
+function showDagResults(result,visible=true){lastDagResult=visible?result:null;const p=window.SargazProjectStore?.load?.();if(p?.model?.layerVisibility?.simulationResults===false){disposeDagOverlay();return {drawn:0,skipped:0,hidden:true};}return drawDagResults(lastDagResult);}
+function disposeOperationalOverlay(){
+ if(!operationalOverlayGroup)return;
+ operationalOverlayGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});
+ world.remove(operationalOverlayGroup);operationalOverlayGroup=null;
+}
+function drawOperationalOverlay(){
+ disposeOperationalOverlay();operationalOverlayGroup=new THREE.Group();operationalOverlayGroup.name='WORKING-MODEL-OPERATIONAL-STATE';world.add(operationalOverlayGroup);
+ let count=0;
+ registry.forEach(g=>{
+  if(typeof g.userData.projectEnabled!=='boolean'||g.userData.projectEnabled===false&&g.userData.projectVisible===false)return;
+  if(!['crushing','handling','grinding','flotation','dewatering','water','product','utilities'].includes(g.userData.category))return;
+  const box=new THREE.Box3().setFromObject(g);if(box.isEmpty())return;
+  const center=box.getCenter(new THREE.Vector3());center.y+=box.getSize(new THREE.Vector3()).y*.5+2.5;
+  const enabled=g.userData.projectEnabled!==false,color=enabled?0x55b98b:0xd56b61;
+  const dot=new THREE.Mesh(new THREE.SphereGeometry(1.25,12,10),new THREE.MeshBasicMaterial({color,depthTest:false}));dot.position.copy(center);operationalOverlayGroup.add(dot);
+  const c=document.createElement('canvas');c.width=420;c.height=100;const ctx=c.getContext('2d');ctx.fillStyle='rgba(5,14,24,.92)';ctx.strokeStyle=enabled?'#55b98b':'#d56b61';ctx.lineWidth=3;ctx.fillRect(2,2,416,96);ctx.strokeRect(2,2,416,96);ctx.fillStyle='#f3e5c4';ctx.font='bold 30px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(enabled?'فعال در مدل کاری':'غیرفعال در مدل کاری',210,50);
+  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));sprite.position.copy(center).add(new THREE.Vector3(0,2.4,0));sprite.scale.set(15,3.6,1);operationalOverlayGroup.add(sprite);count++;
+ });
+ return {visible:true,count,meaning:'WORKING_MODEL_ENABLED_STATE_NOT_LIVE_TELEMETRY'};
+}
+const TWIN_LAYER_CATEGORIES={
+ mineTerrain:['mine','haul','feed'],
+ plantEquipment:['crushing','handling','grinding','flotation','dewatering','water','product','utilities']
+};
+function applyTwinLayerVisibility(){
+ const project=window.SargazProjectStore?.load?.();if(!project)return;
+ const state=project.model?.layerVisibility||{};
+ registry.forEach(g=>{
+  const category=g.userData.category,projectVisible=g.userData.projectVisible!==false;
+  let allowed=true;
+  if(TWIN_LAYER_CATEGORIES.mineTerrain.includes(category))allowed=state.mineTerrain!==false;
+  if(TWIN_LAYER_CATEGORIES.plantEquipment.includes(category))allowed=state.plantEquipment!==false;
+  if(g.userData.projectLayer&&state[g.userData.projectLayer]===false)allowed=false;
+  g.visible=projectVisible&&allowed;
+ });
+ processOverlayVisible=processOverlayRequested&&state.processConnections!==false;
+ drawProcessOverlay();
+ if(state.operationalState===false)disposeOperationalOverlay();else drawOperationalOverlay();
+ if(state.simulationResults===false)disposeDagOverlay();else if(lastDagResult)drawDagResults(lastDagResult);
+ document.querySelectorAll('[data-twin-layer]').forEach(button=>{
+  const visible=state[button.dataset.twinLayer]!==false;button.setAttribute('aria-pressed',String(visible));
+ });
+ return state;
+}
+function setTwinLayerVisibility(layer,visible){
+ const result=window.SargazProjectStore.setTwinLayerVisibility(layer,visible);
+ applyTwinLayerVisibility();return result;
+}
+function refreshProjectScene(){makeUserEquipment();makeUserSceneObjects();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}
 window.SargazSceneAPI=Object.freeze({
  version:'UWS-02',
  getSnapshot(){const p=window.SargazProjectStore?.load?.();return {version:'UWS-02',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
- selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
+ selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,setTwinLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
  showBaselineComparison,getEquipmentGeometrySnapshot,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,setEquipmentVisibility:setProjectEquipmentVisibility,
@@ -488,6 +536,10 @@ const views={
 };
 function moveCamera(key){const portrait=host.clientWidth/Math.max(1,host.clientHeight)<.9;let p,t;if(key==='overview'&&portrait){camera.up.set(1,0,0);p=[80,800,0];t=[80,0,0]}else if(key==='top'){camera.up.set(0,0,-1);p=views.top.p;t=views.top.t}else{camera.up.set(0,1,0);const v=views[key]||views.overview;p=v.p;t=v.t}cameraTween={fromP:camera.position.clone(),toP:new THREE.Vector3(...p),fromT:controls.target.clone(),toT:new THREE.Vector3(...t),start:performance.now(),duration:560};controls.enabled=false;document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('selected',b.dataset.camera===key))}
 document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>moveCamera(b.dataset.camera)));
+document.querySelectorAll('[data-twin-layer]').forEach(button=>button.addEventListener('click',()=>{
+ const key=button.dataset.twinLayer,current=window.SargazProjectStore.load().model.layerVisibility?.[key]!==false;
+ try{setTwinLayerVisibility(key,!current);}catch(error){console.error('Twin layer visibility failed',error);}
+}));
 const layerButtons=[...document.querySelectorAll('[data-layer]')];
 layerButtons.forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.layer;registry.forEach(g=>{g.visible=key==='all'||g.userData.category===key});document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('selected',x===b));}));
 
