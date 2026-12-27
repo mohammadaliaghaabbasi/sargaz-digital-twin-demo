@@ -18,9 +18,30 @@ vm.runInNewContext(fs.readFileSync(new URL('../site/js/plant-project-store.js', 
 });
 const store=window.SargazProjectStore;
 const initial=store.load(),initialRevision=initial.model.revision;
+assert.ok(initial.links.every(x=>typeof x.id==='string'&&x.id.startsWith('LINK-')),'every process connection must have a stable ID');
+assert.equal(new Set(initial.links.map(x=>x.id)).size,initial.links.length,'connection IDs must be unique');
+
 assert.deepEqual(Object.keys(initial.model.layerVisibility).sort(),[
   'geometryDocuments','mineTerrain','operationalState','plantEquipment','processConnections','simulationResults'
 ].sort());
+
+const link=store.addProcessLink({from:'CR-01',to:'ML-01',kind:'test stream',rate:25});
+assert.ok(link.id.startsWith('LINK-'));
+const linkId=link.id;
+store.updateProcessLink(linkId,{rate:35});
+assert.equal(store.load().links.find(x=>x.id===linkId).rate,35);
+const parallel=store.duplicateProcessLink(linkId);
+assert.notEqual(parallel.id,linkId);
+store.setProcessLinkVisibility(linkId,false);
+assert.equal(store.load().links.find(x=>x.id===linkId).visible,false);
+assert.equal(store.load().domains.process.edges.find(x=>x.id===linkId).visible,false);
+store.removeProcessLink(parallel.id);
+store.undo();
+assert.ok(store.load().links.some(x=>x.id===parallel.id),'undo must restore a deleted process connection');
+const clearedLinks=store.clearProcessLinks({kind:'test stream'});
+assert.equal(clearedLinks,2);
+store.undo();
+assert.equal(store.load().links.filter(x=>x.kind==='test stream').length,2,'undo must restore cleared process connection groups');
 
 const object=store.addSceneObject({
   id:'BENCH-TEST-01',name:'Test bench',kind:'bench',layer:'mineTerrain',
@@ -84,4 +105,4 @@ assert.equal(store.isSimulationRunStale(run.run_id),true);
 assert.equal(JSON.stringify(store.getSimulationRun(run.run_id).model_snapshot),snapshotCopy,
   'a later Working edit must not mutate a previous simulation snapshot');
 assert.ok(events.some(e=>e.detail?.runCreated===run.run_id));
-console.log('PASS scene object registry and simulation ledger: CRUD, provenance gates, six-layer state, immutable snapshots and stale-run tracking');
+console.log('PASS scene object registry and simulation ledger: CRUD, provenance gates, six-layer state, process-link CRUD, immutable snapshots and stale-run tracking');
