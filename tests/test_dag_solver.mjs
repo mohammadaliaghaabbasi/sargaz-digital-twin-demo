@@ -26,6 +26,14 @@ test('measured process graph requires explicit flotation stream roles',()=>{
  const p=project({datasetStatus:'MEASURED',equipment:[eq('FEED'),eq('FLOT','flotation'),eq('THK','thickener')],links:[{from:'FEED',to:'FLOT'},{from:'FLOT',to:'THK'}]});
  assert.throws(()=>engine.run(p),/نقش اتصال خروجی فلوتاسیون/);
 });
+test('Cu-only flotation does not falsely recover Zn into the Cu concentrate',()=>{
+ const p=project({equipment:[eq('FEED'),eq('FLOT-CU','flotation'),eq('TH-TL','thickener')],links:[{from:'FEED',to:'FLOT-CU'},{from:'FLOT-CU',to:'TH-TL',streamRole:'tailings'}]});
+ const r=engine.run(p,{cuRecoveryPct:86,znRecoveryPct:78});
+ const cuProduct=r.terminalStreams.find(x=>x.name==='FLOT-CU.concentrate');
+ assert.equal(cuProduct.stream.zn_kgph,0);
+ assert.ok(r.warnings.some(x=>x.includes('مدار فلوتاسیون Zn وجود ندارد')));
+ assert.ok(Math.abs(r.terminalTotal.zn_kgph-r.feed.zn_kgph)<1e-8);
+});
 test('known seed flotation-to-tailings link stays visibly synthetic in a mixed dataset',()=>{
  const p=project({datasetStatus:'MIXED_UNVALIDATED',equipment:[eq('FEED'),eq('FLOT-CU','flotation'),eq('TH-TL','thickener')],links:[{from:'FEED',to:'FLOT-CU'},{from:'FLOT-CU',to:'TH-TL'}]});
  const r=engine.run(p);
