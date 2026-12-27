@@ -17,6 +17,10 @@ function init(){
  $('ws-commit').addEventListener('click',()=>{if(window.SargazSceneAPI.commitPlacement())message('جانمایی تأیید و ذخیره شد.');});
  $('ws-cancel').addEventListener('click',()=>{window.SargazSceneAPI.cancelPlacement();message('جانمایی لغو شد.');});
  $('ws-connect').addEventListener('click',connect);
+ $('ws-links').addEventListener('click',e=>{const b=e.target.closest('[data-link-index]');if(!b)return;const p=window.SargazProjectStore.load();p.links.splice(Number(b.dataset.linkIndex),1);window.SargazProjectStore.save(p);message('اتصال حذف شد.');});
+ $('ws-export').addEventListener('click',exportProject);
+ $('ws-import').addEventListener('click',()=>$('ws-import-file').click());
+ $('ws-import-file').addEventListener('change',importProject);
  $('ws-mine-run').addEventListener('click',runMine);
  $('ws-test-run').addEventListener('click',runTest);
  $('ws-compare').addEventListener('click',compare);
@@ -24,7 +28,7 @@ function init(){
 }
 function showTab(key){document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.classList.toggle('active',b.dataset.workspaceTab===key));document.querySelectorAll('[data-workspace-panel]').forEach(p=>p.hidden=p.dataset.workspacePanel!==key);}
 function message(s){$('ws-message').textContent=s;}
-function renderRevision(){const snap=window.SargazSceneAPI.getSnapshot();$('ws-revision').textContent='نسخه پروژه '+snap.projectRevision+' · '+snap.equipmentCount+' تجهیز · مدل مفهومی';}
+function renderRevision(){const snap=window.SargazSceneAPI.getSnapshot();$('ws-revision').textContent='نسخه پروژه '+snap.projectRevision+' · '+snap.equipmentCount+' تجهیز · مدل مفهومی';renderHistory();}
 function renderEquipment(){
  project=window.SargazProjectStore.load();
  $('ws-equipment-list').innerHTML=project.equipment.map(e=>'<button class="ws-equipment '+(selected===e.id?'selected':'')+'" data-eid="'+esc(e.id)+'"><b>'+esc(e.name)+'</b><small>'+esc(e.id)+' · '+esc(e.type)+' · '+e.capacity+' t/h</small></button>').join('');
@@ -45,7 +49,10 @@ function saveEdit(){
  catch(e){message('خطا: '+e.message);}
 }
 function deleteEquipment(){if(!selected)return;const id=selected;window.SargazSceneAPI.removeEquipment(id);selected=null;renderEquipment();message('تجهیز و اتصال‌های وابسته از مدل پروژه حذف شدند.');}
-function renderConnectionOptions(){if(!$('ws-link-from'))return;project=window.SargazProjectStore.load();const opts=project.equipment.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('');$('ws-link-from').innerHTML=opts;$('ws-link-to').innerHTML=opts;}
+function renderConnectionOptions(){if(!$('ws-link-from'))return;project=window.SargazProjectStore.load();const opts=project.equipment.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('');$('ws-link-from').innerHTML=opts;$('ws-link-to').innerHTML=opts;$('ws-links').innerHTML=project.links.map((l,i)=>'<div class="ws-equipment"><b>'+esc(project.equipment.find(e=>e.id===l.from)?.name||l.from)+' → '+esc(project.equipment.find(e=>e.id===l.to)?.name||l.to)+'</b><small>'+esc(l.kind)+' · '+l.rate+' t/h</small><button data-link-index="'+i+'">حذف اتصال</button></div>').join('')||'<small>اتصالی ثبت نشده است.</small>';}
+function renderHistory(){const root=$('ws-history');if(!root)return;const runs=window.SargazProjectStore.load().runs||[];root.innerHTML=runs.slice().reverse().map((r,i)=>'<button class="ws-equipment" data-run-index="'+(runs.length-1-i)+'"><b>'+esc(r.type||r.test_id||'آزمون')+'</b><small>'+esc(r.run_id||'')+' · revision '+esc(r.model_revision??r.model_snapshot?.revision??'')+'</small></button>').join('')||'<small>هنوز آزمونی ذخیره نشده است.</small>';root.querySelectorAll('[data-run-index]').forEach(b=>b.addEventListener('click',()=>{const item=runs[Number(b.dataset.runIndex)];$('ws-test-result').textContent=JSON.stringify(item.result,null,2);const id=item.result?.limitingEquipment?.[0]?.id;if(id)window.SargazSceneAPI.focusEquipment(id);}));}
+function exportProject(){const p=window.SargazProjectStore.load(),blob=new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sargaz-project-revision-'+p.model.revision+'.json';a.click();URL.revokeObjectURL(url);}
+async function importProject(e){const file=e.target.files?.[0];if(!file)return;try{const p=JSON.parse(await file.text());window.SargazProjectStore.save(p);selected=null;renderEquipment();renderRevision();message('پروژه وارد و اعتبارسنجی شد.');}catch(err){message('ورود ناموفق: '+err.message);}finally{e.target.value='';}}
 function connect(){try{const p=window.SargazProjectStore.load(),from=$('ws-link-from').value,to=$('ws-link-to').value;if(from===to)throw Error('مبدأ و مقصد باید متفاوت باشند.');p.links.push({from,to,kind:$('ws-link-kind').value,rate:Number($('ws-link-rate').value||0)});window.SargazProjectStore.save(p);message('اتصال فرآیند به مدل مشترک افزوده شد.');}catch(e){message('خطا: '+e.message);}}
 function mineInput(){return {fleet:Number($('ws-fleet').value),cycle:Number($('ws-cycle').value),payload:Number($('ws-payload').value),hours:Number($('ws-hours').value),availability:Number($('ws-mine-availability').value),oreFraction:Number($('ws-ore-fraction').value),crusherCapacity:Number($('ws-crusher-capacity').value)};}
 function runMine(){
