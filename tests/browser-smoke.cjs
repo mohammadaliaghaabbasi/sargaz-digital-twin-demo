@@ -279,6 +279,7 @@ const assert = require('node:assert/strict');
     assert.ok(dagRun.dataSnapshot.some(x => x.key === 'process.feed.cu_grade_pct'));
     assert.equal(dagRun.run.result.working.sceneModelRevision, dagRun.revision, 'DAG overlay must bind to the exact saved project revision');
     assert.ok(dagRun.run.result.reference, 'protected reference model must be solved with the same inputs');
+    assert.ok(dagRun.run.reference_snapshot && dagRun.run.model_snapshot, 'DAG run must retain reproducible reference and working model snapshots');
     assert.ok(dagRun.run.result.summary.deltaWorkingMinusReference, 'reference/working stream deltas must be recorded');
     assert.equal(dagRun.sceneApi, 'function');
     const dagOverlay = await desktop.evaluate(() => window.SargazSceneAPI.showDagResults(window.SargazProjectStore.load().runs.at(-1).result.working));
