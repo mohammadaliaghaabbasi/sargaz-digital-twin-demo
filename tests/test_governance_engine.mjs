@@ -2,32 +2,32 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const listeners={};
-const storage=new Map();
-const window={
-  localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v))},
-  document:{readyState:'loading',addEventListener:(name,fn)=>{listeners[name]=fn;}},
-  addEventListener(){},setTimeout,Date,console
-};
-window.window=window;
-vm.runInNewContext(fs.readFileSync(new URL('../site/js/project-governance-engine.js',import.meta.url),'utf8'),{window,Date,JSON,Set,Map,Object,Array,String,Number,Math});
-const project={
-  model:{revision:4,geometryStatus:'CONCEPTUAL_NOT_ASBUILT'},
+const window={};
+vm.runInNewContext(fs.readFileSync(new URL('../site/js/system-integrity-engine.js',import.meta.url),'utf8'),{window,Date,JSON,Set,Map,Object,Array,String,Number,Math});
+const previous={
+  model:{revision:3,geometryStatus:'CONCEPTUAL_NOT_ASBUILT'},
   datasetStatus:'MIXED_UNVALIDATED',
-  equipment:[{id:'CR-01',capacity:100}],
-  links:[],
+  equipment:[{id:'CR-01',capacity:100,availability:90}],
+  links:[],dataCatalog:[],scenarios:[],runs:[]
+};
+const project={
+  ...previous,
+  model:{...previous.model,revision:4},
+  equipment:[{id:'CR-01',capacity:150,availability:90}],
   dataCatalog:[
     {id:'D-1',domain:'process',entityRef:'CR-01',key:'process.CR-01.capacity',field:'capacity',value:150,unit:'t/h',dataStatus:'SYNTHETIC',applyToModel:true},
     {id:'D-2',domain:'geology',key:'geology.grade',value:1,unit:'%',dataStatus:'MEASURED',applyToModel:false}
   ],
-  domains:{geology:{records:[]}},
   runs:[{run_id:'current',model_revision:3},{run_id:'old',model_revision:2}]
 };
-const report=window.SargazGovernance.analyze(project,{domains:['assets'],reasons:['capacity changed']});
+const report=window.SargazIntegrityEngine.analyze(project,previous);
 assert.equal(report.staleRunCount,1,'run snapshots should be compared to the revision immediately preceding the run-save revision');
-assert.ok(report.issues.some(x=>x.code==='SYNTHETIC_OR_UNKNOWN_APPLIED'&&x.severity==='BLOCK'));
-assert.ok(report.issues.some(x=>x.code==='MEASURED_WITHOUT_PROVENANCE'&&x.severity==='BLOCK'));
-assert.ok(report.issues.some(x=>x.code==='NO_CALCULATION_ADAPTER'&&x.domain==='geology'));
-assert.ok(report.impactedDomains.includes('reliability'),'asset changes must propagate to reliability impact analysis');
-assert.ok(report.impactedDomains.includes('process'),'asset changes must propagate to process impact analysis');
-console.log('PASS cross-domain governance, scope rules, adapter gaps, and stale-run checks');
+assert.ok(report.warnings.some(x=>x.code==='UNSAFE_DATA_APPLIED'&&x.severity==='critical'));
+assert.ok(report.warnings.some(x=>x.code==='MEASURED_WITHOUT_PROVENANCE'&&x.severity==='critical'));
+assert.ok(report.warnings.some(x=>x.code==='DOMAIN_DATA_NOT_CONSUMED'&&x.affected.includes('geology')));
+assert.ok(report.impact.affected.includes('reliability'),'asset changes must propagate to reliability impact analysis');
+assert.ok(report.impact.affected.includes('process'),'asset changes must propagate to process impact analysis');
+assert.ok(report.impact.affected.includes('massBalance'),'process impact must propagate downstream to mass balance');
+assert.equal(report.coverage.domains,22);
+assert.equal(typeof window.SargazIntegrityEngine.expandAffected,'function');
+console.log('PASS unified integrity engine: dependency propagation, provenance blocks, adapter gaps, stale runs');
