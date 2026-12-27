@@ -256,6 +256,7 @@ function runDagBalance(){
    'مرجع: '+(reference?reference.status+' · نسخه '+baseline.sourceRevision:'قابل حل نیست'+(referenceError?' · '+referenceError:'')),
    'خوراک: '+inputs.feedTph.toFixed(2)+' t/h · محصول/جریان‌های نهایی جامد: '+working.terminalTotal.solids_tph.toFixed(2)+' t/h',
    'آب نهایی: '+working.terminalTotal.water_m3ph.toFixed(2)+' m³/h · Cu: '+working.terminalTotal.cu_kgph.toFixed(2)+' kg/h · Zn: '+working.terminalTotal.zn_kgph.toFixed(2)+' kg/h',
+   'توان ثبت‌شده: '+working.powerKw.toFixed(2)+' kW · شدت انرژی: '+(working.energyKwhPerDryTonne===null?'ثبت نشده':working.energyKwhPerDryTonne.toFixed(3)+' kWh/t'),
    'باقیمانده: جامد '+working.residuals.solids_tph.toExponential(2)+' · آب '+working.residuals.water_m3ph.toExponential(2)+' · Cu '+working.residuals.cu_kgph.toExponential(2)+' · Zn '+working.residuals.zn_kgph.toExponential(2),
    ...(working.warnings||[])
   ].join('\n');
