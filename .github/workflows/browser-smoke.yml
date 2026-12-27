@@ -40,6 +40,10 @@ jobs:
           done
           cat /tmp/sargaz-http.log
           exit 1
+      - name: Validate baseline and workspace scripts
+        run: |
+          node --check site/js/plant-project-store.js
+          node --check site/js/workspace-controller.js
       - name: Run immutable baseline regression tests
         run: node tests/test_baseline_model.mjs
       - name: Run cross-domain governance regression tests
