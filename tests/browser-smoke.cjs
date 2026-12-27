@@ -210,6 +210,19 @@ const assert = require('node:assert/strict');
     assert.deepEqual(await desktop.evaluate(() => window.SargazProjectStore.load().model.productNodeIds), ['TH-TL']);
     await desktop.locator('#ws-delete').click();
     await desktop.waitForFunction(id => !window.SargazProjectStore.load().equipment.some(x => x.id === id), addedId);
+    await desktop.evaluate(() => {
+      const project = window.SargazProjectStore.load();
+      const crusher = project.equipment.find(x => x.id === 'CR-01');
+      crusher.capacity = 80;
+      crusher.dims = [6, 4, 4];
+      window.SargazProjectStore.save(project);
+    });
+    const workingDelta = await desktop.evaluate(() => window.SargazProjectStore.compareBaseline());
+    assert.ok(workingDelta.equipment.some(x => x.id === 'CR-01' && x.status === 'MODIFIED'));
+    await desktop.locator('#ws-baseline-toggle').click();
+    const detailedOverlay = await desktop.evaluate(() => window.SargazSceneAPI.showBaselineComparison(true));
+    assert.ok(detailedOverlay.baselineObjects >= 1 && detailedOverlay.workingObjects >= 1, 'changed equipment must show both reference and working geometry');
+    await desktop.locator('#ws-baseline-toggle').click();
 
     // Mine discrete-event model feeds the same plant capacity network.
     await desktop.locator('[data-workspace-tab="mine"]').click();
@@ -234,6 +247,14 @@ const assert = require('node:assert/strict');
     await desktop.locator('[data-workspace-tab="scenarios"]').click();
     await desktop.locator('#ws-compare').click();
     assert.match(await desktop.locator('#ws-compare-result').innerText(), /deltaTph/);
+    await desktop.locator('#ws-baseline-solver-run').click();
+    await desktop.waitForFunction(() => document.querySelector('#ws-baseline-solver-result').textContent.includes('deltaTph'));
+    const baselineSolver = await desktop.evaluate(() => JSON.parse(document.querySelector('#ws-baseline-solver-result').textContent));
+    assert.equal(baselineSolver.status, 'SCREENING_ONLY');
+    assert.ok(baselineSolver.baseline.throughputTph > baselineSolver.working.throughputTph, 'same-input solver must quantify the capacity reduction from baseline to working model');
+    const baselineRun = await desktop.evaluate(() => window.SargazProjectStore.load().runs.at(-1));
+    assert.equal(baselineRun.type, 'baseline_working_compare');
+    assert.ok(baselineRun.baseline_snapshot && baselineRun.working_snapshot);
     await desktop.locator('#ws-advise').click();
     assert.notEqual(await desktop.locator('#ws-advice-result').innerText(), '');
 
