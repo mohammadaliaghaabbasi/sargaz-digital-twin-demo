@@ -245,7 +245,27 @@ body>footer{display:none}
 <details class="ws-card"><summary>ورودی‌های کنترل کیفیت آزمایشگاه (QA/QC)</summary><div class="ws-fields">
 <label>بلانک Cu ppm<input id="qc-blank" type="number" value="0.02" step="0.01"></label><label>حد بلانک ppm<input id="qc-blank-limit" type="number" value="0.05" step="0.01"></label><label>CRM گواهی‌شده Cu %<input id="qc-crm-certified" type="number" value="1.25" step="0.001"></label><label>CRM اندازه‌گیری‌شده Cu %<input id="qc-crm-measured" type="number" value="1.22" step="0.001"></label><label>حد بایاس CRM %<input id="qc-crm-limit" type="number" value="5" step="0.1"></label><label>تکراری A Cu %<input id="qc-dup-a" type="number" value="1.18" step="0.001"></label><label>تکراری B Cu %<input id="qc-dup-b" type="number" value="1.21" step="0.001"></label><label>حد RPD %<input id="qc-rpd-limit" type="number" value="5" step="0.1"></label>
 </div></details>
-  <div class="ws-card"><h3>نتیجه آزمون و تجهیز مرتبط</h3><pre id="ws-test-result" class="ws-result">نتیجه آزمون پس از اجرا در این بخش ثبت می‌شود و تجهیز گلوگاه در صحنه مرکزی برجسته خواهد شد.</pre><a href="flowsheet.html">حل‌گر تخصصی DAG و موازنه چندجریانی ←</a><h3 style="margin-top:12px">تاریخچه آزمون‌های پروژه</h3><button class="ws-action" id="ws-export-runs">خروجی CSV تاریخچه</button><div id="ws-history" class="ws-equipment-list"></div></div>
+  <div class="ws-card" id="ws-dag-panel">
+ <h3>حل‌گر DAG و موازنه چندجریانی · همان مدل و همان صحنه</h3>
+ <p class="muted">این حل‌گر از تجهیزات، اتصالات و مرز خوراک همین پروژه استفاده می‌کند. مدل مرجع و مدل کاری با ورودی یکسان حل و اختلاف عددی آن‌ها ثبت می‌شود. مقادیر اولیه این فرم مصنوعی‌اند؛ هیچ‌کدام داده واقعی سرگز تلقی نمی‌شوند.</p>
+ <div class="ws-fields">
+  <label>خوراک جامد خشک (t/h)<input id="ws-dag-feed" type="number" min="0.01" step="0.1" value="100"></label>
+  <label>آب خوراک (m³/h)<input id="ws-dag-water" type="number" min="0" step="0.1" value="80"></label>
+  <label>عیار Cu خوراک (%)<input id="ws-dag-cu-grade" type="number" min="0" max="100" step="0.01" value="1.2"></label>
+  <label>عیار Zn خوراک (%)<input id="ws-dag-zn-grade" type="number" min="0" max="100" step="0.01" value="1.8"></label>
+  <label>بازیابی Cu (%)<input id="ws-dag-cu-rec" type="number" min="0" max="100" step="0.1" value="86"></label>
+  <label>بازیابی Zn (%)<input id="ws-dag-zn-rec" type="number" min="0" max="100" step="0.1" value="78"></label>
+  <label>سهم جامد کنسانتره فلوتاسیون (%)<input id="ws-dag-conc-solids" type="number" min="0" max="100" step="0.1" value="12"></label>
+  <label>سهم آب کنسانتره (%)<input id="ws-dag-conc-water" type="number" min="0" max="100" step="0.1" value="10"></label>
+  <label>بازیابی آب تیکنر (%)<input id="ws-dag-thk-water" type="number" min="0" max="100" step="0.1" value="60"></label>
+  <label>بازیابی آب فیلتر (%)<input id="ws-dag-filter-water" type="number" min="0" max="100" step="0.1" value="85"></label>
+ </div>
+ <div class="ws-actions"><button class="ws-action primary" id="ws-dag-run">حل مدل مرجع و کاری و نمایش روی صحنه</button></div>
+ <div id="ws-dag-summary" class="ws-result" aria-live="polite">پس از اجرا، جریان‌ها روی اتصالات واقعی مدل کاری در صحنه مرکزی نمایش داده می‌شوند.</div>
+ <div style="overflow-x:auto"><table class="ws-data-table"><thead><tr><th>جریان نهایی</th><th>جامد خشک t/h</th><th>آب m³/h</th><th>Cu kg/h</th><th>Zn kg/h</th></tr></thead><tbody id="ws-dag-streams"><tr><td colspan="5">هنوز حل‌گری اجرا نشده است.</td></tr></tbody></table></div>
+ <details><summary>جزئیات محاسبات و اختلاف مرجع/کاری</summary><pre id="ws-dag-result" class="ws-result">نتیجه کامل حل‌گر اینجا ثبت می‌شود.</pre></details>
+</div>
+<div class="ws-card"><h3>نتیجه آزمون و تجهیز مرتبط</h3><pre id="ws-test-result" class="ws-result">نتیجه آزمون پس از اجرا در این بخش ثبت می‌شود و تجهیز گلوگاه در صحنه مرکزی برجسته خواهد شد.</pre><span class="muted">حل‌گر تخصصی DAG اکنون در همین Workspace و روی صحنه مرکزی اجرا می‌شود.</span><h3 style="margin-top:12px">تاریخچه آزمون‌های پروژه</h3><button class="ws-action" id="ws-export-runs">خروجی CSV تاریخچه</button><div id="ws-history" class="ws-equipment-list"></div></div>
  </div></div>
  <div data-workspace-panel="data" hidden>
   <div class="ws-card baseline-reference-card">
@@ -325,7 +345,7 @@ body>footer{display:none}
 <script>
 (()=>{const touchMode=document.getElementById('touch-mode');const viewer=document.querySelector('.viewer');touchMode?.addEventListener('click',()=>{const orbit=viewer.dataset.touchMode!=='orbit';viewer.dataset.touchMode=orbit?'orbit':'scroll';touchMode.textContent=orbit?'بازگشت به اسکرول':'کنترل کامل مدل';touchMode.setAttribute('aria-pressed',String(orbit));});const show=(message)=>{const box=document.getElementById('loading');if(!box)return;box.classList.remove('hidden');box.classList.add('error');box.textContent='بارگذاری مدل سه‌بعدی متوقف شد.\n'+String(message||'خطای نامشخص')+'\nبرای عیب‌یابی، متن خطا را ارسال کنید.';};window.addEventListener('error',e=>show((e.message||'خطای بارگذاری فایل سه‌بعدی')+(e.filename?'\n'+e.filename+':'+e.lineno:'')));window.addEventListener('unhandledrejection',e=>show(e.reason?.stack||e.reason?.message||e.reason||'خطای اجرای ماژول سه‌بعدی'));const moduleScript=document.querySelector('script[type="module"][src*="sargaz-integrated-scene"]');moduleScript?.addEventListener('error',()=>show('فایل موتور سه‌بعدی دریافت نشد؛ مسیر فایل یا دسترسی شبکه به کتابخانه‌ها را بررسی کنید.'));setTimeout(()=>{const box=document.getElementById('loading');if(box&&!box.classList.contains('hidden')&&!box.classList.contains('error'))show('زمان بارگذاری بیش از حد طول کشید؛ احتمال اختلال WebGL یا دریافت کتابخانه سه‌بعدی وجود دارد.');},18000);})();
 </script>
-<script type="module" src="js/sargaz-integrated-scene.js?v=reference-working-20261227-r2"></script>
+<script type="module" src="js/sargaz-integrated-scene.js?v=sargaz-dag-1"></script>
 <script>
 (()=>{const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cards=[
@@ -348,5 +368,6 @@ fetch('data/site-evidence.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Erro
 <script src="js/plant-scenario-engine.js"></script>
 <script src="js/mine-haulage-engine.js"></script>
 <script src="js/mass-balance-engine.js"></script>
-<script src="js/workspace-controller.js?v=reference-working-20261227-r2"></script>
+<script src="js/dag-process-engine.js?v=sargaz-dag-1"></script>
+<script src="js/workspace-controller.js?v=sargaz-dag-1"></script>
 </body></html>
