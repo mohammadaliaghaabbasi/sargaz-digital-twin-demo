@@ -37,6 +37,8 @@ const assert = require('node:assert/strict');
     assert.equal(await desktop.evaluate(() => window.SargazSceneAPI.selectEquipment('CR-01')), true);
     await desktop.evaluate(() => window.SargazSceneAPI.setLayerVisibility('mine', false));
     await desktop.evaluate(() => window.SargazSceneAPI.setLayerVisibility('all', true));
+    await desktop.locator('#results-details > summary').click();
+    await desktop.locator('.reference-drawer > summary').click();
     await desktop.locator('#publicFacts .public-fact').first().waitFor({ state: 'visible', timeout: 15000 });
     assert.ok(await desktop.locator('#publicFacts .public-fact').count() >= 5);
     assert.match(await desktop.locator('#publicFacts').innerText(), /20,000 t\/y Cu/);
