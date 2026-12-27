@@ -125,6 +125,7 @@ const assert = require('node:assert/strict');
     assert.match(await desktop.locator('#publicFacts').innerText(), /20,000 t\/y Cu/);
 
     // Direct add, placement confirmation, edit and delete all target the master scene.
+    await desktop.locator('[data-workspace-tab="equipment"]').click();
     await desktop.locator('#ws-new-name').fill('تجهیز آزمون مرورگر');
     await desktop.locator('#ws-new-capacity').fill('88');
     await desktop.locator('#ws-add').click();
