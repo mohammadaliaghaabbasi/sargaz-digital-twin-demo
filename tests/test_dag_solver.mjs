@@ -30,7 +30,7 @@ test('known seed flotation-to-tailings link stays visibly synthetic in a mixed d
  const p=project({datasetStatus:'MIXED_UNVALIDATED',equipment:[eq('FEED'),eq('FLOT-CU','flotation'),eq('TH-TL','thickener')],links:[{from:'FEED',to:'FLOT-CU'},{from:'FLOT-CU',to:'TH-TL'}]});
  const r=engine.run(p);
  assert.equal(r.status,'CLOSED');
- assert.ok(r.warnings.some(x=>x.includes('فقط برای داده مصنوعی')));
+ assert.ok(r.warnings.some(x=>x.includes('قالب مصنوعی اولیه')));
 });
 test('multiple feed nodes require explicit source fractions summing to one',()=>{
  const p=project({equipment:[eq('FEED-A'),eq('FEED-B'),eq('OUT')],feedNodeIds:['FEED-A','FEED-B'],links:[{from:'FEED-A',to:'OUT'},{from:'FEED-B',to:'OUT'}]});
