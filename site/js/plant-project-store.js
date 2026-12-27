@@ -116,7 +116,8 @@
       domains: mergeDomains(value.domains),
       dataCatalog: Array.isArray(value.dataCatalog) ? value.dataCatalog : [],
       scenarios: Array.isArray(value.scenarios) ? value.scenarios : [],
-      runs: Array.isArray(value.runs) ? value.runs : []
+      runs: Array.isArray(value.runs) ? value.runs : [],
+      modelBaseline: value.modelBaseline && typeof value.modelBaseline === 'object' ? value.modelBaseline : null
     };
     const qualityCounts = { MEASURED:0, APPROVED:0, ASSUMED:0, SYNTHETIC:0, UNKNOWN:0 };
     project.dataCatalog.forEach(record => { const status = String(record.dataStatus || 'UNKNOWN').toUpperCase(); if (Object.prototype.hasOwnProperty.call(qualityCounts, status)) qualityCounts[status]++; else qualityCounts.UNKNOWN++; });
@@ -163,12 +164,96 @@
     root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision } }));
     return clone(project);
   }
-  function write(value) {
+  function createBaseline(project, sourceKind='CURRENT_STATE_CAPTURED') {
+    const geometry = root.SargazSceneAPI?.getEquipmentGeometrySnapshot?.() || null;
+    return {
+      schemaVersion: 1,
+      id: 'BASE-' + String(project.projectId || 'PROJECT') + '-' + String(project.model?.revision || 0),
+      createdAt: new Date().toISOString(),
+      sourceRevision: Number(project.model?.revision || 0),
+      sourceKind,
+      datasetStatus: project.datasetStatus || 'UNKNOWN',
+      model: clone(project.model || {}),
+      equipment: clone(project.equipment || []),
+      links: clone(project.links || []),
+      dataCatalog: clone(project.dataCatalog || []),
+      domains: clone(project.domains || {}),
+      sceneGeometry: geometry
+    };
+  }
+  function ensureBaselineGeometry() {
+    const project = read();
+    if (!project.modelBaseline) return null;
+    if (project.modelBaseline.sceneGeometry && Object.keys(project.modelBaseline.sceneGeometry).length) return clone(project.modelBaseline);
+    const geometry = root.SargazSceneAPI?.getEquipmentGeometrySnapshot?.();
+    if (!geometry || !Object.keys(geometry).length) return clone(project.modelBaseline);
+    project.modelBaseline = { ...project.modelBaseline, sceneGeometry: clone(geometry), geometryCapturedAt: new Date().toISOString() };
+    root.localStorage.setItem(KEY, JSON.stringify(project));
+    root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model?.revision, baselineGeometryCaptured: true } }));
+    return clone(project.modelBaseline);
+  }
+  function compareBaseline(projectInput) {
+    const project = projectInput ? normalize(projectInput) : read();
+    const baseline = project.modelBaseline;
+    if (!baseline) return { available: false, reason: 'مدل مرجع هنوز ثبت نشده است.' };
+    const byId = list => new Map((list || []).map(item => [String(item.id), item]));
+    const before = byId(baseline.equipment), after = byId(project.equipment);
+    const equipment = [];
+    const fields = ['name','type','capacity','availability','power','eff','enabled','dims','position'];
+    const equal = (a,b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+    for (const id of new Set([...before.keys(), ...after.keys()])) {
+      const a = before.get(id), b = after.get(id);
+      if (!a) { equipment.push({ id, status: 'ADDED', fields: [{ field: 'equipment', baseline: null, working: clone(b) }] }); continue; }
+      if (!b) { equipment.push({ id, status: 'REMOVED', fields: [{ field: 'equipment', baseline: clone(a), working: null }] }); continue; }
+      const changed = fields.filter(field => !equal(a[field], b[field])).map(field => ({ field, baseline: clone(a[field] ?? null), working: clone(b[field] ?? null), delta: typeof a[field] === 'number' && typeof b[field] === 'number' ? b[field] - a[field] : null }));
+      if (changed.length) equipment.push({ id, status: 'MODIFIED', fields: changed });
+    }
+    const linkKey = x => String(x.from)+'|'+String(x.to)+'|'+String(x.kind||'');
+    const beforeLinks = new Map((baseline.links||[]).map(x=>[linkKey(x),x]));
+    const afterLinks = new Map((project.links||[]).map(x=>[linkKey(x),x]));
+    const links = [];
+    for (const key of new Set([...beforeLinks.keys(),...afterLinks.keys()])) {
+      const a=beforeLinks.get(key),b=afterLinks.get(key);
+      if(!a)links.push({key,status:'ADDED',baseline:null,working:clone(b)});
+      else if(!b)links.push({key,status:'REMOVED',baseline:clone(a),working:null});
+      else if(!equal(a.rate,b.rate))links.push({key,status:'MODIFIED',baseline:clone(a),working:clone(b),delta:Number(b.rate||0)-Number(a.rate||0)});
+    }
+    const dataKey = x => String(x.id || [x.domain,x.entityRef,x.key].join('|'));
+    const beforeData=new Map((baseline.dataCatalog||[]).map(x=>[dataKey(x),x]));
+    const afterData=new Map((project.dataCatalog||[]).map(x=>[dataKey(x),x]));
+    const data=[];
+    for(const key of new Set([...beforeData.keys(),...afterData.keys()])){
+      const a=beforeData.get(key),b=afterData.get(key);
+      if(!a)data.push({key,status:'ADDED',baseline:null,working:clone(b)});
+      else if(!b)data.push({key,status:'REMOVED',baseline:clone(a),working:null});
+      else if(!equal(a,b))data.push({key,status:'MODIFIED',baseline:clone(a),working:clone(b)});
+    }
+    const metrics = list => {
+      const active=(list||[]).filter(x=>x.enabled!==false);
+      return {
+        equipmentCount:(list||[]).length,
+        activeEquipmentCount:active.length,
+        ratedEquipmentCapacitySumTph:Number(active.reduce((sum,x)=>sum+Math.max(0,Number(x.capacity)||0),0).toFixed(3)),
+        availabilityWeightedCapacitySumTph:Number(active.reduce((sum,x)=>sum+Math.max(0,Number(x.capacity)||0)*Math.max(0,Math.min(100,Number(x.availability??90)))/100,0).toFixed(3))
+      };
+    };
+    const baselineMetrics=metrics(baseline.equipment),workingMetrics=metrics(project.equipment);
+    return {
+      available:true,baselineId:baseline.id,baselineRevision:baseline.sourceRevision,baselineSource:baseline.sourceKind,
+      baselineCreatedAt:baseline.createdAt,workingRevision:project.model?.revision||0,
+      equipment,links,data,counts:{equipment:equipment.length,links:links.length,data:data.length,addedEquipment:equipment.filter(x=>x.status==='ADDED').length,removedEquipment:equipment.filter(x=>x.status==='REMOVED').length,modifiedEquipment:equipment.filter(x=>x.status==='MODIFIED').length},
+      metrics:{baseline:baselineMetrics,working:workingMetrics,delta:Object.fromEntries(Object.keys(baselineMetrics).map(k=>[k,Number((workingMetrics[k]-baselineMetrics[k]).toFixed(3))]))},
+      interpretation:'ظرفیت وزنی، جمع ظرفیت تجهیزات فعال پس از اعمال دسترس‌پذیری است؛ throughput واقعی کارخانه یا حل جریان شبکه نیست.'
+    };
+  }
+  function write(value, options = {}) {
     const project = normalize(value), currentRaw = root.localStorage.getItem(KEY);
     let previous = null;
     if (currentRaw) {
       try { previous = normalize(JSON.parse(currentRaw)); pushStack(HISTORY_KEY, previous); } catch {}
     }
+    if (previous?.modelBaseline && !options.replaceBaseline) project.modelBaseline = clone(previous.modelBaseline);
+    else if (!project.modelBaseline || options.replaceBaseline) project.modelBaseline = clone(project.modelBaseline || createBaseline(previous || project, previous ? 'EXPLICIT_RESET' : 'INITIAL_CAPTURE'));
     root.localStorage.removeItem(FUTURE_KEY);
     project.model = { ...(project.model || {}), revision: Number(project.model?.revision || 0) + 1 };
     const integrity = root.SargazIntegrityEngine?.analyze?.(project, previous) || null;
@@ -220,7 +305,7 @@
   function read() {
     try {
       const current = root.localStorage.getItem(KEY);
-      if (current) return normalize(JSON.parse(current));
+      if (current) { const project=normalize(JSON.parse(current)); if(!project.modelBaseline){project.modelBaseline=createBaseline(project,'LEGACY_CURRENT_STATE_CAPTURED');root.localStorage.setItem(KEY,JSON.stringify(project));} return project; }
     } catch (error) { console.warn('Sargaz project store: current project could not be read.', error); }
     try {
       const legacy = root.localStorage.getItem(LEGACY_KEY);
@@ -228,11 +313,13 @@
         const migrated = normalize(JSON.parse(legacy));
         migrated.datasetStatus = 'SYNTHETIC';
         migrated.model = { name: 'Sargaz conceptual plant', revision: 1, geometryStatus: 'CONCEPTUAL_NOT_ASBUILT' };
+        migrated.modelBaseline=createBaseline(migrated,'LEGACY_MIGRATION_CAPTURED');
         root.localStorage.setItem(KEY, JSON.stringify(migrated));
         return clone(migrated);
       }
     } catch (error) { console.warn('Sargaz project store: legacy project could not be migrated.', error); }
     const initial = normalize(seed());
+    initial.modelBaseline=createBaseline(initial,'INITIAL_SYNTHETIC_TEMPLATE');
     root.localStorage.setItem(KEY, JSON.stringify(initial));
     return clone(initial);
   }
@@ -365,6 +452,21 @@
     importDataRecords,
     exportDataTemplate,
     getDataCatalog() { return clone(read().dataCatalog); },
+    getBaseline() { return clone(read().modelBaseline); },
+    ensureBaselineGeometry,
+    compareBaseline,
+    setBaselineFromCurrent() { const project=read(); project.modelBaseline=createBaseline(project,'USER_CONFIRMED_REFERENCE'); return write(project,{replaceBaseline:true}); },
+    resetWorkingToBaseline() {
+      const project=read(), baseline=project.modelBaseline;
+      if(!baseline) throw new Error('مدل مرجع ثبت نشده است.');
+      project.model=clone(baseline.model||project.model);
+      project.equipment=clone(baseline.equipment||[]);
+      project.links=clone(baseline.links||[]);
+      project.dataCatalog=clone(baseline.dataCatalog||[]);
+      project.domains=clone(baseline.domains||{});
+      project.datasetStatus=baseline.datasetStatus||project.datasetStatus;
+      return write(project);
+    },
     undo() { return restoreStack(HISTORY_KEY, FUTURE_KEY); },
     redo() { return restoreStack(FUTURE_KEY, HISTORY_KEY); },
     canUndo() { return readStack(HISTORY_KEY).length > 0; },
