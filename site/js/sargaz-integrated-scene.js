@@ -209,7 +209,7 @@ function makeUserEquipment(){
  const project=window.SargazProjectStore?.load?.();if(!project||!Array.isArray(project.equipment))return;
  const baseline=new Set(['CR-01','ML-01','FLOT-CU','TH-TL']);
  const refs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
- Object.values(refs).forEach(id=>{const base=registry.get(id);if(base)base.visible=false;});
+ Object.values(refs).forEach(id=>{const base=registry.get(id);if(base){base.userData.projectEnabled=false;base.visible=false;}});
  project.equipment.forEach((e,index)=>{
   const base=baseline.has(e.id)?registry.get(refs[e.id]):null;
   if(base){base.userData.projectEnabled=e.enabled!==false;base.visible=e.enabled!==false;if(!base.userData.unscaledBounds){const b=new THREE.Box3().setFromObject(base),v=b.getSize(new THREE.Vector3());base.userData.unscaledBounds=v.toArray();}const original=base.userData.unscaledBounds||[1,1,1],dims=e.dims||[4,3,3];if(dims.some((v,i)=>Math.abs(Number(v)-[4,3,3][i])>.001))base.scale.set(Number(dims[0])/Math.max(original[0],.001),Number(dims[2])/Math.max(original[1],.001),Number(dims[1])/Math.max(original[2],.001));else base.scale.set(1,1,1);if(e.position)base.position.set(Number(e.position.x)||0,Number(e.position.y)||0,Number(e.position.z)||0);return;}
