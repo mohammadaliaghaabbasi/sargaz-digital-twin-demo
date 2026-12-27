@@ -200,19 +200,21 @@
 
 **وضعیت ممیزی 2026-12-27:** علت شکاف تأیید شد: `mine.html`، `editor.html` و `index.html` renderer/scene مستقل دارند؛ `lab.html` نتیجه آزمون را روی viewport اصلی نمایش نمی‌دهد. ثبت این سند به‌تنهایی به معنی پیاده‌سازی UWS نیست.
 
-## نتیجه اجرای UWS — 2026-12-27 (پذیرش CI در انتظار)
+## نتیجه اجرای UWS — 2026-12-27 (CI سبز؛ آزمون دستگاه واقعی باز)
 
 | شناسه | وضعیت کد | شواهد/محدودیت |
 |---|---|---|
 | UWS-01 | پیاده‌سازی شده | API صحنه مرکزی در `sargaz-integrated-scene.js`؛ تنها renderer اصلی در `index.html`. |
-| UWS-02 | پیاده‌سازی شده، آزمون CI در انتظار | افزودن تجهیز از پنل، هندسه در صحنه اصلی، جانمایی preview/confirm؛ بدون iframe یا viewport دوم. |
+| UWS-02 | پیاده‌سازی شده؛ Browser Smoke موفق | افزودن تجهیز از پنل، هندسه در صحنه اصلی، جانمایی preview/confirm؛ بدون iframe یا viewport دوم. |
 | UWS-03 | پیاده‌سازی شده، آزمون CI در انتظار | ویرایش مشخصات/ابعاد/ظرفیت، حذف تجهیز، حذف اتصال‌های وابسته و حفظ شناسه/revision؛ undo/redo نسخه‌دار هم اضافه شده است. مدل baseline با scale مفهومی تغییر می‌کند. |
-| UWS-04 | پیاده‌سازی شده در سطح دموی مفهومی | تجهیزات سفارشی مختصات جهانی صحنه را می‌خوانند؛ مسیرهای قدیمی mine/editor renderer جدا ندارند. مختصات survey/CRS واقعی نیستند. |
+| UWS-04 | پیاده‌سازی شده در سطح دموی مفهومی؛ Browser Smoke موفق | تجهیزات سفارشی مختصات جهانی صحنه را می‌خوانند؛ مسیرهای قدیمی mine/editor renderer جدا ندارند. مختصات survey/CRS واقعی نیستند. |
 | UWS-05 | پیاده‌سازی شده، آزمون CI در انتظار | موتور `mine-haulage-engine.js` حفظ شده؛ خروجی ROM به شبکه ظرفیت می‌رود و ناوگان نمایشی در صحنه مرکزی با سناریو تغییر می‌کند. |
-| UWS-06 | پیاده‌سازی شده در سطح غربالگری | ظرفیت، توقف، بازیابی، آب، موازنه جرم/فلز و QA/QC در پنل Workspace؛ نتیجه تجهیز/ناحیه مرتبط را در صحنه مرکزی متمرکز می‌کند. حل‌گر DAG هنوز overlay مرکزی ندارد. |
-| UWS-07 | جزئی | مقایسه ظرفیت و پیشنهادهای مشاور غربالگری روی snapshot واحد موجود است؛ نمایش هم‌زمان تفاوت baseline/proposal و rollback بصری باز است. |
-| UWS-08 | پیاده‌سازی شده در همان مرورگر | رویداد store صحنه و پنل‌ها را بدون refresh به‌روزرسانی می‌کند؛ undo/redo محلی نیز نسخه‌دار است؛ cross-device/cloud sync وجود ندارد. |
-| UWS-09 | آزمون CI در انتظار | smoke end-to-end و تست‌های Python به‌روزرسانی شده‌اند؛ نتیجه نهایی workflow هنوز ثبت نشده است. |
-| UWS-10 | جزئی | تست مرورگر headless و mobile emulation تعریف شده؛ بازبینی واقعی Safari iOS/Android و WebGL روی دستگاه کاربر باقی است. |
+| UWS-06 | پیاده‌سازی شده در سطح غربالگری؛ Browser Smoke موفق | ظرفیت، توقف، بازیابی، آب، موازنه جرم/فلز و QA/QC در پنل Workspace؛ نتیجه تجهیز/ناحیه مرتبط را در صحنه مرکزی متمرکز می‌کند. حل‌گر DAG هنوز overlay مرکزی ندارد. |
+| UWS-07 | جزئی؛ آزمون سناریو موفق | مقایسه ظرفیت و پیشنهادهای مشاور غربالگری روی snapshot واحد موجود است؛ نمایش هم‌زمان تفاوت baseline/proposal و rollback بصری باز است. |
+| UWS-08 | پیاده‌سازی شده در همان مرورگر؛ تست undo/redo و sync موفق | رویداد store صحنه و پنل‌ها را بدون refresh به‌روزرسانی می‌کند؛ undo/redo محلی نیز نسخه‌دار است؛ cross-device/cloud sync وجود ندارد. |
+| UWS-09 | PASS | Browser Smoke و Integrated Simulator در commit `87ffc8d`؛ Quality Checks و Pages Deploy در `ad4422d`؛ Site Validation در `cf2805d`. |
+| UWS-10 | CI PASS؛ دستگاه واقعی باز | تست desktop و mobile emulation در Browser Smoke موفق؛ Safari iOS/Android واقعی و WebGL دستگاه کاربر هنوز بررسی نشده است. |
+
+**شواهد CI:** [Browser Smoke 87ffc8d](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52069027836) · [Integrated Simulator 87ffc8d](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52069027859) · [Quality Checks ad4422d](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52069061864) · [Pages Deploy ad4422d](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52069061841) · [Site Validation cf2805d](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52068843541).
 
 **مرز دامنه:** این وضعیت به معنی تکمیل ۲۲ ماژول سند مشاوره نیست. ماژول‌های GIS/بلوک مدل، برنامه‌ریزی واقعی معدن، مدل‌های تخصصی خردایش و فلوتاسیون، reliability کامل، اقتصاد CAPEX/OPEX، backend چندکاربره و اعتبارسنجی P3 نیازمند توسعه و داده مصوب جداگانه‌اند.
