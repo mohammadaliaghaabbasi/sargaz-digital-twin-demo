@@ -121,6 +121,7 @@
     const qualityCounts = { MEASURED:0, APPROVED:0, ASSUMED:0, SYNTHETIC:0, UNKNOWN:0 };
     project.dataCatalog.forEach(record => { const status = String(record.dataStatus || 'UNKNOWN').toUpperCase(); if (Object.prototype.hasOwnProperty.call(qualityCounts, status)) qualityCounts[status]++; else qualityCounts.UNKNOWN++; });
     project.dataQualitySummary = { total: project.dataCatalog.length, ...qualityCounts };
+    Object.keys(project.domains).forEach(domain => { project.domains[domain].records = project.dataCatalog.filter(record => record.domain === domain); });
     if (qualityCounts.MEASURED || qualityCounts.APPROVED || qualityCounts.ASSUMED) project.datasetStatus = 'MIXED_UNVALIDATED';
     // The equipment registry and links are the canonical process graph; domain views are projections, not parallel IDs.
     project.domains.process.nodes = project.equipment.map(item => ({
@@ -196,13 +197,15 @@
         return clone(migrated);
       }
     } catch (error) { console.warn('Sargaz project store: legacy project could not be migrated.', error); }
-    const initial = seed();
+    const initial = normalize(seed());
     root.localStorage.setItem(KEY, JSON.stringify(initial));
     return clone(initial);
   }
   function normalizeDataRecord(input, existing) {
     const record = input && typeof input === 'object' ? { ...input } : {};
     const allowed = new Set(['MEASURED','APPROVED','SYNTHETIC','ASSUMED','UNKNOWN']);
+    const domain = String(record.domain || existing?.domain || 'general');
+    if (domain !== 'general' && !Object.prototype.hasOwnProperty.call(DOMAIN_DEFAULTS, domain)) throw new Error('حوزه داده ناشناخته است: ' + domain);
     const status = String(record.dataStatus || existing?.dataStatus || 'UNKNOWN').toUpperCase();
     if (!record.key || !String(record.key).trim()) throw new Error('کلید داده الزامی است.');
     if (!record.unit || !String(record.unit).trim()) throw new Error('واحد داده الزامی است؛ برای داده بدون واحد از dimensionless استفاده کنید.');
@@ -214,7 +217,7 @@
     if (record.uncertainty !== undefined && record.uncertainty !== null && record.uncertainty !== '' && (!Number.isFinite(Number(record.uncertainty)) || Number(record.uncertainty) < 0)) throw new Error('عدم‌قطعیت باید عددی نامنفی باشد.');
     return {
       id: String(record.id || existing?.id || ('DATA-' + Date.now().toString(36).toUpperCase())),
-      domain: String(record.domain || existing?.domain || 'general'),
+      domain,
       entityRef: record.entityRef || null,
       field: String(record.field || existing?.field || ''),
       applyToModel: record.applyToModel === true,
