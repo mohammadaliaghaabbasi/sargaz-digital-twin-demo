@@ -51,7 +51,7 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("undo()", store)
         self.assertIn("redo()", store)
         for marker in ("addEquipment", "updateEquipment", "removeEquipment", "commitPlacement",
-                       "exportProject", "importProject", "renderHistory", "runAdvisor", "saveEndpoints"):
+                       "exportProject", "importProject", "renderHistory", "runAdvisor", "saveEndpoints", "exportRunsCSV"):
             self.assertIn(marker, controller)
 
     def test_workspace_includes_mine_event_simulation_and_shared_capacity(self):
