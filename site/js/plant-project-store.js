@@ -118,6 +118,15 @@
       scenarios: Array.isArray(value.scenarios) ? value.scenarios : [],
       runs: Array.isArray(value.runs) ? value.runs : []
     };
+    // The equipment registry and links are the canonical process graph; domain views are projections, not parallel IDs.
+    project.domains.process.nodes = project.equipment.map(item => ({
+      id: item.id, equipmentRef: item.id, label: item.name, type: item.type,
+      status: item.status, enabled: item.enabled !== false
+    }));
+    project.domains.process.edges = project.links.map((link, index) => ({
+      id: 'EDGE-' + (index + 1), fromNode: link.from, toNode: link.to,
+      kind: link.kind, rate: link.rate, unit: 't/h'
+    }));
     const ids = new Set();
     project.equipment.forEach(item => {
       if (!item.id || ids.has(item.id)) throw new Error('شناسه تجهیزات باید یکتا باشد: ' + item.id);
