@@ -379,7 +379,19 @@ function drawDagResults(result=lastDagResult){
  if(result.sceneModelRevision!==undefined&&currentRevision!==result.sceneModelRevision){lastDagResult=null;window.dispatchEvent(new CustomEvent('sargaz:dag-results',{detail:{status:'STALE',drawn:0,skipped:0,modelRevision:currentRevision}}));return {drawn:0,skipped:0,stale:true};}
  dagOverlayGroup=new THREE.Group();dagOverlayGroup.name='SARGAZ-DAG-SOLVED-STREAMS';world.add(dagOverlayGroup);
  registry.forEach(g=>{delete g.userData.dagResult;});
- Object.entries(result.nodeResults||{}).forEach(([id,value])=>{const g=resolveSceneGroup(id);if(g)g.userData.dagResult=value;});
+ Object.entries(result.nodeResults||{}).forEach(([id,value])=>{
+  const g=resolveSceneGroup(id);if(!g)return;g.userData.dagResult=value;
+  if(value.utilizationPct===null||value.utilizationPct===undefined)return;
+  const pct=Number(value.utilizationPct),color=pct>=100?0xe05d5d:pct>=85?0xe5b35d:0x55c59b,bounds=new THREE.Box3().setFromObject(g);
+  if(bounds.isEmpty())return;
+  const helper=new THREE.Box3Helper(bounds,color);dagOverlayGroup.add(helper);
+  const c=document.createElement('canvas');c.width=420;c.height=100;const ctx=c.getContext('2d');
+  ctx.fillStyle='rgba(5,14,24,.94)';ctx.strokeStyle='#'+color.toString(16).padStart(6,'0');ctx.lineWidth=4;ctx.roundRect(4,4,412,92,16);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#f3e5c4';ctx.font='bold 34px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ظرفیت مؤثر '+pct.toFixed(1)+'%',210,50);
+  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+  sprite.position.set(bounds.getCenter(new THREE.Vector3()).x,bounds.max.y+7,bounds.getCenter(new THREE.Vector3()).z);sprite.scale.set(20,4.8,1);dagOverlayGroup.add(sprite);
+ });
  const edges=Array.isArray(result.edgeResults)?result.edgeResults:[],maxFlow=Math.max(1,...edges.map(e=>Number(e.stream?.solids_tph)||0));let drawn=0,skipped=0;
  edges.forEach(edge=>{
   const from=resolveSceneGroup(edge.from),to=resolveSceneGroup(edge.to);if(!from||!to){skipped++;return;}
