@@ -98,8 +98,10 @@
    const d=r.domain||'general',adapter=ADAPTERS[d]||'STORED_ONLY';
    if(r.dataStatus==='MEASURED'&&(!r.sourceRef||!r.measuredAt))add('MEASURED_WITHOUT_PROVENANCE','critical','داده اندازه‌گیری‌شده فاقد منشأ کامل است',r.key+' مرجع یا زمان اندازه‌گیری ندارد.',[d],'مرجع سند و timestamp معتبر را ثبت کنید.');
    if(r.dataStatus==='APPROVED'&&(!r.sourceRef||!r.approvedBy))add('APPROVAL_INCOMPLETE','high','داده تأییدشده فاقد تأییدکننده/مرجع است',r.key+' شواهد تأیید کافی ندارد.',[d],'مرجع و نام/شناسه تأییدکننده را تکمیل کنید.');
-   const supportedEquipmentFields=new Set(['capacity','availability','power','eff','name','dims.length','dims.width','dims.height']);
-   const equipmentBinding=!!(r.applyToModel&&r.entityRef&&ids.has(String(r.entityRef))&&supportedEquipmentFields.has(String(r.field||'')));
+   const equipmentUnits={capacity:'t/h',availability:'%',power:'kW',eff:'%','dims.length':'m','dims.width':'m','dims.height':'m'};
+   const supportedEquipmentFields=new Set([...Object.keys(equipmentUnits),'name']);
+   const field=String(r.field||''),unitValid=field==='name'||r.unit===equipmentUnits[field];
+   const equipmentBinding=!!(r.applyToModel&&r.entityRef&&ids.has(String(r.entityRef))&&supportedEquipmentFields.has(field)&&unitValid);
    if(r.applyToModel&&['SYNTHETIC','UNKNOWN'].includes(String(r.dataStatus||'UNKNOWN').toUpperCase()))add('UNSAFE_DATA_APPLIED','critical','داده مصنوعی یا نامعلوم به محاسبات متصل شده است',r.key+' با وضعیت '+r.dataStatus+' نباید در محاسبه معتبر مصرف شود.',['assets',d,'simulation'],'اتصال را قطع کنید یا داده را با سند و وضعیت معتبر جایگزین کنید.');
    if(r.applyToModel&&String(r.dataStatus||'').toUpperCase()==='ASSUMED')add('ASSUMED_DATA_APPLIED','medium','فرض مهندسی در محاسبات مصرف می‌شود',r.key+' یک فرض است؛ خروجی باید به‌عنوان screening و همراه با حساسیت گزارش شود.',['assets',d,'simulation'],'فرض را با داده اندازه‌گیری/تأییدشده جایگزین کنید یا دامنه عدم‌قطعیت را گزارش کنید.');
    if(r.applyToModel&&!equipmentBinding)add('UNSUPPORTED_BINDING','high','اتصال داده به مدل پشتیبانی نمی‌شود',r.key+' به مدل متصل علامت خورده، اما نگاشت معتبر تجهیز/فیلد/واحد برای آن وجود ندارد.',['assets',d,'simulation'],'اتصال را خاموش کنید یا adapter تخصصی، تبدیل واحد و آزمون آن را پیاده کنید.');
