@@ -87,14 +87,14 @@ function sceneObjectForm(){
   name:value('ws-object-name').trim(),kind:value('ws-object-kind'),layer:value('ws-object-layer'),
   geometryStatus:value('ws-object-status'),position:{x:Number(value('ws-object-x')),y:Number(value('ws-object-y')),z:Number(value('ws-object-z'))},
   dims:[Number(value('ws-object-length')),Number(value('ws-object-width')),Number(value('ws-object-height'))],
-  sourceRef:value('ws-object-source').trim()||null,source:'USER_DEFINED'
+  sourceRef:value('ws-object-source').trim()||null,approvedBy:value('ws-object-approved-by').trim()||null,lod:Number(value('ws-object-lod')),source:'USER_DEFINED'
  };
 }
 function loadSceneObjectForm(item){
  if(!item)return;
  $('ws-object-name').value=item.name;$('ws-object-kind').value=item.kind;$('ws-object-layer').value=item.layer;$('ws-object-status').value=item.geometryStatus;
  $('ws-object-x').value=item.position.x;$('ws-object-y').value=item.position.y;$('ws-object-z').value=item.position.z;
- $('ws-object-length').value=item.dims[0];$('ws-object-width').value=item.dims[1];$('ws-object-height').value=item.dims[2];$('ws-object-source').value=item.sourceRef||'';
+ $('ws-object-length').value=item.dims[0];$('ws-object-width').value=item.dims[1];$('ws-object-height').value=item.dims[2];$('ws-object-source').value=item.sourceRef||'';$('ws-object-approved-by').value=item.approvedBy||'';$('ws-object-lod').value=String(item.lod||1);
  $('ws-object-selection').textContent='انتخاب‌شده: '+item.name+' · '+item.id+' · '+item.layer+' · '+item.geometryStatus;
 }
 function renderSceneObjects(){
