@@ -546,6 +546,28 @@
   }
   function getSimulationRun(id) { return clone(read().runs.find(x=>x.run_id===String(id))||null); }
   function isSimulationRunStale(id) { const project=read(),run=project.runs.find(x=>x.run_id===String(id));return run?Number(run.model_revision)!==Number(project.model.revision):null; }
+  function duplicateEquipment(id, options={}) {
+    const project=read(),source=project.equipment.find(x=>x.id===String(id));
+    if(!source)throw new Error('تجهیز برای تکثیر پیدا نشد: '+id);
+    let nextId=String(options.id||('EQ-COPY-'+Date.now().toString(36).toUpperCase())),n=2;
+    while(project.equipment.some(x=>x.id===nextId))nextId=String(options.id||('EQ-COPY-'+Date.now().toString(36).toUpperCase()))+'-'+n++;
+    const copy=clone(source);copy.id=nextId;copy.name=String(options.name||source.name+' · کپی');
+    const p=source.position||{x:320,y:0,z:58};
+    copy.position={x:Number(p.x||0)+Number(options.offset??5),y:Number(p.y||0),z:Number(p.z||0)+Number(options.offset??5)};
+    copy.visible=true;copy.sourceEquipmentId=source.id;copy.status=copy.status||'USER_ASSUMED';
+    project.equipment.push(copy);write(project);return clone(copy);
+  }
+  function clearEquipment(filter={}) {
+    const project=read(),ids=Array.isArray(filter.ids)?new Set(filter.ids.map(String)):null;
+    const removed=project.equipment.filter(x=>filter.all===true?true:ids?ids.has(x.id):filter.type?x.type===filter.type:false);
+    if(!removed.length)return {removedEquipment:0,removedLinks:0,removedIds:[]};
+    const removedIds=new Set(removed.map(x=>x.id)),beforeLinks=project.links.length;
+    project.equipment=project.equipment.filter(x=>!removedIds.has(x.id));
+    project.links=project.links.filter(x=>!removedIds.has(x.from)&&!removedIds.has(x.to));
+    project.model.feedNodeIds=(project.model.feedNodeIds||[]).filter(id=>!removedIds.has(id));
+    project.model.productNodeIds=(project.model.productNodeIds||[]).filter(id=>!removedIds.has(id));
+    write(project);return {removedEquipment:removed.length,removedLinks:beforeLinks-project.links.length,removedIds:[...removedIds]};
+  }
   function addProcessLink(input) {
     const project=read(),used=new Set(project.links.map(x=>x.id));
     const item=normalizeProcessLink({...input,id:input?.id||undefined},project.links.length,used);
@@ -626,6 +648,7 @@
     addSceneObject, updateSceneObject, duplicateSceneObject, removeSceneObject, clearSceneObjects, setSceneObjectVisibility, setTwinLayerVisibility,
     recordSimulationRun, recordScenario, getSimulationRun, isSimulationRunStale,
     addProcessLink, updateProcessLink, duplicateProcessLink, removeProcessLink, setProcessLinkVisibility, clearProcessLinks,
+    duplicateEquipment, clearEquipment,
     getSimulationRuns() { return clone(read().runs); },
     getSceneObjects() { return clone(read().sceneObjects); },
     getBaseline() { return clone(read().modelBaseline); },
