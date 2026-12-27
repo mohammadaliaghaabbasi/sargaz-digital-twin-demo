@@ -64,6 +64,7 @@ function runMine(){
  const result={mine,plant,modelRevision:p.model.revision},feed=Number(plant.throughputTph||0);
  p.model.mineInputs=m;p.model.mineResult=result;p.runs.push({run_id:'MINE-'+Date.now(),type:'mine_to_plant',model_revision:p.model.revision,inputs:m,result,data_status:'SYNTHETIC'});p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
  $('ws-mine-result').innerHTML='<b>تناژ جابه‌جا‌شده: '+Math.round(mine.totalMovedT).toLocaleString('en-US')+' t</b><br>چرخه تکمیل‌شده: '+mine.cycles+'<br>خوراک کانسنگ به ROM: '+mine.mineSupplyTph.toFixed(2)+' t/h<br>خوراک قابل عبور کارخانه: '+feed.toFixed(2)+' t/h<br>انتظار بارگیری: '+mine.shovelWaitMin.toFixed(1)+' min · انتظار سنگ‌شکن: '+mine.crusherWaitMin.toFixed(1)+' min<br>گلوگاه کارخانه: '+esc(plant.bottleneck)+'<br><small>موتور رویدادگسسته ساده با داده مصنوعی؛ نه dispatch واقعی معدن.</small>';
+ window.SargazSceneAPI.setMineSimulation({truckCount:m.fleet,cycleMinutes:m.cycle});
  const bottleneck=plant.limitingEquipment[0]?.id;if(bottleneck)window.SargazSceneAPI.focusEquipment(bottleneck);
  message('مدل رویدادگسسته معدن اجرا شد؛ خوراک ROM به موتور ظرفیت کارخانه و همان نسخه پروژه متصل شد.');
 }
