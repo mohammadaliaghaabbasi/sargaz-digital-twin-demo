@@ -229,8 +229,10 @@ function runDagBalance(){
   const resolveDagInput=(key,unit,formValue)=>{
    const aliases=unit==='m³/h'?['m³/h','m3/h']:unit==='t/h'?['t/h']:['%'];
    const now=Date.now();
-   const useCatalog=$('ws-dag-use-data')?.checked!==false;\n   const matches=(useCatalog?dataRecords:[]).filter(r=>r.key===key&&r.applyToModel===true&&['MEASURED','APPROVED'].includes(String(r.dataStatus).toUpperCase())&&aliases.includes(String(r.unit).trim())&&(!r.validFrom||Date.parse(r.validFrom)<=now)&&(!r.validTo||Date.parse(r.validTo)>=now));
-   const stamp=r=>{const value=Date.parse(r.measuredAt||r.validFrom||r.updatedAt||'');return Number.isFinite(value)?value:0};\n   matches.sort((a,b)=>stamp(b)-stamp(a));
+   const useCatalog=$('ws-dag-use-data')?.checked!==false;
+   const matches=(useCatalog?dataRecords:[]).filter(r=>r.key===key&&r.applyToModel===true&&['MEASURED','APPROVED'].includes(String(r.dataStatus).toUpperCase())&&aliases.includes(String(r.unit).trim())&&(!r.validFrom||Date.parse(r.validFrom)<=now)&&(!r.validTo||Date.parse(r.validTo)>=now));
+   const stamp=r=>{const value=Date.parse(r.measuredAt||r.validFrom||r.updatedAt||'');return Number.isFinite(value)?value:0};
+   matches.sort((a,b)=>stamp(b)-stamp(a));
    const record=matches[0];
    if(record&&Number.isFinite(Number(record.value)))return {value:Number(record.value),source:{source:'DATA_CATALOG',recordId:record.id,dataStatus:record.dataStatus,unit:record.unit,sourceRef:record.sourceRef,key:record.key}};
    return {value:Number(formValue),source:{source:'SCENARIO_FORM',dataStatus:'SCENARIO_OVERRIDE',unit,key,note:'فرم سناریو؛ نه داده اندازه‌گیری‌شده یا تأییدشده'}};
