@@ -97,13 +97,20 @@
     if (dims.length !== 3 || dims.some(v => !Number.isFinite(v) || v <= 0)) throw new Error('ابعاد طول، عرض و ارتفاع باید مثبت و معتبر باشند: ' + id);
     const layer = String(item.layer || 'geometryDocuments');
     if (!SCENE_LAYERS.includes(layer)) throw new Error('لایه صحنه ناشناخته است: ' + layer);
+    const geometryStatus=String(item.geometryStatus || 'USER_ASSUMED').toUpperCase();
+    const allowedGeometryStatuses=['USER_ASSUMED','CONCEPTUAL','SYNTHETIC','DESIGN','AS_BUILT','SURVEYED','OPERATING'];
+    if(!allowedGeometryStatuses.includes(geometryStatus))throw new Error('وضعیت هندسه ناشناخته است: '+geometryStatus);
+    const sourceRef=item.sourceRef?String(item.sourceRef).trim():'';
+    const approvedBy=item.approvedBy?String(item.approvedBy).trim():'';
+    if(['DESIGN','AS_BUILT','SURVEYED','OPERATING'].includes(geometryStatus)&&(!sourceRef||!approvedBy))
+      throw new Error('برای وضعیت '+geometryStatus+' ثبت مرجع مدرک و تأییدکننده الزامی است.');
     return {
       ...item, id, name:String(item.name || id), kind:String(item.kind || 'generic'), layer,
       position:{x:Number(position.x),y:Number(position.y),z:Number(position.z)}, dims,
       rotation:item.rotation && ['x','y','z'].every(k=>Number.isFinite(Number(item.rotation[k]??0))) ? {x:Number(item.rotation.x||0),y:Number(item.rotation.y||0),z:Number(item.rotation.z||0)} : {x:0,y:0,z:0},
       visible:item.visible !== false, enabled:item.enabled !== false,
-      geometryStatus:String(item.geometryStatus || 'USER_ASSUMED'),
-      source:String(item.source || 'USER_DEFINED'), sourceRef:item.sourceRef || null,
+      geometryStatus, approvedBy:approvedBy||null, lod:[1,2,3].includes(Number(item.lod))?Number(item.lod):1, geometryRef:item.geometryRef||null,
+      source:String(item.source || 'USER_DEFINED'), sourceRef:sourceRef||null,
       documentRefs:Array.isArray(item.documentRefs)?item.documentRefs.map(String):[],
       properties:item.properties && typeof item.properties==='object' && !Array.isArray(item.properties) ? item.properties : {},
       createdAt:item.createdAt || new Date().toISOString(), updatedAt:item.updatedAt || item.createdAt || new Date().toISOString()
