@@ -281,6 +281,8 @@ const assert = require('node:assert/strict');
     assert.ok(dagRun.run.result.reference, 'protected reference model must be solved with the same inputs');
     assert.ok(dagRun.run.result.summary.deltaWorkingMinusReference, 'reference/working stream deltas must be recorded');
     assert.equal(dagRun.sceneApi, 'function');
+    const dagOverlay = await desktop.evaluate(() => window.SargazSceneAPI.showDagResults(window.SargazProjectStore.load().runs.at(-1).result.working));
+    assert.ok(dagOverlay.drawn > 0, 'solved streams must be drawn on existing equipment connections in the master scene');
     assert.ok(await desktop.locator('#ws-dag-streams tr').count() >= 2, 'terminal streams must be listed in the same workspace');
     assert.match(await desktop.locator('#ws-dag-summary').innerText(), /باقیمانده/);
     await desktop.locator('[data-workspace-tab="scenarios"]').click();
