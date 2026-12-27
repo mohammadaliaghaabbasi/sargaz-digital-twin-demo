@@ -63,15 +63,46 @@ function runMine(){
 function runTest(){
  const kind=$('ws-test-kind').value,p=window.SargazProjectStore.load(),feed=Number($('ws-test-feed').value),target=Number($('ws-test-target').value);
  let result,inputs={kind,feed,target};
- if(!Number.isFinite(feed)||!Number.isFinite(target)||feed<=0||target<=0){message('خوراک و هدف باید مثبت باشند.');return;}
  if(kind==='capacity')result=window.SargazScenarioEngine.run(p,{feedTph:feed,targetTph:target});
- else if(kind==='downtime'){const id=$('ws-test-equipment').value,availability=Number($('ws-test-availability').value);if(!id||availability<0||availability>100){message('تجهیز یا دسترس‌پذیری نامعتبر است.');return;}result=window.SargazScenarioEngine.run(p,{feedTph:feed,targetTph:target,equipmentOverrides:{[id]:{availability}}});inputs={...inputs,equipmentId:id,availability};}
- else if(kind==='recovery'){const grade=Number($('ws-test-grade').value),recovery=Number($('ws-test-recovery').value);if(grade<0||recovery<0||recovery>100){message('عیار یا بازیابی نامعتبر است.');return;}result={status:'screening',feedMetalKgH:feed*grade*10,recoveredMetalKgH:feed*grade*10*recovery/100,recoveryPct:recovery,product:'فلز بازیابی‌شده نظری',warning:'غربالگری ساده؛ بدون سینتیک، عیار محصول یا داده آزمایشگاهی.'};inputs={...inputs,grade,recovery};}
- else {const thickener=Number($('ws-water-thickener').value),filter=Number($('ws-water-filter').value);if(thickener<0||thickener>100||filter<0||filter>100){message('درصد بازیابی آب باید بین صفر و صد باشد.');return;}const first=feed*thickener/100,second=(feed-first)*filter/100;result={inputWaterM3h:feed,thickenerRecoveryM3h:first,filterRecoveryM3h:second,totalRecoveryM3h:first+second,recoveryPct:(first+second)/feed*100,warning:'موازنه ترتیبی ساده؛ بدون مدل ته‌نشینی، سیکل فیلتر و رئولوژی.'};inputs={...inputs,thickener,filter};}
- const record={run_id:'TEST-'+Date.now(),type:kind,model_revision:p.model.revision,inputs,result,data_status:'SYNTHETIC'};p.runs.push(record);p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);lastResult=result;
+ else if(kind==='downtime'){
+  const id=$('ws-test-equipment').value,base=Number($('ws-test-availability').value),shift=Number($('ws-test-shift-hours').value),down=Number($('ws-test-down-hours').value);
+  if(!id||base<0||base>100||shift<=0||down<0||down>shift){message('تجهیز، دسترس‌پذیری یا ساعات توقف نامعتبر است.');return;}
+  const effective=base*(1-down/shift);result=window.SargazScenarioEngine.run(p,{feedTph:feed,targetTph:target,equipmentOverrides:{[id]:{availability:effective}}});inputs={...inputs,equipmentId:id,baseAvailability:base,shiftHours:shift,downHours:down,effectiveAvailability:effective};
+ }else if(kind==='recovery'){
+  const cu=Number($('ws-test-grade').value),zn=Number($('ws-test-zn-grade').value),cuR=Number($('ws-test-recovery').value),znR=Number($('ws-test-zn-recovery').value);
+  if(cu<0||zn<0||cuR<0||cuR>100||znR<0||znR>100){message('عیار یا بازیابی نامعتبر است.');return;}
+  result={status:'screening',feedTph:feed,cuFeedKgH:feed*cu*10,cuRecoveredKgH:feed*cu*10*cuR/100,cuTailKgH:feed*cu*10*(1-cuR/100),znFeedKgH:feed*zn*10,znRecoveredKgH:feed*zn*10*znR/100,znTailKgH:feed*zn*10*(1-znR/100),cuRecoveryPct:cuR,znRecoveryPct:znR,warning:'غربالگری ساده؛ بدون سینتیک، عیار محصول یا داده آزمایشگاهی.'};inputs={...inputs,cuGrade:cu,znGrade:zn,cuRecovery:cuR,znRecovery:znR};
+ }else if(kind==='water'){
+  const waterIn=Number($('ws-water-thickener').value),thickener=waterIn,filter=Number($('ws-water-filter').value);
+  if(thickener<0||thickener>100||filter<0||filter>100){message('درصد بازیابی آب باید بین صفر و صد باشد.');return;}
+  const input=feed,first=input*thickener/100,second=(input-first)*filter/100,total=first+second,fresh=input-total;
+  result={inputWaterM3h:input,thickenerRecoveryM3h:first,filterRecoveryM3h:second,totalRecoveryM3h:total,freshWaterRequiredM3h:fresh,recoveryPct:total/input*100,warning:'موازنه ترتیبی ساده؛ بدون مدل ته‌نشینی، سیکل فیلتر و رئولوژی.'};inputs={...inputs,thickenerRecoveryPct:thickener,filterRecoveryPct:filter};
+ }else if(kind==='mass'){
+  const measured={feed:Number($('mb-feed').value),cuConcentrate:Number($('mb-cu').value),znConcentrate:Number($('mb-zn').value),tailings:Number($('mb-tail').value)};
+  const assays={feedCu:Number($('mb-feed-cu').value),feedZn:Number($('mb-feed-zn').value),cuConcentrateCu:Number($('mb-cu-cu').value),cuConcentrateZn:Number($('mb-cu-zn').value),znConcentrateCu:Number($('mb-zn-cu').value),znConcentrateZn:Number($('mb-zn-zn').value),tailingsCu:Number($('mb-tail-cu').value),tailingsZn:Number($('mb-tail-zn').value)};
+  const uncertainties={feed:Number($('mb-u-feed').value),cuConcentrate:Number($('mb-u-cu').value),znConcentrate:Number($('mb-u-zn').value),tailings:Number($('mb-u-tail').value)};
+  const rec=window.SargazMassBalanceEngine.reconcile(measured,assays,uncertainties);
+  if(!rec.success){message(rec.error);return;}
+  const raw=rec.measuredResiduals,cuFeed=measured.feed*assays.feedCu/100,znFeed=measured.feed*assays.feedZn/100;
+  const solidsPct=raw.solidsTph/measured.feed*100,cuPct=raw.cuTph/cuFeed*100,znPct=raw.znTph/znFeed*100;
+  const cuRecovered=rec.reconciled.cuConcentrate*assays.cuConcentrateCu/100+rec.reconciled.znConcentrate*assays.znConcentrateCu/100;
+  const znRecovered=rec.reconciled.cuConcentrate*assays.cuConcentrateZn/100+rec.reconciled.znConcentrate*assays.znConcentrateZn/100;
+  const cuRecovery=cuRecovered/(rec.reconciled.feed*assays.feedCu/100)*100,znRecovery=znRecovered/(rec.reconciled.feed*assays.feedZn/100)*100;
+  const within=Math.abs(solidsPct)<=Number($('mb-tol-solids').value)&&Math.abs(cuPct)<=Number($('mb-tol-metal').value)&&Math.abs(znPct)<=Number($('mb-tol-metal').value);
+  result={status:within?'ok':'warn',measuredResiduals:raw,measuredClosurePct:{solids:100-solidsPct,cu:100-cuPct,zn:100-znPct},reconciled:rec.reconciled,reconciledResiduals:rec.reconciledResiduals,recoveriesPct:{cu:cuRecovery,zn:znRecovery},adjustments:rec.adjustments,assumptions:rec.assumptions,warning:within?'Residual خام در تلرانس واردشده است.':'Residual خام از تلرانس خارج است؛ داده و نمونه‌برداری را بررسی کنید.'};
+  inputs={...inputs,measured,assays,uncertainties,tolerances:{solids:Number($('mb-tol-solids').value),metal:Number($('mb-tol-metal').value)}};
+ }else{
+  const blank=Number($('qc-blank').value),blankLimit=Number($('qc-blank-limit').value),cert=Number($('qc-crm-certified').value),measured=Number($('qc-crm-measured').value),crmLimit=Number($('qc-crm-limit').value),a=Number($('qc-dup-a').value),b=Number($('qc-dup-b').value),rpdLimit=Number($('qc-rpd-limit').value);
+  if(cert<=0||a+b<=0||[blank,blankLimit,cert,measured,crmLimit,a,b,rpdLimit].some(x=>!Number.isFinite(x)||x<0)){message('ورودی QA/QC نامعتبر است.');return;}
+  const bias=(measured-cert)/cert*100,rpd=Math.abs(a-b)/((a+b)/2)*100;
+  result={status:blank<=blankLimit&&Math.abs(bias)<=crmLimit&&rpd<=rpdLimit?'ok':'warn',blank:{value:blank,limit:blankLimit,pass:blank<=blankLimit},crm:{certified:cert,measured,biasPct:bias,limitPct:crmLimit,pass:Math.abs(bias)<=crmLimit},duplicate:{a,b,rpdPct:rpd,limitPct:rpdLimit,pass:rpd<=rpdLimit},warning:'حدود پذیرش باید با روش آزمایشگاه و گواهی CRM تطبیق داده شوند؛ مقادیر پیش‌فرض مصنوعی‌اند.'};
+  inputs={...inputs,blank,blankLimit,crmCertified:cert,crmMeasured:measured,crmLimit,duplicateA:a,duplicateB:b,rpdLimit};
+ }
+ const record={run_id:'TEST-'+Date.now(),type:kind,model_revision:p.model.revision,inputs,result,data_status:'SYNTHETIC',model_snapshot:{projectId:p.projectId,revision:p.model.revision,equipment:p.equipment.map(e=>({id:e.id,capacity:e.capacity,availability:e.availability})),links:p.links.map(l=>({...l}))}};
+ p.runs.push(record);p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);lastResult=result;
  $('ws-test-result').textContent=JSON.stringify(result,null,2);
  if(result.limitingEquipment?.[0])window.SargazSceneAPI.focusEquipment(result.limitingEquipment[0].id);
- message('آزمون اجرا و در تاریخچه نسخه‌دار پروژه ذخیره شد؛ گلوگاه روی مدل مرکزی متمرکز شد.');
+ message('آزمون اجرا و با snapshot نسخه‌دار در تاریخچه پروژه ذخیره شد.');
 }
 function compare(){
  const p=window.SargazProjectStore.load(),feed=Number($('ws-compare-feed').value),target=Number($('ws-compare-target').value),id=$('ws-compare-equipment').value,capacity=Number($('ws-compare-capacity').value);
