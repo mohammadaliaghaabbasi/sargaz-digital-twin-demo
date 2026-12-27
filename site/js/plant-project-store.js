@@ -116,6 +116,24 @@
       createdAt:item.createdAt || new Date().toISOString(), updatedAt:item.updatedAt || item.createdAt || new Date().toISOString()
     };
   }
+  function stableProcessLinkId(link, index, used) {
+    const raw=[link.from,link.to,link.kind||'جریان فرآیند'].join('|');let hash=2166136261;
+    for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
+    let id=String(link.id||('LINK-'+(hash>>>0).toString(16).padStart(8,'0'))),n=2;
+    while(used.has(id))id=String(link.id||('LINK-'+(hash>>>0).toString(16).padStart(8,'0')))+'-'+n++;
+    used.add(id);return id;
+  }
+  function normalizeProcessLink(link,index,used) {
+    const item={...(link||{})},from=String(item.from||''),to=String(item.to||'');
+    return {...item,id:stableProcessLinkId({...item,from,to},index,used),from,to,
+      kind:String(item.kind||'جریان فرآیند'),
+      rate:item.rate===undefined||item.rate===null||item.rate===''?0:Number(item.rate),
+      visible:item.visible!==false,enabled:item.enabled!==false,
+      direction:String(item.direction||'FROM_TO'),streamRole:item.streamRole||null,
+      fromPort:item.fromPort||null,toPort:item.toPort||null,
+      source:String(item.source||'USER_DEFINED'),sourceRef:item.sourceRef||null,
+      status:String(item.status||'USER_ASSUMED')};
+  }
   function normalize(value) {
     if (!value || !Array.isArray(value.equipment) || !Array.isArray(value.links)) throw new Error('ساختار مدل کارخانه معتبر نیست.');
     const project = {
@@ -141,11 +159,7 @@
         notes: String(item.notes || '')
       })),
       sceneObjects: Array.isArray(value.sceneObjects) ? value.sceneObjects.map((item,index)=>normalizeSceneObject(item,index)) : [],
-      links: value.links.map(link => ({
-        ...link,
-        from: String(link.from), to: String(link.to),
-        kind: String(link.kind || 'جریان فرآیند'), rate: link.rate === undefined || link.rate === null || link.rate === '' ? 0 : Number(link.rate)
-      })),
+      links: (()=>{const used=new Set();return value.links.map((link,index)=>normalizeProcessLink(link,index,used));})(),
       domains: mergeDomains(value.domains),
       dataCatalog: Array.isArray(value.dataCatalog) ? value.dataCatalog : [],
       scenarios: Array.isArray(value.scenarios) ? value.scenarios : [],
@@ -163,8 +177,8 @@
       status: item.status, enabled: item.enabled !== false
     }));
     project.domains.process.edges = project.links.map((link, index) => ({
-      id: 'EDGE-' + (index + 1), fromNode: link.from, toNode: link.to,
-      kind: link.kind, rate: link.rate, unit: 't/h'
+      id: link.id, fromNode: link.from, toNode: link.to,
+      kind: link.kind, rate: link.rate, unit: 't/h', visible:link.visible!==false, streamRole:link.streamRole||null
     }));
     const sceneIds = new Set();
     project.sceneObjects.forEach(item => { if(sceneIds.has(item.id)) throw new Error('شناسه اشیای صحنه باید یکتا باشد: '+item.id); sceneIds.add(item.id); });
@@ -532,6 +546,37 @@
   }
   function getSimulationRun(id) { return clone(read().runs.find(x=>x.run_id===String(id))||null); }
   function isSimulationRunStale(id) { const project=read(),run=project.runs.find(x=>x.run_id===String(id));return run?Number(run.model_revision)!==Number(project.model.revision):null; }
+  function addProcessLink(input) {
+    const project=read(),used=new Set(project.links.map(x=>x.id));
+    const item=normalizeProcessLink({...input,id:input?.id||undefined},project.links.length,used);
+    project.links.push(item);write(project);return clone(item);
+  }
+  function updateProcessLink(id,patch) {
+    const project=read(),index=project.links.findIndex(x=>x.id===String(id));
+    if(index<0)throw new Error('اتصال فرآیندی پیدا نشد: '+id);
+    const prior=project.links[index],updated=normalizeProcessLink({...prior,...patch,id:prior.id},index,new Set(project.links.filter((_,i)=>i!==index).map(x=>x.id)));
+    project.links[index]=updated;write(project);return clone(updated);
+  }
+  function duplicateProcessLink(id) {
+    const project=read(),prior=project.links.find(x=>x.id===String(id));
+    if(!prior)throw new Error('اتصال برای تکثیر پیدا نشد: '+id);
+    const used=new Set(project.links.map(x=>x.id)),copy=normalizeProcessLink({...clone(prior),id:undefined,source:'USER_DUPLICATE'},project.links.length,used);
+    project.links.push(copy);write(project);return clone(copy);
+  }
+  function removeProcessLink(id) {
+    const project=read(),before=project.links.length;project.links=project.links.filter(x=>x.id!==String(id));
+    if(project.links.length===before)return false;write(project);return true;
+  }
+  function setProcessLinkVisibility(id,visible) {
+    const project=read(),link=project.links.find(x=>x.id===String(id));
+    if(!link)throw new Error('اتصال فرآیندی پیدا نشد: '+id);
+    link.visible=!!visible;write(project);return link.visible;
+  }
+  function clearProcessLinks(filter={}) {
+    const project=read(),ids=Array.isArray(filter.ids)?new Set(filter.ids.map(String)):null,before=project.links.length;
+    project.links=project.links.filter(x=>filter.all===true?false:ids?!ids.has(x.id):filter.kind?x.kind!==filter.kind:true);
+    const removed=before-project.links.length;if(removed)write(project);return removed;
+  }
   function addSceneObject(input) {
     const project=read(), item=normalizeSceneObject({...input,id:input?.id||('OBJ-'+Date.now().toString(36).toUpperCase())},project.sceneObjects.length);
     if(project.sceneObjects.some(x=>x.id===item.id))throw new Error('شناسه شیء صحنه تکراری است: '+item.id);
@@ -580,6 +625,7 @@
     getDataCatalog() { return clone(read().dataCatalog); },
     addSceneObject, updateSceneObject, duplicateSceneObject, removeSceneObject, clearSceneObjects, setSceneObjectVisibility, setTwinLayerVisibility,
     recordSimulationRun, recordScenario, getSimulationRun, isSimulationRunStale,
+    addProcessLink, updateProcessLink, duplicateProcessLink, removeProcessLink, setProcessLinkVisibility, clearProcessLinks,
     getSimulationRuns() { return clone(read().runs); },
     getSceneObjects() { return clone(read().sceneObjects); },
     getBaseline() { return clone(read().modelBaseline); },
