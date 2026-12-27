@@ -39,3 +39,11 @@
 ## محدودیت‌ها / Boundaries
 
 این تغییر داده‌های مدل، محاسبات، هندسه تجهیزات یا مرزهای عملیاتی پروژه را تغییر نمی‌دهد. ذخیره‌سازی همچنان محلی در مرورگر است. داده‌ها و هندسه نسخه عمومی همچنان مفهومی/مصنوعی‌اند و هیچ اتصال PLC/DCS یا کنترل عملیاتی اضافه نشده است.
+
+## نتیجه نهایی CI / Final CI result
+
+<badge>PASS</badge> آزمون Browser Smoke روی commit `4befbe235379be041b3952c52811a81ab3b36744` موفق شد: [Run 52070744519](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744519). آزمون‌های Integrated Simulator و Public Site Quality نیز موفق شدند: [Run 52070744523](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744523) · [Run 52070744517](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744517).
+
+<badge>DEPLOYED</badge> انتشار GitHub Pages موفق شد: [Run 52070744520](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744520).
+
+آزمون مرورگر اکنون اسکرول سند دسکتاپ، اندازه viewport، پنل کناری و نوار ابزار، انتقال DOM نتایج به پنل پایین و باز شدن پنل موبایل را بررسی می‌کند. آزمون واقعی Safari روی دستگاه فیزیکی همچنان انجام نشده است.
