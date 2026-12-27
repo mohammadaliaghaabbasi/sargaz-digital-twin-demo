@@ -91,6 +91,20 @@ store.undo();
 assert.equal(store.getSceneObjects().length,2,'undo must restore a cleared layer');
 assert.equal(store.clearSceneObjects({}),0,'an empty filter must never clear the scene');
 
+const equipmentCopy=store.duplicateEquipment('CR-01',{offset:7});
+assert.notEqual(equipmentCopy.id,'CR-01');
+assert.equal(equipmentCopy.position.x,store.load().equipment.find(x=>x.id==='CR-01').position.x+7);
+const dependentLink=store.addProcessLink({from:equipmentCopy.id,to:'ML-01',kind:'copy-test',rate:5});
+const clearResult=store.clearEquipment({ids:[equipmentCopy.id]});
+assert.equal(clearResult.removedEquipment,1);
+assert.equal(clearResult.removedLinks,1,'deleting equipment must also remove dependent process connections');
+assert.equal(store.load().links.some(x=>x.id===dependentLink.id),false);
+store.undo();
+assert.ok(store.load().equipment.some(x=>x.id===equipmentCopy.id),'undo must restore duplicated equipment');
+assert.ok(store.load().links.some(x=>x.id===dependentLink.id),'undo must restore dependent connections');
+store.clearEquipment({ids:[equipmentCopy.id]});
+store.undo();
+
 const revisionBeforeRun=store.load().model.revision;
 const run=store.recordSimulationRun({
   run_id:'RUN-IMMUTABLE-01',type:'acceptance',solver:'test-solver',solver_version:'1.2.3',
@@ -107,4 +121,4 @@ assert.equal(store.isSimulationRunStale(run.run_id),true);
 assert.equal(JSON.stringify(store.getSimulationRun(run.run_id).model_snapshot),snapshotCopy,
   'a later Working edit must not mutate a previous simulation snapshot');
 assert.ok(events.some(e=>e.detail?.runCreated===run.run_id));
-console.log('PASS scene object registry and simulation ledger: CRUD, provenance gates, six-layer state, process-link CRUD, immutable snapshots and stale-run tracking');
+console.log('PASS scene object registry and simulation ledger: CRUD, provenance gates, six-layer state, process-link and equipment CRUD, immutable snapshots and stale-run tracking');
