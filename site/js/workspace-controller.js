@@ -64,7 +64,7 @@ function renderBaselineComparison(){
  const fmt=v=>v===null||v===undefined?'—':typeof v==='object'?JSON.stringify(v):String(v);
  const changes=comparison.equipment.map(item=>{
   const label=item.status==='ADDED'?'افزوده شد':item.status==='REMOVED'?'حذف شد':'تغییر کرد';
-  const details=item.fields.map(f=>(fields[f.field]||f.field)+': '+fmt(f.baseline)+' ← '+fmt(f.working)+(f.delta!==null?' (Δ '+Number(f.delta.toFixed(3))+')':'')).join('؛ ');
+  const details=item.fields.map(f=>(fields[f.field]||f.field)+': '+fmt(f.baseline)+' ← '+fmt(f.working)+(typeof f.delta==='number'?' (Δ '+Number(f.delta.toFixed(3))+')':'')).join('؛ ');
   return '<div class="ws-equipment"><b>'+esc(item.id)+' · '+label+'</b><small>'+esc(details)+'</small></div>';
  }).join('');
  const details='<div class="muted">'+esc(headline)+'<br>'+esc(counts)+'<br>'+esc(metricText)+'<br>هندسه مرجع ثبت‌شده: '+Object.keys(baseline.sceneGeometry||{}).length+' تجهیز.</div>'+changes;
