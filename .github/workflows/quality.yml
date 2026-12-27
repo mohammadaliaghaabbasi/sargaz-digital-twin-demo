@@ -22,4 +22,4 @@ jobs:
       - name: Test 3D reference and geometry acceptance contract
         run: node --test tests/test_3d_reference_contract.mjs
       - name: Test shared browser scenario engine
-        run: node tests/test_scenario_engine.mjs && node tests/test_dag_solver.mjs && node --check site/js/dag-process-engine.js && node --check site/js/plant-project-store.js && node --check site/js/plant-scenario-engine.js && node --check site/js/workspace-controller.js && node --check site/js/mine-haulage-engine.js && node --check site/js/mass-balance-engine.js
+        run: node tests/test_scenario_engine.mjs && node tests/test_dag_solver.mjs && node --check site/js/dag-process-engine.js && node --check site/js/plant-project-store.js && node --check site/js/plant-scenario-engine.js && node --check site/js/workspace-controller.js && node --check site/js/sargaz-integrated-scene.js && node --check site/js/mine-haulage-engine.js && node --check site/js/mass-balance-engine.js
