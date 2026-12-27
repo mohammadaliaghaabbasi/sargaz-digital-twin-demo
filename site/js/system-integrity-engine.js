@@ -118,7 +118,9 @@
   add('NO_OPERATIONAL_CONTROL','info','مرز سامانه','این ابزار فقط شبیه‌سازی/غربالگری است و به PLC/DCS فرمان نمی‌دهد.',['integrations'],'هیچ خروجی این نمونه را مستقیماً به کنترل فرآیند وصل نکنید.');
   const impact=previous?changedDomains(previous,p):{changed:[],affected:[]};
   const connected=Object.entries(ADAPTERS).filter(([,v])=>v!=='STORED_ONLY').map(([k])=>k);
-  const expectedRunRevision=Number(p.model?.revision||0)-1;\n  const staleRunCount=(p.runs||[]).filter(r=>Number(r.model_revision??r.model_snapshot?.revision??-1)!==expectedRunRevision).length;\n  return {engineVersion:'INTEGRITY-1.1',revision:Number(p.model?.revision||0),generatedAt:new Date().toISOString(),counts,domainStatus,warnings,impact,staleRunCount,dependencies:DEPENDENCIES,coverage:{domains:Object.keys(ADAPTERS).length,connectedDomains:connected.length,storedOnlyDomains:Object.keys(ADAPTERS).length-connected.length,connected},summary:{critical:warnings.filter(x=>x.severity==='critical').length,high:warnings.filter(x=>x.severity==='high').length,medium:warnings.filter(x=>x.severity==='medium').length,info:warnings.filter(x=>x.severity==='info').length}};
+  const expectedRunRevision=Number(p.model?.revision||0)-1;
+  const staleRunCount=(p.runs||[]).filter(r=>Number(r.model_revision??r.model_snapshot?.revision??-1)!==expectedRunRevision).length;
+  return {engineVersion:'INTEGRITY-1.1',revision:Number(p.model?.revision||0),generatedAt:new Date().toISOString(),counts,domainStatus,warnings,impact,staleRunCount,dependencies:DEPENDENCIES,coverage:{domains:Object.keys(ADAPTERS).length,connectedDomains:connected.length,storedOnlyDomains:Object.keys(ADAPTERS).length-connected.length,connected},summary:{critical:warnings.filter(x=>x.severity==='critical').length,high:warnings.filter(x=>x.severity==='high').length,medium:warnings.filter(x=>x.severity==='medium').length,info:warnings.filter(x=>x.severity==='info').length}};
  }
  root.SargazIntegrityEngine=Object.freeze({analyze,changedDomains,expandAffected,dependencies:DEPENDENCIES,domainLabels:DOMAIN_LABELS,adapters:ADAPTERS});
 })(window);
