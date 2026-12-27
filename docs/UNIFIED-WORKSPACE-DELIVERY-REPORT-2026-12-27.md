@@ -117,3 +117,17 @@ https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 - هیچ‌یک از این تست‌ها کالیبراسیون یا صحت فیزیکی مدل را اثبات نمی‌کند.
 
 مستند فنی: [Cross-domain Integrity & Change Impact](CROSS-DOMAIN-INTEGRITY-AND-CHANGE-IMPACT-FA-EN.md).
+
+
+### تأیید نهایی کنترل اثرات / Cross-domain governance verification
+
+| کنترل | وضعیت | اجرای GitHub Actions |
+|---|---|---|
+| Regression تست dependency graph، provenance، واحدها، solver gaps و stale runs | PASS | [Browser workflow — governance regression step](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52078490557) |
+| Browser smoke دسکتاپ و mobile emulation، شامل دفتر تاریخچه اثر تغییرات و undo/redo | PASS | [Run 52078490557](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52078490557) |
+| Site validation و syntax موتور integrity/project store | PASS | [Run 52078471369](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52078471369) |
+| Public site quality checks | PASS | [Run 52078523179](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52078523179) |
+| Integrated simulator tests | PASS | [Run 52078490561](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52078490561) |
+| GitHub Pages deployment | PASS | [Run 52078523275](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52078523275) |
+
+**وضعیت انتشار:** نسخه شامل گراف وابستگی، هشدارهای محدوده، دفتر اثر تغییرات و تاریخچه ۲۰ مورد اخیر روی GitHub Pages منتشر شده است. آزمون فیزیکی Safari/iOS و اعتبارسنجی مهندسی با داده مصوب مالک همچنان انجام نشده‌اند.
