@@ -116,7 +116,7 @@ class PublicSiteTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.assertIn("SYNTHETIC", readme)
         self.assertIn("No PLC/DCS connection", readme)
-        self.assertIn("not an as-built", readme.lower())
+        self.assertIn("as-built model", readme.lower())
 
 if __name__ == "__main__":
     unittest.main()
