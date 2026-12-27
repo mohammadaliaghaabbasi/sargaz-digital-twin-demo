@@ -23,6 +23,8 @@ function init(){
  $('ws-add').addEventListener('click',addEquipment);
  $('ws-save-edit').addEventListener('click',saveEdit);
  $('ws-delete').addEventListener('click',deleteEquipment);
+ $('ws-equipment-duplicate').addEventListener('click',duplicateSelectedEquipment);
+ $('ws-equipment-clear-type').addEventListener('click',clearEquipmentGroup);
  $('ws-equipment-list').addEventListener('click',e=>{const b=e.target.closest('[data-eq-visibility]');if(!b)return;e.stopPropagation();try{const id=b.dataset.eqVisibility,p=window.SargazProjectStore.load(),item=p.equipment.find(x=>x.id===id);if(!item)return;const next=item.visible===false;window.SargazSceneAPI.setEquipmentVisibility(id,next);renderEquipment();message(next?'تجهیز دوباره در صحنه نمایش داده شد.':'تجهیز از صحنه مخفی شد؛ از همین فهرست قابل بازیابی است.');}catch(error){message('خطا: '+error.message);}});
  $('ws-undo').addEventListener('click',()=>{const p=window.SargazProjectStore.undo();if(p){selected=null;renderEquipment();renderRevision();message('آخرین تغییر پروژه بازگردانی شد.');}});
  $('ws-redo').addEventListener('click',()=>{const p=window.SargazProjectStore.redo();if(p){selected=null;renderEquipment();renderRevision();message('تغییر بازگردانی‌شده دوباره اعمال شد.');}});
@@ -161,6 +163,18 @@ function addEquipment(){
 function saveEdit(){
  try{if(!selected)throw Error('ابتدا یک تجهیز را انتخاب کنید.');const patch={name:$('ws-edit-name').value.trim(),capacity:Number($('ws-edit-capacity').value),availability:Number($('ws-edit-availability').value),enabled:$('ws-edit-enabled').value==='true',dims:[Number($('ws-edit-length').value),Number($('ws-edit-width').value),Number($('ws-edit-height').value)]};if($('ws-edit-x').value!==''||$('ws-edit-z').value!=='')patch.position={x:Number($('ws-edit-x').value||0),y:0,z:Number($('ws-edit-z').value||0)};window.SargazSceneAPI.updateEquipment(selected,patch);message('مشخصات و ابعاد ذخیره شد و صحنه به‌روزرسانی شد.');}
  catch(e){message('خطا: '+e.message);}
+}
+function duplicateSelectedEquipment(){
+ try{if(!selected)throw new Error('ابتدا یک تجهیز را انتخاب کنید.');const item=window.SargazSceneAPI.duplicateEquipment(selected,{offset:5});selected=item.id;renderEquipment();renderRevision();message('تجهیز با شناسه جدید و جابه‌جایی ۵ متری در مدل کاری تکثیر شد.');}
+ catch(error){message('تکثیر تجهیز ناموفق بود: '+error.message);}
+}
+function clearEquipmentGroup(){
+ const type=$('ws-clear-equipment-type').value,items=window.SargazProjectStore.load().equipment.filter(x=>type==='all'||x.type===type);
+ if(!items.length){message('در گروه انتخاب‌شده تجهیزی وجود ندارد.');return;}
+ const label=type==='all'?'تمام تجهیزات':type;
+ if(!confirm(items.length+' تجهیز از گروه «'+label+'» و اتصال‌های وابسته از مدل کاری حذف شوند؟ با Undo قابل بازیابی‌اند.'))return;
+ const result=window.SargazSceneAPI.clearEquipment(type==='all'?{all:true}:{type});
+ selected=null;renderEquipment();renderConnectionOptions();renderRevision();message(result.removedEquipment+' تجهیز و '+result.removedLinks+' اتصال وابسته حذف شد؛ Undo برای بازیابی در دسترس است.');
 }
 function deleteEquipment(){if(!selected){message('ابتدا یک تجهیز را از فهرست انتخاب کنید.');return;}const id=selected,item=window.SargazProjectStore.load().equipment.find(x=>x.id===selected);if(!confirm('تجهیز «'+(item?.name||id)+'» و تمام اتصال‌های وابسته برای همیشه از مدل کاری حذف شود؟ برای بازیابی از Undo استفاده کنید.'))return;window.SargazSceneAPI.removeEquipment(id);selected=null;renderEquipment();renderRevision();message('تجهیز و اتصال‌های وابسته حذف شدند؛ برای بازیابی از دکمه بازگشت تغییر استفاده کنید.');}
 function renderConnectionOptions(){if(!$('ws-link-from'))return;project=window.SargazProjectStore.load();const opts=project.equipment.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('');$('ws-link-from').innerHTML=opts;$('ws-link-to').innerHTML=opts;$('ws-links').innerHTML=project.links.map(l=>'<div class="ws-equipment '+(selectedLinkId===l.id?'selected':'')+'"><button type="button" class="ws-equipment-pick" data-link-select="'+esc(l.id)+'"><b>'+esc(project.equipment.find(e=>e.id===l.from)?.name||l.from)+' → '+esc(project.equipment.find(e=>e.id===l.to)?.name||l.to)+'</b><small>'+esc(l.id)+' · '+esc(l.kind)+' · '+l.rate+' t/h · '+(l.visible===false?'مخفی از سه‌بعدی':'نمایان در سه‌بعدی')+'</small></button><div class="ws-actions"><button class="ws-action" data-link-visibility="'+esc(l.id)+'">'+(l.visible===false?'نمایش':'مخفی‌کردن')+'</button><button class="ws-action" data-link-duplicate="'+esc(l.id)+'">تکثیر</button><button class="ws-action" data-link-delete="'+esc(l.id)+'">حذف</button></div></div>').join('')||'<small>اتصالی ثبت نشده است.</small>';
