@@ -245,6 +245,7 @@ rebuildPickables();
 
 // Canonical workspace contract UWS-02: the homepage scene is the only editable viewport.
 let selectedEquipmentId=null,activeHighlight=null,placement=null;
+let processOverlayVisible=false,processOverlayGroup=null;
 const sceneRefs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
 function resolveSceneGroup(id){const key=String(id||'');return registry.get(key)||registry.get('USER-EQ-'+key)||registry.get(sceneRefs[key]||'')||null;}
 function clearSceneHighlight(){if(activeHighlight){scene.remove(activeHighlight);activeHighlight.geometry.dispose();activeHighlight=null;}}
@@ -260,11 +261,39 @@ function removeProjectEquipment(id){const p=window.SargazProjectStore.load();if(
 function startPlacement(id){const g=resolveSceneGroup(id);if(!g)return false;placement={id:String(id),group:g,original:g.position.clone()};controls.enabled=false;canvas.style.cursor='crosshair';return true;}
 function commitPlacement(){if(!placement)return false;const p=window.SargazProjectStore.load(),e=p.equipment.find(x=>x.id===placement.id);if(!e){cancelPlacement();return false;}e.position={x:placement.group.position.x,y:placement.group.position.y,z:placement.group.position.z};placement=null;controls.enabled=true;canvas.style.cursor='grab';saveProject(p);return true;}
 function cancelPlacement(){if(!placement)return false;placement.group.position.copy(placement.original);placement=null;controls.enabled=true;canvas.style.cursor='grab';return true;}
-function refreshProjectScene(){makeUserEquipment();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);}
+function drawProcessOverlay(){
+ if(processOverlayGroup){processOverlayGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});world.remove(processOverlayGroup);processOverlayGroup=null;}
+ if(!processOverlayVisible)return {drawn:0,skipped:0};
+ processOverlayGroup=new THREE.Group();processOverlayGroup.name='CANONICAL-PROCESS-LINK-OVERLAY';world.add(processOverlayGroup);
+ const p=window.SargazProjectStore?.load?.(),links=p?.links||[];let drawn=0,skipped=0;
+ links.forEach(link=>{
+  const from=resolveSceneGroup(link.from),to=resolveSceneGroup(link.to);if(!from||!to){skipped++;return;}
+  const a=from.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,7,0));
+  const b=to.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,7,0));
+  if(a.distanceTo(b)<1){skipped++;return;}
+  const mid=a.clone().lerp(b,.5).add(new THREE.Vector3(0,7,0));
+  const curve=new THREE.CatmullRomCurve3([a,mid,b]);
+  const rate=Number(link.rate)||0,color=rate>0?0x55b8a5:0xc49b58;
+  const line=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.48,7,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.92}));
+  processOverlayGroup.add(line);
+  const direction=b.clone().sub(mid).normalize(),arrow=new THREE.Mesh(new THREE.ConeGeometry(1.7,5,12),new THREE.MeshBasicMaterial({color}));
+  arrow.position.copy(b).addScaledVector(direction,-3);arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);processOverlayGroup.add(arrow);
+  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=144;const ctx=canvas.getContext('2d');
+  ctx.fillStyle='rgba(8,17,27,.94)';ctx.strokeStyle=rate>0?'#55b8a5':'#c49b58';ctx.lineWidth=4;ctx.roundRect(4,4,632,136,18);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#f0dfbd';ctx.font='bold 34px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';
+  const text=String(link.from)+' → '+String(link.to)+' · '+(rate>0?rate+' t/h':'بدون محدودیت ثبت‌شده');
+  ctx.fillText(text,320,72);const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+  sprite.position.copy(mid).add(new THREE.Vector3(0,5,0));sprite.scale.set(18,4.05,1);processOverlayGroup.add(sprite);drawn++;
+ });
+ return {drawn,skipped,meaning:'TOPOLOGY_AND_DECLARED_LINK_LIMITS_ONLY_NOT_SOLVED_STREAM_FLOWS'};
+}
+function showProcessOverlay(visible=true){processOverlayVisible=!!visible;return drawProcessOverlay();}
+function refreshProjectScene(){makeUserEquipment();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);if(processOverlayVisible)drawProcessOverlay();}
 window.SargazSceneAPI=Object.freeze({
  version:'UWS-02',
  getSnapshot(){const p=window.SargazProjectStore?.load?.();return {version:'UWS-02',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
- selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,showAnalysisResult,
+ selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,showAnalysisResult,showProcessOverlay,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,startPlacement,commitPlacement,cancelPlacement,refresh:refreshProjectScene,
  subscribeProject(callback){return window.SargazProjectStore?.subscribe?.(callback)||(()=>{});}
