@@ -16,7 +16,8 @@ const project={
   equipment:[{id:'CR-01',capacity:150,availability:90}],
   dataCatalog:[
     {id:'D-1',domain:'process',entityRef:'CR-01',key:'process.CR-01.capacity',field:'capacity',value:150,unit:'t/h',dataStatus:'SYNTHETIC',applyToModel:true},
-    {id:'D-2',domain:'geology',key:'geology.grade',value:1,unit:'%',dataStatus:'MEASURED',applyToModel:false}
+    {id:'D-2',domain:'geology',key:'geology.grade',value:1,unit:'%',dataStatus:'MEASURED',applyToModel:false},
+    {id:'D-3',domain:'assets',entityRef:'CR-01',key:'assets.CR-01.length',field:'dims.length',value:5,unit:'m',dataStatus:'MEASURED',sourceRef:'SURVEY-01',measuredAt:'2026-12-27T00:00:00Z',applyToModel:true}
   ],
   runs:[{run_id:'current',model_revision:3},{run_id:'old',model_revision:2}]
 };
@@ -25,6 +26,7 @@ assert.equal(report.staleRunCount,1,'run snapshots should be compared to the rev
 assert.ok(report.warnings.some(x=>x.code==='UNSAFE_DATA_APPLIED'&&x.severity==='critical'));
 assert.ok(report.warnings.some(x=>x.code==='MEASURED_WITHOUT_PROVENANCE'&&x.severity==='critical'));
 assert.ok(report.warnings.some(x=>x.code==='DOMAIN_DATA_NOT_CONSUMED'&&x.affected.includes('geology')));
+assert.ok(!report.warnings.some(x=>x.code==='UNSUPPORTED_BINDING'&&x.reason.includes('assets.CR-01.length')),'supported dimensions mapping must match the controller adapter');
 assert.ok(report.impact.affected.includes('reliability'),'asset changes must propagate to reliability impact analysis');
 assert.ok(report.impact.affected.includes('process'),'asset changes must propagate to process impact analysis');
 assert.ok(report.impact.affected.includes('massBalance'),'process impact must propagate downstream to mass balance');
@@ -32,6 +34,8 @@ assert.ok(report.impact.affected.includes('site'),'equipment changes must includ
 assert.ok(report.impact.affected.includes('hseEnvironment'),'equipment changes must include HSE impact');
 assert.ok(report.warnings.some(x=>x.code==='CONCEPTUAL_GEOMETRY'&&x.severity==='medium'));
 assert.equal(report.coverage.connectedDomains,9);
+assert.equal(report.coverage.notConnectedDomains,1);
+assert.equal(report.coverage.exportOnlyDomains,1);
 assert.equal(report.coverage.domains,22);
 assert.equal(typeof window.SargazIntegrityEngine.expandAffected,'function');
 console.log('PASS unified integrity engine: dependency propagation, provenance blocks, adapter gaps, stale runs');
