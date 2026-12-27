@@ -258,15 +258,15 @@
       const changed = fields.filter(field => !equal(a[field], b[field])).map(field => ({ field, baseline: clone(a[field] ?? null), working: clone(b[field] ?? null), delta: typeof a[field] === 'number' && typeof b[field] === 'number' ? b[field] - a[field] : null }));
       if (changed.length) equipment.push({ id, status: 'MODIFIED', fields: changed });
     }
-    const linkKey = x => String(x.from)+'|'+String(x.to)+'|'+String(x.kind||'');
+    const linkKey = x => String(x.id || (String(x.from)+'|'+String(x.to)+'|'+String(x.kind||'')));
     const beforeLinks = new Map((baseline.links||[]).map(x=>[linkKey(x),x]));
     const afterLinks = new Map((project.links||[]).map(x=>[linkKey(x),x]));
     const links = [];
     for (const key of new Set([...beforeLinks.keys(),...afterLinks.keys()])) {
       const a=beforeLinks.get(key),b=afterLinks.get(key);
-      if(!a)links.push({key,status:'ADDED',baseline:null,working:clone(b)});
-      else if(!b)links.push({key,status:'REMOVED',baseline:clone(a),working:null});
-      else if(!equal(a.rate,b.rate))links.push({key,status:'MODIFIED',baseline:clone(a),working:clone(b),delta:Number(b.rate||0)-Number(a.rate||0)});
+      if(!a)links.push({id:key,key,status:'ADDED',baseline:null,working:clone(b)});
+      else if(!b)links.push({id:key,key,status:'REMOVED',baseline:clone(a),working:null});
+      else if(!equal(a,b))links.push({id:key,key,status:'MODIFIED',baseline:clone(a),working:clone(b),delta:Number(b.rate||0)-Number(a.rate||0)});
     }
     const beforeObjects=new Map((baseline.sceneObjects||[]).map(x=>[String(x.id),x]));
     const afterObjects=new Map((project.sceneObjects||[]).map(x=>[String(x.id),x]));
