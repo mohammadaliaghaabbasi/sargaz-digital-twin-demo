@@ -18,6 +18,7 @@ All 22 domains live under one project document and share the project revision, e
 - `domains.process.nodes/edges` به‌صورت projection از `equipment[]/links[]` ساخته می‌شوند؛ شناسه موازی و مستقل برای همان تجهیز/اتصال ایجاد نمی‌شود.
 - `domains` — دقیقاً ۲۲ ظرف دامنه با کلیدهای پایدار و وضعیت مستقل.
 - `dataCatalog[]` — ثبت منابع داده و قرارداد منشأ؛ API ثبت داده، واحد و status را اجباری می‌کند و برای MEASURED منبع/زمان و برای APPROVED مرجع/تأییدکننده را الزام می‌کند.
+- `domains[domain].records[]` — projection خودکار رکوردهای Data Hub به حوزه متناظر؛ دفتر مرکزی منبع یگانه است و هر حوزه داده‌های خود را از همان رکوردها می‌خواند، بدون کپی مستقل.
 - `dataQualitySummary` — شمارش MEASURED/APPROVED/ASSUMED/SYNTHETIC/UNKNOWN؛ با ورود هر داده مالک یا فرض مهندسی، وضعیت کل پروژه به `MIXED_UNVALIDATED` تغییر می‌کند تا هیچ‌کس آن را به اشتباه twin واقعی و کالیبره تلقی نکند.
 - APIهای `registerDataRecord()`، `updateDataRecord()`، `removeDataRecord()`، `importDataRecords()`، `exportDataTemplate()` و `getDataCatalog()` برای CRUD، ورود گروهی و خواندن provenance در دسترس‌اند.
 - پنل مرکزی Data Hub ورود JSON/CSV، خروجی JSON/CSV، ویرایش/حذف رکوردها و قالب متخصص چندحوزه‌ای (نمونه پارامترهای خالی برای هر ۲۲ حوزه) را در اختیار کاربر می‌گذارد؛ JSON مقدارهای شیء/آرایه‌ای مثل survey و payloadهای block model را حفظ می‌کند.
@@ -108,6 +109,7 @@ All 22 domains live under one project document and share the project revision, e
 
 - Store schema v2، حفظ backward compatibility در مسیر load/normalize، و نگهداری domainهای ناشناخته در سطح پروژه.
 - process graph در normalize از registry تجهیزات و links مشتق می‌شود؛ آزمون مرورگر برابری تعداد و شناسه‌ها را کنترل می‌کند.
+- رکوردهای واردشده در Data Hub در normalize به `domains.site.records`، `domains.geology.records` و حوزه متناظر projection می‌شوند؛ آزمون مرورگر projection داده survey به Site را کنترل می‌کند.
 - آزمون مرورگر اکنون وجود هر ۲۲ domain، وضعیت‌های آغازین Site و Process، ثبت داده مصنوعی، رد داده MEASURED فاقد منبع/زمان، ورود/ویرایش داده متخصص از UI، snapshot نسخه قبلی، اعمال صریح ظرفیت تجهیز، دریافت قالب و ورود CSV دارای BOM را بررسی می‌کند.
 - این آزمون، صحت داده معدن/کارخانه یا اعتبار فیزیکی مدل‌ها را اثبات نمی‌کند.
 - هنوز data catalog عمومی برای همه دامنه‌هاست و adapter محاسباتی اختصاصی برای GIS، geology، fleet، LIMS، metallurgy، utilities، reliability و economics کامل نیست.
