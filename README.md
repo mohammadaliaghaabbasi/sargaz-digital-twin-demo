@@ -40,7 +40,7 @@ The Persian [mine-to-product consulting scope and module specification](docs/con
 - Side-by-side capacity scenario comparison on the same series/parallel topology.
 - Laboratory QA/QC screening for blanks, certified reference material (CRM), and duplicate precision.
 
-The browser-side JavaScript engines and the Python reference engine are separate implementations; numerical parity is not assumed until explicit cross-engine regression tests are added. JSON project/run export is available; complete PDF/CSV management reporting is not yet implemented.
+The browser-side JavaScript engines and the Python reference engine are separate implementations; numerical parity is not assumed until explicit cross-engine regression tests are added. JSON project export and CSV run-history export are available; PDF reporting is not yet implemented.
 
 The evidence page also exposes a provenance-aware parameter register and proposed sample/measurement points; proposed points are not installed tags. These are transparent screening calculations, not a calibrated mineral-processing simulator. They do not model assay uncertainty/covariance in reconciliation, flotation kinetics, liberation, comminution size distributions, thickener settling, filter cycles, process recycle convergence, dynamic inventories, or economic optimization.
 
