@@ -60,3 +60,11 @@ All checks passed on the validated code head above:
 - Desktop + mobile-emulation browser smoke — run `52091829391`: success. This includes data-catalog precedence, reference/working snapshots, actual 3D stream drawing, and stale-overlay rejection.
 
 **Not claimed:** live deployment, real Safari device verification, process-model calibration, or As-built validation. Those remain separate acceptance steps.
+
+
+## Merge and deployment / ادغام و انتشار
+
+- PR #1 was squash-merged into `main`; merge commit: `59828d3e90d1f38751a0c9b3a5916e21624ef67d`.
+- GitHub Pages deployment workflow run `52092641468` completed successfully.
+- Published Workspace URL: https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
+- The successful deployment confirms publication of the merged site artifact; it does not replace real Safari-device verification, process calibration, or As-built validation.
