@@ -329,7 +329,7 @@ function drawBaselineComparison(){
    geometry={center:[Number(pos.x)||0,(Number(d[2])||3)/2,Number(pos.z)||0],size:[Number(d[0])||4,Number(d[2])||3,Number(d[1])||3]};
    estimated++;
   }
-  if(addBox(geometry,0xe0a64f,geometry.source==='MASTER_SCENE_WORLD_BOUNDS'?.95:.48))baselineObjects++;
+  if(addBox(geometry,0xe0a64f,geometry.source==='MASTER_SCENE_WORLD_BOUNDS' ? 0.95 : 0.48))baselineObjects++;
  });
  (comparison.equipment||[]).forEach(change=>{
   if(change.status==='REMOVED')return;
