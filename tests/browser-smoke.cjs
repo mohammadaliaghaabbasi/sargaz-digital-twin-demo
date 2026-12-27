@@ -255,6 +255,24 @@ const assert = require('node:assert/strict');
     const baselineRun = await desktop.evaluate(() => window.SargazProjectStore.load().runs.at(-1));
     assert.equal(baselineRun.type, 'baseline_working_compare');
     assert.ok(baselineRun.baseline_snapshot && baselineRun.working_snapshot);
+
+    // DAG solver uses the same canonical project graph and overlays solved flows on the master scene.
+    await desktop.locator('[data-workspace-tab="tests"]').click();
+    await desktop.locator('#ws-dag-run').click();
+    await desktop.waitForFunction(() => document.querySelector('#ws-dag-summary').textContent.includes('مدل کاری:'));
+    const dagRun = await desktop.evaluate(() => {
+      const p = window.SargazProjectStore.load();
+      const run = p.runs.at(-1);
+      return { run, revision: p.model.revision, sceneApi: typeof window.SargazSceneAPI.showDagResults };
+    });
+    assert.equal(dagRun.run.type, 'dag_balance');
+    assert.equal(dagRun.run.result.working.status, 'CLOSED');
+    assert.equal(dagRun.run.result.working.sceneModelRevision, dagRun.revision, 'DAG overlay must bind to the exact saved project revision');
+    assert.ok(dagRun.run.result.reference, 'protected reference model must be solved with the same inputs');
+    assert.ok(dagRun.run.result.summary.deltaWorkingMinusReference, 'reference/working stream deltas must be recorded');
+    assert.equal(dagRun.sceneApi, 'function');
+    assert.ok(await desktop.locator('#ws-dag-streams tr').count() >= 2, 'terminal streams must be listed in the same workspace');
+    assert.match(await desktop.locator('#ws-dag-summary').innerText(), /باقیمانده/);
     await desktop.locator('#ws-advise').click();
     assert.notEqual(await desktop.locator('#ws-advice-result').innerText(), '');
 
@@ -299,6 +317,6 @@ const assert = require('node:assert/strict');
     await mobile.locator('#ws-test-kind').selectOption('capacity');
     await mobile.locator('#ws-test-run').click();
     assert.deepEqual(errors, [], 'no uncaught browser JavaScript errors');
-    console.log('Unified workspace smoke passed: master-scene CRUD, placement, links, mine event simulation, lab tests, scenario compare, JSON export, redirects and mobile layout.');
+    console.log('Unified workspace smoke passed: master-scene CRUD, placement, links, mine event simulation, DAG solver overlays, reference/working comparison, lab tests, scenario compare, JSON export, redirects and mobile layout.');
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exit(1); });
