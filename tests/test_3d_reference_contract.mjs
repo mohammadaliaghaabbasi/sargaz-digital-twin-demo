@@ -92,5 +92,5 @@ test('equipment object management supports persistent hide/restore and confirmed
   assert.match(workspace, /if\(!confirm\(/);
   assert.match(workspace, /بازگشت تغییر/);
   assert.match(home, /فهرست و مدیریت اشیای تجهیزاتی صحنه/);
-  assert.match(home, /نمایش در مدل/);
+  assert.match(workspace, /نمایش در مدل/);
 });
