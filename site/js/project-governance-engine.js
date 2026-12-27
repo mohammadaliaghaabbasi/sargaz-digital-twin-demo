@@ -133,7 +133,7 @@
    previous=current;
   });
  }
- const api={analyze(project){const p=project||root.SargazProjectStore.load();return makeReport(p,{domains:[],reasons:[]})},getLastReport(){return lastReport?clone(lastReport):null},getAudit(){return clone(readAudit())},dependencies:clone(DEPENDENCIES),adapters:clone(ADAPTERS)};
+ const api={analyze(project,change){const p=project||root.SargazProjectStore.load();return makeReport(p,change||{domains:[],reasons:[]})},getLastReport(){return lastReport?clone(lastReport):null},getAudit(){return clone(readAudit())},dependencies:clone(DEPENDENCIES),adapters:clone(ADAPTERS)};
  root.SargazGovernance=Object.freeze(api);
  if(root.document.readyState==='loading')root.document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })(window);
