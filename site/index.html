@@ -106,12 +106,91 @@ html,body{max-width:100%;overflow-x:clip}nav{min-width:0;max-width:100%}
 @media(max-width:700px){.ws-grid{grid-template-columns:1fr}.ws-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.ws-equipment-list{grid-template-columns:1fr}}
 @media(max-width:380px){.ws-fields{grid-template-columns:1fr}}
 
+
+/* UWS-03 fixed studio shell: persistent 3D viewport, tool rail and contextual panels. */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column}
+.app-topbar{height:62px;min-height:62px;position:relative;top:auto;padding:0 18px;z-index:30}
+.topbar-actions{display:flex;align-items:center;gap:14px}.topbar-actions a{color:#e8d5ae;text-decoration:none;border:1px solid #53677a;padding:6px 10px;border-radius:8px;font-size:11px}.topbar-state{font-size:10px;color:var(--green);border:1px solid #31584e;padding:5px 9px;border-radius:20px}
+main{width:100%;max-width:none;flex:1;min-height:0;height:calc(100dvh - 62px);margin:0;padding:10px 12px 12px;display:block;overflow:hidden}
+.studio-shell{height:100%;min-height:0;display:grid;direction:rtl;grid-template-columns:68px minmax(0,1fr) minmax(320px,390px);grid-template-rows:minmax(0,1fr) auto;gap:9px}
+.tool-rail{grid-column:1;grid-row:1/3;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:10px 6px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(180deg,#172536,#0d1824);box-shadow:0 10px 30px #0003}
+.rail-caption{text-align:center;color:var(--muted);font-size:10px;padding:2px 0 5px}
+.tool-rail button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;border:1px solid transparent;border-radius:9px;background:transparent;color:#cbd6df;cursor:pointer}
+.tool-rail button span{font-size:21px;line-height:1.2;color:var(--gold)}.tool-rail button small{font-size:9px}.tool-rail button.active,.tool-rail button:hover{border-color:#9c804b;background:#2a2a24;color:#fff0c9}
+.rail-spacer{flex:1}.rail-foot{text-align:center;color:#72879a;font-size:9px;line-height:1.4}
+.scene-card{grid-column:2;grid-row:1;min-height:0;height:100%;display:flex;flex-direction:column;border-radius:13px}
+.scene-head{flex:0 0 auto;padding:8px 13px}.scene-toolbar{flex:0 0 auto;padding:6px 10px}.scene-legend{display:none}
+.scene-tools{overflow-x:auto;scrollbar-width:thin}.scene-tools button{min-height:30px;padding:4px 8px}
+.viewer{flex:1 1 auto;width:100%;height:auto;min-height:0;max-height:none}
+#world{touch-action:none!important}
+.scene-status{flex:0 0 auto;padding:6px 10px}
+.workspace{grid-column:3;grid-row:1/3;min-height:0;height:100%;overflow:hidden;display:flex;flex-direction:column;padding:10px;border-radius:13px}
+.workspace-head{flex:0 0 auto;min-height:54px;padding:0 2px 8px;border-bottom:1px solid var(--line);flex-wrap:nowrap}
+.workspace-head h2{font-size:15px}.workspace-head .eyebrow{font-size:9px}.workspace-head .note{font-size:9px;padding:2px 7px}
+.panel-close{display:none}
+[data-workspace-panel]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:7px 2px 2px;scrollbar-width:thin}
+[data-workspace-panel] .ws-grid{grid-template-columns:1fr}
+[data-workspace-panel] .ws-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ws-equipment-list{max-height:150px}
+.ws-card{padding:10px}.ws-card h3{font-size:12px}
+.ws-actions button{font-size:10px;padding:6px 8px}
+.ws-message{flex:0 0 auto;padding:5px 3px;border-top:1px solid var(--line)}
+.results-drawer{grid-column:2;grid-row:2;min-width:0;border:1px solid var(--line);border-radius:11px;background:#111d2a;overflow:auto;max-height:38dvh;scrollbar-width:thin}
+.results-drawer>details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;cursor:pointer;color:#ead6aa;font-size:11px}
+.results-drawer>details>summary::-webkit-details-marker{display:none}.results-drawer>details>summary:after{content:"＋";color:var(--gold);font-size:16px}
+.results-drawer>details[open]>summary:after{content:"−"}
+.results-drawer>details>summary small{color:var(--muted);font-size:9px}
+.results-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 9px 9px}
+.result-slot{min-width:0;max-height:230px;overflow:auto;background:#0b1724;border:1px solid #304254;border-radius:8px;padding:8px}
+.result-slot>b{display:block;color:#e8d5ae;font-size:10px;margin-bottom:5px}
+.result-slot .ws-result{min-height:0;max-height:170px;overflow:auto;font-size:10px;padding:7px}
+.reference-drawer{margin:0 9px 9px;border-top:1px solid var(--line);padding-top:6px}
+.reference-drawer>summary{cursor:pointer;color:#c8d4de;font-size:10px;padding:5px}
+.reference-drawer[open]{max-height:45dvh;overflow:auto}
+.reference-drawer .public-facts,.reference-drawer .lab-cta{margin:8px 0}
+.reference-drawer .public-facts-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.reference-drawer .note{margin:8px 0}
+body>footer{display:none}
+@media(max-width:900px) and (min-width:701px){.studio-shell{grid-template-columns:62px minmax(0,1fr) minmax(280px,340px)}.results-grid{grid-template-columns:1fr 1fr}.results-grid .result-slot:last-child{grid-column:1/-1}}
+@media(max-width:700px){
+ .app-topbar{height:54px;min-height:54px;padding:0 10px}.brand{gap:7px}.brand .logo{width:32px;height:32px}.brand b{font-size:10px}.brand small{font-size:9px}.topbar-state{display:none}.topbar-actions{gap:5px}.topbar-actions a{font-size:10px;padding:5px 7px}
+ main{height:calc(100dvh - 54px);padding:6px;overflow:hidden}
+ .studio-shell{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px}
+ .tool-rail{grid-column:1;grid-row:1;flex-direction:row;align-items:center;justify-content:space-around;padding:4px;gap:4px;min-height:52px}
+ .rail-caption,.rail-spacer,.rail-foot{display:none}
+ .tool-rail button{flex:1;min-height:42px;gap:0}.tool-rail button span{font-size:18px}.tool-rail button small{font-size:8px}
+ .scene-card{grid-column:1;grid-row:2;min-height:0}
+ .scene-head{padding:6px 9px}.scene-head strong{font-size:11px}.scene-head span{display:none}
+ .scene-toolbar{padding:4px 6px}.scene-tools button{font-size:9px;min-height:28px;padding:3px 6px}
+ .viewer{min-height:0;height:auto}.scene-status{padding:4px 7px;gap:3px}.scene-status span{font-size:8px}
+ .workspace{display:none;position:absolute;z-index:20;inset:58px 5px 68px;height:auto;box-shadow:0 15px 50px #000b;border:1px solid #8b744b}
+ .studio-shell.mobile-panel-open .workspace{display:flex}
+ .workspace-head{min-height:48px}.panel-close{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:0 0 30px;border:1px solid #6b5b3b;border-radius:8px;background:#2a2419;color:#f2d9a5;font-size:20px;cursor:pointer}
+ [data-workspace-panel]{padding-top:5px}.ws-equipment-list{max-height:120px}
+ .results-drawer{grid-column:1;grid-row:3;max-height:24svh}
+ .results-drawer>details>summary{padding:6px 9px;font-size:10px}.results-grid{grid-template-columns:1fr 1fr;gap:5px;padding:0 5px 5px}.result-slot{max-height:150px;padding:6px}.results-grid .result-slot:last-child{grid-column:1/-1}
+ .reference-drawer .public-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){.brand small{display:none}.scene-tools{gap:3px}.scene-tools button{font-size:8px;padding:3px 5px}.results-grid{grid-template-columns:1fr}.results-grid .result-slot:last-child{grid-column:auto}}
+
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">SDT</div><div><b>SARGAZ DIGITAL TWIN</b><small>دوقلوی دیجیتال معدن و کارخانه فرآوری</small></div></div><nav><a class="active" href="index.html">نمای یکپارچه معدن تا کارخانه</a><a href="index.html?mode=mine">عملیات معدن</a><a href="index.html?mode=equipment">کارگاه مهندسی</a><a href="index.html?mode=tests">آزمایشگاه و آزمون‌ها</a><a href="evidence.html">شواهد و منابع</a></nav></header>
+<header class="app-topbar">
+ <div class="brand"><div class="logo">SDT</div><div><b>SARGAZ DIGITAL TWIN</b><small>محیط یکپارچه معدن تا کارخانه · مدل مفهومی</small></div></div>
+ <div class="topbar-actions"><span class="topbar-state">ذخیره خودکار محلی</span><a href="evidence.html">شواهد و منابع</a></div>
+</header>
 <main>
-<section class="intro"><div><div class="eyebrow">SARGAZ · PROCESS DIGITAL TWIN</div><h1>نمای سه‌بعدی معدن تا کارخانه</h1><p>مجموعه را بچرخانید، روی ناحیه موردنظر زوم کنید و برای دیدن توضیح هر تجهیز آن را انتخاب کنید. برای تغییر مدل، تجهیزات و سناریوها از کارگاه یکپارچه استفاده کنید؛ آزمون‌های مهندسی در آزمایشگاه اجرا می‌شوند.</p></div><div class="pill">مدل مفهومی · داده مصنوعی · غیرعملیاتی</div></section>
+<section class="studio-shell" aria-label="محیط کاری ثابت دوقلوی دیجیتال">
+<aside class="tool-rail" aria-label="ابزارهای محیط کار">
+ <div class="rail-caption">ابزارها</div>
+ <button type="button" data-workspace-tab="equipment" class="active" title="تجهیزات و جانمایی"><span>▦</span><small>تجهیزات</small></button>
+ <button type="button" data-workspace-tab="mine" title="عملیات معدن"><span>⛏</span><small>معدن</small></button>
+ <button type="button" data-workspace-tab="tests" title="آزمایشگاه و آزمون‌ها"><span>⌁</span><small>آزمایش</small></button>
+ <button type="button" data-workspace-tab="scenarios" title="مقایسه سناریو"><span>⇄</span><small>سناریو</small></button>
+ <div class="rail-spacer"></div><div class="rail-foot">SDT<br>UWS-03</div>
+</aside>
 <section class="scene-card"><div class="scene-head"><strong>مدل سه‌بعدی معدن تا کارخانه</strong><span>چرخش و بزرگ‌نمایی آزاد · انتخاب ناحیه از دکمه‌ها</span></div>
 <div class="scene-toolbar">
 <div class="scene-legend"><span><i style="background:#b88a51"></i>معدن</span><span><i style="background:#c9a45f"></i>حمل و خوراک</span><span><i style="background:#6396b5"></i>خردایش و آسیاب</span><span><i style="background:#56a891"></i>فلوتاسیون</span><span><i style="background:#267d91"></i>آب و باطله</span></div>
@@ -122,7 +201,7 @@ html,body{max-width:100%;overflow-x:clip}nav{min-width:0;max-width:100%}
 </section>
 
 <section class="workspace" id="workspace">
- <div class="workspace-head"><div><div class="eyebrow">ONE PROJECT · ONE VIEWPORT</div><h2 style="margin:3px 0">محیط کار یکپارچه</h2><div class="note" id="ws-revision">در حال اتصال به مدل پروژه…</div></div><div class="workspace-tabs"><button data-workspace-tab="equipment" class="active">تجهیزات و جانمایی</button><button data-workspace-tab="mine">عملیات معدن</button><button data-workspace-tab="tests">آزمایشگاه</button><button data-workspace-tab="scenarios">مقایسه سناریو</button></div></div>
+ <div class="workspace-head"><button type="button" id="ws-panel-close" class="panel-close" aria-label="بستن پنل">×</button><div><div class="eyebrow">ONE PROJECT · ONE VIEWPORT</div><h2 style="margin:3px 0">محیط کار یکپارچه</h2><div class="note" id="ws-revision">در حال اتصال به مدل پروژه…</div></div></div>
  <div data-workspace-panel="equipment">
   <div class="ws-grid">
    <div class="ws-card"><h3>تجهیزات موجود در همان صحنه</h3><div id="ws-equipment-list" class="ws-equipment-list"></div><div class="ws-actions"><button class="ws-action" id="ws-place">جانمایی روی مدل</button><button class="ws-action primary" id="ws-commit">تأیید جانمایی</button><button class="ws-action" id="ws-cancel">لغو جانمایی</button><button class="ws-action" id="ws-delete">حذف تجهیز انتخاب‌شده</button><button class="ws-action" id="ws-undo">بازگشت تغییر</button><button class="ws-action" id="ws-redo">انجام دوباره</button><button class="ws-action" id="ws-export">خروجی کامل پروژه JSON</button><button class="ws-action" id="ws-import">ورود پروژه JSON</button><input id="ws-import-file" type="file" accept="application/json" hidden></div></div>
@@ -167,14 +246,34 @@ html,body{max-width:100%;overflow-x:clip}nav{min-width:0;max-width:100%}
  <div class="ws-message" id="ws-message" aria-live="polite"></div>
 </section>
 
-<section class="public-facts" aria-labelledby="publicFactsTitle">
+<section class="results-drawer" id="results-drawer">
+ <details id="results-details">
+  <summary><span>نتایج اجرا و گزارش‌ها</span><small>نتیجه معدن · آزمون مهندسی · مقایسه سناریو</small></summary>
+  <div class="results-grid" id="results-grid">
+   <article class="result-slot"><b>نتیجه عملیات معدن</b><div id="result-mine-slot"></div></article>
+   <article class="result-slot"><b>نتیجه آزمون مهندسی</b><div id="result-test-slot"></div></article>
+   <article class="result-slot"><b>مقایسه سناریو</b><div id="result-compare-slot"></div><div id="result-advice-slot"></div></article>
+  </div>
+  <details class="reference-drawer"><summary>اطلاعات مستند، منابع و توضیحات پروژه</summary><section class="public-facts" aria-labelledby="publicFactsTitle">
  <div class="section-title"><h2 id="publicFactsTitle">اطلاعات مستند معدن و کارخانه</h2><small>داده عمومی · غیرعملیاتی · با ارجاع به منبع</small></div>
  <div class="public-facts-grid" id="publicFacts" aria-live="polite"><div class="public-fact">در حال بارگذاری دفتر شواهد…</div></div>
  <div class="note">ظرفیت اسمی ۱۴۰۴، تولید ماهانه گزارش‌شده در ۱۴۰۳ و مشخصات بازیابی آب ۱۴۰۵ داده‌های متفاوت‌اند؛ هیچ‌کدام تولید لحظه‌ای یا ظرفیت تأییدشده تجهیزات نیستند. <a href="evidence.html">مشاهده دفتر کامل شواهد</a></div>
 </section>
 <section class="lab-cta"><div><div class="eyebrow">ENGINEERING WORKSPACE</div><h2>یک مسئله مهندسی دارید؟</h2><p>آزمون مناسب را انتخاب کنید، ورودی‌ها را بررسی کنید و نتیجه را با محدودیت‌ها و فرضیات ببینید.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a href="index.html?mode=mine">عملیات معدن و حمل ←</a><a href="index.html?mode=equipment">تجهیزات و جانمایی ←</a><a href="index.html?mode=tests">آزمایشگاه و آزمون‌ها ←</a></div></section>
-<div class="note">مدل مکانی و تجهیزات مفهومی و مصنوعی‌اند؛ این صفحه نقشه As-built یا مدل کالیبره کارخانه نیست. هیچ اتصال PLC/SCADA یا امکان صدور فرمان عملیاتی وجود ندارد.</div>
-</main><footer>SARGAZ DIGITAL TWIN · CONCEPTUAL INTEGRATED MODEL · SYNTHETIC DEMONSTRATOR</footer>
+<div class="note">مدل مکانی و تجهیزات مفهومی و مصنوعی‌اند؛ این صفحه نقشه As-built یا مدل کالیبره کارخانه نیست. هیچ اتصال PLC/SCADA یا امکان صدور فرمان عملیاتی وجود ندارد.</div></details>
+ </details>
+</section></section>
+</main><footer>دوقلوی دیجیتال سرگز · مدل مفهومی و غیرعملیاتی</footer>
+<script>
+(()=>{const move=(id,target)=>{const el=document.getElementById(id),slot=document.getElementById(target);if(el&&slot)slot.appendChild(el);};
+ move('ws-mine-result','result-mine-slot');move('ws-test-result','result-test-slot');move('ws-compare-result','result-compare-slot');move('ws-advice-result','result-advice-slot');
+ const shell=document.querySelector('.studio-shell');
+ document.querySelectorAll('.tool-rail [data-workspace-tab]').forEach(button=>button.addEventListener('click',()=>{if(matchMedia('(max-width:700px)').matches)shell.classList.add('mobile-panel-open');}));
+ document.getElementById('ws-panel-close')?.addEventListener('click',()=>shell.classList.remove('mobile-panel-open'));
+ ['ws-mine-run','ws-test-run','ws-compare','ws-advise'].forEach(id=>document.getElementById(id)?.addEventListener('click',()=>{const d=document.getElementById('results-details');if(d)d.open=true;}));
+ if(matchMedia('(max-width:700px)').matches&&new URLSearchParams(location.search).has('mode'))shell.classList.add('mobile-panel-open');
+})();
+</script>
 <script>
 (()=>{const touchMode=document.getElementById('touch-mode');const viewer=document.querySelector('.viewer');touchMode?.addEventListener('click',()=>{const orbit=viewer.dataset.touchMode!=='orbit';viewer.dataset.touchMode=orbit?'orbit':'scroll';touchMode.textContent=orbit?'بازگشت به اسکرول':'کنترل کامل مدل';touchMode.setAttribute('aria-pressed',String(orbit));});const show=(message)=>{const box=document.getElementById('loading');if(!box)return;box.classList.remove('hidden');box.classList.add('error');box.textContent='بارگذاری مدل سه‌بعدی متوقف شد.\n'+String(message||'خطای نامشخص')+'\nبرای عیب‌یابی، متن خطا را ارسال کنید.';};window.addEventListener('error',e=>show((e.message||'خطای بارگذاری فایل سه‌بعدی')+(e.filename?'\n'+e.filename+':'+e.lineno:'')));window.addEventListener('unhandledrejection',e=>show(e.reason?.stack||e.reason?.message||e.reason||'خطای اجرای ماژول سه‌بعدی'));const moduleScript=document.querySelector('script[type="module"][src*="sargaz-integrated-scene"]');moduleScript?.addEventListener('error',()=>show('فایل موتور سه‌بعدی دریافت نشد؛ مسیر فایل یا دسترسی شبکه به کتابخانه‌ها را بررسی کنید.'));setTimeout(()=>{const box=document.getElementById('loading');if(box&&!box.classList.contains('hidden')&&!box.classList.contains('error'))show('زمان بارگذاری بیش از حد طول کشید؛ احتمال اختلال WebGL یا دریافت کتابخانه سه‌بعدی وجود دارد.');},18000);})();
 </script>
