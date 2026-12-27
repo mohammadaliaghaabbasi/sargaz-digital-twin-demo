@@ -106,18 +106,19 @@
    if(r.dataStatus!=='UNKNOWN'&&!equipmentBinding)add('DOMAIN_DATA_NOT_CONSUMED','medium','داده ثبت شده اما در solver مصرف نمی‌شود',DOMAIN_LABELS[d]+' این رکورد را نگهداری می‌کند، اما هیچ adapter فعال آن را به ورودی محاسباتی تبدیل نکرده است؛ مقدار در نتایج شبیه‌سازی اثر ندارد.',[d,'simulation'],'تا زمان تکمیل adapter، آن را فقط داده مرجع تلقی کنید.');
    if(r.validFrom&&r.validTo&&Date.parse(r.validFrom)>Date.parse(r.validTo))add('INVALID_VALIDITY_WINDOW','high','بازه اعتبار داده نامعتبر است',r.key+' تاریخ شروع بعد از پایان است.',[d],'بازه validFrom/validTo را اصلاح کنید.');
   });
+  if(p.model?.geometryStatus&&!['AS_BUILT','VALIDATED'].includes(String(p.model.geometryStatus).toUpperCase()))add('CONCEPTUAL_GEOMETRY','medium','هندسه مدل برداشت یا As-built تأییدشده نیست','هندسه فعلی مفهومی/غیرکالیبره است؛ فاصله‌ها، جانمایی، مسیرها و محاسبات مکانی را نمی‌توان به‌عنوان وضعیت واقعی سایت تفسیر کرد.',['site','minePlanning','fleet','assets','process'],'برداشت نقشه‌برداری، CRS، سطوح و مختصات تجهیزات را با مرجع مالک وارد و مستقل کنترل کنید.');
   const mine=p.model?.mineResult?.mine;
   if(mine&&Number.isFinite(Number(mine.mineSupplyTph))){const plantCap=Math.min(...active.map(e=>Number(e.capacity||0)*Number(e.availability??90)/100).filter(x=>x>=0));if(active.length&&mine.mineSupplyTph>plantCap+1e-6)add('MINE_FEED_ABOVE_PLANT_CAPACITY','high','خوراک معدن از ظرفیت مؤثر کارخانه بیشتر است','خوراک ROM برابر '+Number(mine.mineSupplyTph).toFixed(2)+' t/h و حداقل ظرفیت مؤثر تجهیزات فعال حدود '+plantCap.toFixed(2)+' t/h است.',['fleet','romBlending','process','simulation'],'ناوگان/شیفت، ظرفیت سنگ‌شکن و ظرفیت‌های پایین‌دست را با هم تطبیق دهید.');}
   const counts={MEASURED:0,APPROVED:0,ASSUMED:0,SYNTHETIC:0,UNKNOWN:0};records.forEach(r=>{const s=String(r.dataStatus||'UNKNOWN').toUpperCase();counts[counts[s]===undefined?'UNKNOWN':s]++;});
   Object.keys(DOMAIN_LABELS).forEach(d=>{
    const adapter=ADAPTERS[d],domainRecords=records.filter(r=>r.domain===d);
-   domainStatus[d]={label:DOMAIN_LABELS[d],adapter,recordCount:domainRecords.length,consumption:adapter==='STORED_ONLY'?'NOT_CONSUMED':'SCREENING_ONLY'};
+   domainStatus[d]={label:DOMAIN_LABELS[d],adapter,recordCount:domainRecords.length,consumption:adapter==='STORED_ONLY'?'NOT_CONSUMED':adapter==='NOT_CONNECTED'?'NOT_CONNECTED':adapter==='LOCAL_EXPORTS_ONLY'?'EXPORT_ONLY':'SCREENING_ONLY'};
   });
   if(p.datasetStatus==='SYNTHETIC'||counts.SYNTHETIC)add('SYNTHETIC_DATA_BOUNDARY','medium','محدودیت داده مصنوعی','حداقل بخشی از پروژه مصنوعی است؛ نتیجه برای سایت واقعی یا تصمیم بهره‌برداری قابل تعمیم نیست.',['all'],'داده مصنوعی را با داده مالک جایگزین و مدل را کالیبره و مستقل اعتبارسنجی کنید.');
   if(counts.ASSUMED)add('ASSUMPTION_BOUNDARY','medium','فرض مهندسی در ورودی‌ها وجود دارد',counts.ASSUMED+' رکورد ASSUMED ثبت شده است؛ عدم‌قطعیت نتیجه باید گزارش شود.',['all'],'فرض‌ها را با اندازه‌گیری/تأیید جایگزین کنید یا تحلیل حساسیت اجرا کنید.');
   add('NO_OPERATIONAL_CONTROL','info','مرز سامانه','این ابزار فقط شبیه‌سازی/غربالگری است و به PLC/DCS فرمان نمی‌دهد.',['integrations'],'هیچ خروجی این نمونه را مستقیماً به کنترل فرآیند وصل نکنید.');
   const impact=previous?changedDomains(previous,p):{changed:[],affected:[]};
-  const connected=Object.entries(ADAPTERS).filter(([,v])=>v!=='STORED_ONLY').map(([k])=>k);
+  const connected=Object.entries(ADAPTERS).filter(([,v])=>!['STORED_ONLY','NOT_CONNECTED','LOCAL_EXPORTS_ONLY'].includes(v)).map(([k])=>k);
   const expectedRunRevision=Number(p.model?.revision||0)-1;
   const staleRunCount=(p.runs||[]).filter(r=>Number(r.model_revision??r.model_snapshot?.revision??-1)!==expectedRunRevision).length;
   return {engineVersion:'INTEGRITY-1.1',revision:Number(p.model?.revision||0),generatedAt:new Date().toISOString(),counts,domainStatus,warnings,impact,staleRunCount,dependencies:DEPENDENCIES,coverage:{domains:Object.keys(ADAPTERS).length,connectedDomains:connected.length,storedOnlyDomains:Object.keys(ADAPTERS).length-connected.length,connected},summary:{critical:warnings.filter(x=>x.severity==='critical').length,high:warnings.filter(x=>x.severity==='high').length,medium:warnings.filter(x=>x.severity==='medium').length,info:warnings.filter(x=>x.severity==='info').length}};
