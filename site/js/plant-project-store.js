@@ -3,6 +3,8 @@
   'use strict';
   const KEY = 'sargaz.digitalTwin.project.v1';
   const LEGACY_KEY = 'sargaz.plantStudio.project.v1';
+  const HISTORY_KEY = KEY + '.undo';
+  const FUTURE_KEY = KEY + '.redo';
   const clone = value => JSON.parse(JSON.stringify(value));
   const numberOr = (value, fallback) => value === undefined || value === null || value === '' ? fallback : Number(value);
   const seed = () => ({
@@ -72,13 +74,38 @@
     });
     return project;
   }
-  function write(value) {
-    const project = normalize(value);
+  function readStack(key) {
+    try { const value = JSON.parse(root.localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; }
+    catch { return []; }
+  }
+  function pushStack(key, value) {
+    const stack = readStack(key); stack.push(clone(value));
+    root.localStorage.setItem(key, JSON.stringify(stack.slice(-20)));
+  }
+  function publish(project) {
     project.updatedAt = new Date().toISOString();
-    project.model = { ...(project.model || {}), revision: Number(project.model?.revision || 0) + 1 };
     root.localStorage.setItem(KEY, JSON.stringify(project));
     root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision } }));
     return clone(project);
+  }
+  function write(value) {
+    const project = normalize(value), currentRaw = root.localStorage.getItem(KEY);
+    if (currentRaw) {
+      try { pushStack(HISTORY_KEY, normalize(JSON.parse(currentRaw))); } catch {}
+    }
+    root.localStorage.removeItem(FUTURE_KEY);
+    project.model = { ...(project.model || {}), revision: Number(project.model?.revision || 0) + 1 };
+    return publish(project);
+  }
+  function restoreStack(fromKey, toKey) {
+    const source = readStack(fromKey);
+    if (!source.length) return null;
+    const current = read();
+    pushStack(toKey, current);
+    const restored = normalize(source.pop());
+    root.localStorage.setItem(fromKey, JSON.stringify(source));
+    restored.model = { ...(restored.model || {}), revision: Number(current.model?.revision || 0) + 1 };
+    return publish(restored);
   }
   function read() {
     try {
@@ -103,6 +130,10 @@
     key: KEY,
     load: read,
     save: write,
+    undo() { return restoreStack(HISTORY_KEY, FUTURE_KEY); },
+    redo() { return restoreStack(FUTURE_KEY, HISTORY_KEY); },
+    canUndo() { return readStack(HISTORY_KEY).length > 0; },
+    canRedo() { return readStack(FUTURE_KEY).length > 0; },
     subscribe(callback) {
       const handler = event => callback(event.detail || null);
       const storageHandler = event => { if (event.key === KEY) callback({ external: true }); };
