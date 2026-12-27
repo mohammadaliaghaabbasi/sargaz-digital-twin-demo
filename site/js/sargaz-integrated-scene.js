@@ -487,16 +487,22 @@ function applyTwinLayerVisibility(){
  const project=window.SargazProjectStore?.load?.();if(!project)return;
  const state=project.model?.layerVisibility||{};
  registry.forEach(g=>{
-  const category=g.userData.category,projectVisible=g.userData.projectVisible!==false;
+  const category=g.userData.category;
   let allowed=true;
   if(TWIN_LAYER_CATEGORIES.mineTerrain.includes(category))allowed=state.mineTerrain!==false;
   if(TWIN_LAYER_CATEGORIES.plantEquipment.includes(category))allowed=state.plantEquipment!==false;
   if(g.userData.projectLayer&&state[g.userData.projectLayer]===false)allowed=false;
-  g.visible=projectVisible&&allowed;
+  if(!allowed){
+   if(!g.userData.twinLayerHidden){g.userData.twinLayerPriorVisible=g.visible!==false;g.userData.twinLayerHidden=true;}
+   g.visible=false;
+  }else if(g.userData.twinLayerHidden){
+   g.visible=g.userData.twinLayerPriorVisible!==false;g.userData.twinLayerHidden=false;delete g.userData.twinLayerPriorVisible;
+  }
+  if(g.userData.projectVisible===false)g.visible=false;
  });
  processOverlayVisible=processOverlayRequested&&state.processConnections!==false;
  drawProcessOverlay();
- if(state.operationalState===false)disposeOperationalOverlay();else drawOperationalOverlay();
+ if(state.operationalState===false||state.plantEquipment===false)disposeOperationalOverlay();else drawOperationalOverlay();
  if(state.simulationResults===false)disposeDagOverlay();else if(lastDagResult)drawDagResults(lastDagResult);
  document.querySelectorAll('[data-twin-layer]').forEach(button=>{
   const visible=state[button.dataset.twinLayer]!==false;button.setAttribute('aria-pressed',String(visible));
