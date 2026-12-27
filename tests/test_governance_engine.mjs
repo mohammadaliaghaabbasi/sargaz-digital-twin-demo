@@ -23,7 +23,7 @@ const project={
   domains:{geology:{records:[]}},
   runs:[{run_id:'current',model_revision:3},{run_id:'old',model_revision:2}]
 };
-const report=window.SargazGovernance.analyze(project);
+const report=window.SargazGovernance.analyze(project,{domains:['assets'],reasons:['capacity changed']});
 assert.equal(report.staleRunCount,1,'run snapshots should be compared to the revision immediately preceding the run-save revision');
 assert.ok(report.issues.some(x=>x.code==='SYNTHETIC_OR_UNKNOWN_APPLIED'&&x.severity==='BLOCK'));
 assert.ok(report.issues.some(x=>x.code==='MEASURED_WITHOUT_PROVENANCE'&&x.severity==='BLOCK'));
