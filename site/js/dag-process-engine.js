@@ -33,7 +33,7 @@
   const type=String(e.type||'other').toLowerCase(),spec=e.processSpec||{},cfg={...options,...spec};
   const pass=()=>({routes:links.length?splitByLinks(input,links,true):[],terminal:links.length?[]:[{name:e.name||e.id,stream:input,role:'terminal'}],outputs:input});
   if(type==='flotation'){
-   const cuR=num(cfg.cuRecoveryPct,100)/100,znR=num(cfg.znRecoveryPct,100)/100,solidFrac=num(cfg.concentrateSolidsPct,12)/100,waterFrac=num(cfg.concentrateWaterPct,10)/100;
+   const targetMetal=String(spec.targetMetal||e.id||'').toUpperCase(),cuDefault=targetMetal.includes('ZN')?0:num(options.cuRecoveryPct,100),znDefault=targetMetal.includes('CU')?0:num(options.znRecoveryPct,100);\n   const cuR=num(spec.cuRecoveryPct,cuDefault)/100,znR=num(spec.znRecoveryPct,znDefault)/100,solidFrac=num(cfg.concentrateSolidsPct,12)/100,waterFrac=num(cfg.concentrateWaterPct,10)/100;
    if([cuR,znR,solidFrac,waterFrac].some(v=>v<0||v>1))throw Error('پارامترهای فلوتاسیون باید بین صفر و صد باشند: '+e.id);
    const conc={solids_tph:input.solids_tph*solidFrac,water_m3ph:input.water_m3ph*waterFrac,cu_kgph:input.cu_kgph*cuR,zn_kgph:input.zn_kgph*znR};
    const tail=Object.fromEntries(FIELDS.map(k=>[k,input[k]-conc[k]]));
@@ -93,6 +93,12 @@
    if(Math.abs(total-1)>1e-6)throw Error('مجموع سهم گره‌های خوراک باید 1 باشد.');
   }
   const produced=new Map(),nodeResults={},edgeResults={},terminal=[],warnings=[],sourceTotals=zero();
+  const flotationNodes=equipment.filter(e=>String(e.type||'').toLowerCase()==='flotation');
+  const hasGenericFlotation=flotationNodes.some(e=>!String(e.processSpec?.targetMetal||e.id||'').toUpperCase().match(/CU|ZN/));
+  const hasCuStage=hasGenericFlotation||flotationNodes.some(e=>String(e.processSpec?.targetMetal||e.id||'').toUpperCase().includes('CU'));
+  const hasZnStage=hasGenericFlotation||flotationNodes.some(e=>String(e.processSpec?.targetMetal||e.id||'').toUpperCase().includes('ZN'));
+  if(!hasCuStage&&num(inputs.cuGradePct,1.2)>0)warnings.push('در گراف فعلی گره فلوتاسیون Cu وجود ندارد؛ بازیابی Cu اعمال نشده و Cu در جریان‌های باقیمانده می‌ماند.');
+  if(!hasZnStage&&num(inputs.znGradePct,1.8)>0)warnings.push('در گراف فعلی مدار فلوتاسیون Zn وجود ندارد؛ پارامتر بازیابی Zn اعمال نشده و Zn در جریان باطله باقی می‌ماند. برای مدل‌سازی کنسانتره Zn باید گره و اتصال معتبر آن افزوده و نقش جریان‌ها تأیید شود.');
   const options={...inputs,datasetStatus:String(project.datasetStatus||'UNKNOWN'),syntheticFlotationTailingsTarget:graph.out.get('FLOT-CU')?.[0]?.to||''};
   for(const id of graph.order){
    const e=graph.byId.get(id),incoming=graph.incoming.get(id),outgoing=graph.out.get(id);
