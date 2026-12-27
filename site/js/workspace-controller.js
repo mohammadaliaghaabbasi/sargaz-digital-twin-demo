@@ -4,12 +4,15 @@ let project=null,selected=null,lastResult=null,initialized=false,editingDataId=n
 function init(){
  if(initialized)return;
  if(!window.SargazSceneAPI||!window.SargazProjectStore){setTimeout(init,100);return;}
- project=window.SargazProjectStore.load();initialized=true;$('ws-data-value').disabled=$('ws-data-status').value==='UNKNOWN';$('ws-data-apply').disabled=true;
+ project=window.SargazProjectStore.load();window.SargazProjectStore.ensureBaselineGeometry();initialized=true;$('ws-data-value').disabled=$('ws-data-status').value==='UNKNOWN';$('ws-data-apply').disabled=true;
  document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.workspaceTab)));
  const params=new URLSearchParams(location.search),requested=params.get('mode');
  if(requested&&['equipment','mine','tests','scenarios','data'].includes(requested))showTab(requested);
- window.SargazProjectStore.subscribe(()=>{project=window.SargazProjectStore.load();renderEquipment();renderRevision();renderDataRegister();renderIntegrity();});
+ window.SargazProjectStore.subscribe(()=>{project=window.SargazProjectStore.load();renderEquipment();renderRevision();renderDataRegister();renderIntegrity();renderBaselineComparison();});
  window.addEventListener('sargaz:scene-selection',e=>{selected=e.detail.id;renderEquipment();});
+ $('ws-baseline-toggle').addEventListener('click',()=>{const button=$('ws-baseline-toggle'),visible=button.getAttribute('aria-pressed')!=='true',result=window.SargazSceneAPI.showBaselineComparison(visible);button.setAttribute('aria-pressed',String(visible));button.textContent=visible?'پنهان‌کردن اختلاف با مرجع':'نمایش اختلاف با مدل مرجع';message(visible?'خطوط کهربایی=هندسه مرجع · خطوط سبز=هندسه مدل کاری. تعداد اجسام مرجع '+result.baselineObjects+' و کاری '+result.workingObjects+'.':'لایه مقایسه هندسی پنهان شد.');});
+ $('ws-baseline-set').addEventListener('click',()=>{if(!confirm('وضعیت فعلی داده‌ها، تجهیزات، اتصالات و هندسه به‌عنوان مرجع جدید ثبت شود؟ مرجع قبلی در تاریخچه Undo باقی می‌ماند.'))return;try{window.SargazProjectStore.setBaselineFromCurrent();window.SargazProjectStore.ensureBaselineGeometry();window.SargazSceneAPI.showBaselineComparison(false);$('ws-baseline-toggle').setAttribute('aria-pressed','false');$('ws-baseline-toggle').textContent='نمایش اختلاف با مدل مرجع';renderBaselineComparison();message('نسخه مرجع جدید ثبت شد؛ ویرایش‌های بعدی فقط روی مدل کاری اعمال می‌شوند.');}catch(error){message('ثبت مرجع ناموفق بود: '+error.message);}});
+ $('ws-baseline-reset').addEventListener('click',()=>{if(!confirm('تمام تغییرات مدل کاری در تجهیزات، اتصالات و داده‌ها با نسخه مرجع جایگزین شوند؟ تاریخچه اجراها حفظ می‌شود اما نتایج نسخه‌های قدیمی منقضی خواهند شد.'))return;try{window.SargazProjectStore.resetWorkingToBaseline();renderBaselineComparison();message('مدل کاری از نسخه مرجع بازسازی شد. تاریخچه نتایج حفظ و نسخه‌های قدیمی علامت‌گذاری می‌شوند.');}catch(error){message('بازگردانی ناموفق بود: '+error.message);}});
  $('ws-add').addEventListener('click',addEquipment);
  $('ws-save-edit').addEventListener('click',saveEdit);
  $('ws-delete').addEventListener('click',deleteEquipment);
@@ -44,10 +47,30 @@ function init(){
  $('ws-mine-run').addEventListener('click',runMine);
  $('ws-test-run').addEventListener('click',runTest);
  $('ws-compare').addEventListener('click',compare);
- renderEquipment();renderRevision();renderConnectionOptions();renderDataRegister();renderIntegrity();
+ renderEquipment();renderRevision();renderConnectionOptions();renderDataRegister();renderIntegrity();renderBaselineComparison();
 }
 function showTab(key){document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.classList.toggle('active',b.dataset.workspaceTab===key));document.querySelectorAll('[data-workspace-panel]').forEach(p=>p.hidden=p.dataset.workspacePanel!==key);if(key==='data')renderDataRegister();}
 function message(s){$('ws-message').textContent=s;}
+function renderBaselineComparison(){
+ const store=window.SargazProjectStore,comparison=store.compareBaseline(),baseline=store.getBaseline();
+ const summary=$('ws-baseline-summary'),readout=$('baseline-diff-readout');
+ if(!comparison.available){const text='مدل مرجع در دسترس نیست.';if(summary)summary.textContent=text;if(readout)readout.textContent=text;return;}
+ const sourceLabels={INITIAL_SYNTHETIC_TEMPLATE:'قالب اولیه مصنوعی',LEGACY_CURRENT_STATE_CAPTURED:'ثبت وضعیت موجود قدیمی',LEGACY_MIGRATION_CAPTURED:'مهاجرت از پروژه قدیمی',USER_CONFIRMED_REFERENCE:'مرجع تأییدشده توسط کاربر',CURRENT_STATE_CAPTURED:'ثبت وضعیت موجود'};
+ const metric=comparison.metrics,delta=metric.delta.availabilityWeightedCapacitySumTph;
+ const headline='مرجع '+comparison.baselineId+' · نسخه مرجع '+comparison.baselineRevision+' · '+(sourceLabels[comparison.baselineSource]||comparison.baselineSource)+' · وضعیت داده: '+(baseline.datasetStatus||'UNKNOWN');
+ const counts='تغییر تجهیزات '+comparison.counts.equipment+' (افزوده '+comparison.counts.addedEquipment+'، حذف '+comparison.counts.removedEquipment+'، ویرایش '+comparison.counts.modifiedEquipment+') · اتصال '+comparison.counts.links+' · رکورد داده '+comparison.counts.data;
+ const metricText='جمع ظرفیت اسمی تجهیزات فعال: '+metric.baseline.ratedEquipmentCapacitySumTph+' → '+metric.working.ratedEquipmentCapacitySumTph+' t/h (Δ '+metric.delta.ratedEquipmentCapacitySumTph+') · جمع ظرفیت وزن‌دار با دسترس‌پذیری: '+metric.baseline.availabilityWeightedCapacitySumTph+' → '+metric.working.availabilityWeightedCapacitySumTph+' t/h (Δ '+delta+')';
+ const fields={capacity:'ظرفیت',availability:'دسترس‌پذیری',power:'توان',eff:'بازده',dims:'ابعاد',position:'موقعیت',enabled:'فعال/غیرفعال',name:'نام',type:'نوع'};
+ const fmt=v=>v===null||v===undefined?'—':typeof v==='object'?JSON.stringify(v):String(v);
+ const changes=comparison.equipment.map(item=>{
+  const label=item.status==='ADDED'?'افزوده شد':item.status==='REMOVED'?'حذف شد':'تغییر کرد';
+  const details=item.fields.map(f=>(fields[f.field]||f.field)+': '+fmt(f.baseline)+' ← '+fmt(f.working)+(f.delta!==null?' (Δ '+Number(f.delta.toFixed(3))+')':'')).join('؛ ');
+  return '<div class="ws-equipment"><b>'+esc(item.id)+' · '+label+'</b><small>'+esc(details)+'</small></div>';
+ }).join('');
+ const details='<div class="muted">'+esc(headline)+'<br>'+esc(counts)+'<br>'+esc(metricText)+'<br>هندسه مرجع ثبت‌شده: '+Object.keys(baseline.sceneGeometry||{}).length+' تجهیز.</div>'+changes;
+ if(summary)summary.innerHTML=details+'<p class="muted">توجه: جمع ظرفیت وزن‌دار، شاخص جمع تجهیزات است و throughput واقعی کارخانه یا حل موازنه جریان نیست. داده مرجع اولیه در این پروژه ممکن است مصنوعی/مفهومی باشد.</p>';
+ if(readout)readout.textContent='مقایسه مرجع '+comparison.baselineRevision+' با کاری '+comparison.workingRevision+' · '+counts+' · Δ ظرفیت وزن‌دار '+delta+' t/h (شاخص جمع تجهیزات، نه تولید کارخانه)';
+}
 function renderRevision(){const snap=window.SargazSceneAPI.getSnapshot();$('ws-revision').textContent='نسخه پروژه '+snap.projectRevision+' · '+snap.equipmentCount+' تجهیز · مدل مفهومی';$('ws-undo').disabled=!window.SargazProjectStore.canUndo();$('ws-redo').disabled=!window.SargazProjectStore.canRedo();renderHistory();}
 function renderEquipment(){
  project=window.SargazProjectStore.load();
