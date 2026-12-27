@@ -208,6 +208,7 @@ const assert = require('node:assert/strict');
     await desktop.locator('#ws-save-endpoints').click();
     assert.deepEqual(await desktop.evaluate(() => window.SargazProjectStore.load().model.feedNodeIds), ['CR-01']);
     assert.deepEqual(await desktop.evaluate(() => window.SargazProjectStore.load().model.productNodeIds), ['TH-TL']);
+    desktop.once('dialog', async dialog => { assert.match(dialog.message(), /برای همیشه/); await dialog.accept(); });
     await desktop.locator('#ws-delete').click();
     await desktop.waitForFunction(id => !window.SargazProjectStore.load().equipment.some(x => x.id === id), addedId);
     await desktop.evaluate(() => {
