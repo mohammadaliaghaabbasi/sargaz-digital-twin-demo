@@ -99,7 +99,7 @@ function runTest(){
   const within=Math.abs(solidsPct)<=Number($('mb-tol-solids').value)&&Math.abs(cuPct)<=Number($('mb-tol-metal').value)&&Math.abs(znPct)<=Number($('mb-tol-metal').value);
   result={status:within?'ok':'warn',measuredResiduals:raw,measuredClosurePct:{solids:100-solidsPct,cu:100-cuPct,zn:100-znPct},reconciled:rec.reconciled,reconciledResiduals:rec.reconciledResiduals,recoveriesPct:{cu:cuRecovery,zn:znRecovery},adjustments:rec.adjustments,assumptions:rec.assumptions,warning:within?'Residual خام در تلرانس واردشده است.':'Residual خام از تلرانس خارج است؛ داده و نمونه‌برداری را بررسی کنید.'};
   inputs={...inputs,measured,assays,uncertainties,tolerances:{solids:Number($('mb-tol-solids').value),metal:Number($('mb-tol-metal').value)}};
- }else{
+ }else if(kind==='qaqc'){
   const blank=Number($('qc-blank').value),blankLimit=Number($('qc-blank-limit').value),cert=Number($('qc-crm-certified').value),measured=Number($('qc-crm-measured').value),crmLimit=Number($('qc-crm-limit').value),a=Number($('qc-dup-a').value),b=Number($('qc-dup-b').value),rpdLimit=Number($('qc-rpd-limit').value);
   if(cert<=0||a+b<=0||[blank,blankLimit,cert,measured,crmLimit,a,b,rpdLimit].some(x=>!Number.isFinite(x)||x<0)){message('ورودی QA/QC نامعتبر است.');return;}
   const bias=(measured-cert)/cert*100,rpd=Math.abs(a-b)/((a+b)/2)*100;
