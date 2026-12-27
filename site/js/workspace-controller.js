@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let project=null,selected=null,selectedSceneObjectId=null,lastResult=null,initialized=false,editingDataId=null;
+let project=null,selected=null,selectedSceneObjectId=null,selectedLinkId=null,lastResult=null,initialized=false,editingDataId=null;
 function init(){
  if(initialized)return;
  if(!window.SargazSceneAPI||!window.SargazProjectStore){setTimeout(init,100);return;}
@@ -8,7 +8,7 @@ function init(){
  document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.workspaceTab)));
  const params=new URLSearchParams(location.search),requested=params.get('mode');
  if(requested&&['equipment','mine','tests','scenarios','data'].includes(requested))showTab(requested);
- window.SargazProjectStore.subscribe(()=>{project=window.SargazProjectStore.load();renderEquipment();renderSceneObjects();renderRevision();renderDataRegister();renderIntegrity();renderBaselineComparison();});
+ window.SargazProjectStore.subscribe(()=>{project=window.SargazProjectStore.load();renderEquipment();renderSceneObjects();renderConnectionOptions();renderRevision();renderDataRegister();renderIntegrity();renderBaselineComparison();});
  window.addEventListener('sargaz:scene-selection',e=>{selected=e.detail.id;renderEquipment();});
  $('ws-baseline-toggle').addEventListener('click',()=>{const button=$('ws-baseline-toggle'),visible=button.getAttribute('aria-pressed')!=='true',result=window.SargazSceneAPI.showBaselineComparison(visible);button.setAttribute('aria-pressed',String(visible));button.textContent=visible?'پنهان‌کردن اختلاف با مرجع':'نمایش اختلاف با مدل مرجع';message(visible?'خطوط کهربایی=هندسه مرجع · خطوط سبز=هندسه مدل کاری. تعداد اجسام مرجع '+result.baselineObjects+' و کاری '+result.workingObjects+'.':'لایه مقایسه هندسی پنهان شد.');});
  $('ws-baseline-set').addEventListener('click',()=>{if(!confirm('وضعیت فعلی داده‌ها، تجهیزات، اتصالات و هندسه به‌عنوان مرجع جدید ثبت شود؟ مرجع قبلی در تاریخچه Undo باقی می‌ماند.'))return;try{window.SargazProjectStore.setBaselineFromCurrent();window.SargazProjectStore.ensureBaselineGeometry();window.SargazSceneAPI.showBaselineComparison(false);$('ws-baseline-toggle').setAttribute('aria-pressed','false');$('ws-baseline-toggle').textContent='نمایش اختلاف با مدل مرجع';renderBaselineComparison();message('نسخه مرجع جدید ثبت شد؛ ویرایش‌های بعدی فقط روی مدل کاری اعمال می‌شوند.');}catch(error){message('ثبت مرجع ناموفق بود: '+error.message);}});
@@ -33,7 +33,9 @@ function init(){
  $('ws-overlay').addEventListener('click',()=>{const result=window.SargazSceneAPI.showProcessOverlay(true);message('مسیرهای اتصال canonical روی صحنه نمایش داده شد ('+result.drawn+' مسیر). این لایه توپولوژی و محدودیت ثبت‌شده اتصال را نشان می‌دهد، نه دبی حل‌شده واقعی. '+(result.skipped?'مسیر غیرقابل ترسیم: '+result.skipped:''));});
  $('ws-save-endpoints').addEventListener('click',saveEndpoints);
  $('ws-advise').addEventListener('click',runAdvisor);
- $('ws-links').addEventListener('click',e=>{const b=e.target.closest('[data-link-index]');if(!b)return;if(!confirm('این اتصال از مدل کاری حذف شود؟ امکان بازیابی با Undo وجود دارد.'))return;const p=window.SargazProjectStore.load();p.links.splice(Number(b.dataset.linkIndex),1);window.SargazProjectStore.save(p);message('اتصال حذف شد؛ برای بازیابی از Undo استفاده کنید.');});
+ $('ws-links').addEventListener('click',handleProcessLinkListClick);
+ $('ws-link-save').addEventListener('click',saveProcessLink);
+ $('ws-link-clear').addEventListener('click',clearProcessLinks);
  $('ws-export').addEventListener('click',exportProject);
  $('ws-export-runs').addEventListener('click',exportRunsCSV);
  $('ws-import').addEventListener('click',()=>$('ws-import-file').click());
@@ -161,10 +163,28 @@ function saveEdit(){
  catch(e){message('خطا: '+e.message);}
 }
 function deleteEquipment(){if(!selected){message('ابتدا یک تجهیز را از فهرست انتخاب کنید.');return;}const id=selected,item=window.SargazProjectStore.load().equipment.find(x=>x.id===selected);if(!confirm('تجهیز «'+(item?.name||id)+'» و تمام اتصال‌های وابسته برای همیشه از مدل کاری حذف شود؟ برای بازیابی از Undo استفاده کنید.'))return;window.SargazSceneAPI.removeEquipment(id);selected=null;renderEquipment();renderRevision();message('تجهیز و اتصال‌های وابسته حذف شدند؛ برای بازیابی از دکمه بازگشت تغییر استفاده کنید.');}
-function renderConnectionOptions(){if(!$('ws-link-from'))return;project=window.SargazProjectStore.load();const opts=project.equipment.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('');$('ws-link-from').innerHTML=opts;$('ws-link-to').innerHTML=opts;$('ws-links').innerHTML=project.links.map((l,i)=>'<div class="ws-equipment"><b>'+esc(project.equipment.find(e=>e.id===l.from)?.name||l.from)+' → '+esc(project.equipment.find(e=>e.id===l.to)?.name||l.to)+'</b><small>'+esc(l.kind)+' · '+l.rate+' t/h</small><button data-link-index="'+i+'">حذف اتصال</button></div>').join('')||'<small>اتصالی ثبت نشده است.</small>';
+function renderConnectionOptions(){if(!$('ws-link-from'))return;project=window.SargazProjectStore.load();const opts=project.equipment.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('');$('ws-link-from').innerHTML=opts;$('ws-link-to').innerHTML=opts;$('ws-links').innerHTML=project.links.map(l=>'<div class="ws-equipment '+(selectedLinkId===l.id?'selected':'')+'"><button type="button" class="ws-equipment-pick" data-link-select="'+esc(l.id)+'"><b>'+esc(project.equipment.find(e=>e.id===l.from)?.name||l.from)+' → '+esc(project.equipment.find(e=>e.id===l.to)?.name||l.to)+'</b><small>'+esc(l.id)+' · '+esc(l.kind)+' · '+l.rate+' t/h · '+(l.visible===false?'مخفی از سه‌بعدی':'نمایان در سه‌بعدی')+'</small></button><div class="ws-actions"><button class="ws-action" data-link-visibility="'+esc(l.id)+'">'+(l.visible===false?'نمایش':'مخفی‌کردن')+'</button><button class="ws-action" data-link-duplicate="'+esc(l.id)+'">تکثیر</button><button class="ws-action" data-link-delete="'+esc(l.id)+'">حذف</button></div></div>').join('')||'<small>اتصالی ثبت نشده است.</small>';
+ if(selectedLinkId&&!project.links.some(l=>l.id===selectedLinkId))selectedLinkId=null;
  const feeds=new Set(project.model.feedNodeIds||[]),products=new Set(project.model.productNodeIds||[]);
  $('ws-feed-nodes').innerHTML=project.equipment.map(e=>'<label class="ws-equipment"><span><input type="checkbox" data-feed-id="'+esc(e.id)+'" '+(feeds.has(e.id)?'checked':'')+'> '+esc(e.name)+'</span></label>').join('');
  $('ws-product-nodes').innerHTML=project.equipment.map(e=>'<label class="ws-equipment"><span><input type="checkbox" data-product-id="'+esc(e.id)+'" '+(products.has(e.id)?'checked':'')+'> '+esc(e.name)+'</span></label>').join('');
+}
+function handleProcessLinkListClick(event){
+ const visibility=event.target.closest('[data-link-visibility]');if(visibility){const link=window.SargazProjectStore.load().links.find(x=>x.id===visibility.dataset.linkVisibility);if(link){window.SargazProjectStore.setProcessLinkVisibility(link.id,!link.visible);renderConnectionOptions();message(link.visible?'اتصال فقط از نمایش سه‌بعدی مخفی شد؛ در حل‌گر باقی می‌ماند.':'اتصال دوباره در سه‌بعدی نمایش داده شد.');}return;}
+ const duplicate=event.target.closest('[data-link-duplicate]');if(duplicate){const link=window.SargazProjectStore.duplicateProcessLink(duplicate.dataset.linkDuplicate);selectedLinkId=link.id;renderConnectionOptions();$('ws-link-from').value=link.from;$('ws-link-to').value=link.to;$('ws-link-kind').value=link.kind;$('ws-link-rate').value=link.rate;message('اتصال با شناسه جدید تکثیر شد.');return;}
+ const remove=event.target.closest('[data-link-delete]');if(remove){const id=remove.dataset.linkDelete,link=window.SargazProjectStore.load().links.find(x=>x.id===id);if(!confirm('اتصال «'+id+'» از مدل کاری حذف شود؟ با Undo قابل بازیابی است.'))return;window.SargazProjectStore.removeProcessLink(id);if(selectedLinkId===id)selectedLinkId=null;renderConnectionOptions();message('اتصال حذف شد؛ Undo برای بازیابی در دسترس است.');return;}
+ const select=event.target.closest('[data-link-select]');if(!select)return;selectedLinkId=select.dataset.linkSelect;
+ const link=window.SargazProjectStore.load().links.find(x=>x.id===selectedLinkId);if(link){$('ws-link-from').value=link.from;$('ws-link-to').value=link.to;$('ws-link-kind').value=link.kind;$('ws-link-rate').value=link.rate;}
+ renderConnectionOptions();
+}
+function saveProcessLink(){
+ try{if(!selectedLinkId)throw new Error('ابتدا یک اتصال را انتخاب کنید.');const from=$('ws-link-from').value,to=$('ws-link-to').value,rate=Number($('ws-link-rate').value||0);if(from===to||!Number.isFinite(rate)||rate<0)throw new Error('مبدأ/مقصد یا دبی اتصال معتبر نیست.');window.SargazProjectStore.updateProcessLink(selectedLinkId,{from,to,kind:$('ws-link-kind').value,rate});renderConnectionOptions();message('اتصال با همان شناسه پایدار ویرایش شد؛ حل‌گر از نسخه جدید مدل استفاده می‌کند.');}
+ catch(error){message('ویرایش اتصال ناموفق بود: '+error.message);}
+}
+function clearProcessLinks(){
+ const count=window.SargazProjectStore.load().links.length;if(!count){message('اتصالی برای پاک‌کردن وجود ندارد.');return;}
+ if(!confirm('تمام '+count+' اتصال فرآیندی از مدل کاری حذف شوند؟ با Undo قابل بازیابی‌اند.'))return;
+ const removed=window.SargazProjectStore.clearProcessLinks({all:true});selectedLinkId=null;renderConnectionOptions();message(removed+' اتصال حذف شد؛ Undo برای بازیابی در دسترس است.');
 }
 function saveEndpoints(){const p=window.SargazProjectStore.load();p.model.feedNodeIds=[...document.querySelectorAll('[data-feed-id]:checked')].map(x=>x.dataset.feedId);p.model.productNodeIds=[...document.querySelectorAll('[data-product-id]:checked')].map(x=>x.dataset.productId);if(!p.model.feedNodeIds.length||!p.model.productNodeIds.length){message('حداقل یک گره خوراک و یک گره محصول انتخاب کنید.');return;}window.SargazProjectStore.save(p);message('مرزهای شبکه ثبت و revision پروژه افزایش یافت.');}
 function runAdvisor(){
