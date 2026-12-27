@@ -366,11 +366,61 @@ function drawBaselineComparison(){
  return {visible:true,baselineObjects,workingObjects,estimatedBaselineGeometry:estimated,changedEquipment:comparison.equipment.length,meaning:'AMBER=REFERENCE_BASELINE_GREEN=WORKING_MODEL'};
 }
 function showBaselineComparison(visible=true){baselineComparisonVisible=!!visible;return drawBaselineComparison();}
-function refreshProjectScene(){makeUserEquipment();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);if(processOverlayVisible)drawProcessOverlay();if(baselineComparisonVisible)drawBaselineComparison();}
+let dagOverlayGroup=null,lastDagResult=null;
+function disposeDagOverlay(){
+ if(!dagOverlayGroup)return;
+ dagOverlayGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>{if(m.map)m.map.dispose();m.dispose()});else{if(o.material.map)o.material.map.dispose();o.material.dispose();}}});
+ world.remove(dagOverlayGroup);dagOverlayGroup=null;
+}
+function drawDagResults(result=lastDagResult){
+ disposeDagOverlay();
+ if(!result)return {drawn:0,skipped:0};
+ const currentRevision=window.SargazProjectStore?.load?.()?.model?.revision;
+ if(result.sceneModelRevision!==undefined&&currentRevision!==result.sceneModelRevision){lastDagResult=null;registry.forEach(g=>{delete g.userData.dagResult;});window.dispatchEvent(new CustomEvent('sargaz:dag-results',{detail:{status:'STALE',drawn:0,skipped:0,modelRevision:currentRevision}}));return {drawn:0,skipped:0,stale:true};}
+ dagOverlayGroup=new THREE.Group();dagOverlayGroup.name='SARGAZ-DAG-SOLVED-STREAMS';world.add(dagOverlayGroup);
+ registry.forEach(g=>{delete g.userData.dagResult;});
+ Object.entries(result.nodeResults||{}).forEach(([id,value])=>{
+  const g=resolveSceneGroup(id);if(!g)return;g.userData.dagResult=value;
+  if(value.utilizationPct===null||value.utilizationPct===undefined)return;
+  const pct=Number(value.utilizationPct),color=pct>=100?0xe05d5d:pct>=85?0xe5b35d:0x55c59b,bounds=new THREE.Box3().setFromObject(g);
+  if(bounds.isEmpty())return;
+  const helper=new THREE.Box3Helper(bounds,color);dagOverlayGroup.add(helper);
+  const c=document.createElement('canvas');c.width=420;c.height=100;const ctx=c.getContext('2d');
+  ctx.fillStyle='rgba(5,14,24,.94)';ctx.strokeStyle='#'+color.toString(16).padStart(6,'0');ctx.lineWidth=4;ctx.fillRect(4,4,412,92);ctx.strokeRect(4,4,412,92);
+  ctx.fillStyle='#f3e5c4';ctx.font='bold 34px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ظرفیت مؤثر '+pct.toFixed(1)+'%',210,50);
+  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+  sprite.position.set(bounds.getCenter(new THREE.Vector3()).x,bounds.max.y+7,bounds.getCenter(new THREE.Vector3()).z);sprite.scale.set(20,4.8,1);dagOverlayGroup.add(sprite);
+ });
+ const edges=Array.isArray(result.edgeResults)?result.edgeResults:[],maxFlow=Math.max(1,...edges.map(e=>Number(e.stream?.solids_tph)||0));let drawn=0,skipped=0;
+ edges.forEach(edge=>{
+  const from=resolveSceneGroup(edge.from),to=resolveSceneGroup(edge.to);if(!from||!to){skipped++;return;}
+  const a=from.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,8,0));
+  const b=to.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,8,0));if(a.distanceTo(b)<1){skipped++;return;}
+  const stream=edge.stream||{},flow=Math.max(0,Number(stream.solids_tph)||0),ratio=Math.min(1,flow/maxFlow),color=new THREE.Color().setHSL(.48-.12*ratio,.82,.52);
+  const mid=a.clone().lerp(b,.5).add(new THREE.Vector3(0,9,0)),curve=new THREE.CatmullRomCurve3([a,mid,b]);
+  const radius=Math.max(.22,Math.min(1.5,.22+1.15*Math.sqrt(ratio)));
+  dagOverlayGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve,36,radius,9,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.96})));
+  const direction=b.clone().sub(mid).normalize(),arrow=new THREE.Mesh(new THREE.ConeGeometry(1.8,5,12),new THREE.MeshBasicMaterial({color}));
+  arrow.position.copy(b).addScaledVector(direction,-3);arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);dagOverlayGroup.add(arrow);
+  const c=document.createElement('canvas');c.width=760;c.height=180;const ctx=c.getContext('2d');
+  ctx.fillStyle='rgba(5,14,24,.94)';ctx.strokeStyle='#55c6a5';ctx.lineWidth=4;ctx.fillRect(4,4,752,172);ctx.strokeRect(4,4,752,172);
+  ctx.fillStyle='#f3e5c4';ctx.font='bold 30px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(Number(stream.solids_tph||0).toFixed(1)+' t/h  ·  H₂O '+Number(stream.water_m3ph||0).toFixed(1)+' m³/h',380,62);
+  ctx.font='26px Tahoma';ctx.fillText('Cu '+Number(stream.cu_kgph||0).toFixed(1)+' kg/h  ·  Zn '+Number(stream.zn_kgph||0).toFixed(1)+' kg/h',380,120);
+  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
+  const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
+  sprite.position.copy(mid).add(new THREE.Vector3(0,5,0));sprite.scale.set(34,8,1);dagOverlayGroup.add(sprite);drawn++;
+ });
+ window.dispatchEvent(new CustomEvent('sargaz:dag-results',{detail:{status:result.status,drawn,skipped,modelRevision:result.modelRevision}}));
+ return {drawn,skipped,status:result.status};
+}
+function showDagResults(result,visible=true){lastDagResult=visible?result:null;return drawDagResults(lastDagResult);}
+function refreshProjectScene(){makeUserEquipment();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);if(processOverlayVisible)drawProcessOverlay();if(lastDagResult)drawDagResults(lastDagResult);if(baselineComparisonVisible)drawBaselineComparison();}
 window.SargazSceneAPI=Object.freeze({
  version:'UWS-02',
  getSnapshot(){const p=window.SargazProjectStore?.load?.();return {version:'UWS-02',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
- selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,showAnalysisResult,showProcessOverlay,
+ selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
  showBaselineComparison,getEquipmentGeometrySnapshot,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,startPlacement,commitPlacement,cancelPlacement,refresh:refreshProjectScene,

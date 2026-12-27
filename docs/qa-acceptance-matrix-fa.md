@@ -218,3 +218,21 @@
 **شواهد CI:** [Browser Smoke 161b51a](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52069299340) · [Integrated Simulator 87ffc8d](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52069027859) · [Quality Checks a0f3bbb](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52069459205) · [Pages Deploy a0f3bbb](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52069459212) · [Site Validation 161b51a](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52069299338).
 
 **مرز دامنه:** این وضعیت به معنی تکمیل ۲۲ ماژول سند مشاوره نیست. ماژول‌های GIS/بلوک مدل، برنامه‌ریزی واقعی معدن، مدل‌های تخصصی خردایش و فلوتاسیون، reliability کامل، اقتصاد CAPEX/OPEX، backend چندکاربره و اعتبارسنجی P3 نیازمند توسعه و داده مصوب جداگانه‌اند.
+
+
+## QA-34 — حل‌گر DAG روی مدل و صحنه مرجع سرگز (2026-12-27)
+
+**وضعیت:** آزمون‌های CI و Browser Smoke روی commit `55b3946d789a12f60a76642c0e2a6c302c317d01` موفق شده‌اند. تأیید As-built، کالیبراسیون و تست Safari واقعی همچنان خارج از این پذیرش است.
+
+معیارهای پذیرش:
+1. حل‌گر فقط تجهیزات، اتصالات و feedNodeIds مدل مشترک Workspace را بخواند؛ فایل نمونه مستقل `demo-flowsheet.v1.json` مبنای اجرای Workspace نباشد.
+2. چرخه/recycle و split چندشاخه بدون `splitFraction` صریح رد شود.
+3. در داده غیرمصنوعی، نقش اتصال‌های خروجی فلوتاسیون/تیکنر/فیلتر صریح باشد؛ هیچ نگاشت مصنوعی به‌عنوان داده واقعی نمایش داده نشود.
+4. با ورودی یکسان، مدل مرجع و مدل کاری جداگانه حل شوند و delta جامد، آب، Cu و Zn ثبت شود.
+5. جریان‌های حل‌شده روی همان اتصال‌های صحنه مرکزی نمایش داده شوند؛ Scene/Renderer موازی ایجاد نشود.
+6. residual جامد، آب، Cu و Zn در حدود عددی آزمون بسته شود؛ تاریخچه اجرا شامل revision و snapshot مدل باشد.
+7. تغییر بعدی تجهیزات/اتصالات، نتیجه قدیمی را به‌عنوان نتیجه همان revision جدید معرفی نکند.
+8. مدل فعلی فقط `FLOT-CU` دارد؛ بازیابی Zn نباید وارد کنسانتره Cu شود. نبود مدار Zn و نبود داده کمی Ag/Au باید آشکار و بدون مقدار ساختگی باقی بماند.
+9. آزمون مرورگر desktop/mobile-emulation و مرورگر واقعی پس از CI ثبت شود.
+
+**محدودیت:** این حل‌گر steady-state DAG است؛ recycle convergence، سینتیک، خردایش، فلوتاسیون مکانیکی، موجودی دینامیکی، و اعتبار As-built را اثبات نمی‌کند.

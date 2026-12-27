@@ -46,6 +46,7 @@ function init(){
 
  $('ws-mine-run').addEventListener('click',runMine);
  $('ws-test-run').addEventListener('click',runTest);
+ $('ws-dag-run').addEventListener('click',runDagBalance);
  $('ws-compare').addEventListener('click',compare);
  $('ws-baseline-solver-run').addEventListener('click',runBaselineSolverCompare);
  renderEquipment();renderRevision();renderConnectionOptions();renderDataRegister();renderIntegrity();renderBaselineComparison();
@@ -219,6 +220,79 @@ function runTest(){
  $('ws-test-result').textContent=JSON.stringify(result,null,2);
  window.SargazSceneAPI.showAnalysisResult(kind,result);
  message('آزمون اجرا و با snapshot نسخه‌دار در تاریخچه پروژه ذخیره شد؛ تجهیز/ناحیه مرتبط در صحنه مرکزی مشخص شد.');
+}
+function runDagBalance(){
+ try{
+  if(!window.SargazDagEngine)throw new Error('موتور DAG بارگذاری نشده است.');
+  const p=window.SargazProjectStore.load(),baseline=window.SargazProjectStore.getBaseline();
+  const dataRecords=p.dataCatalog||[];
+  const resolveDagInput=(key,unit,formValue)=>{
+   const aliases=unit==='m³/h'?['m³/h','m3/h']:unit==='t/h'?['t/h']:['%'];
+   const now=Date.now();
+   const useCatalog=$('ws-dag-use-data')?.checked!==false;
+   const matches=(useCatalog?dataRecords:[]).filter(r=>r.key===key&&r.applyToModel===true&&['MEASURED','APPROVED'].includes(String(r.dataStatus).toUpperCase())&&aliases.includes(String(r.unit).trim())&&(!r.validFrom||Date.parse(r.validFrom)<=now)&&(!r.validTo||Date.parse(r.validTo)>=now));
+   const stamp=r=>{const value=Date.parse(r.measuredAt||r.validFrom||r.updatedAt||'');return Number.isFinite(value)?value:0};
+   matches.sort((a,b)=>stamp(b)-stamp(a));
+   const record=matches[0];
+   if(record&&Number.isFinite(Number(record.value)))return {value:Number(record.value),source:{source:'DATA_CATALOG',recordId:record.id,dataStatus:record.dataStatus,unit:record.unit,sourceRef:record.sourceRef,key:record.key}};
+   return {value:Number(formValue),source:{source:'SCENARIO_FORM',dataStatus:'SCENARIO_OVERRIDE',unit,key,note:'فرم سناریو؛ نه داده اندازه‌گیری‌شده یا تأییدشده'}};
+  };
+  const resolved={
+   feedTph:resolveDagInput('process.feed.dry_tph','t/h',$('ws-dag-feed').value),
+   waterM3h:resolveDagInput('process.feed.water_m3h','m³/h',$('ws-dag-water').value),
+   cuGradePct:resolveDagInput('process.feed.cu_grade_pct','%',$('ws-dag-cu-grade').value),
+   znGradePct:resolveDagInput('process.feed.zn_grade_pct','%',$('ws-dag-zn-grade').value),
+   cuRecoveryPct:resolveDagInput('process.flotation.cu_recovery_pct','%',$('ws-dag-cu-rec').value),
+   znRecoveryPct:resolveDagInput('process.flotation.zn_recovery_pct','%',$('ws-dag-zn-rec').value),
+   concentrateSolidsPct:resolveDagInput('process.flotation.concentrate_solids_pct','%',$('ws-dag-conc-solids').value),
+   concentrateWaterPct:resolveDagInput('process.flotation.concentrate_water_pct','%',$('ws-dag-conc-water').value),
+   thickenerWaterRecoveryPct:resolveDagInput('process.thickener.water_recovery_pct','%',$('ws-dag-thk-water').value),
+   filterWaterRecoveryPct:resolveDagInput('process.filter.water_recovery_pct','%',$('ws-dag-filter-water').value)
+  };
+  const inputs=Object.fromEntries(Object.entries(resolved).map(([key,value])=>[key,value.value]));
+  const inputSources=Object.fromEntries(Object.entries(resolved).map(([key,value])=>[key,value.source]));
+  if(Object.values(inputs).some(v=>!Number.isFinite(v)))throw new Error('تمام ورودی‌های حل‌گر باید عددی باشند.');
+  const working=window.SargazDagEngine.run(p,inputs);
+  working.sceneModelRevision=p.model.revision+1;
+  let reference=null,referenceError=null;
+  if(baseline){
+   try{reference=window.SargazDagEngine.run({...p,model:baseline.model,equipment:baseline.equipment,links:baseline.links,datasetStatus:baseline.datasetStatus||p.datasetStatus},inputs);}
+   catch(error){referenceError=error.message;}
+  }
+  const metrics=['solids_tph','water_m3ph','cu_kgph','zn_kgph'];
+  const delta=reference?Object.fromEntries(metrics.map(k=>[k,Number((working.terminalTotal[k]-reference.terminalTotal[k]).toFixed(6))])):null;
+  const utilizationMap=r=>Object.fromEntries(Object.entries(r?.nodeResults||{}).map(([id,n])=>[id,{capacityTph:n.capacityTph,availabilityPct:n.availabilityPct,utilizationPct:n.utilizationPct}]));
+  const workingUtilization=utilizationMap(working),referenceUtilization=utilizationMap(reference);
+  const utilizationDelta=reference?Object.fromEntries(Object.keys(workingUtilization).map(id=>{const w=workingUtilization[id]?.utilizationPct,r=referenceUtilization[id]?.utilizationPct;return [id,w===null||w===undefined||r===null||r===undefined?null:Number((w-r).toFixed(3))]})):null;
+  const summary={
+   status:working.status,projectId:p.projectId,workingRevision:p.model.revision,
+   referenceRevision:baseline?.sourceRevision??null,referenceStatus:reference?.status||'UNAVAILABLE',
+   sameInputs:inputs,inputSources,referenceTerminalTotal:reference?.terminalTotal||null,
+   workingTerminalTotal:working.terminalTotal,deltaWorkingMinusReference:delta,
+   referenceNodeUtilization:referenceUtilization,workingNodeUtilization:workingUtilization,deltaUtilizationPct:utilizationDelta,
+   referenceError,warnings:[...working.warnings,...(reference?.warnings||[])],
+   closure:working.closure,scope:'حل پایای DAG بدون recycle؛ مدل مفهومی/غربالگری، نه مدل As-built یا کنترل عملیاتی.'
+  };
+  const record={run_id:'DAG-'+Date.now(),type:'dag_balance',model_revision:p.model.revision,baseline_revision:baseline?.sourceRevision??null,inputs,result:{summary,reference,working},data_status:p.datasetStatus||'UNKNOWN',model_snapshot:{projectId:p.projectId,revision:p.model.revision,model:{...p.model},datasetStatus:p.datasetStatus||'UNKNOWN',equipment:p.equipment.map(e=>({...e})),links:p.links.map(l=>({...l})),dataCatalog:(p.dataCatalog||[]).map(x=>({...x}))},reference_snapshot:baseline?{revision:baseline.sourceRevision,model:{...(baseline.model||{})},datasetStatus:baseline.datasetStatus||'UNKNOWN',equipment:(baseline.equipment||[]).map(e=>({...e})),links:(baseline.links||[]).map(l=>({...l})),dataCatalog:(baseline.dataCatalog||[]).map(x=>({...x}))}:null};
+  p.runs.push(record);p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
+  $('ws-dag-summary').textContent=[
+   'مدل کاری: '+working.status+' · نسخه '+working.modelRevision,
+   'مرجع: '+(reference?reference.status+' · نسخه '+baseline.sourceRevision:'قابل حل نیست'+(referenceError?' · '+referenceError:'')),
+   'خوراک: '+inputs.feedTph.toFixed(2)+' t/h · محصول/جریان‌های نهایی جامد: '+working.terminalTotal.solids_tph.toFixed(2)+' t/h',
+   'منبع ورودی: '+Object.values(inputSources).filter(x=>x.source==='DATA_CATALOG').length+' رکورد معتبر متصل · '+Object.values(inputSources).filter(x=>x.source==='SCENARIO_FORM').length+' ورودی سناریو',
+   'آب نهایی: '+working.terminalTotal.water_m3ph.toFixed(2)+' m³/h · Cu: '+working.terminalTotal.cu_kgph.toFixed(2)+' kg/h · Zn: '+working.terminalTotal.zn_kgph.toFixed(2)+' kg/h',
+   'توان ثبت‌شده: '+working.powerKw.toFixed(2)+' kW · شدت انرژی: '+(working.energyKwhPerDryTonne===null?'ثبت نشده':working.energyKwhPerDryTonne.toFixed(3)+' kWh/t'),
+   'باقیمانده: جامد '+working.residuals.solids_tph.toExponential(2)+' · آب '+working.residuals.water_m3ph.toExponential(2)+' · Cu '+working.residuals.cu_kgph.toExponential(2)+' · Zn '+working.residuals.zn_kgph.toExponential(2),
+   ...(working.warnings||[])
+  ].join('\n');
+  const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  $('ws-dag-streams').innerHTML=working.terminalStreams.map(x=>'<tr><td>'+escHtml(x.name)+' · '+escHtml(x.role||'')+'</td><td>'+x.stream.solids_tph.toFixed(3)+'</td><td>'+x.stream.water_m3ph.toFixed(3)+'</td><td>'+x.stream.cu_kgph.toFixed(3)+'</td><td>'+x.stream.zn_kgph.toFixed(3)+'</td></tr>').join('')||'<tr><td colspan="5">جریان نهایی ثبت نشده است.</td></tr>';
+  $('ws-dag-result').textContent=JSON.stringify(summary,null,2);
+  const scene=window.SargazSceneAPI.showDagResults(working);
+  const limiting=Object.values(working.nodeResults).filter(x=>x.utilizationPct!==null).sort((a,b)=>b.utilizationPct-a.utilizationPct)[0];
+  if(limiting)window.SargazSceneAPI.focusEquipment(limiting.equipmentId);
+  message('حل‌گر DAG روی مدل کاری اجرا شد؛ مرجع با همان ورودی‌ها مقایسه و جریان‌ها روی صحنه مرکزی نمایش داده شدند. مسیرهای ترسیم‌شده: '+scene.drawn+'.');
+ }catch(error){$('ws-dag-summary').textContent='خطای حل‌گر: '+error.message;$('ws-dag-result').textContent=error.stack||error.message;message('اجرای DAG انجام نشد: '+error.message);}
 }
 function runBaselineSolverCompare(){
  try{
