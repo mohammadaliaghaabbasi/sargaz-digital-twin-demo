@@ -68,3 +68,21 @@ https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 **PASS** Browser smoke دسکتاپ و mobile emulation: [Run 52070744519](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744519). Integrated simulator tests: [Run 52070744523](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744523). Public site quality: [Run 52070744517](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744517). انتشار GitHub Pages: [Run 52070744520](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744520).
 
 آزمون‌ها تأیید کردند که صفحه دسکتاپ اسکرول سند ندارد، viewport سه‌بعدی در حین جابه‌جایی ابزارها باقی می‌ماند، نتایج در پنل پایین قرار دارند و پنل زمینه‌ای در موبایل باز می‌شود. آزمون فیزیکی Safari/iOS همچنان باز است.
+
+## مرکز داده متخصص و ورود داده واقعی / Expert Data Hub
+
+تاریخ اجرا / Date: 2026-12-27
+
+- تب «داده‌ها» به همان Workspace سه‌بعدی اضافه شد؛ صفحه و renderer جداگانه‌ای ساخته نشده است.
+- متخصص می‌تواند برای هر ۲۲ حوزه داده با domain، entityRef، field، key، value، unit، dataStatus، sourceRef، measuredAt، validFrom/validTo، quality، approvedBy و notes ثبت، ویرایش و حذف کند.
+- ورود گروهی JSON/CSV، خروجی CSV و قالب JSON شامل پارامترهای خالی برای هر ۲۲ حوزه اضافه شد. CSV دارای UTF-8 BOM نیز پشتیبانی می‌شود.
+- تغییر هر رکورد تا ۲۰ snapshot قبلی در مرورگر ثبت می‌شود.
+- اتصال صریح به مدل تجهیز برای ظرفیت، availability، توان، راندمان، نام و ابعاد با کنترل واحد پشتیبانی می‌شود. داده SYNTHETIC/UNKNOWN به مدل متصل نمی‌شود.
+- رکوردهای سایر حوزه‌ها در دفتر داده مرجع ذخیره می‌شوند؛ تا زمان ساخت adapter تخصصی، صرف ذخیره‌سازی آن‌ها به معنی استفاده solverها از آن‌ها نیست.
+- ذخیره‌سازی همچنان localStorage مرورگر است و همگام‌سازی چندکاربره، RBAC، audit trail سمت سرور و backup سازمانی هنوز وجود ندارد.
+
+**Commits اصلی Data Hub:** store/API 299a91f, UI d2335f9, controller 1f37186, model-binding 21454e4, 22-domain template 95734ce, audit snapshots e9ebff4. آخرین اصلاحات ورود CSV/اعتبارسنجی در c267190 و پوشش تست قالب ۲۲ حوزه در c47fbe3 ثبت شده‌اند.
+
+**مستندات:** [راهنمای ورود داده واقعی متخصص](EXPERT-DATA-IMPORT-GUIDE-FA-EN.md) · [قرارداد مدل ۲۲ حوزه](CANONICAL-22-DOMAIN-MODEL-FA-EN.md).
+
+**وضعیت آزمون:** Site validation و Public Site Quality Checks روی commit c267190 موفق شدند؛ آزمون مرورگر با ورود/ویرایش داده و CSV import در حال اجراست و تا دریافت نتیجه نهایی PASS اعلام نمی‌شود. آزمون داده واقعی مالک/متخصص هنوز انجام نشده است.
