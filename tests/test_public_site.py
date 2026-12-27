@@ -86,13 +86,25 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("SERIES_PARALLEL_NETWORK", engine)
         self.assertIn("limitingStreams", engine)
 
-    def test_flowsheet_remains_a_specialist_solver_linked_to_shared_project(self):
+    def test_legacy_flowsheet_redirects_to_canonical_dag_workspace(self):
         page = (SITE / "flowsheet.html").read_text(encoding="utf-8")
-        self.assertIn('src="js/plant-project-store.js"', page)
-        self.assertIn('src="js/plant-scenario-engine.js"', page)
-        self.assertIn("SargazProjectStore.load()", page)
-        self.assertIn("SargazScenarioEngine.run(project", page)
-        self.assertIn("میز آزمون مستقل موازنه مواد", page)
+        self.assertIn("index.html?mode=tests", page)
+        self.assertIn("window.location.replace", page)
+        self.assertNotIn("new THREE.Scene", page)
+        self.assertNotIn("demo-flowsheet.v1.json", page)
+
+    def test_dag_solver_uses_shared_project_and_master_scene(self):
+        homepage = (SITE / "index.html").read_text(encoding="utf-8")
+        engine = (SITE / "js" / "dag-process-engine.js").read_text(encoding="utf-8")
+        scene = (SITE / "js" / "sargaz-integrated-scene.js").read_text(encoding="utf-8")
+        controller = (SITE / "js" / "workspace-controller.js").read_text(encoding="utf-8")
+        self.assertIn('id="ws-dag-panel"', homepage)
+        self.assertIn('src="js/dag-process-engine.js', homepage)
+        self.assertIn("window.SargazProjectStore.load()", controller)
+        self.assertIn("SargazDagEngine.run", controller)
+        self.assertIn("showDagResults", scene)
+        self.assertIn("project.links", engine)
+        self.assertIn("feedNodeIds", engine)
 
     def test_evidence_page_renders_provenance_register_and_sampling_plan(self):
         page = (SITE / "evidence.html").read_text(encoding="utf-8")
