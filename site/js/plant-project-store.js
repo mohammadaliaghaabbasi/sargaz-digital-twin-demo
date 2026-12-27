@@ -254,7 +254,7 @@
   }
   function importDataRecords(records, mode) {
     if (!Array.isArray(records) || !records.length) throw new Error('فایل هیچ رکورد داده معتبری ندارد.');
-    const project = read(), incoming = records.map(item => normalizeDataRecord(item));
+    const project = read(), incoming = records.map((item, index) => normalizeDataRecord({ ...item, id: item.id || ('DATA-IMPORT-' + Date.now().toString(36) + '-' + (index + 1)) }));
     const ids = new Set(project.dataCatalog.map(item => item.id));
     const seen = new Set();
     incoming.forEach(item => {
