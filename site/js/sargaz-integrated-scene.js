@@ -320,8 +320,28 @@ function drawBaselineComparison(){
   const lines=new THREE.LineSegments(edges,new THREE.LineBasicMaterial({color,transparent:true,opacity,depthTest:false}));
   lines.position.set(...geometry.center.map(Number));lines.renderOrder=20;baselineComparisonGroup.add(lines);return true;
  };
+ const baselineById=new Map((baseline.equipment||[]).map(e=>[String(e.id),e]));
+ const workingById=new Map((window.SargazProjectStore.load().equipment||[]).map(e=>[String(e.id),e]));
+ const addDetailedGhost=(sourceGroup,targetGeometry,color,opacity)=>{
+  if(!sourceGroup||!targetGeometry?.center||!targetGeometry?.size)return false;
+  const currentBox=new THREE.Box3().setFromObject(sourceGroup);if(currentBox.isEmpty())return false;
+  const currentCenter=currentBox.getCenter(new THREE.Vector3()),currentSize=currentBox.getSize(new THREE.Vector3());
+  const targetCenter=new THREE.Vector3(...targetGeometry.center.map(Number)),targetSize=new THREE.Vector3(...targetGeometry.size.map(Number));
+  const clone=sourceGroup.clone(true),worldPosition=sourceGroup.getWorldPosition(new THREE.Vector3()),worldQuaternion=sourceGroup.getWorldQuaternion(new THREE.Quaternion()),worldScale=sourceGroup.getWorldScale(new THREE.Vector3());
+  clone.position.copy(worldPosition);clone.quaternion.copy(worldQuaternion);clone.scale.copy(worldScale);
+  clone.scale.multiply(new THREE.Vector3(targetSize.x/Math.max(currentSize.x,.001),targetSize.y/Math.max(currentSize.y,.001),targetSize.z/Math.max(currentSize.z,.001)));
+  clone.position.add(targetCenter.sub(currentCenter));clone.userData={baselineComparisonGhost:true};
+  clone.traverse(o=>{
+   if(o.isMesh){
+    if(o.geometry)o.geometry=o.geometry.clone();
+    const make=()=>new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity,depthWrite:false});
+    o.material=Array.isArray(o.material)?o.material.map(make):make();o.castShadow=false;o.receiveShadow=false;
+   }
+  });
+  clone.renderOrder=19;baselineComparisonGroup.add(clone);return true;
+ };
  (baseline.equipment||[]).forEach((e,index)=>{
-  const change=changed.get(String(e.id));if(!change)return;
+  const change=changed.get(String(e.id));if(!change||e.enabled===false)return;
   let geometry=baseline.sceneGeometry?.[String(e.id)];
   if(!geometry){
    const pos=e.position||{x:320+(index%4)*24,y:0,z:58+Math.floor(index/4)*22};
@@ -329,14 +349,16 @@ function drawBaselineComparison(){
    geometry={center:[Number(pos.x)||0,(Number(d[2])||3)/2,Number(pos.z)||0],size:[Number(d[0])||4,Number(d[2])||3,Number(d[1])||3]};
    estimated++;
   }
-  if(addBox(geometry,0xe0a64f,geometry.source==='MASTER_SCENE_WORLD_BOUNDS' ? 0.95 : 0.48))baselineObjects++;
+  const current=resolveSceneGroup(e.id),typeChanged=change.fields.some(x=>x.field==='type');
+  const rendered=geometry.source==='MASTER_SCENE_WORLD_BOUNDS'&&!typeChanged&&addDetailedGhost(current,geometry,0xe0a64f,.82);
+  if(rendered||addBox(geometry,0xe0a64f,geometry.source==='MASTER_SCENE_WORLD_BOUNDS' ? 0.95 : 0.48))baselineObjects++;
  });
  (comparison.equipment||[]).forEach(change=>{
-  if(change.status==='REMOVED')return;
+  const e=workingById.get(String(change.id));if(!e||e.enabled===false)return;
   const g=resolveSceneGroup(change.id);if(!g)return;
   const box=new THREE.Box3().setFromObject(g);if(box.isEmpty())return;
   const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
-  if(addBox({center:center.toArray(),size:size.toArray()},0x48d7a4,.95))workingObjects++;
+  if(addDetailedGhost(g,{center:center.toArray(),size:size.toArray()},0x48d7a4,.72))workingObjects++;
  });
  return {visible:true,baselineObjects,workingObjects,estimatedBaselineGeometry:estimated,changedEquipment:comparison.equipment.length,meaning:'AMBER=REFERENCE_BASELINE_GREEN=WORKING_MODEL'};
 }
