@@ -99,12 +99,12 @@ function loadSceneObjectForm(item){
  $('ws-object-name').value=item.name;$('ws-object-kind').value=item.kind;$('ws-object-layer').value=item.layer;$('ws-object-status').value=item.geometryStatus;
  $('ws-object-x').value=item.position.x;$('ws-object-y').value=item.position.y;$('ws-object-z').value=item.position.z;
  $('ws-object-length').value=item.dims[0];$('ws-object-width').value=item.dims[1];$('ws-object-height').value=item.dims[2];$('ws-object-source').value=item.sourceRef||'';$('ws-object-approved-by').value=item.approvedBy||'';$('ws-object-lod').value=String(item.lod||1);
- $('ws-object-selection').textContent='انتخاب‌شده: '+item.name+' · '+item.id+' · '+item.layer+' · '+item.geometryStatus;
+ $('ws-object-selection').textContent='انتخاب‌شده / Selected: '+item.name+' · '+item.id+' · '+item.layer+' · '+item.geometryStatus;
 }
 function renderSceneObjects(){
  const list=$('ws-scene-object-list');if(!list)return;
  const items=window.SargazProjectStore.getSceneObjects();
- list.innerHTML=items.map(item=>'<div class="ws-equipment '+(selectedSceneObjectId===item.id?'selected':'')+'"><button type="button" class="ws-equipment-pick" data-scene-object-select="'+esc(item.id)+'"><b>'+esc(item.name)+'</b><small>'+esc(item.id)+' · '+esc(item.kind)+' · '+esc(item.layer)+' · '+(item.visible?'نمایان':'مخفی')+' · '+esc(item.geometryStatus)+'</small></button><button type="button" class="ws-action" data-scene-object-visibility="'+esc(item.id)+'">'+(item.visible?'مخفی‌کردن':'نمایش در مدل')+'</button></div>').join('')||'<p class="muted">هنوز شیء مکانی/سازه‌ای تعریف نشده است.</p>';
+ list.innerHTML=items.map(item=>'<div class="ws-equipment '+(selectedSceneObjectId===item.id?'selected':'')+'"><button type="button" class="ws-equipment-pick" data-scene-object-select="'+esc(item.id)+'"><b>'+esc(item.name)+'</b><small>'+esc(item.id)+' · '+esc(item.kind)+' · '+esc(item.layer)+' · '+(item.visible?'نمایان / Visible':'مخفی / Hidden')+' · '+esc(item.geometryStatus)+'</small></button><button type="button" class="ws-action" data-scene-object-visibility="'+esc(item.id)+'">'+(item.visible?'مخفی‌کردن / Hide':'نمایش در مدل / Show')+'</button></div>').join('')||'<p class="muted">هنوز شیء مکانی/سازه‌ای تعریف نشده است. / No spatial or structural objects defined yet.</p>';
  if(selectedSceneObjectId&&!items.some(x=>x.id===selectedSceneObjectId)){selectedSceneObjectId=null;$('ws-object-selection').textContent='شیء انتخاب‌شده دیگر وجود ندارد.';}
 }
 function handleSceneObjectListClick(event){
@@ -117,19 +117,19 @@ function handleSceneObjectListClick(event){
  renderSceneObjects();
 }
 function addSceneObject(){
- try{const item=window.SargazSceneAPI.addSceneObject(sceneObjectForm());selectedSceneObjectId=item.id;loadSceneObjectForm(item);renderSceneObjects();message('شیء با شناسه پایدار به مدل کاری و همان صحنه افزوده شد.');}
+ try{const item=window.SargazSceneAPI.addSceneObject(sceneObjectForm());selectedSceneObjectId=item.id;loadSceneObjectForm(item);renderSceneObjects();message('شیء با شناسه پایدار به مدل کاری و همان صحنه افزوده شد. / Object added to the Working model and shared scene with a stable ID.');}
  catch(error){message('افزودن شیء ناموفق بود: '+error.message);}
 }
 function saveSceneObject(){
- try{if(!selectedSceneObjectId)throw new Error('ابتدا یک شیء مکانی را از فهرست انتخاب کنید.');const item=window.SargazSceneAPI.updateSceneObject(selectedSceneObjectId,sceneObjectForm());loadSceneObjectForm(item);message('مشخصات و موقعیت شیء در مدل کاری ذخیره و صحنه به‌روزرسانی شد.');}
+ try{if(!selectedSceneObjectId)throw new Error('ابتدا یک شیء مکانی را از فهرست انتخاب کنید.');const item=window.SargazSceneAPI.updateSceneObject(selectedSceneObjectId,sceneObjectForm());loadSceneObjectForm(item);message('مشخصات و موقعیت شیء در مدل کاری ذخیره و صحنه به‌روزرسانی شد. / Object properties and position saved; scene updated.');}
  catch(error){message('ذخیره شیء ناموفق بود: '+error.message);}
 }
 function duplicateSceneObject(){
- try{if(!selectedSceneObjectId)throw new Error('ابتدا یک شیء را انتخاب کنید.');const item=window.SargazSceneAPI.duplicateSceneObject(selectedSceneObjectId,{offset:5});selectedSceneObjectId=item.id;loadSceneObjectForm(item);renderSceneObjects();message('یک کپی مستقل با شناسه جدید و جابه‌جایی ۵ متری ساخته شد.');}
+ try{if(!selectedSceneObjectId)throw new Error('ابتدا یک شیء را انتخاب کنید.');const item=window.SargazSceneAPI.duplicateSceneObject(selectedSceneObjectId,{offset:5});selectedSceneObjectId=item.id;loadSceneObjectForm(item);renderSceneObjects();message('یک کپی مستقل با شناسه جدید و جابه‌جایی ۵ متری ساخته شد. / Independent copy created with a new ID and 5 m offset.');}
  catch(error){message('تکثیر شیء ناموفق بود: '+error.message);}
 }
 function toggleSceneObjectVisibility(){
- try{if(!selectedSceneObjectId)throw new Error('ابتدا یک شیء را انتخاب کنید.');const item=window.SargazProjectStore.getSceneObjects().find(x=>x.id===selectedSceneObjectId);if(!item)throw new Error('شیء پیدا نشد.');window.SargazSceneAPI.setSceneObjectVisibility(item.id,!item.visible);renderSceneObjects();message(item.visible?'شیء مخفی شد؛ اطلاعات آن حفظ شده است.':'شیء دوباره نمایش داده شد.');}
+ try{if(!selectedSceneObjectId)throw new Error('ابتدا یک شیء را انتخاب کنید.');const item=window.SargazProjectStore.getSceneObjects().find(x=>x.id===selectedSceneObjectId);if(!item)throw new Error('شیء پیدا نشد.');window.SargazSceneAPI.setSceneObjectVisibility(item.id,!item.visible);renderSceneObjects();message(item.visible?'شیء مخفی شد؛ اطلاعات آن حفظ شده است. / Object hidden; its data is preserved.':'شیء دوباره نمایش داده شد. / Object shown again.');}
  catch(error){message(error.message);}
 }
 function deleteSceneObject(){
@@ -165,7 +165,7 @@ function saveEdit(){
  catch(e){message('خطا: '+e.message);}
 }
 function duplicateSelectedEquipment(){
- try{if(!selected)throw new Error('ابتدا یک تجهیز را انتخاب کنید.');const item=window.SargazSceneAPI.duplicateEquipment(selected,{offset:5});selected=item.id;renderEquipment();renderRevision();message('تجهیز با شناسه جدید و جابه‌جایی ۵ متری در مدل کاری تکثیر شد.');}
+ try{if(!selected)throw new Error('ابتدا یک تجهیز را انتخاب کنید.');const item=window.SargazSceneAPI.duplicateEquipment(selected,{offset:5});selected=item.id;renderEquipment();renderRevision();message('تجهیز با شناسه جدید و جابه‌جایی ۵ متری در مدل کاری تکثیر شد. / Equipment duplicated in Working model with a new ID and 5 m offset.');}
  catch(error){message('تکثیر تجهیز ناموفق بود: '+error.message);}
 }
 function clearEquipmentGroup(){
@@ -176,7 +176,7 @@ function clearEquipmentGroup(){
  const result=window.SargazSceneAPI.clearEquipment(type==='all'?{all:true}:{type});
  selected=null;renderEquipment();renderConnectionOptions();renderRevision();message(result.removedEquipment+' تجهیز و '+result.removedLinks+' اتصال وابسته حذف شد؛ Undo برای بازیابی در دسترس است.');
 }
-function deleteEquipment(){if(!selected){message('ابتدا یک تجهیز را از فهرست انتخاب کنید.');return;}const id=selected,item=window.SargazProjectStore.load().equipment.find(x=>x.id===selected);if(!confirm('تجهیز «'+(item?.name||id)+'» و تمام اتصال‌های وابسته برای همیشه از مدل کاری حذف شود؟ برای بازیابی از Undo استفاده کنید.'))return;window.SargazSceneAPI.removeEquipment(id);selected=null;renderEquipment();renderRevision();message('تجهیز و اتصال‌های وابسته حذف شدند؛ برای بازیابی از دکمه بازگشت تغییر استفاده کنید.');}
+function deleteEquipment(){if(!selected){message('ابتدا یک تجهیز را از فهرست انتخاب کنید.');return;}const id=selected,item=window.SargazProjectStore.load().equipment.find(x=>x.id===selected);if(!confirm('تجهیز «'+(item?.name||id)+'» و تمام اتصال‌های وابسته برای همیشه از مدل کاری حذف شود؟ برای بازیابی از Undo استفاده کنید.'))return;window.SargazSceneAPI.removeEquipment(id);selected=null;renderEquipment();renderRevision();message('تجهیز و اتصال‌های وابسته حذف شدند؛ برای بازیابی از دکمه بازگشت تغییر استفاده کنید. / Equipment and dependent links deleted; use Undo to restore.');}
 function renderConnectionOptions(){if(!$('ws-link-from'))return;project=window.SargazProjectStore.load();const opts=project.equipment.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('');$('ws-link-from').innerHTML=opts;$('ws-link-to').innerHTML=opts;$('ws-links').innerHTML=project.links.map(l=>'<div class="ws-equipment '+(selectedLinkId===l.id?'selected':'')+'"><button type="button" class="ws-equipment-pick" data-link-select="'+esc(l.id)+'"><b>'+esc(project.equipment.find(e=>e.id===l.from)?.name||l.from)+' → '+esc(project.equipment.find(e=>e.id===l.to)?.name||l.to)+'</b><small>'+esc(l.id)+' · '+esc(l.kind)+' · '+l.rate+' t/h · '+(l.visible===false?'مخفی از سه‌بعدی':'نمایان در سه‌بعدی')+'</small></button><div class="ws-actions"><button class="ws-action" data-link-visibility="'+esc(l.id)+'">'+(l.visible===false?'نمایش':'مخفی‌کردن')+'</button><button class="ws-action" data-link-duplicate="'+esc(l.id)+'">تکثیر</button><button class="ws-action" data-link-delete="'+esc(l.id)+'">حذف</button></div></div>').join('')||'<small>اتصالی ثبت نشده است.</small>';
  if(selectedLinkId&&!project.links.some(l=>l.id===selectedLinkId))selectedLinkId=null;
  $('ws-links').dataset.selectedLinkId=selectedLinkId||'';
@@ -192,13 +192,13 @@ function selectProcessLink(id){
  renderConnectionOptions();
 }
 function handleProcessLinkListClick(event){
- const visibility=event.target.closest('[data-link-visibility]');if(visibility){const link=window.SargazProjectStore.load().links.find(x=>x.id===visibility.dataset.linkVisibility);if(link){window.SargazProjectStore.setProcessLinkVisibility(link.id,!link.visible);renderConnectionOptions();message(link.visible?'اتصال فقط از نمایش سه‌بعدی مخفی شد؛ در حل‌گر باقی می‌ماند.':'اتصال دوباره در سه‌بعدی نمایش داده شد.');}return;}
- const duplicate=event.target.closest('[data-link-duplicate]');if(duplicate){const link=window.SargazProjectStore.duplicateProcessLink(duplicate.dataset.linkDuplicate);selectedLinkId=link.id;renderConnectionOptions();$('ws-link-from').value=link.from;$('ws-link-to').value=link.to;$('ws-link-kind').value=link.kind;$('ws-link-rate').value=link.rate;message('اتصال با شناسه جدید تکثیر شد.');return;}
+ const visibility=event.target.closest('[data-link-visibility]');if(visibility){const link=window.SargazProjectStore.load().links.find(x=>x.id===visibility.dataset.linkVisibility);if(link){window.SargazProjectStore.setProcessLinkVisibility(link.id,!link.visible);renderConnectionOptions();message(link.visible?'اتصال فقط از نمایش سه‌بعدی مخفی شد؛ در حل‌گر باقی می‌ماند. / Connection hidden visually only; solver topology is unchanged.':'اتصال دوباره در سه‌بعدی نمایش داده شد. / Connection shown in 3D again.');}return;}
+ const duplicate=event.target.closest('[data-link-duplicate]');if(duplicate){const link=window.SargazProjectStore.duplicateProcessLink(duplicate.dataset.linkDuplicate);selectedLinkId=link.id;renderConnectionOptions();$('ws-link-from').value=link.from;$('ws-link-to').value=link.to;$('ws-link-kind').value=link.kind;$('ws-link-rate').value=link.rate;message('اتصال با شناسه جدید تکثیر شد. / Connection duplicated with a new stable ID.');return;}
  const remove=event.target.closest('[data-link-delete]');if(remove){const id=remove.dataset.linkDelete,link=window.SargazProjectStore.load().links.find(x=>x.id===id);if(!confirm('اتصال «'+id+'» از مدل کاری حذف شود؟ با Undo قابل بازیابی است.'))return;window.SargazProjectStore.removeProcessLink(id);if(selectedLinkId===id)selectedLinkId=null;renderConnectionOptions();message('اتصال حذف شد؛ Undo برای بازیابی در دسترس است.');return;}
  const select=event.target.closest('[data-link-select]');if(!select)return;selectProcessLink(select.dataset.linkSelect);
 }
 function saveProcessLink(){
- try{const linkId=selectedLinkId||$('ws-links').dataset.selectedLinkId;if(!linkId)throw new Error('ابتدا یک اتصال را انتخاب کنید.');const from=$('ws-link-from').value,to=$('ws-link-to').value,rate=Number($('ws-link-rate').value||0);if(from===to||!Number.isFinite(rate)||rate<0)throw new Error('مبدأ/مقصد یا دبی اتصال معتبر نیست.');window.SargazProjectStore.updateProcessLink(linkId,{from,to,kind:$('ws-link-kind').value,rate});selectedLinkId=linkId;renderConnectionOptions();message('اتصال با همان شناسه پایدار ویرایش شد؛ حل‌گر از نسخه جدید مدل استفاده می‌کند.');}
+ try{const linkId=selectedLinkId||$('ws-links').dataset.selectedLinkId;if(!linkId)throw new Error('ابتدا یک اتصال را انتخاب کنید.');const from=$('ws-link-from').value,to=$('ws-link-to').value,rate=Number($('ws-link-rate').value||0);if(from===to||!Number.isFinite(rate)||rate<0)throw new Error('مبدأ/مقصد یا دبی اتصال معتبر نیست.');window.SargazProjectStore.updateProcessLink(linkId,{from,to,kind:$('ws-link-kind').value,rate});selectedLinkId=linkId;renderConnectionOptions();message('اتصال با همان شناسه پایدار ویرایش شد؛ حل‌گر از نسخه جدید مدل استفاده می‌کند. / Connection updated under the same ID; solvers use the new model revision.');}
  catch(error){message('ویرایش اتصال ناموفق بود: '+error.message);}
 }
 function clearProcessLinks(){
