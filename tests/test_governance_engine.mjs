@@ -28,6 +28,8 @@ assert.ok(report.warnings.some(x=>x.code==='DOMAIN_DATA_NOT_CONSUMED'&&x.affecte
 assert.ok(report.impact.affected.includes('reliability'),'asset changes must propagate to reliability impact analysis');
 assert.ok(report.impact.affected.includes('process'),'asset changes must propagate to process impact analysis');
 assert.ok(report.impact.affected.includes('massBalance'),'process impact must propagate downstream to mass balance');
+assert.ok(report.impact.affected.includes('site'),'equipment changes must include plant-layout/site impact');
+assert.ok(report.impact.affected.includes('hseEnvironment'),'equipment changes must include HSE impact');
 assert.ok(report.warnings.some(x=>x.code==='CONCEPTUAL_GEOMETRY'&&x.severity==='medium'));
 assert.equal(report.coverage.connectedDomains,9);
 assert.equal(report.coverage.domains,22);
