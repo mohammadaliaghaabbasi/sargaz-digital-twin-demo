@@ -121,10 +121,10 @@
 - حل‌گر DAG در `flowsheet.html` به‌عنوان ابزار تخصصی مستقل حفظ شده و با موتور ظرفیت یکی نشده است.
 
 ### موارد باقی‌مانده برای پذیرش
-- اجرای موفق Browser Smoke، Public Site Quality، Site Validation، Integrated Simulator و Pages Deployment روی آخرین commit.
+- Browser Smoke، Public Site Quality، Site Validation، Integrated Simulator و Pages Deployment موفق شدند؛ شناسه runها در `docs/qa-acceptance-matrix-fa.md` ثبت شده‌اند.
 - تکمیل overlay جریان/نتیجه DAG و مقایسه بصری هم‌زمان baseline/proposal.
 - undo/redo نسخه‌دار در همان مرورگر پیاده‌سازی شده؛ backend و همگام‌سازی چندکاربره در دامنه نسخه عمومی فعلی نیستند.
-- آزمون دستی Safari iOS و دستگاه واقعی باید ثبت شود؛ emulation مرورگر جایگزین آن نیست.
+- آزمون دستی Safari iOS و دستگاه واقعی هنوز باید ثبت شود؛ emulation مرورگر جایگزین آن نیست.
 - دامنه ۲۲ ماژول مشاوره در سند مشخصات، هدف توسعه است. مدل‌های P2/P3 بدون داده مصوب، survey، testwork و اعتبارسنجی مستقل قابل تکمیل یا ادعای صحت نیستند.
 
 **مرز محصول:** نسخه منتشرشونده، Workspace یکپارچه با داده و هندسه مصنوعی است؛ نه مدل As-built، نه شبیه‌ساز کالیبره و نه سیستم عملیاتی/کنترلی.
