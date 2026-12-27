@@ -65,8 +65,10 @@
    const d=r.domain||'general',adapter=ADAPTERS[d]||'STORED_ONLY';
    if(r.dataStatus==='MEASURED'&&(!r.sourceRef||!r.measuredAt))add('MEASURED_WITHOUT_PROVENANCE','critical','داده اندازه‌گیری‌شده فاقد منشأ کامل است',r.key+' مرجع یا زمان اندازه‌گیری ندارد.',[d],'مرجع سند و timestamp معتبر را ثبت کنید.');
    if(r.dataStatus==='APPROVED'&&(!r.sourceRef||!r.approvedBy))add('APPROVAL_INCOMPLETE','high','داده تأییدشده فاقد تأییدکننده/مرجع است',r.key+' شواهد تأیید کافی ندارد.',[d],'مرجع و نام/شناسه تأییدکننده را تکمیل کنید.');
-   if(r.applyToModel&&!['assets','process'].includes(d)&&!['assets','equipment'].includes(String(r.field||'')))add('UNSUPPORTED_BINDING','high','اتصال داده به مدل پشتیبانی نمی‌شود',r.key+' به مدل متصل علامت خورده، اما adapter محاسباتی برای این فیلد/حوزه فعال نیست.',['assets',d,'simulation'],'اتصال را خاموش کنید یا adapter تخصصی و آزمون آن را پیاده کنید.');
-   if(adapter==='STORED_ONLY'&&r.dataStatus!=='UNKNOWN')add('DOMAIN_DATA_NOT_CONSUMED','medium','داده ثبت شده اما در solver مصرف نمی‌شود',DOMAIN_LABELS[d]+' این داده را نگهداری می‌کند، اما موتور محاسباتی متصل ندارد؛ مقدار در نتایج شبیه‌سازی اثر ندارد.',[d,'simulation'],'تا زمان تکمیل adapter، آن را فقط داده مرجع تلقی کنید.');
+   const supportedEquipmentFields=new Set(['capacity','availability','power','efficiency','eff','name','length','width','height']);
+   const equipmentBinding=!!(r.applyToModel&&r.entityRef&&ids.has(String(r.entityRef))&&supportedEquipmentFields.has(String(r.field||''))&&['assets','process'].includes(d));
+   if(r.applyToModel&&!equipmentBinding)add('UNSUPPORTED_BINDING','high','اتصال داده به مدل پشتیبانی نمی‌شود',r.key+' به مدل متصل علامت خورده، اما نگاشت معتبر تجهیز/فیلد/واحد برای آن وجود ندارد.',['assets',d,'simulation'],'اتصال را خاموش کنید یا adapter تخصصی، تبدیل واحد و آزمون آن را پیاده کنید.');
+   if(r.dataStatus!=='UNKNOWN'&&!equipmentBinding)add('DOMAIN_DATA_NOT_CONSUMED','medium','داده ثبت شده اما در solver مصرف نمی‌شود',DOMAIN_LABELS[d]+' این رکورد را نگهداری می‌کند، اما هیچ adapter فعال آن را به ورودی محاسباتی تبدیل نکرده است؛ مقدار در نتایج شبیه‌سازی اثر ندارد.',[d,'simulation'],'تا زمان تکمیل adapter، آن را فقط داده مرجع تلقی کنید.');
    if(r.validFrom&&r.validTo&&Date.parse(r.validFrom)>Date.parse(r.validTo))add('INVALID_VALIDITY_WINDOW','high','بازه اعتبار داده نامعتبر است',r.key+' تاریخ شروع بعد از پایان است.',[d],'بازه validFrom/validTo را اصلاح کنید.');
   });
   const mine=p.model?.mineResult?.mine;
