@@ -21,28 +21,28 @@
   reporting:'LOCAL_EXPORTS_ONLY',changeManagement:'STORED_ONLY',integrations:'NOT_CONNECTED'
  };
  const DEPENDENCIES={
-  site:['geology','minePlanning','fleet','hseEnvironment'],
-  geology:['minePlanning','drillingBlasting','romBlending','flotation'],
-  minePlanning:['drillingBlasting','fleet','simulation','economics'],
-  drillingBlasting:['geology','fleet','hseEnvironment'],
-  fleet:['romBlending','process','utilities','economics'],
-  romBlending:['process','massBalance','simulation'],
-  assets:['process','reliability','utilities','economics'],
-  process:['massBalance','comminution','flotation','dewatering','utilities','simulation'],
-  laboratory:['geology','massBalance','flotation'],
-  massBalance:['flotation','dewatering','reporting'],
-  comminution:['process','utilities','reliability'],
-  flotation:['massBalance','utilities','economics'],
+  site:['geology','minePlanning','fleet','hseEnvironment','process','utilities'],
+  geology:['minePlanning','drillingBlasting','romBlending','flotation','massBalance','economics'],
+  minePlanning:['drillingBlasting','fleet','romBlending','simulation','economics','hseEnvironment'],
+  drillingBlasting:['geology','fleet','hseEnvironment','economics'],
+  fleet:['romBlending','process','utilities','economics','reliability','hseEnvironment'],
+  romBlending:['process','massBalance','simulation','flotation'],
+  assets:['site','minePlanning','fleet','process','reliability','utilities','economics','hseEnvironment','simulation'],
+  process:['massBalance','comminution','flotation','dewatering','utilities','reliability','hseEnvironment','simulation','economics'],
+  laboratory:['geology','massBalance','flotation','comminution','reporting'],
+  massBalance:['flotation','dewatering','reporting','economics','simulation'],
+  comminution:['process','utilities','reliability','economics'],
+  flotation:['massBalance','utilities','dewatering','economics'],
   dewatering:['utilities','hseEnvironment'],
-  utilities:['economics','hseEnvironment'],
-  reliability:['simulation','economics'],
-  hseEnvironment:['minePlanning','drillingBlasting','dewatering'],
+  utilities:['process','dewatering','economics','hseEnvironment'],
+  reliability:['assets','fleet','process','simulation','economics'],
+  hseEnvironment:['site','minePlanning','fleet','drillingBlasting','dewatering'],
   simulation:['advisor','economics','reporting'],
   advisor:['changeManagement'],
   economics:['advisor','changeManagement'],
   reporting:['changeManagement'],
-  changeManagement:['site','geology','minePlanning','fleet','assets','process','laboratory','simulation','economics'],
-  integrations:['site','geology','fleet','assets','process','laboratory','utilities','reliability']
+  changeManagement:['site','geology','minePlanning','drillingBlasting','fleet','romBlending','assets','process','laboratory','massBalance','comminution','flotation','dewatering','utilities','reliability','hseEnvironment','simulation','advisor','economics','reporting','integrations'],
+  integrations:['site','geology','minePlanning','drillingBlasting','fleet','romBlending','assets','process','laboratory','massBalance','comminution','flotation','dewatering','utilities','reliability','hseEnvironment','simulation','economics']
  };
  const clone=x=>JSON.parse(JSON.stringify(x));
  function expandAffected(domains){
@@ -98,8 +98,8 @@
    const d=r.domain||'general',adapter=ADAPTERS[d]||'STORED_ONLY';
    if(r.dataStatus==='MEASURED'&&(!r.sourceRef||!r.measuredAt))add('MEASURED_WITHOUT_PROVENANCE','critical','داده اندازه‌گیری‌شده فاقد منشأ کامل است',r.key+' مرجع یا زمان اندازه‌گیری ندارد.',[d],'مرجع سند و timestamp معتبر را ثبت کنید.');
    if(r.dataStatus==='APPROVED'&&(!r.sourceRef||!r.approvedBy))add('APPROVAL_INCOMPLETE','high','داده تأییدشده فاقد تأییدکننده/مرجع است',r.key+' شواهد تأیید کافی ندارد.',[d],'مرجع و نام/شناسه تأییدکننده را تکمیل کنید.');
-   const supportedEquipmentFields=new Set(['capacity','availability','power','efficiency','eff','name','length','width','height']);
-   const equipmentBinding=!!(r.applyToModel&&r.entityRef&&ids.has(String(r.entityRef))&&supportedEquipmentFields.has(String(r.field||''))&&['assets','process'].includes(d));
+   const supportedEquipmentFields=new Set(['capacity','availability','power','eff','name','dims.length','dims.width','dims.height']);
+   const equipmentBinding=!!(r.applyToModel&&r.entityRef&&ids.has(String(r.entityRef))&&supportedEquipmentFields.has(String(r.field||'')));
    if(r.applyToModel&&['SYNTHETIC','UNKNOWN'].includes(String(r.dataStatus||'UNKNOWN').toUpperCase()))add('UNSAFE_DATA_APPLIED','critical','داده مصنوعی یا نامعلوم به محاسبات متصل شده است',r.key+' با وضعیت '+r.dataStatus+' نباید در محاسبه معتبر مصرف شود.',['assets',d,'simulation'],'اتصال را قطع کنید یا داده را با سند و وضعیت معتبر جایگزین کنید.');
    if(r.applyToModel&&String(r.dataStatus||'').toUpperCase()==='ASSUMED')add('ASSUMED_DATA_APPLIED','medium','فرض مهندسی در محاسبات مصرف می‌شود',r.key+' یک فرض است؛ خروجی باید به‌عنوان screening و همراه با حساسیت گزارش شود.',['assets',d,'simulation'],'فرض را با داده اندازه‌گیری/تأییدشده جایگزین کنید یا دامنه عدم‌قطعیت را گزارش کنید.');
    if(r.applyToModel&&!equipmentBinding)add('UNSUPPORTED_BINDING','high','اتصال داده به مدل پشتیبانی نمی‌شود',r.key+' به مدل متصل علامت خورده، اما نگاشت معتبر تجهیز/فیلد/واحد برای آن وجود ندارد.',['assets',d,'simulation'],'اتصال را خاموش کنید یا adapter تخصصی، تبدیل واحد و آزمون آن را پیاده کنید.');
