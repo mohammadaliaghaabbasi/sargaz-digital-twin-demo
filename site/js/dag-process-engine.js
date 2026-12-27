@@ -33,7 +33,8 @@
   const type=String(e.type||'other').toLowerCase(),spec=e.processSpec||{},cfg={...options,...spec};
   const pass=()=>({routes:links.length?splitByLinks(input,links,true):[],terminal:links.length?[]:[{name:e.name||e.id,stream:input,role:'terminal'}],outputs:input});
   if(type==='flotation'){
-   const targetMetal=String(spec.targetMetal||e.id||'').toUpperCase(),cuDefault=targetMetal.includes('ZN')?0:num(options.cuRecoveryPct,100),znDefault=targetMetal.includes('CU')?0:num(options.znRecoveryPct,100);\n   const cuR=num(spec.cuRecoveryPct,cuDefault)/100,znR=num(spec.znRecoveryPct,znDefault)/100,solidFrac=num(cfg.concentrateSolidsPct,12)/100,waterFrac=num(cfg.concentrateWaterPct,10)/100;
+   const targetMetal=String(spec.targetMetal||e.id||'').toUpperCase(),cuDefault=targetMetal.includes('ZN')?0:num(options.cuRecoveryPct,100),znDefault=targetMetal.includes('CU')?0:num(options.znRecoveryPct,100);
+   const cuR=num(spec.cuRecoveryPct,cuDefault)/100,znR=num(spec.znRecoveryPct,znDefault)/100,solidFrac=num(cfg.concentrateSolidsPct,12)/100,waterFrac=num(cfg.concentrateWaterPct,10)/100;
    if([cuR,znR,solidFrac,waterFrac].some(v=>v<0||v>1))throw Error('پارامترهای فلوتاسیون باید بین صفر و صد باشند: '+e.id);
    const conc={solids_tph:input.solids_tph*solidFrac,water_m3ph:input.water_m3ph*waterFrac,cu_kgph:input.cu_kgph*cuR,zn_kgph:input.zn_kgph*znR};
    const tail=Object.fromEntries(FIELDS.map(k=>[k,input[k]-conc[k]]));
