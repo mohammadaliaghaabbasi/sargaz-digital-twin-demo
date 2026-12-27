@@ -59,7 +59,30 @@ function renderConnectionOptions(){if(!$('ws-link-from'))return;project=window.S
  $('ws-product-nodes').innerHTML=project.equipment.map(e=>'<label class="ws-equipment"><span><input type="checkbox" data-product-id="'+esc(e.id)+'" '+(products.has(e.id)?'checked':'')+'> '+esc(e.name)+'</span></label>').join('');
 }
 function saveEndpoints(){const p=window.SargazProjectStore.load();p.model.feedNodeIds=[...document.querySelectorAll('[data-feed-id]:checked')].map(x=>x.dataset.feedId);p.model.productNodeIds=[...document.querySelectorAll('[data-product-id]:checked')].map(x=>x.dataset.productId);if(!p.model.feedNodeIds.length||!p.model.productNodeIds.length){message('حداقل یک گره خوراک و یک گره محصول انتخاب کنید.');return;}window.SargazProjectStore.save(p);message('مرزهای شبکه ثبت و revision پروژه افزایش یافت.');}
-function runAdvisor(){const p=window.SargazProjectStore.load(),feed=Number($('ws-compare-feed').value),target=Number($('ws-compare-target').value);if(feed<=0||target<=0){message('خوراک و هدف باید مثبت باشند.');return;}const advice=window.SargazScenarioEngine.suggest(p,{feedTph:feed,targetTph:target});$('ws-advice-result').textContent=JSON.stringify({baseline:advice.baseline,suggestions:advice.suggestions.map(x=>({id:x.id,type:x.type,title:x.title,description:x.description,deltaTph:x.deltaTph})),message:advice.message},null,2);const first=advice.suggestions[0];if(first?.result?.limitingEquipment?.[0])window.SargazSceneAPI.focusEquipment(first.result.limitingEquipment[0].id);p.runs.push({run_id:'ADVISOR-'+Date.now(),type:'advisor_screening',model_revision:p.model.revision,inputs:{feedTph:feed,targetTph:target},result:{baseline:advice.baseline,suggestions:advice.suggestions.map(x=>({id:x.id,title:x.title,deltaTph:x.deltaTph}))},data_status:'SYNTHETIC'});p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);message(advice.message);}
+function runAdvisor(){
+ const p=window.SargazProjectStore.load(),feed=Number($('ws-compare-feed').value),target=Number($('ws-compare-target').value);
+ if(feed<=0||target<=0){message('خوراک و هدف باید مثبت باشند.');return;}
+ const advice=window.SargazScenarioEngine.suggest(p,{feedTph:feed,targetTph:target}),base=advice.baseline,top=advice.suggestions[0];
+ const card={
+  problem:{targetTph:target,feedTph:feed,screenedThroughputTph:base.value,bottleneck:base.bottleneck||'در مدل فعلی محدودیت یکتایی تشخیص داده نشد.'},
+  evidence:{projectId:p.projectId,modelRevision:p.model.revision,equipmentCount:p.equipment.length,linkCount:p.links.length,dataStatus:'SYNTHETIC',geometryStatus:p.model.geometryStatus},
+  evidenceQuality:{level:'LOW',reason:'ظرفیت‌ها و هندسه نمونه مصنوعی‌اند؛ datasheet، survey و داده عملیاتی تأییدشده در دسترس نیست.'},
+  plausibleCauses:base.limitingEquipment.map(x=>({equipmentId:x.id,name:x.name,effectiveCapacityTph:x.effectiveTph})),
+  nextDiagnosticTests:['دریافت datasheet و ظرفیت مجاز سازنده برای تجهیز محدودکننده','تطبیق availability و توقفات از گزارش شیفت/CMMS','اندازه‌گیری هم‌زمان خوراک و جریان‌های ورودی/خروجی برای بستن موازنه'],
+  options:advice.suggestions.map(x=>({id:x.id,type:x.type,title:x.title,description:x.description,deltaTph:x.deltaTph,proposalThroughputTph:x.result?.value,proposalBottleneck:x.result?.bottleneck})),
+  expectedEffect:top?{option:top.title,deltaTph:top.deltaTph}:null,
+  risks:['هزینه، زمان اجرا، سازه، برق و امکان‌پذیری تجهیز موازی ارزیابی نشده‌اند.','خروجی به داده واقعی تعمیم‌پذیر نیست.'],
+  costAndExecution:'برآورد CAPEX/OPEX و برنامه اجرا موجود نیست؛ نیازمند استعلام و بررسی مهندسی.',
+  confidence:'LOW · SYNTHETIC SCREENING',
+  verification:'پس از دریافت داده مصوب، ظرفیت و availability در چند شیفت مستقل اندازه‌گیری و مدل کالیبره/اعتبارسنجی شود.',
+  humanDecision:'هیچ پیشنهاد به‌صورت خودکار اعمال نمی‌شود؛ تصمیم فقط پس از بررسی و تأیید مهندس مسئول.'
+ };
+ $('ws-advice-result').textContent=JSON.stringify(card,null,2);
+ const focusId=base.limitingEquipment?.[0]?.id||top?.result?.limitingEquipment?.[0]?.id;
+ if(focusId)window.SargazSceneAPI.focusEquipment(focusId);
+ p.runs.push({run_id:'ADVISOR-'+Date.now(),type:'advisor_screening',model_revision:p.model.revision,inputs:{feedTph:feed,targetTph:target},result:card,data_status:'SYNTHETIC'});p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
+ message(advice.message||'کارت مشاور غربالگری ثبت شد.');
+}
 function renderHistory(){const root=$('ws-history');if(!root)return;const runs=window.SargazProjectStore.load().runs||[];root.innerHTML=runs.slice().reverse().map((r,i)=>'<button class="ws-equipment" data-run-index="'+(runs.length-1-i)+'"><b>'+esc(r.type||r.test_id||'آزمون')+'</b><small>'+esc(r.run_id||'')+' · revision '+esc(r.model_revision??r.model_snapshot?.revision??'')+'</small></button>').join('')||'<small>هنوز آزمونی ذخیره نشده است.</small>';root.querySelectorAll('[data-run-index]').forEach(b=>b.addEventListener('click',()=>{const item=runs[Number(b.dataset.runIndex)];$('ws-test-result').textContent=JSON.stringify(item.result,null,2);const id=item.result?.limitingEquipment?.[0]?.id;if(id)window.SargazSceneAPI.focusEquipment(id);}));}
 function exportProject(){const p=window.SargazProjectStore.load(),blob=new Blob([JSON.stringify(p,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='sargaz-project-revision-'+p.model.revision+'.json';a.click();URL.revokeObjectURL(url);}
 async function importProject(e){const file=e.target.files?.[0];if(!file)return;try{const p=JSON.parse(await file.text());window.SargazProjectStore.save(p);selected=null;renderEquipment();renderRevision();message('پروژه وارد و اعتبارسنجی شد.');}catch(err){message('ورود ناموفق: '+err.message);}finally{e.target.value='';}}
