@@ -225,13 +225,30 @@ function runDagBalance(){
  try{
   if(!window.SargazDagEngine)throw new Error('موتور DAG بارگذاری نشده است.');
   const p=window.SargazProjectStore.load(),baseline=window.SargazProjectStore.getBaseline();
-  const inputs={
-   feedTph:Number($('ws-dag-feed').value),waterM3h:Number($('ws-dag-water').value),
-   cuGradePct:Number($('ws-dag-cu-grade').value),znGradePct:Number($('ws-dag-zn-grade').value),
-   cuRecoveryPct:Number($('ws-dag-cu-rec').value),znRecoveryPct:Number($('ws-dag-zn-rec').value),
-   concentrateSolidsPct:Number($('ws-dag-conc-solids').value),concentrateWaterPct:Number($('ws-dag-conc-water').value),
-   thickenerWaterRecoveryPct:Number($('ws-dag-thk-water').value),filterWaterRecoveryPct:Number($('ws-dag-filter-water').value)
+  const dataRecords=p.dataCatalog||[];
+  const resolveDagInput=(key,unit,formValue)=>{
+   const aliases=unit==='m³/h'?['m³/h','m3/h']:unit==='t/h'?['t/h']:['%'];
+   const now=Date.now();
+   const matches=dataRecords.filter(r=>r.key===key&&r.applyToModel===true&&['MEASURED','APPROVED'].includes(String(r.dataStatus).toUpperCase())&&aliases.includes(String(r.unit).trim())&&(!r.validFrom||Date.parse(r.validFrom)<=now)&&(!r.validTo||Date.parse(r.validTo)>=now));
+   matches.sort((a,b)=>Date.parse(b.measuredAt||b.validFrom||'')-Date.parse(a.measuredAt||a.validFrom||''));
+   const record=matches[0];
+   if(record&&Number.isFinite(Number(record.value)))return {value:Number(record.value),source:{source:'DATA_CATALOG',recordId:record.id,dataStatus:record.dataStatus,unit:record.unit,sourceRef:record.sourceRef,key:record.key}};
+   return {value:Number(formValue),source:{source:'SCENARIO_FORM',dataStatus:'SCENARIO_OVERRIDE',unit,key,note:'فرم سناریو؛ نه داده اندازه‌گیری‌شده یا تأییدشده'}};
   };
+  const resolved={
+   feedTph:resolveDagInput('process.feed.dry_tph','t/h',$('ws-dag-feed').value),
+   waterM3h:resolveDagInput('process.feed.water_m3h','m³/h',$('ws-dag-water').value),
+   cuGradePct:resolveDagInput('process.feed.cu_grade_pct','%',$('ws-dag-cu-grade').value),
+   znGradePct:resolveDagInput('process.feed.zn_grade_pct','%',$('ws-dag-zn-grade').value),
+   cuRecoveryPct:resolveDagInput('process.flotation.cu_recovery_pct','%',$('ws-dag-cu-rec').value),
+   znRecoveryPct:resolveDagInput('process.flotation.zn_recovery_pct','%',$('ws-dag-zn-rec').value),
+   concentrateSolidsPct:resolveDagInput('process.flotation.concentrate_solids_pct','%',$('ws-dag-conc-solids').value),
+   concentrateWaterPct:resolveDagInput('process.flotation.concentrate_water_pct','%',$('ws-dag-conc-water').value),
+   thickenerWaterRecoveryPct:resolveDagInput('process.thickener.water_recovery_pct','%',$('ws-dag-thk-water').value),
+   filterWaterRecoveryPct:resolveDagInput('process.filter.water_recovery_pct','%',$('ws-dag-filter-water').value)
+  };
+  const inputs=Object.fromEntries(Object.entries(resolved).map(([key,value])=>[key,value.value]));
+  const inputSources=Object.fromEntries(Object.entries(resolved).map(([key,value])=>[key,value.source]));
   if(Object.values(inputs).some(v=>!Number.isFinite(v)))throw new Error('تمام ورودی‌های حل‌گر باید عددی باشند.');
   const working=window.SargazDagEngine.run(p,inputs);
   working.sceneModelRevision=p.model.revision+1;
@@ -248,13 +265,13 @@ function runDagBalance(){
   const summary={
    status:working.status,projectId:p.projectId,workingRevision:p.model.revision,
    referenceRevision:baseline?.sourceRevision??null,referenceStatus:reference?.status||'UNAVAILABLE',
-   sameInputs:inputs,referenceTerminalTotal:reference?.terminalTotal||null,
+   sameInputs:inputs,inputSources,referenceTerminalTotal:reference?.terminalTotal||null,
    workingTerminalTotal:working.terminalTotal,deltaWorkingMinusReference:delta,
    referenceNodeUtilization:referenceUtilization,workingNodeUtilization:workingUtilization,deltaUtilizationPct:utilizationDelta,
    referenceError,warnings:[...working.warnings,...(reference?.warnings||[])],
    closure:working.closure,scope:'حل پایای DAG بدون recycle؛ مدل مفهومی/غربالگری، نه مدل As-built یا کنترل عملیاتی.'
   };
-  const record={run_id:'DAG-'+Date.now(),type:'dag_balance',model_revision:p.model.revision,baseline_revision:baseline?.sourceRevision??null,inputs,result:{summary,reference,working},data_status:p.datasetStatus||'UNKNOWN',model_snapshot:{projectId:p.projectId,revision:p.model.revision,equipment:p.equipment.map(e=>({...e})),links:p.links.map(l=>({...l}))}};
+  const record={run_id:'DAG-'+Date.now(),type:'dag_balance',model_revision:p.model.revision,baseline_revision:baseline?.sourceRevision??null,inputs,result:{summary,reference,working},data_status:p.datasetStatus||'UNKNOWN',model_snapshot:{projectId:p.projectId,revision:p.model.revision,equipment:p.equipment.map(e=>({...e})),links:p.links.map(l=>({...l})),dataCatalog:(p.dataCatalog||[]).map(x=>({...x}))}};
   p.runs.push(record);p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
   $('ws-dag-summary').textContent=[
    'مدل کاری: '+working.status+' · نسخه '+working.modelRevision,
