@@ -131,6 +131,7 @@ main{width:100%;max-width:none;flex:1;min-height:0;height:calc(100dvh - 62px);ma
 .panel-close{display:none}
 [data-workspace-panel]{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:7px 2px 2px;scrollbar-width:thin}
 [data-workspace-panel] .ws-grid{grid-template-columns:1fr}
+#ws-data-list{max-height:38vh;overflow:auto}#ws-data-list .ws-equipment{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}#ws-data-list small{display:block;overflow-wrap:anywhere}#ws-data-list button{font-size:10px}#ws-data-count{padding:7px 2px}#ws-data-notes{width:100%;background:#0b1724;color:var(--white);border:1px solid var(--line);border-radius:7px;padding:8px;font:inherit}
 [data-workspace-panel] .ws-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ws-equipment-list{max-height:150px}
 .ws-card{padding:10px}.ws-card h3{font-size:12px}
@@ -189,6 +190,7 @@ body>footer{display:none}
  <button type="button" data-workspace-tab="mine" title="عملیات معدن"><span>⛏</span><small>معدن</small></button>
  <button type="button" data-workspace-tab="tests" title="آزمایشگاه و آزمون‌ها"><span>⌁</span><small>آزمایش</small></button>
  <button type="button" data-workspace-tab="scenarios" title="مقایسه سناریو"><span>⇄</span><small>سناریو</small></button>
+ <button type="button" data-workspace-tab="data" title="مدیریت داده واقعی"><span>▤</span><small>داده‌ها</small></button>
  <div class="rail-spacer"></div><div class="rail-foot">SDT<br>UWS-03</div>
 </aside>
 <section class="scene-card"><div class="scene-head"><strong>مدل سه‌بعدی معدن تا کارخانه</strong><span>چرخش و بزرگ‌نمایی آزاد · انتخاب ناحیه از دکمه‌ها</span></div>
@@ -242,6 +244,38 @@ body>footer{display:none}
 </div></details>
   <div class="ws-card"><h3>نتیجه آزمون و تجهیز مرتبط</h3><pre id="ws-test-result" class="ws-result">نتیجه آزمون پس از اجرا در این بخش ثبت می‌شود و تجهیز گلوگاه در صحنه مرکزی برجسته خواهد شد.</pre><a href="flowsheet.html">حل‌گر تخصصی DAG و موازنه چندجریانی ←</a><h3 style="margin-top:12px">تاریخچه آزمون‌های پروژه</h3><button class="ws-action" id="ws-export-runs">خروجی CSV تاریخچه</button><div id="ws-history" class="ws-equipment-list"></div></div>
  </div></div>
+ <div data-workspace-panel="data" hidden>
+  <div class="ws-card">
+   <h3>مرکز داده مهندسی / Engineering Data Hub</h3>
+   <p class="muted">داده‌های نمونه را با داده واقعی جایگزین کنید. هر رکورد به حوزه، تجهیز/گره، پارامتر، واحد، منبع و وضعیت اعتبار متصل می‌شود. ثبت داده در این مرکز به‌تنهایی آن را وارد محاسبات عملیاتی نمی‌کند؛ اتصال هر پارامتر به مدل محاسباتی باید صریح و اعتبارسنجی شود.</p>
+   <div class="ws-actions">
+    <button class="ws-action" id="ws-data-template">دریافت قالب ورود داده JSON</button>
+    <button class="ws-action" id="ws-data-export">خروجی CSV داده‌ها</button>
+    <button class="ws-action" id="ws-data-import-json">ورود JSON</button>
+    <button class="ws-action" id="ws-data-import-csv">ورود CSV</button>
+    <input id="ws-data-json-file" type="file" accept="application/json,.json" hidden>
+    <input id="ws-data-csv-file" type="file" accept=".csv,text/csv" hidden>
+   </div>
+   <div class="ws-fields">
+    <label>حوزه داده<select id="ws-data-domain"><option value="site">سایت و GIS</option><option value="geology">زمین‌شناسی</option><option value="minePlanning">برنامه‌ریزی معدن</option><option value="drillingBlasting">حفاری و انفجار</option><option value="fleet">ناوگان</option><option value="romBlending">ROM و اختلاط</option><option value="assets">تجهیزات</option><option value="process" selected>فرآیند و کارخانه</option><option value="laboratory">آزمایشگاه</option><option value="massBalance">موازنه جرم و فلز</option><option value="comminution">خردایش</option><option value="flotation">فلوتاسیون</option><option value="dewatering">آبگیری و باطله</option><option value="utilities">آب، انرژی و معرف</option><option value="reliability">نگهداری و قابلیت اطمینان</option><option value="hseEnvironment">HSE و محیط زیست</option><option value="simulation">شبیه‌سازی</option><option value="economics">اقتصاد</option><option value="reporting">گزارش</option><option value="changeManagement">مدیریت تغییر</option><option value="integrations">یکپارچه‌سازی</option><option value="general">عمومی</option></select></label>
+    <label>شناسه تجهیز / نمونه / گره<input id="ws-data-entity" placeholder="مثلاً CR-01 یا SAMPLE-001"></label>
+    <label>پارامتر / Field<input id="ws-data-field" placeholder="مثلاً capacity یا cu_grade"></label>
+    <label>کلید یکتای پارامتر<input id="ws-data-key" placeholder="مثلاً process.CR-01.capacity"></label>
+    <label>مقدار<input id="ws-data-value" placeholder="برای UNKNOWN خالی بماند"></label>
+    <label>واحد<input id="ws-data-unit" placeholder="t/h، %، m، kWh/t ..." required></label>
+    <label>وضعیت داده<select id="ws-data-status"><option value="UNKNOWN">نامعلوم / UNKNOWN</option><option value="MEASURED">اندازه‌گیری‌شده / MEASURED</option><option value="APPROVED">تأییدشده / APPROVED</option><option value="ASSUMED">فرض مهندسی / ASSUMED</option><option value="SYNTHETIC">نمونه مصنوعی / SYNTHETIC</option></select></label>
+    <label>نوع منبع<input id="ws-data-source-type" value="OWNER_DATA" placeholder="Survey, OEM, LIMS, Historian..."></label>
+    <label>مرجع منبع / شماره سند<input id="ws-data-source-ref" placeholder="شماره گزارش، فایل، تگ یا لینک"></label>
+    <label>زمان اندازه‌گیری<input id="ws-data-measured-at" type="datetime-local"></label>
+    <label>تأییدکننده<input id="ws-data-approved-by" placeholder="نام/سمت متخصص تأییدکننده"></label>
+    <label>شروع اعتبار<input id="ws-data-valid-from" type="date"></label>
+    <label>پایان اعتبار<input id="ws-data-valid-to" type="date"></label>
+    <label style="grid-column:1/-1">توضیحات و روش اندازه‌گیری<textarea id="ws-data-notes" rows="2" placeholder="روش نمونه‌برداری، شرایط کار، عدم‌قطعیت، محل برداشت..."></textarea></label>
+   </div>
+   <div class="ws-actions"><button class="ws-action primary" id="ws-data-save">ثبت رکورد داده</button><button class="ws-action" id="ws-data-cancel">پاک‌کردن فرم</button><span id="ws-data-editing" class="muted"></span></div>
+  </div>
+  <div class="ws-card"><h3>دفتر داده‌های ثبت‌شده / Data register</h3><div class="ws-fields"><label>فیلتر حوزه<select id="ws-data-filter"><option value="">همه حوزه‌ها</option><option value="site">سایت و GIS</option><option value="geology">زمین‌شناسی</option><option value="minePlanning">برنامه‌ریزی معدن</option><option value="fleet">ناوگان</option><option value="assets">تجهیزات</option><option value="process">فرآیند و کارخانه</option><option value="laboratory">آزمایشگاه</option><option value="massBalance">موازنه</option><option value="flotation">فلوتاسیون</option><option value="dewatering">آبگیری</option><option value="utilities">آب و انرژی</option><option value="economics">اقتصاد</option><option value="general">عمومی</option></select></label><label>جست‌وجو<input id="ws-data-search" placeholder="کلید، شناسه، منبع..."></label></div><div id="ws-data-list" class="ws-equipment-list"></div><div id="ws-data-count" class="muted"></div></div>
+ </div>
  <div data-workspace-panel="scenarios" hidden><div class="ws-card"><h3>مقایسه مبنا و پیشنهاد روی یک snapshot</h3><div class="ws-fields"><label>تجهیز مورد تغییر<select id="ws-compare-equipment"></select></label><label>ظرفیت پیشنهادی t/h<input id="ws-compare-capacity" type="number" min="0" value="180"></label><label>خوراک t/h<input id="ws-compare-feed" type="number" min="0.1" value="100"></label><label>هدف t/h<input id="ws-compare-target" type="number" min="0.1" value="100"></label></div><div class="ws-actions"><button class="ws-action primary" id="ws-compare">مقایسه دو سناریو</button><button class="ws-action" id="ws-advise">تحلیل مشاور و پیشنهاد گلوگاه</button></div><pre id="ws-compare-result" class="ws-result">نتیجه مبنا و پیشنهاد در اینجا نمایش داده می‌شود.</pre><div id="ws-advice-result" class="ws-result">پیشنهادها بر اساس مدل و داده موجود بررسی می‌شوند؛ در صورت ناکافی بودن داده باید درخواست اندازه‌گیری شود.</div></div></div>
  <div class="ws-message" id="ws-message" aria-live="polite"></div>
 </section>
