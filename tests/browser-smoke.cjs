@@ -13,6 +13,25 @@ const assert = require('node:assert/strict');
     await desktop.locator('#world').waitFor({ state: 'attached' });
     await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
     await desktop.waitForFunction(() => document.querySelector('#ws-revision')?.textContent.includes('نسخه پروژه'), { timeout: 10000 });
+    // UWS-03: the 3D viewport remains fixed while tools/results change; the document itself does not scroll.
+    const fixedLayout = await desktop.evaluate(() => {
+      const scene = document.querySelector('.scene-card').getBoundingClientRect();
+      const panel = document.querySelector('.workspace').getBoundingClientRect();
+      const rail = document.querySelector('.tool-rail').getBoundingClientRect();
+      return {
+        viewportHeight: window.innerHeight,
+        documentHeight: document.documentElement.scrollHeight,
+        sceneHeight: scene.height,
+        sceneTop: scene.top,
+        panelHeight: panel.height,
+        railHeight: rail.height,
+        resultsPresent: !!document.querySelector('#results-drawer #ws-test-result')
+      };
+    });
+    assert.ok(fixedLayout.documentHeight <= fixedLayout.viewportHeight + 2, 'desktop page must not scroll: ' + JSON.stringify(fixedLayout));
+    assert.ok(fixedLayout.sceneHeight > 400, 'main 3D viewport must remain large and visible: ' + JSON.stringify(fixedLayout));
+    assert.ok(fixedLayout.panelHeight > 500 && fixedLayout.railHeight > 500, 'side panel and vertical tool rail must fill the workspace: ' + JSON.stringify(fixedLayout));
+    assert.equal(fixedLayout.resultsPresent, true, 'test results must live in the bottom results drawer');
     const before = await desktop.evaluate(() => window.SargazSceneAPI.getSnapshot());
     assert.ok(before.sceneObjectCount > 0);
     assert.equal(await desktop.evaluate(() => window.SargazSceneAPI.selectEquipment('CR-01')), true);
@@ -113,6 +132,8 @@ const assert = require('node:assert/strict');
     const dimensions = await mobile.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth }));
     assert.ok(dimensions.document <= dimensions.viewport + 2, 'mobile overflow: ' + JSON.stringify(dimensions));
     await mobile.locator('[data-workspace-tab="tests"]').click();
+    assert.equal(await mobile.locator('.studio-shell').evaluate(el => el.classList.contains('mobile-panel-open')), true, 'mobile tool selection must open the contextual panel');
+    assert.equal(await mobile.locator('.workspace').isVisible(), true, 'mobile contextual panel must be visible without navigating away from the 3D scene');
     await mobile.locator('#ws-test-kind').selectOption('capacity');
     await mobile.locator('#ws-test-run').click();
     assert.deepEqual(errors, [], 'no uncaught browser JavaScript errors');
