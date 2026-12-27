@@ -26,6 +26,12 @@ test('measured process graph requires explicit flotation stream roles',()=>{
  const p=project({datasetStatus:'MEASURED',equipment:[eq('FEED'),eq('FLOT','flotation'),eq('THK','thickener')],links:[{from:'FEED',to:'FLOT'},{from:'FLOT',to:'THK'}]});
  assert.throws(()=>engine.run(p),/نقش اتصال خروجی فلوتاسیون/);
 });
+test('known seed flotation-to-tailings link stays visibly synthetic in a mixed dataset',()=>{
+ const p=project({datasetStatus:'MIXED_UNVALIDATED',equipment:[eq('FEED'),eq('FLOT-CU','flotation'),eq('TH-TL','thickener')],links:[{from:'FEED',to:'FLOT-CU'},{from:'FLOT-CU',to:'TH-TL'}]});
+ const r=engine.run(p);
+ assert.equal(r.status,'CLOSED');
+ assert.ok(r.warnings.some(x=>x.includes('فقط برای داده مصنوعی')));
+});
 test('multiple feed nodes require explicit source fractions summing to one',()=>{
  const p=project({equipment:[eq('FEED-A'),eq('FEED-B'),eq('OUT')],feedNodeIds:['FEED-A','FEED-B'],links:[{from:'FEED-A',to:'OUT'},{from:'FEED-B',to:'OUT'}]});
  assert.throws(()=>engine.run(p),/sourceFeedFractions/);
