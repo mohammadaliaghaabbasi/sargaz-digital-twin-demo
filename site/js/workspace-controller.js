@@ -112,7 +112,7 @@ function renderIntegrity(){
  const report=p.integrity||(engine?engine.analyze(p):null);if(!report)return;
  const labels=engine?.domainLabels||{},impact=report.impact||p.lastChange||{changed:[],affected:[]};
  const severity={critical:'بحرانی',high:'زیاد',medium:'متوسط',info:'اطلاع'};
- $('ws-integrity-summary').innerHTML='<b>Revision '+report.revision+'</b> · '+report.summary.critical+' بحرانی · '+report.summary.high+' هشدار مهم · '+report.summary.medium+' محدودیت · '+report.summary.info+' اطلاع · داده‌ها: '+Object.entries(report.counts||{}).map(([k,v])=>k+' '+v).join(' / ');
+ $('ws-integrity-summary').innerHTML='<b>Revision '+report.revision+'</b> · نتایج قدیمی '+(report.staleRunCount||0)+' · '+report.summary.critical+' بحرانی · '+report.summary.high+' هشدار مهم · '+report.summary.medium+' محدودیت · '+report.summary.info+' اطلاع · داده‌ها: '+Object.entries(report.counts||{}).map(([k,v])=>k+' '+v).join(' / ');
  const last=p.lastChange;
  $('ws-integrity-impact').innerHTML=last?'<b>آخرین تغییر '+esc(last.id)+' (نسخه '+last.revision+')</b><br>تغییر یافته: '+(last.changed||[]).map(esc).join('، ')+'<br>حوزه‌های تحت تأثیر: '+(last.affectedDomains||[]).map(x=>esc(labels[x]||x)).join('، '):'هنوز تغییری در دفتر اثرات ثبت نشده است.';
  const rows=(report.warnings||[]).slice().sort((a,b)=>({critical:0,high:1,medium:2,info:3}[a.severity]??4)-({critical:0,high:1,medium:2,info:3}[b.severity]??4));
