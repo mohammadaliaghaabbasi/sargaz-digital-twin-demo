@@ -386,7 +386,7 @@ function drawDagResults(result=lastDagResult){
   if(bounds.isEmpty())return;
   const helper=new THREE.Box3Helper(bounds,color);dagOverlayGroup.add(helper);
   const c=document.createElement('canvas');c.width=420;c.height=100;const ctx=c.getContext('2d');
-  ctx.fillStyle='rgba(5,14,24,.94)';ctx.strokeStyle='#'+color.toString(16).padStart(6,'0');ctx.lineWidth=4;ctx.roundRect(4,4,412,92,16);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(5,14,24,.94)';ctx.strokeStyle='#'+color.toString(16).padStart(6,'0');ctx.lineWidth=4;ctx.fillRect(4,4,412,92);ctx.strokeRect(4,4,412,92);
   ctx.fillStyle='#f3e5c4';ctx.font='bold 34px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('ظرفیت مؤثر '+pct.toFixed(1)+'%',210,50);
   const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
   const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));
@@ -404,7 +404,7 @@ function drawDagResults(result=lastDagResult){
   const direction=b.clone().sub(mid).normalize(),arrow=new THREE.Mesh(new THREE.ConeGeometry(1.8,5,12),new THREE.MeshBasicMaterial({color}));
   arrow.position.copy(b).addScaledVector(direction,-3);arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);dagOverlayGroup.add(arrow);
   const c=document.createElement('canvas');c.width=760;c.height=180;const ctx=c.getContext('2d');
-  ctx.fillStyle='rgba(5,14,24,.94)';ctx.strokeStyle='#55c6a5';ctx.lineWidth=4;ctx.roundRect(4,4,752,172,18);ctx.fill();ctx.stroke();
+  ctx.fillStyle='rgba(5,14,24,.94)';ctx.strokeStyle='#55c6a5';ctx.lineWidth=4;ctx.fillRect(4,4,752,172);ctx.strokeRect(4,4,752,172);
   ctx.fillStyle='#f3e5c4';ctx.font='bold 30px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillText(Number(stream.solids_tph||0).toFixed(1)+' t/h  ·  H₂O '+Number(stream.water_m3ph||0).toFixed(1)+' m³/h',380,62);
   ctx.font='26px Tahoma';ctx.fillText('Cu '+Number(stream.cu_kgph||0).toFixed(1)+' kg/h  ·  Zn '+Number(stream.zn_kgph||0).toFixed(1)+' kg/h',380,120);
