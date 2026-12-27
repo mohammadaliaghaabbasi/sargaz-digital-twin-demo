@@ -61,6 +61,10 @@ const assert = require('node:assert/strict');
     await desktop.locator('#ws-data-template').click();
     const templateDownload = await templatePromise;
     assert.match(templateDownload.suggestedFilename(), /sargaz-owner-data-template\.json$/);
+    const templateCoverage = await desktop.evaluate(() => window.SargazProjectStore.exportDataTemplate().records);
+    assert.ok(templateCoverage.length >= 22);
+    assert.equal(new Set(templateCoverage.map(x => x.domain)).size, 22, 'expert template must cover all 22 domains');
+
     await desktop.locator('#ws-data-list [data-data-edit]').first().click();
     await desktop.locator('#ws-data-value').fill('124');
     await desktop.locator('#ws-data-save').click();
