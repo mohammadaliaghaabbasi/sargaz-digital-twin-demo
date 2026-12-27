@@ -20,6 +20,13 @@ const assert = require('node:assert/strict');
     assert.equal(canonical.domainCount, 22, 'all 22 capability domains must exist in the shared project');
     assert.equal(canonical.siteStatus, 'DATA_GATED');
     assert.equal(canonical.processStatus, 'PARTIAL');
+    const graph = await desktop.evaluate(() => {
+      const p = window.SargazProjectStore.load();
+      return { nodes: p.domains.process.nodes, edges: p.domains.process.edges, equipment: p.equipment, links: p.links };
+    });
+    assert.equal(graph.nodes.length, graph.equipment.length, 'process nodes must project the canonical equipment registry');
+    assert.equal(graph.edges.length, graph.links.length, 'process edges must project canonical project links');
+    assert.deepEqual(graph.nodes.map(n => n.equipmentRef).sort(), graph.equipment.map(e => e.id).sort());
     const provenance = await desktop.evaluate(() => {
       const row = window.SargazProjectStore.registerDataRecord({
         key: 'browser.acceptance.synthetic.parameter', value: 12.5, unit: 't/h',
