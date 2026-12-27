@@ -51,3 +51,8 @@
 4. **اعتبارسنجی P3:** survey، As-built، داده تاریخی/عملیاتی مصوب، نمونه‌برداری، calibration، validation مستقل و تأیید مالک.
 
 **مرز سخت / Hard boundary:** M02–M04 و مدل‌های P2/P3 را نمی‌توان با هندسه فرضی یا اعداد ساختگی «تمام‌شده» اعلام کرد. تا وقتی داده واقعی و مجوز مالک دریافت نشده، وضعیت آن‌ها باید باز/نیازمند داده بماند. این مخزن عمومی یک demonstrator مفهومی است؛ نه دوقلوی دیجیتال عملیاتی.
+
+
+## لایه یکپارچگی و اثر تغییرات / Integrity layer
+
+موتور INTEGRITY-1.0 و دفتر changeLedger به‌عنوان لایه مشترک کنترل اضافه شده‌اند. این لایه 22 حوزه را پایش می‌کند، اما پایش یک حوزه به معنی وجود solver آن نیست. برای نمونه، Site، Geology، Mine Planning، Comminution، Utilities، Reliability، HSE و Economics همچنان data-gated / stored-only هستند. رکوردهای Data Hub تا زمان adapter اختصاصی در محاسبات آن حوزه مصرف نمی‌شوند و باید هشدار DOMAIN_DATA_NOT_CONSUMED بگیرند. جزئیات اتصال‌های واقعی و تست‌ها در [مستند یکپارچگی بین‌حوزه‌ای](CROSS-DOMAIN-INTEGRITY-AND-CHANGE-IMPACT-FA-EN.md) ثبت شده است.
