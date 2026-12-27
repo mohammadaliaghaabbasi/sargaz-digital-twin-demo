@@ -44,6 +44,13 @@ assert.equal(clearedLinks,2);
 store.undo();
 assert.equal(store.load().links.filter(x=>x.kind==='test stream').length,2,'undo must restore cleared process connection groups');
 
+assert.throws(()=>store.registerDataRecord({domain:'general',key:'feed_tph',value:100,unit:'t/h',dataStatus:'MEASURED'}),/منبع و زمان اندازه‌گیری/);
+assert.throws(()=>store.registerDataRecord({domain:'general',key:'recovery',value:85,unit:'%',dataStatus:'APPROVED'}),/مرجع و تأییدکننده/);
+const approvedRecord=store.registerDataRecord({id:'DATA-APPROVED-01',domain:'general',key:'recovery',value:85,unit:'%',dataStatus:'APPROVED',sourceRef:'LAB-REPORT-01',approvedBy:'Process Lead',uncertainty:1.5,uncertaintyUnit:'percentage points'});
+assert.equal(approvedRecord.dataStatus,'APPROVED');
+const invalidImport=store.load();invalidImport.dataCatalog.push({id:'DATA-INVALID-IMPORT',domain:'general',key:'invalid_measured',value:5,unit:'t/h',dataStatus:'MEASURED'});
+assert.throws(()=>store.save(invalidImport),/منبع و زمان اندازه‌گیری/,'imports must not bypass data provenance validation');
+
 const objectRevisionBefore=store.load().model.revision;
 const object=store.addSceneObject({
   id:'BENCH-TEST-01',name:'Test bench',kind:'bench',layer:'mineTerrain',
@@ -124,4 +131,4 @@ assert.equal(store.isSimulationRunStale(run.run_id),true);
 assert.equal(JSON.stringify(store.getSimulationRun(run.run_id).model_snapshot),snapshotCopy,
   'a later Working edit must not mutate a previous simulation snapshot');
 assert.ok(events.some(e=>e.detail?.runCreated===run.run_id));
-console.log('PASS scene object registry and simulation ledger: CRUD, provenance gates, six-layer state, process-link and equipment CRUD, immutable snapshots and stale-run tracking');
+console.log('PASS scene object registry and simulation ledger: CRUD, data provenance gates, six-layer state, process-link and equipment CRUD, immutable snapshots and stale-run tracking');
