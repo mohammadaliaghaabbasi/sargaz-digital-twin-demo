@@ -32,3 +32,31 @@ Scope: public repository `sargaz-digital-twin-demo` only.
 2. UWS-03: replace the independent mine renderer with controls and overlays on the master scene.
 3. UWS-04: move lab inputs/results into workspace panels and show bottlenecks/flows on the master scene.
 4. UWS-05: end-to-end regression across save, refresh, operations, test results, and mobile interaction.
+
+
+## UWS-04 — DAG solver on the canonical Sargaz scene / ادغام حل‌گر DAG در صحنه مرجع سرگز
+
+**Branch:** `feat/sargaz-dag-canonical-scene`  
+**PR:** [#1](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/pull/1)  
+**Validated code head:** `55b3946d789a12f60a76642c0e2a6c302c317d01`
+
+### Implemented / انجام‌شده
+- The DAG solver reads the active equipment, links, and feed boundaries from `SargazProjectStore`; it does not read the standalone demo flowsheet as its model.
+- It computes dry solids, water, Cu and Zn streams; rejects cycles/recycle and implicit multi-branch splits; checks mass/water/metal closure and equipment capacity utilization.
+- The protected Reference and current Working model are solved with the same resolved input values. The run stores both model snapshots, the input provenance, revision IDs, node/edge results, residuals, and numeric deltas.
+- Only valid `MEASURED`/`APPROVED` Data Catalog records with `applyToModel=true`, exact keys, and exact units override form defaults. The user can disable catalog precedence to run scenario overrides.
+- Solved streams and utilization markers render on the existing central Three.js scene. An overlay is rejected when its model revision is stale.
+- Legacy `flowsheet.html` redirects to the same Workspace test panel.
+
+### Sargaz-specific data boundary / مرز داده سرگز
+- The current model contains only `FLOT-CU`; it does not contain a verified Zn flotation stage. The solver does not route Zn into the Cu concentrate. A Zn product requires a separately defined and verified `FLOT-ZN` node and explicit stream roles.
+- Public geological descriptions mention Ag-bearing mineralogy, but no validated quantitative Ag assay/recovery is available in this model; Ag/Au are not fabricated or calculated.
+- The `FLOT-CU → TH-TL` role mapping is a synthetic seed assumption, visibly warned and awaiting confirmation against the actual process flowsheet.
+
+### Validation / اعتبارسنجی
+All checks passed on the validated code head above:
+- Public site quality checks — run `52091829412`: success.
+- Integrated simulator tests — run `52091829343`: success.
+- Desktop + mobile-emulation browser smoke — run `52091829391`: success. This includes data-catalog precedence, reference/working snapshots, actual 3D stream drawing, and stale-overlay rejection.
+
+**Not claimed:** live deployment, real Safari device verification, process-model calibration, or As-built validation. Those remain separate acceptance steps.
