@@ -6,13 +6,13 @@
 - A single read-only governance layer is loaded inside the central 3D workspace; it does not create another application page or renderer.
 - Every project revision event is diffed against the prior in-memory project snapshot. Equipment, process links, feed/product boundaries, mine inputs, data records, scenarios, and domain records are detected.
 - A dependency graph computes downstream domains that may be affected. These are impact flags, not automatic recalculation of unsupported physical models.
-- A persistent browser-local audit trail records revision, changed domains, impacted domains, reasons, and issue codes (last 50 entries).
-- A fixed bilingual-accessible impact/scope panel displays severity counts, latest change, impacted domains, data/model scope warnings, solver coverage, and run snapshots that are no longer current.
+- The shared project store records a revisioned change ledger in the browser-local project (last 100 entries), including changed domains, impacted domains, reasons, and critical/high warning codes.
+- The existing Data Hub integrity panel displays severity counts, latest change, impacted domains, data/model scope warnings, solver coverage, and run snapshots that are no longer current. There is one canonical panel and one canonical integrity engine.
 - Scope checks cover synthetic/unknown values applied to calculations, measured/approved data without provenance, reversed validity dates, assumed values used by solvers, process links exceeding registered equipment capacity, conceptual geometry, and data domains without a connected solver adapter.
 - The API `window.SargazGovernance.analyze(project, change)` supports deterministic checks and regression tests.
 
 ## Impact graph / گراف وابستگی
-The graph is declared in `site/js/project-governance-engine.js` as `DEPENDENCIES`. Examples:
+The graph is declared in `site/js/system-integrity-engine.js` as `DEPENDENCIES`. Examples:
 - Site/GIS → geology, mine planning, fleet, HSE/environment.
 - Geology → mine planning, drilling/blasting, ROM/blending, flotation.
 - Mine planning → drilling/blasting, fleet, simulation, economics.
