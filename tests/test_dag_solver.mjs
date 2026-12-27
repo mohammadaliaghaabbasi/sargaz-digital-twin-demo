@@ -40,6 +40,12 @@ test('known seed flotation-to-tailings link stays visibly synthetic in a mixed d
  assert.equal(r.status,'CLOSED');
  assert.ok(r.warnings.some(x=>x.includes('قالب مصنوعی اولیه')));
 });
+test('energy accounting accepts only explicit powerKw, not ambiguous power',()=>{
+ const p=project({equipment:[eq('FEED','other',{power:500}),eq('OUT','other',{powerKw:12})],links:[{from:'FEED',to:'OUT'}]});
+ const r=engine.run(p);
+ assert.equal(r.powerKw,12);
+ assert.ok(r.warnings.some(x=>x.includes('power بدون واحد صریح')));
+});
 test('multiple feed nodes require explicit source fractions summing to one',()=>{
  const p=project({equipment:[eq('FEED-A'),eq('FEED-B'),eq('OUT')],feedNodeIds:['FEED-A','FEED-B'],links:[{from:'FEED-A',to:'OUT'},{from:'FEED-B',to:'OUT'}]});
  assert.throws(()=>engine.run(p),/sourceFeedFractions/);
