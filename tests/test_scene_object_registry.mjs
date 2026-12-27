@@ -93,7 +93,8 @@ assert.equal(store.clearSceneObjects({}),0,'an empty filter must never clear the
 
 const equipmentCopy=store.duplicateEquipment('CR-01',{offset:7});
 assert.notEqual(equipmentCopy.id,'CR-01');
-assert.equal(equipmentCopy.position.x,store.load().equipment.find(x=>x.id==='CR-01').position.x+7);
+const originalEquipmentPosition=store.load().equipment.find(x=>x.id==='CR-01').position;
+assert.equal(equipmentCopy.position.x,(originalEquipmentPosition?.x??320)+7);
 const dependentLink=store.addProcessLink({from:equipmentCopy.id,to:'ML-01',kind:'copy-test',rate:5});
 const clearResult=store.clearEquipment({ids:[equipmentCopy.id]});
 assert.equal(clearResult.removedEquipment,1);
