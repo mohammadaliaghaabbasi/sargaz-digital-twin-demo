@@ -150,3 +150,21 @@ https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 راهنما: [مدل مرجع و مدل کاری](REFERENCE-AND-WORKING-MODEL-FA-EN.md).
 
 **تست‌های جدید:** tests/test_baseline_model.mjs و browser smoke برای ثبت هندسه مرجع، مقایسه و overlay در همان viewport اضافه شده‌اند. وضعیت نهایی CI و Pages پس از اجرای workflow ثبت خواهد شد.
+
+
+## مقایسه مدل مرجع و مدل کاری / Reference-versus-working model
+
+تاریخ: 2026-12-27 · Contract: REFERENCE-WORKING-1.0
+
+- baseline مستقل در مدل پروژه ایجاد شد؛ ذخیره‌های معمولی و importهای بعدی آن را بی‌صدا بازنویسی نمی‌کنند.
+- هندسه تجهیزات مرجع از bounds جهان‌مختصات همان صحنه اصلی ثبت می‌شود. در حالت مقایسه، مش‌های wireframe جزئیات همان تجهیزات در همان renderer بازسازی می‌شوند: کهربایی برای مرجع، سبز برای مدل کاری. برای تجهیز حذف‌شده یا تغییر نوع‌یافته، proxy هندسی استفاده می‌شود.
+- مقایسه عددی تغییرات تجهیزات، اتصال‌ها و رکوردهای داده را گزارش می‌کند؛ شاخص جمع ظرفیت اسمی و ظرفیت وزن‌دار با availability به‌عنوان شاخص دارایی نمایش داده می‌شوند.
+- دکمه مقایسه ظرفیت مرجع/کاری، همان ورودی خوراک و هدف را به موتور ظرفیت شبکه برای هر دو snapshot می‌دهد؛ throughput، گلوگاه و delta را با دو snapshot و revision ذخیره می‌کند. خروجی SCREENING_ONLY است.
+- Data Hub امکان ثبت مرجع جدید با تأیید صریح و بازگردانی مدل کاری به مرجع را دارد؛ history اجراها حفظ می‌شود.
+- پروژه‌های قدیمی فاقد baseline با وضعیت موجود هنگام نخستین بارگذاری snapshot می‌شوند و ادعای بازیابی اصل تاریخی ندارند.
+- محدوده هندسه مقایسه فعلی تجهیزات قابل شناسایی در صحنه است؛ زمین‌شناسی، سطوح survey، block model، stockpile، جاده، streamهای حل‌شده و تمام دارایی‌های کارخانه هنوز geometry adapter اختصاصی ندارند.
+- persistence فعلی همچنان localStorage مرورگر است؛ baseline رمزنگاری‌شده، cloud backup یا audit چندکاربره نیست.
+
+راهنمای فنی: [مدل مرجع و مدل کاری](REFERENCE-AND-WORKING-MODEL-FA-EN.md).
+
+**تست‌ها:** tests/test_baseline_model.mjs و tests/browser-smoke.cjs شامل baseline protection، مقایسه هندسه و مقایسه ظرفیت با ورودی یکسان هستند. اجرای نهایی browser workflow و انتشار Pages در بخش وضعیت نهایی ثبت خواهد شد.
