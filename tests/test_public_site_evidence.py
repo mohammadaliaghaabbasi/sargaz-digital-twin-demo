@@ -37,8 +37,8 @@ class PublicSiteEvidenceTests(unittest.TestCase):
         mine = (SITE / "mine.html").read_text(encoding="utf-8")
         dossier = (SITE / "evidence.html").read_text(encoding="utf-8")
         self.assertIn('id="publicFacts"', home)
-        self.assertIn('id="mineEvidenceRows"', mine)
-        self.assertIn("ماکت مصنوعی", mine)
+        self.assertIn('index.html?mode=mine', mine)
+        self.assertIn("مفهومی و مصنوعی‌اند", home)
         self.assertIn("تولید ماهانه تاریخی", dossier)
 
 
