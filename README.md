@@ -26,6 +26,8 @@ The Persian [laboratory QA and acceptance matrix](docs/qa-acceptance-matrix-fa.m
 
 ## Engineering consulting scope
 
+The [22-module implementation status matrix](docs/22-module-status-matrix-fa-en.md) distinguishes delivered, screening, partial, open, and data-gated capabilities.
+
 The Persian [mine-to-product consulting scope and module specification](docs/consulting-scope-and-module-spec-fa.md) defines the real consulting workflow, sampling and laboratory testwork menu, 22 product modules, model-engine boundaries, advisor decision-card requirements, and staged development priorities. It is a target specification, not a claim that every module is already implemented.
 
 ## Engineering tests currently implemented
