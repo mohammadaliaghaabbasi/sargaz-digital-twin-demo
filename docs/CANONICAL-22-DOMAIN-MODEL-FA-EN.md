@@ -19,7 +19,8 @@ All 22 domains live under one project document and share the project revision, e
 - `domains` — دقیقاً ۲۲ ظرف دامنه با کلیدهای پایدار و وضعیت مستقل.
 - `dataCatalog[]` — ثبت منابع داده و قرارداد منشأ؛ API ثبت داده، واحد و status را اجباری می‌کند و برای MEASURED منبع/زمان و برای APPROVED مرجع/تأییدکننده را الزام می‌کند.
 - APIهای `registerDataRecord()`، `updateDataRecord()`، `removeDataRecord()`، `importDataRecords()`، `exportDataTemplate()` و `getDataCatalog()` برای CRUD، ورود گروهی و خواندن provenance در دسترس‌اند.
-- پنل مرکزی Data Hub ورود JSON/CSV، خروجی CSV، ویرایش/حذف رکوردها و قالب داده متخصص را در اختیار کاربر می‌گذارد.
+- پنل مرکزی Data Hub ورود JSON/CSV، خروجی CSV، ویرایش/حذف رکوردها و قالب متخصص چندحوزه‌ای (نمونه پارامترهای خالی برای هر ۲۲ حوزه) را در اختیار کاربر می‌گذارد.
+- هر ویرایش رکورد، snapshot قبلی آن را در آرایه revisions (حداکثر ۲۰ نسخه محلی) نگه می‌دارد.
 - `scenarios[]` و `runs[]` — سناریوها و اجرای محاسبات با revision مرجع.
 - ذخیره‌سازی فعلی همچنان localStorage مرورگر است؛ این schema به‌تنهایی backend، هم‌زمانی چندکاربره یا audit trail سازمانی ایجاد نمی‌کند.
 
@@ -81,12 +82,13 @@ All 22 domains live under one project document and share the project revision, e
 
 ## ورود داده واقعی توسط متخصص / Expert data onboarding
 
-1. از پنل «داده‌ها» قالب JSON بگیرید یا CSV را با ستون‌های `id,domain,entityRef,field,key,value,unit,dataStatus,sourceType,sourceRef,measuredAt,validFrom,validTo,quality,approvedBy,applyToModel,notes` آماده کنید.
+1. از پنل «داده‌ها» قالب JSON چندحوزه‌ای بگیرید یا CSV را با ستون‌های `id,domain,entityRef,field,key,value,unit,dataStatus,sourceType,sourceRef,measuredAt,validFrom,validTo,quality,approvedBy,applyToModel,notes` آماده کنید.
 2. برای هر رکورد شناسه تجهیز/نمونه، پارامتر، مقدار، واحد، حوزه و کلید پایدار تعیین کنید. چندین مقدار زمانی برای یک پارامتر مجاز است؛ شناسه رکورد باید یکتا باشد.
 3. داده `MEASURED` باید مرجع منبع و زمان اندازه‌گیری داشته باشد؛ داده `APPROVED` باید مرجع و تأییدکننده داشته باشد. فرض مهندسی را `ASSUMED` ثبت کنید. مقدار نامعلوم را `UNKNOWN` بگذارید.
 4. فقط فیلدهای پشتیبانی‌شده تجهیزات (ظرفیت t/h، دسترس‌پذیری %، توان kW، راندمان %، ابعاد m و نام) با انتخاب صریح «اعمال به مدل» به مدل اصلی تجهیز متصل می‌شوند. داده‌های دیگر در دفتر داده نگهداری می‌شوند تا adapter و مدل تخصصی آن حوزه تکمیل شود.
 5. داده واردشده از CSV/JSON به‌صورت پیش‌فرض به مدل محاسباتی متصل نمی‌شود مگر اینکه `applyToModel=true` و فیلد/واحد/تجهیز معتبر باشد.
-6. قبل از استفاده واقعی، متخصص باید مرجع داده، مبنای اندازه‌گیری، محدوده اعتبار، شرایط عملیاتی، عدم‌قطعیت و تأیید را بررسی کند. ورود داده به‌تنهایی کالیبراسیون یا اعتبارسنجی فیزیکی ایجاد نمی‌کند.
+6. قالب خالی ۲۲ حوزه صرفاً فهرست پارامترهای پیشنهادی برای ورود است؛ شناسه‌های نمونه و مقادیر UNKNOWN، داده واقعی سایت محسوب نمی‌شوند.
+7. قبل از استفاده واقعی، متخصص باید مرجع داده، مبنای اندازه‌گیری، محدوده اعتبار، شرایط عملیاتی، عدم‌قطعیت و تأیید را بررسی کند. ورود داده به‌تنهایی کالیبراسیون یا اعتبارسنجی فیزیکی ایجاد نمی‌کند.
 
 ## قواعد مهندسی / Engineering rules
 
@@ -102,7 +104,7 @@ All 22 domains live under one project document and share the project revision, e
 
 - Store schema v2، حفظ backward compatibility در مسیر load/normalize، و نگهداری domainهای ناشناخته در سطح پروژه.
 - process graph در normalize از registry تجهیزات و links مشتق می‌شود؛ آزمون مرورگر برابری تعداد و شناسه‌ها را کنترل می‌کند.
-- آزمون مرورگر اکنون وجود هر ۲۲ domain، وضعیت‌های آغازین Site و Process، ثبت داده مصنوعی، رد داده MEASURED فاقد منبع/زمان، ورود داده متخصص از UI و اعمال صریح ظرفیت تجهیز را بررسی می‌کند.
+- آزمون مرورگر اکنون وجود هر ۲۲ domain، وضعیت‌های آغازین Site و Process، ثبت داده مصنوعی، رد داده MEASURED فاقد منبع/زمان، ورود/ویرایش داده متخصص از UI، snapshot نسخه قبلی، اعمال صریح ظرفیت تجهیز، دریافت قالب و ورود CSV دارای BOM را بررسی می‌کند.
 - این آزمون، صحت داده معدن/کارخانه یا اعتبار فیزیکی مدل‌ها را اثبات نمی‌کند.
 - هنوز data catalog عمومی برای همه دامنه‌هاست و adapter محاسباتی اختصاصی برای GIS، geology، fleet، LIMS، metallurgy، utilities، reliability و economics کامل نیست.
 - ذخیره‌سازی همچنان localStorage همان مرورگر است؛ برای کار چندمتخصصی باید backend، احراز هویت، نقش‌ها، audit trail و کنترل نسخه سرور ساخته شود.
