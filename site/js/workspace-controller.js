@@ -109,7 +109,7 @@ function clearDataForm(){editingDataId=null;['ws-data-entity','ws-data-field','w
 function renderIntegrity(){
  const root=$('ws-integrity-panel');if(!root)return;
  const p=window.SargazProjectStore.load(),engine=window.SargazIntegrityEngine;
- const report=p.integrity||(engine?engine.analyze(p):null);if(!report)return;
+ const report=p.integrity?.engineVersion==='INTEGRITY-1.1'?p.integrity:(engine?engine.analyze(p):p.integrity);if(!report)return;
  const labels=engine?.domainLabels||{},impact=report.impact||p.lastChange||{changed:[],affected:[]};
  const severity={critical:'بحرانی',high:'زیاد',medium:'متوسط',info:'اطلاع'};
  $('ws-integrity-summary').innerHTML='<b>Revision '+report.revision+'</b> · نتایج قدیمی '+(report.staleRunCount||0)+' · '+report.summary.critical+' بحرانی · '+report.summary.high+' هشدار مهم · '+report.summary.medium+' محدودیت · '+report.summary.info+' اطلاع · داده‌ها: '+Object.entries(report.counts||{}).map(([k,v])=>k+' '+v).join(' / ');
