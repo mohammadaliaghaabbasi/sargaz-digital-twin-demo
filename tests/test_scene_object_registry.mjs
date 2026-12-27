@@ -30,6 +30,7 @@ assert.ok(link.id.startsWith('LINK-'));
 const linkId=link.id;
 store.updateProcessLink(linkId,{rate:35});
 assert.equal(store.load().links.find(x=>x.id===linkId).rate,35);
+assert.ok(store.compareBaseline().links.some(x=>x.id===linkId&&x.status==='ADDED'),'baseline diff must track connections by stable ID');
 const parallel=store.duplicateProcessLink(linkId);
 assert.notEqual(parallel.id,linkId);
 store.setProcessLinkVisibility(linkId,false);
