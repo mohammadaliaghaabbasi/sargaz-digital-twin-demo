@@ -1,9 +1,10 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let project=null,selected=null,lastResult=null;
+let project=null,selected=null,lastResult=null,initialized=false;
 function init(){
+ if(initialized)return;
  if(!window.SargazSceneAPI||!window.SargazProjectStore){setTimeout(init,100);return;}
- project=window.SargazProjectStore.load();
+ project=window.SargazProjectStore.load();initialized=true;
  document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.workspaceTab)));
  const params=new URLSearchParams(location.search),requested=params.get('mode');
  if(requested&&['equipment','mine','tests','scenarios'].includes(requested))showTab(requested);
@@ -27,6 +28,8 @@ function renderRevision(){const snap=window.SargazSceneAPI.getSnapshot();$('ws-r
 function renderEquipment(){
  project=window.SargazProjectStore.load();
  $('ws-equipment-list').innerHTML=project.equipment.map(e=>'<button class="ws-equipment '+(selected===e.id?'selected':'')+'" data-eid="'+esc(e.id)+'"><b>'+esc(e.name)+'</b><small>'+esc(e.id)+' · '+esc(e.type)+' · '+e.capacity+' t/h</small></button>').join('');
+ const equipOptions=project.equipment.map(e=>'<option value="'+esc(e.id)+'">'+esc(e.name)+'</option>').join('');
+ ['ws-test-equipment','ws-compare-equipment'].forEach(id=>{if($(id))$(id).innerHTML=equipOptions;});
  $('ws-equipment-list').querySelectorAll('[data-eid]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.eid;window.SargazSceneAPI.focusEquipment(selected);loadEdit();renderEquipment();}));
  if(!selected&&project.equipment.length)selected=project.equipment[0].id;
  if(selected)loadEdit();
@@ -38,7 +41,7 @@ function addEquipment(){
  catch(e){message('خطا: '+e.message);}
 }
 function saveEdit(){
- try{if(!selected)throw Error('ابتدا یک تجهیز را انتخاب کنید.');window.SargazSceneAPI.updateEquipment(selected,{name:$('ws-edit-name').value.trim(),capacity:Number($('ws-edit-capacity').value),availability:Number($('ws-edit-availability').value),dims:[Number($('ws-edit-length').value),Number($('ws-edit-width').value),Number($('ws-edit-height').value)],position:{x:Number($('ws-edit-x').value||0),y:0,z:Number($('ws-edit-z').value||0)}});message('مشخصات و ابعاد ذخیره شد و صحنه به‌روزرسانی شد.');}
+ try{if(!selected)throw Error('ابتدا یک تجهیز را انتخاب کنید.');const patch={name:$('ws-edit-name').value.trim(),capacity:Number($('ws-edit-capacity').value),availability:Number($('ws-edit-availability').value),dims:[Number($('ws-edit-length').value),Number($('ws-edit-width').value),Number($('ws-edit-height').value)]};if($('ws-edit-x').value!==''||$('ws-edit-z').value!=='')patch.position={x:Number($('ws-edit-x').value||0),y:0,z:Number($('ws-edit-z').value||0)};window.SargazSceneAPI.updateEquipment(selected,patch);message('مشخصات و ابعاد ذخیره شد و صحنه به‌روزرسانی شد.');}
  catch(e){message('خطا: '+e.message);}
 }
 function deleteEquipment(){if(!selected)return;const id=selected;window.SargazSceneAPI.removeEquipment(id);selected=null;renderEquipment();message('تجهیز و اتصال‌های وابسته از مدل پروژه حذف شدند.');}
