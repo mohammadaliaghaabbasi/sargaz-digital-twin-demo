@@ -12,6 +12,14 @@ const assert = require('node:assert/strict');
     assert.equal(home.status(), 200);
     await desktop.locator('#world').waitFor({ state: 'attached' });
     await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
+    const canonical = await desktop.evaluate(() => {
+      const p = window.SargazProjectStore.load();
+      return { schemaVersion: p.schemaVersion, domainCount: Object.keys(p.domains || {}).length, siteStatus: p.domains?.site?.status, processStatus: p.domains?.process?.status };
+    });
+    assert.equal(canonical.schemaVersion, 2, 'canonical project schema v2 must load');
+    assert.equal(canonical.domainCount, 22, 'all 22 capability domains must exist in the shared project');
+    assert.equal(canonical.siteStatus, 'DATA_GATED');
+    assert.equal(canonical.processStatus, 'PARTIAL');
     await desktop.waitForFunction(() => document.querySelector('#ws-revision')?.textContent.includes('نسخه پروژه'), { timeout: 10000 });
     // UWS-03: the 3D viewport remains fixed while tools/results change; the document itself does not scroll.
     const fixedLayout = await desktop.evaluate(() => {
