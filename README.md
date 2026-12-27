@@ -18,7 +18,7 @@ A browser-based, conceptual demonstration of a copper–zinc mineral-processing 
 - ابزار مشاور از موتور سناریو برای غربالگری گلوگاه و پیشنهادهای اولیه استفاده می‌کند؛ پیشنهاد، تصمیم مهندسی قطعی نیست.
 - موتور رویدادگسسته ساده معدن در همان Workspace اجرا می‌شود؛ تعداد کامیون‌های نمایشی و سرعت مسیر حمل به سناریوی ناوگان وصل شده و خوراک ROM به موتور ظرفیت شبکه کارخانه تحویل می‌شود.
 - پنل آزمایشگاه آزمون ظرفیت، توقف تجهیز، حساسیت بازیابی Cu/Zn، بازیابی آب، reconciliation چهار جریان جرم و QA/QC بلانک/CRM/تکراری را اجرا و با snapshot نسخه‌دار ذخیره می‌کند.
-- `flowsheet.html` همچنان حل‌گر تخصصی DAG و موازنه چندجریانی مستقل است؛ مدل محاسباتی آن با شبکه ظرفیت یکی نیست و هنوز به viewport مرکزی به‌عنوان لایه نتیجه متصل نشده است.
+- `flowsheet.html` همچنان حل‌گر تخصصی DAG و موازنه چندجریانی مستقل است؛ مدل محاسباتی آن با شبکه ظرفیت یکی نیست و هنوز به viewport مرکزی به‌عنوان لایه نتیجه متصل نشده است.\n- کنترل‌گر «اثر تغییرات و محدوده مهندسی» در همان Workspace اضافه شده است: تغییرات تجهیز، اتصالات، داده، سناریو و حوزه‌ها را ردیابی می‌کند؛ حوزه‌های وابسته را از گراف اثرات استخراج می‌کند؛ نتایج قدیمی را مشخص می‌کند و خطا/هشدار/اطلاع را برای داده خارج از محدوده یا موتورهای متصل‌نشده نمایش می‌دهد. این گراف اثرات به‌تنهایی solver جدید یا recalculation فیزیکی برای حوزه‌های فاقد adapter ایجاد نمی‌کند.
 
 این تغییر، یکپارچگی رابط و مسیر نمونه مصنوعی را هدف می‌گیرد؛ به معنی تکمیل همه ۲۲ ماژول دامنه مشاوره یا ساخت یک دوقلوی دیجیتال عملیاتی نیست.
 
@@ -34,7 +34,7 @@ The Persian [laboratory QA and acceptance matrix](docs/qa-acceptance-matrix-fa.m
 
 The [latest unified-workspace delivery report](docs/UNIFIED-WORKSPACE-DELIVERY-REPORT-2026-12-27.md) records commits, CI evidence, deployment and remaining gaps.
 
-The [22-module implementation status matrix](docs/22-module-status-matrix-fa-en.md) distinguishes delivered, screening, partial, open, and data-gated capabilities.
+The [22-module implementation status matrix](docs/22-module-status-matrix-fa-en.md) distinguishes delivered, screening, partial, open, and data-gated capabilities.\n\nThe [cross-domain impact and engineering-scope governance](docs/CROSS-DOMAIN-IMPACT-AND-SCOPE-GOVERNANCE-FA-EN.md) documents the dependency graph, change-impact panel, severity rules, stale-run detection, and the domains that still lack solver adapters.
 
 The Persian [mine-to-product consulting scope and module specification](docs/consulting-scope-and-module-spec-fa.md) defines the real consulting workflow, sampling and laboratory testwork menu, 22 product modules, model-engine boundaries, advisor decision-card requirements, and staged development priorities. It is a target specification, not a claim that every module is already implemented.
 
