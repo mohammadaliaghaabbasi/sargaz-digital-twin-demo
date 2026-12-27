@@ -1,0 +1,34 @@
+# UWS-01 Implementation Log / گزارش اجرای UWS-01
+
+Date: 2026-12-27
+Scope: public repository `sargaz-digital-twin-demo` only.
+
+## Completed in this increment / انجام‌شده در این گام
+
+- Added `window.SargazSceneAPI` to the existing master scene module `site/js/sargaz-integrated-scene.js`.
+- API version: `UWS-01`.
+- Exposed read-only scene snapshot: project ID/revision, equipment count, scene object count, layer names, camera position/target, and selected equipment.
+- Exposed shared-scene operations: select/highlight an equipment object, focus camera on it, clear highlight, set layer visibility, and subscribe to project-store changes.
+- Canvas click selection now publishes `sargaz:scene-selection` and uses the same selection/highlight path as the public API.
+- Added browser smoke assertions that verify the API is present, resolves a baseline project equipment ID to the master scene, and toggles scene layers.
+- No second Three.js scene, renderer, canvas, or iframe was added.
+
+## Important limits / محدودیت‌های مهم
+
+- This increment establishes the scene contract only. It does **not** yet move the editor, mine operations, or lab UI into the homepage viewport.
+- Dynamic add/update/delete geometry, direct drag-preview/confirm, mine overlays, and lab result overlays remain pending UWS-02 through UWS-04.
+- Current custom-equipment rendering still uses the previous expansion-yard behavior until UWS-02 replaces it.
+- Project persistence remains browser-local `localStorage`; no cross-device/backend synchronization is implied.
+- Geometry remains conceptual/synthetic and is not As-built or operational.
+
+## Validation / اعتبارسنجی
+
+- Browser smoke now asserts the UWS-01 API contract.
+- CI execution and deployment status must be read from the resulting GitHub Actions runs; this document does not pre-claim a pass.
+
+## Next single implementation sequence / توالی بعدی
+
+1. UWS-02: make the homepage viewport the only editor viewport; add/update/remove/drag preview/confirm must mutate the shared project and immediately update this same scene.
+2. UWS-03: replace the independent mine renderer with controls and overlays on the master scene.
+3. UWS-04: move lab inputs/results into workspace panels and show bottlenecks/flows on the master scene.
+4. UWS-05: end-to-end regression across save, refresh, operations, test results, and mobile interaction.
