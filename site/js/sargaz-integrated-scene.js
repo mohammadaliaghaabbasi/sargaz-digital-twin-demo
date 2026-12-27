@@ -258,7 +258,7 @@ function makeUserSceneObjects(){
  const categoryFor={mineTerrain:'mine',plantEquipment:'utilities',processConnections:'utilities',operationalState:'utilities',geometryDocuments:'utilities',simulationResults:'utilities'};
  (project.sceneObjects||[]).forEach(item=>{
   const category=categoryFor[item.layer]||'utilities';
-  const g=group('USER-OBJ-'+item.id,item.name,category,item.geometryStatus||'USER_ASSUMED','شیء افزوده‌شده توسط کاربر؛ هندسه و مختصات فقط مطابق ورودی ثبت‌شده و فاقد تأیید As-built مگر آنکه مدرک آن پیوست شود.',sceneObjectsRoot);
+  const g=group('USER-OBJ-'+item.id,item.name,category,item.geometryStatus||'USER_ASSUMED','شیء افزوده‌شده توسط کاربر؛ هندسه و مختصات فقط مطابق ورودی ثبت‌شده و فاقد تأیید As-built مگر آنکه مدرک آن پیوست شود. / User-defined geometry and coordinates; not As-built verified unless evidence is attached.',sceneObjectsRoot);
   g.userData.projectSceneObjectId=item.id;g.userData.projectLayer=item.layer;g.userData.projectEnabled=item.enabled!==false;g.userData.projectVisible=item.visible!==false;
   g.position.set(item.position.x,item.position.y,item.position.z);g.rotation.set(item.rotation?.x||0,item.rotation?.y||0,item.rotation?.z||0);
   const [length,width,height]=item.dims.map(v=>Math.max(.1,Number(v)||.1));
@@ -475,7 +475,7 @@ function drawOperationalOverlay(){
   const center=box.getCenter(new THREE.Vector3());center.y+=box.getSize(new THREE.Vector3()).y*.5+2.5;
   const enabled=g.userData.projectEnabled!==false,color=enabled?0x55b98b:0xd56b61;
   const dot=new THREE.Mesh(new THREE.SphereGeometry(1.25,12,10),new THREE.MeshBasicMaterial({color,depthTest:false}));dot.position.copy(center);operationalOverlayGroup.add(dot);
-  const c=document.createElement('canvas');c.width=420;c.height=100;const ctx=c.getContext('2d');ctx.fillStyle='rgba(5,14,24,.92)';ctx.strokeStyle=enabled?'#55b98b':'#d56b61';ctx.lineWidth=3;ctx.fillRect(2,2,416,96);ctx.strokeRect(2,2,416,96);ctx.fillStyle='#f3e5c4';ctx.font='bold 30px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(enabled?'فعال در مدل کاری':'غیرفعال در مدل کاری',210,50);
+  const c=document.createElement('canvas');c.width=420;c.height=100;const ctx=c.getContext('2d');ctx.fillStyle='rgba(5,14,24,.92)';ctx.strokeStyle=enabled?'#55b98b':'#d56b61';ctx.lineWidth=3;ctx.fillRect(2,2,416,96);ctx.strokeRect(2,2,416,96);ctx.fillStyle='#f3e5c4';ctx.font='bold 30px Tahoma';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(enabled?'فعال در مدل کاری / Enabled in Working Model':'غیرفعال در مدل کاری / Disabled in Working Model',210,50);
   const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false}));sprite.position.copy(center).add(new THREE.Vector3(0,2.4,0));sprite.scale.set(15,3.6,1);operationalOverlayGroup.add(sprite);count++;
  });
  return {visible:true,count,meaning:'WORKING_MODEL_ENABLED_STATE_NOT_LIVE_TELEMETRY'};
