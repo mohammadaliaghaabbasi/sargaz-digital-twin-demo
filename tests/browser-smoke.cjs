@@ -13,6 +13,13 @@ const assert = require('node:assert/strict');
     assert.equal(home.status(), 200, 'homepage must return HTTP 200');
     await desktop.locator('#world').waitFor({ state: 'attached' });
     assert.match(await desktop.locator('h1').first().innerText(), /نمای سه‌بعدی معدن تا کارخانه/);
+    await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-01', { timeout: 15000 });
+    const sceneSnapshot = await desktop.evaluate(() => window.SargazSceneAPI.getSnapshot());
+    assert.ok(sceneSnapshot.sceneObjectCount > 0, 'canonical scene API must expose the existing master scene');
+    assert.equal(await desktop.evaluate(() => window.SargazSceneAPI.selectEquipment('CR-01')), true,
+      'canonical scene API must resolve a baseline project equipment to its master-scene object');
+    assert.equal(await desktop.evaluate(() => window.SargazSceneAPI.setLayerVisibility('mine', false)), undefined);
+    await desktop.evaluate(() => window.SargazSceneAPI.setLayerVisibility('all', true));
     await desktop.locator('#publicFacts .public-fact').first().waitFor({ state: 'visible', timeout: 10000 });
     assert.ok(await desktop.locator('#publicFacts .public-fact').count() >= 5,
       'homepage must render source-backed public mine and plant facts');
