@@ -28,6 +28,8 @@ jobs:
       - name: Validate locked 3D master scene and prevent asset reduction
         run: |
           node --check site/js/sargaz-integrated-scene.js
+          node --check site/js/system-integrity-engine.js
+          node --check site/js/plant-project-store.js
           node <<'NODE'
           const fs = require('fs');
           const current = JSON.parse(fs.readFileSync('site/data/3d-asset-lock.v1.json','utf8'));
