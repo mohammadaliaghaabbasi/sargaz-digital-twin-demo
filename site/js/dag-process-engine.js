@@ -102,7 +102,7 @@
    const capacity=num(e.capacity,0),availability=num(e.availability,100)/100;
    const utilization=capacity>0?inStream.solids_tph/Math.max(capacity*availability,EPS):null;
    if(utilization!==null&&utilization>1+EPS)warnings.push('ظرفیت مؤثر تجهیز '+id+' exceeded: '+(utilization*100).toFixed(1)+'%.');
-   const nodeCfg={...inputs};
+   const nodeCfg={...inputs,syntheticFlotationTailingsTarget:outgoing.length===1&&String(graph.byId.get(outgoing[0].to)?.type||'').toLowerCase()==='thickener'?outgoing[0].to:''};
    if(String(e.type).toLowerCase()==='thickener'&&inputs.thickenerWaterRecoveryPct!==undefined)nodeCfg.waterRecoveryPct=inputs.thickenerWaterRecoveryPct;
    if(['filter_press','filter-press'].includes(String(e.type).toLowerCase())&&inputs.filterWaterRecoveryPct!==undefined)nodeCfg.waterRecoveryPct=inputs.filterWaterRecoveryPct;
    const result=processEquipment(e,inStream,outgoing,nodeCfg,warnings);
@@ -112,7 +112,7 @@
   }
   const terminalTotal=sum(terminal.map(x=>x.stream)),residual=Object.fromEntries(FIELDS.map(k=>[k,sourceTotals[k]-terminalTotal[k]]));
   const closure=Object.fromEntries(FIELDS.map(k=>[k,{residual:residual[k],closed:Math.abs(residual[k])<1e-6}]));
-  const powerKw=equipment.reduce((a,e)=>a+Math.max(0,num(e.powerKw,0)),0);
+  const powerKw=equipment.reduce((a,e)=>a+Math.max(0,num(e.powerKw,num(e.power,0))),0);
   const energy=powerKw>0?powerKw/feed.solids_tph:null;
   const edgeList=Object.values(edgeResults);
   return {engine:'SARGAZ-DAG-1.0',status:Object.values(closure).every(x=>x.closed)?'CLOSED':'UNBALANCED',datasetStatus:project.datasetStatus||'UNKNOWN',projectId:project.projectId,modelRevision:project.model?.revision??0,feed,sourceTotals,terminalStreams:terminal,terminalTotal,nodeResults,edgeResults:edgeList,order:graph.order,closure,residuals:residual,warnings,powerKw,energyKwhPerDryTonne:energy,assumptions:['چگالی آب برای تبدیل جرمی 1 t/m³ فرض شده است.','بازیابی‌ها و سهم جامد کنسانتره فقط پارامتر سناریو هستند مگر منبع تأییدشده برای آن‌ها ثبت شود.','چرخه‌های recycle و مدل دینامیکی در این نسخه پشتیبانی نمی‌شوند.']};
