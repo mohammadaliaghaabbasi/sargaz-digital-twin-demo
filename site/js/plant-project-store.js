@@ -225,6 +225,8 @@
       quality: String(record.quality || (status === 'APPROVED' ? 'REVIEWED' : status === 'MEASURED' ? 'UNVERIFIED' : status)),
       approvedBy: record.approvedBy || null,
       notes: String(record.notes || ''),
+      recordRevision: Number(existing?.recordRevision || 0) + 1,
+      revisions: existing?.revisions || [],
       createdAt: existing?.createdAt || record.createdAt || new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -240,7 +242,10 @@
   function updateDataRecord(id, input) {
     const project = read(), index = project.dataCatalog.findIndex(item => item.id === String(id));
     if (index < 0) throw new Error('رکورد داده پیدا نشد.');
-    const saved = normalizeDataRecord({ ...project.dataCatalog[index], ...input, id: String(id) }, project.dataCatalog[index]);
+    const previous = clone(project.dataCatalog[index]);
+    const saved = normalizeDataRecord({ ...previous, ...input, id: String(id) }, previous);
+    const snapshot = { ...previous }; delete snapshot.revisions;
+    saved.revisions = [...(previous.revisions || []), snapshot].slice(-20);
     project.dataCatalog[index] = saved;
     write(project);
     return clone(saved);
