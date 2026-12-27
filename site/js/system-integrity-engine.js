@@ -20,7 +20,36 @@
   simulation:'CAPACITY_AND_MINE_SCREENING',advisor:'RULE_BASED_SCREENING',economics:'STORED_ONLY',
   reporting:'LOCAL_EXPORTS_ONLY',changeManagement:'STORED_ONLY',integrations:'NOT_CONNECTED'
  };
+ const DEPENDENCIES={
+  site:['geology','minePlanning','fleet','hseEnvironment'],
+  geology:['minePlanning','drillingBlasting','romBlending','flotation'],
+  minePlanning:['drillingBlasting','fleet','simulation','economics'],
+  drillingBlasting:['geology','fleet','hseEnvironment'],
+  fleet:['romBlending','process','utilities','economics'],
+  romBlending:['process','massBalance','simulation'],
+  assets:['process','reliability','utilities','economics'],
+  process:['massBalance','comminution','flotation','dewatering','utilities','simulation'],
+  laboratory:['geology','massBalance','flotation'],
+  massBalance:['flotation','dewatering','reporting'],
+  comminution:['process','utilities','reliability'],
+  flotation:['massBalance','utilities','economics'],
+  dewatering:['utilities','hseEnvironment'],
+  utilities:['economics','hseEnvironment'],
+  reliability:['simulation','economics'],
+  hseEnvironment:['minePlanning','drillingBlasting','dewatering'],
+  simulation:['advisor','economics','reporting'],
+  advisor:['changeManagement'],
+  economics:['advisor','changeManagement'],
+  reporting:['changeManagement'],
+  changeManagement:['site','geology','minePlanning','fleet','assets','process','laboratory','simulation','economics'],
+  integrations:['site','geology','fleet','assets','process','laboratory','utilities','reliability']
+ };
  const clone=x=>JSON.parse(JSON.stringify(x));
+ function expandAffected(domains){
+  const seen=new Set(domains),queue=[...domains];
+  while(queue.length){const d=queue.shift();for(const next of DEPENDENCIES[d]||[])if(!seen.has(next)){seen.add(next);queue.push(next)}}
+  return [...seen];
+ }
  function changedDomains(before,after){
   const out=new Set(),changed=[];
   const oldEq=new Map((before?.equipment||[]).map(x=>[x.id,x])),newEq=new Map((after?.equipment||[]).map(x=>[x.id,x]));
@@ -40,7 +69,7 @@
   if(JSON.stringify(before?.runs||[])!==JSON.stringify(after?.runs||[])){changed.push('simulation:runs');['simulation','advisor','reporting'].forEach(x=>out.add(x));}
   if(JSON.stringify(before?.domains||{})!==JSON.stringify(after?.domains||{})){changed.push('domain:records');}
   if(!out.size&&changed.length)out.add('general');
-  return {changed,affected:[...out]};
+  return {changed,affected:expandAffected([...out])};
  }
  function analyze(project,previous){
   const p=project||{},warnings=[],issues=[],domainStatus={};
@@ -55,6 +84,7 @@
   if(links.length&&feed.length&&products.length&&(!feed.some(id=>ids.has(id))||!products.some(id=>ids.has(id))))add('INVALID_ENDPOINTS','critical','مرز شبکه به تجهیز موجود متصل نیست','یکی از endpointها در رجیستری تجهیزات وجود ندارد.',['process','simulation'],'شناسه گره‌ها را با رجیستری تجهیزات یکسان کنید.');
   links.forEach(l=>{
    if(Number(l.rate)>0){const target=eq.find(e=>String(e.id)===String(l.to));if(target&&target.enabled!==false&&Number(l.rate)>Number(target.capacity)*1.000001)add('STREAM_EXCEEDS_EQUIPMENT','high','دبی جریان از ظرفیت تجهیز پایین‌دست بیشتر است',String(l.from)+' → '+String(l.to)+' برابر '+l.rate+' t/h است، درحالی‌که ظرفیت ثبت‌شده تجهیز '+target.id+' برابر '+target.capacity+' t/h است.',['process','assets','simulation'],'دبی، واحد یا ظرفیت مجاز تجهیز را با سند معتبر بازبینی کنید.');}
+   if(Number(l.rate)>0){const source=eq.find(e=>String(e.id)===String(l.from));if(source&&source.enabled!==false&&Number(l.rate)>Number(source.capacity)*1.000001)add('SOURCE_STREAM_EXCEEDS_EQUIPMENT','high','دبی جریان از ظرفیت تجهیز بالادست بیشتر است',String(l.from)+' → '+String(l.to)+' برابر '+l.rate+' t/h است، درحالی‌که ظرفیت ثبت‌شده تجهیز '+source.id+' برابر '+source.capacity+' t/h است.',['process','assets','simulation'],'دبی، واحد یا ظرفیت مجاز تجهیز مبدأ را با سند معتبر بازبینی کنید.');}
    if(l.from===l.to)add('SELF_LOOP','critical','اتصال خودارجاع','یک تجهیز به خودش متصل شده است.',['process'],'اتصال را اصلاح کنید.');
   });
   const color=new Map();let cycle=false;
@@ -70,6 +100,8 @@
    if(r.dataStatus==='APPROVED'&&(!r.sourceRef||!r.approvedBy))add('APPROVAL_INCOMPLETE','high','داده تأییدشده فاقد تأییدکننده/مرجع است',r.key+' شواهد تأیید کافی ندارد.',[d],'مرجع و نام/شناسه تأییدکننده را تکمیل کنید.');
    const supportedEquipmentFields=new Set(['capacity','availability','power','efficiency','eff','name','length','width','height']);
    const equipmentBinding=!!(r.applyToModel&&r.entityRef&&ids.has(String(r.entityRef))&&supportedEquipmentFields.has(String(r.field||''))&&['assets','process'].includes(d));
+   if(r.applyToModel&&['SYNTHETIC','UNKNOWN'].includes(String(r.dataStatus||'UNKNOWN').toUpperCase()))add('UNSAFE_DATA_APPLIED','critical','داده مصنوعی یا نامعلوم به محاسبات متصل شده است',r.key+' با وضعیت '+r.dataStatus+' نباید در محاسبه معتبر مصرف شود.',['assets',d,'simulation'],'اتصال را قطع کنید یا داده را با سند و وضعیت معتبر جایگزین کنید.');
+   if(r.applyToModel&&String(r.dataStatus||'').toUpperCase()==='ASSUMED')add('ASSUMED_DATA_APPLIED','medium','فرض مهندسی در محاسبات مصرف می‌شود',r.key+' یک فرض است؛ خروجی باید به‌عنوان screening و همراه با حساسیت گزارش شود.',['assets',d,'simulation'],'فرض را با داده اندازه‌گیری/تأییدشده جایگزین کنید یا دامنه عدم‌قطعیت را گزارش کنید.');
    if(r.applyToModel&&!equipmentBinding)add('UNSUPPORTED_BINDING','high','اتصال داده به مدل پشتیبانی نمی‌شود',r.key+' به مدل متصل علامت خورده، اما نگاشت معتبر تجهیز/فیلد/واحد برای آن وجود ندارد.',['assets',d,'simulation'],'اتصال را خاموش کنید یا adapter تخصصی، تبدیل واحد و آزمون آن را پیاده کنید.');
    if(r.dataStatus!=='UNKNOWN'&&!equipmentBinding)add('DOMAIN_DATA_NOT_CONSUMED','medium','داده ثبت شده اما در solver مصرف نمی‌شود',DOMAIN_LABELS[d]+' این رکورد را نگهداری می‌کند، اما هیچ adapter فعال آن را به ورودی محاسباتی تبدیل نکرده است؛ مقدار در نتایج شبیه‌سازی اثر ندارد.',[d,'simulation'],'تا زمان تکمیل adapter، آن را فقط داده مرجع تلقی کنید.');
    if(r.validFrom&&r.validTo&&Date.parse(r.validFrom)>Date.parse(r.validTo))add('INVALID_VALIDITY_WINDOW','high','بازه اعتبار داده نامعتبر است',r.key+' تاریخ شروع بعد از پایان است.',[d],'بازه validFrom/validTo را اصلاح کنید.');
@@ -86,7 +118,7 @@
   add('NO_OPERATIONAL_CONTROL','info','مرز سامانه','این ابزار فقط شبیه‌سازی/غربالگری است و به PLC/DCS فرمان نمی‌دهد.',['integrations'],'هیچ خروجی این نمونه را مستقیماً به کنترل فرآیند وصل نکنید.');
   const impact=previous?changedDomains(previous,p):{changed:[],affected:[]};
   const connected=Object.entries(ADAPTERS).filter(([,v])=>v!=='STORED_ONLY').map(([k])=>k);
-  return {engineVersion:'INTEGRITY-1.0',revision:Number(p.model?.revision||0),generatedAt:new Date().toISOString(),counts,domainStatus,warnings,impact,coverage:{domains:Object.keys(ADAPTERS).length,connectedDomains:connected.length,storedOnlyDomains:Object.keys(ADAPTERS).length-connected.length,connected},summary:{critical:warnings.filter(x=>x.severity==='critical').length,high:warnings.filter(x=>x.severity==='high').length,medium:warnings.filter(x=>x.severity==='medium').length,info:warnings.filter(x=>x.severity==='info').length}};
+  const expectedRunRevision=Number(p.model?.revision||0)-1;\n  const staleRunCount=(p.runs||[]).filter(r=>Number(r.model_revision??r.model_snapshot?.revision??-1)!==expectedRunRevision).length;\n  return {engineVersion:'INTEGRITY-1.1',revision:Number(p.model?.revision||0),generatedAt:new Date().toISOString(),counts,domainStatus,warnings,impact,staleRunCount,dependencies:DEPENDENCIES,coverage:{domains:Object.keys(ADAPTERS).length,connectedDomains:connected.length,storedOnlyDomains:Object.keys(ADAPTERS).length-connected.length,connected},summary:{critical:warnings.filter(x=>x.severity==='critical').length,high:warnings.filter(x=>x.severity==='high').length,medium:warnings.filter(x=>x.severity==='medium').length,info:warnings.filter(x=>x.severity==='info').length}};
  }
- root.SargazIntegrityEngine=Object.freeze({analyze,changedDomains,domainLabels:DOMAIN_LABELS,adapters:ADAPTERS});
+ root.SargazIntegrityEngine=Object.freeze({analyze,changedDomains,expandAffected,dependencies:DEPENDENCIES,domainLabels:DOMAIN_LABELS,adapters:ADAPTERS});
 })(window);
