@@ -12,7 +12,7 @@
 
 | کد | ماژول / Module | وضعیت | آنچه اکنون وجود دارد / Current delivery | آنچه باز است / Open work |
 |---|---|---|---|---|
-| M01 | پروژه و حاکمیت داده / Project & Data Governance | جزئی / Partial | پروژه مرورگر، revision، undo/redo، import/export JSON و تاریخچه محلی | backend، نقش‌ها، audit trail ابری، conflict resolution و زنجیره خام داده |
+| M01 | پروژه و حاکمیت داده / Project & Data Governance | جزئی / Partial | پروژه مرورگر با schema v2، registry مشترک ۲۲ حوزه، revision، undo/redo، import/export JSON و تاریخچه محلی | backend، نقش‌ها، audit trail ابری، conflict resolution و زنجیره خام داده |
 | M02 | GIS و مدل سایت / GIS & Site Model | باز · نیازمند داده / Data-gated | مدل سه‌بعدی مفهومی در دستگاه مختصات نمایشی | survey، CRS، DEM، CAD/GIS و مدل مکان‌مرجع واقعی |
 | M03 | زمین‌شناسی و بلوک مدل / Geology & Block Model | باز · نیازمند داده | شواهد عمومی زمین‌شناسی و unknownها در Evidence Register | block model، domain، grade، density، QA/QC اکتشاف و uncertainty |
 | M04 | برنامه‌ریزی معدن / Mine Planning | باز · نیازمند داده | هیچ برنامه استخراج واقعی وجود ندارد | pit/bench sequence، برنامه تولید و قیود مصوب |
@@ -34,6 +34,10 @@
 | M20 | اقتصاد و CAPEX/OPEX / Economics | باز / Not implemented | هیچ برآورد اقتصادی معتبر وجود ندارد | cost basis، quotations، OPEX/CAPEX، NPV و sensitivity |
 | M21 | گزارش و داشبورد / Reporting & Dashboard | جزئی / Partial | تاریخچه محلی، snapshot و export JSON پروژه | PDF/CSV report، KPI dashboard مدیریتی و audit-ready pack |
 | M22 | مدیریت تغییر و اقدام / Change & Action Management | باز / Not implemented | تصمیم انسانی و عدم اجرای خودکار در اسناد | workflow تأیید، مسئول، مجوز، baseline، اقدام و تحقق منافع |
+
+## تغییر معماری ثبت‌شده / Architecture change delivered
+
+در 2026-12-27 مدل پروژه به schema v2 ارتقا یافت و ۲۲ حوزه در یک `domains` مشترک زیر همان پروژه ثبت شدند. این کار یکپارچگی ساختار داده را پایه‌گذاری می‌کند؛ هنوز به معنی تکمیل موتور محاسباتی هر حوزه یا اتصال flowsheet DAG به صحنه نیست. جزئیات قرارداد در [Canonical 22-Domain Model](CANONICAL-22-DOMAIN-MODEL-FA-EN.md) آمده است.
 
 ## ترتیب ادامه / Remaining delivery sequence
 
