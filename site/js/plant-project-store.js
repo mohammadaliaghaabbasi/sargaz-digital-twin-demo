@@ -322,12 +322,19 @@
       interpretation:'ظرفیت وزنی، جمع ظرفیت تجهیزات فعال پس از اعمال دسترس‌پذیری است؛ throughput واقعی کارخانه یا حل جریان شبکه نیست.'
     };
   }
+  function mergeImmutableRunLedger(previousRuns=[],incomingRuns=[]) {
+    const merged=new Map();
+    (previousRuns||[]).forEach(run=>{if(run?.run_id)merged.set(String(run.run_id),clone(run));});
+    (incomingRuns||[]).forEach(run=>{if(run?.run_id&&!merged.has(String(run.run_id)))merged.set(String(run.run_id),clone(run));});
+    return [...merged.values()].slice(-30);
+  }
   function write(value, options = {}) {
     const project = normalize(value), currentRaw = root.localStorage.getItem(KEY);
     let previous = null;
     if (currentRaw) {
       try { previous = normalize(JSON.parse(currentRaw)); pushStack(HISTORY_KEY, previous); } catch {}
     }
+    if (previous && !options.replaceRunLedger) project.runs=mergeImmutableRunLedger(previous.runs||[],project.runs||[]);
     if (previous?.modelBaseline && !options.replaceBaseline) project.modelBaseline = clone(previous.modelBaseline);
     else if (!project.modelBaseline || options.replaceBaseline) project.modelBaseline = clone(project.modelBaseline || createBaseline(previous || project, previous ? 'EXPLICIT_RESET' : 'INITIAL_CAPTURE'));
     root.localStorage.removeItem(FUTURE_KEY);
@@ -357,6 +364,7 @@
     const current = read();
     pushStack(toKey, current);
     const restored = normalize(source.pop());
+    restored.runs=mergeImmutableRunLedger(current.runs||[],restored.runs||[]);
     root.localStorage.setItem(fromKey, JSON.stringify(source));
     restored.model = { ...(restored.model || {}), revision: Number(current.model?.revision || 0) + 1 };
     const integrity = root.SargazIntegrityEngine?.analyze?.(restored, current) || null;
