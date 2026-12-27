@@ -65,6 +65,6 @@ https://mohammadaliaghaabbasi.github.io/sargaz-digital-twin-demo/
 
 ### وضعیت نهایی UWS-03 / UWS-03 final verification
 
-<badge>PASS</badge> Browser smoke دسکتاپ و mobile emulation: [Run 52070744519](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744519). Integrated simulator tests: [Run 52070744523](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744523). Public site quality: [Run 52070744517](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744517). انتشار GitHub Pages: [Run 52070744520](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744520).
+**PASS** Browser smoke دسکتاپ و mobile emulation: [Run 52070744519](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744519). Integrated simulator tests: [Run 52070744523](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744523). Public site quality: [Run 52070744517](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744517). انتشار GitHub Pages: [Run 52070744520](https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52070744520).
 
 آزمون‌ها تأیید کردند که صفحه دسکتاپ اسکرول سند ندارد، viewport سه‌بعدی در حین جابه‌جایی ابزارها باقی می‌ماند، نتایج در پنل پایین قرار دارند و پنل زمینه‌ای در موبایل باز می‌شود. آزمون فیزیکی Safari/iOS همچنان باز است.
