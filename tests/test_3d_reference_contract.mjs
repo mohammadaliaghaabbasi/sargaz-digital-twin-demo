@@ -76,3 +76,21 @@ test('survey CRS, detailed geometry and real-device validation are not falsely m
   assert.match(architecture, /Safari iOS/i);
   assert.match(architecture, /As-built/i);
 });
+
+
+test('equipment object management supports persistent hide/restore and confirmed deletion with undo', () => {
+  const store = read('site/js/plant-project-store.js');
+  const scene = read('site/js/sargaz-integrated-scene.js');
+  const workspace = read('site/js/workspace-controller.js');
+  const home = read('site/index.html');
+  assert.match(store, /visible: item\.visible !== false/);
+  assert.match(scene, /function setProjectEquipmentVisibility/);
+  assert.match(scene, /setEquipmentVisibility:setProjectEquipmentVisibility/);
+  assert.match(scene, /e\.visible===false/);
+  assert.match(workspace, /data-eq-visibility/);
+  assert.match(workspace, /setEquipmentVisibility\(id,next\)/);
+  assert.match(workspace, /if\(!confirm\(/);
+  assert.match(workspace, /بازگشت تغییر/);
+  assert.match(home, /فهرست و مدیریت اشیای تجهیزاتی صحنه/);
+  assert.match(home, /نمایش در مدل/);
+});
