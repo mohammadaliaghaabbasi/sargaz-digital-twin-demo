@@ -90,6 +90,24 @@ const assert = require('node:assert/strict');
     });
     await desktop.waitForFunction(() => window.SargazProjectStore.getDataCatalog().some(x => x.key === 'process.STREAM-TEST.solids_rate'));
     assert.equal(await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.key === 'process.STREAM-TEST.solids_rate')?.value), 75);
+    await desktop.locator('#ws-data-json-file').setInputFiles({
+      name: 'survey-data.json', mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ records: [{
+        domain: 'site', entityRef: 'SURVEY-TEST', field: 'control_points',
+        key: 'site.SURVEY-TEST.control_points',
+        value: { crs: 'EPSG:TEST', points: [{ id: 'CP-01', x: 10, y: 20, z: 30 }] },
+        unit: 'json', dataStatus: 'MEASURED', sourceType: 'OWNER_SURVEY',
+        sourceRef: 'survey-test-report', measuredAt: '2026-01-01T10:00:00+03:30',
+        quality: 'PENDING_REVIEW', applyToModel: false
+      }] }))
+    });
+    await desktop.waitForFunction(() => window.SargazProjectStore.getDataCatalog().some(x => x.key === 'site.SURVEY-TEST.control_points'));
+    assert.equal(await desktop.evaluate(() => window.SargazProjectStore.getDataCatalog().find(x => x.key === 'site.SURVEY-TEST.control_points')?.value.points[0].z), 30);
+    const jsonDataPromise = desktop.waitForEvent('download');
+    await desktop.locator('#ws-data-export-json').click();
+    const jsonDataDownload = await jsonDataPromise;
+    assert.match(jsonDataDownload.suggestedFilename(), /sargaz-engineering-data-revision-.*\.json$/);
+
 
 
 
