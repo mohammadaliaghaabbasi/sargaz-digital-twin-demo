@@ -18,9 +18,11 @@ All 22 domains live under one project document and share the project revision, e
 - `domains.process.nodes/edges` به‌صورت projection از `equipment[]/links[]` ساخته می‌شوند؛ شناسه موازی و مستقل برای همان تجهیز/اتصال ایجاد نمی‌شود.
 - `domains` — دقیقاً ۲۲ ظرف دامنه با کلیدهای پایدار و وضعیت مستقل.
 - `dataCatalog[]` — ثبت منابع داده و قرارداد منشأ؛ API ثبت داده، واحد و status را اجباری می‌کند و برای MEASURED منبع/زمان و برای APPROVED مرجع/تأییدکننده را الزام می‌کند.
+- `dataQualitySummary` — شمارش MEASURED/APPROVED/ASSUMED/SYNTHETIC/UNKNOWN؛ با ورود هر داده مالک یا فرض مهندسی، وضعیت کل پروژه به `MIXED_UNVALIDATED` تغییر می‌کند تا هیچ‌کس آن را به اشتباه twin واقعی و کالیبره تلقی نکند.
 - APIهای `registerDataRecord()`، `updateDataRecord()`، `removeDataRecord()`، `importDataRecords()`، `exportDataTemplate()` و `getDataCatalog()` برای CRUD، ورود گروهی و خواندن provenance در دسترس‌اند.
 - پنل مرکزی Data Hub ورود JSON/CSV، خروجی CSV، ویرایش/حذف رکوردها و قالب متخصص چندحوزه‌ای (نمونه پارامترهای خالی برای هر ۲۲ حوزه) را در اختیار کاربر می‌گذارد.
 - هر ویرایش رکورد، snapshot قبلی آن را در آرایه revisions (حداکثر ۲۰ نسخه محلی) نگه می‌دارد.
+- Data Hub شمارش وضعیت کیفیت داده را نشان می‌دهد و پروژه دارای داده ترکیبی را با برچسب `MIXED_UNVALIDATED` مشخص می‌کند.
 - `scenarios[]` و `runs[]` — سناریوها و اجرای محاسبات با revision مرجع.
 - ذخیره‌سازی فعلی همچنان localStorage مرورگر است؛ این schema به‌تنهایی backend، هم‌زمانی چندکاربره یا audit trail سازمانی ایجاد نمی‌کند.
 
