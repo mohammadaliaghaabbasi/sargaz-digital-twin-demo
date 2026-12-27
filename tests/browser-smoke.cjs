@@ -272,6 +272,7 @@ const assert = require('node:assert/strict');
     const createdLinkId = await desktop.evaluate(id => window.SargazProjectStore.load().links.find(x=>x.from===id)?.id, addedId);
     assert.ok(createdLinkId, 'new process connection must have a stable ID');
     await desktop.locator('#ws-links').locator('[data-link-select="' + createdLinkId + '"]').click();
+    await desktop.waitForFunction(id => document.querySelector('#ws-links').dataset.selectedLinkId === id, createdLinkId);
     await desktop.locator('#ws-link-rate').fill('77');
     await desktop.locator('#ws-link-save').click();
     await desktop.waitForFunction(id => window.SargazProjectStore.load().links.find(x=>x.id===id)?.rate===77, createdLinkId);
