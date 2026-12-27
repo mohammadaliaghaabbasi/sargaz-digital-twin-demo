@@ -43,13 +43,14 @@ assert.equal(clearedLinks,2);
 store.undo();
 assert.equal(store.load().links.filter(x=>x.kind==='test stream').length,2,'undo must restore cleared process connection groups');
 
+const objectRevisionBefore=store.load().model.revision;
 const object=store.addSceneObject({
   id:'BENCH-TEST-01',name:'Test bench',kind:'bench',layer:'mineTerrain',
   position:{x:12,y:-4,z:18},dims:[30,12,4],geometryStatus:'CONCEPTUAL'
 });
 assert.equal(object.id,'BENCH-TEST-01');
 assert.equal(store.load().sceneObjects.length,1);
-assert.equal(store.load().model.revision,initialRevision+1);
+assert.equal(store.load().model.revision,objectRevisionBefore+1);
 assert.throws(()=>store.addSceneObject({
   id:'UNVERIFIED-SURVEY',name:'Invalid survey',kind:'road',layer:'mineTerrain',
   position:{x:0,y:0,z:0},dims:[10,4,1],geometryStatus:'SURVEYED'
