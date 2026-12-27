@@ -201,7 +201,7 @@ const pickables=[];
 function rebuildPickables(){pickables.length=0;registry.forEach(g=>{g.traverse(o=>{if(o.isMesh){o.userData.owner=g;pickables.push(o)}})});}
 function disposeCustomRoot(){
  if(customRoot){customRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});world.remove(customRoot);customRoot=null;}
- for(const [id] of [...registry.entries()])if(id.startsWith('USER-EQ-'))registry.delete(id);
+ for(const [id] of [...registry.entries()])if(id.startsWith('USER-EQ-'))registry.delete(id);for(const key of Object.keys(layers))layers[key]=layers[key].filter(g=>!String(g.userData?.id||'').startsWith('USER-EQ-'));
 }
 function makeUserEquipment(){
  disposeCustomRoot();
@@ -209,6 +209,7 @@ function makeUserEquipment(){
  const project=window.SargazProjectStore?.load?.();if(!project||!Array.isArray(project.equipment))return;
  const baseline=new Set(['CR-01','ML-01','FLOT-CU','TH-TL']);
  const refs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
+ Object.values(refs).forEach(id=>{const base=registry.get(id);if(base)base.visible=false;});
  project.equipment.forEach((e,index)=>{
   const base=baseline.has(e.id)?registry.get(refs[e.id]):null;
   if(base){base.visible=e.enabled!==false;if(e.position)base.position.set(Number(e.position.x)||0,Number(e.position.y)||0,Number(e.position.z)||0);return;}
