@@ -24,7 +24,7 @@ A browser-based, conceptual demonstration of a copper–zinc mineral-processing 
 
 ## مدل داده مرجع
 
-[قرارداد مدل داده یکپارچه ۲۲ حوزه](docs/CANONICAL-22-DOMAIN-MODEL-FA-EN.md) ساختار schema v2، حوزه‌ها، منشأ داده و مرزهای اعتبارسنجی را تعریف می‌کند. قالب ورود داده متخصص از پنل Data Hub دریافت می‌شود.
+[قرارداد مدل داده یکپارچه ۲۲ حوزه](docs/CANONICAL-22-DOMAIN-MODEL-FA-EN.md) ساختار schema v2، حوزه‌ها، منشأ داده و مرزهای اعتبارسنجی را تعریف می‌کند. [راهنمای ورود داده واقعی متخصص](docs/EXPERT-DATA-IMPORT-GUIDE-FA-EN.md) ساختار CSV/JSON، شناسه حوزه‌ها، واحدها و مدارک لازم برای تبدیل demonstrator به twin معتبر را شرح می‌دهد. قالب قابل دانلود نیز از پنل Data Hub در دسترس است.
 
 ## Quality assurance
 
