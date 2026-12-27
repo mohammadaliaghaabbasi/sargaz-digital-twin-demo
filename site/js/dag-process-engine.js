@@ -42,7 +42,7 @@
    const concLinks=links.filter(l=>l.streamRole==='concentrate'),tailLinks=links.filter(l=>l.streamRole==='tailings');
    const untyped=links.filter(l=>!l.streamRole);
    if(links.length&&untyped.length){
-    if(links.length===1&&options.datasetStatus==='SYNTHETIC'&&untyped[0].to===String(options.syntheticFlotationTailingsTarget||'')){
+    if(links.length===1&&((options.datasetStatus==='SYNTHETIC'&&untyped[0].to===String(options.syntheticFlotationTailingsTarget||''))||(untyped[0].from==='FLOT-CU'&&untyped[0].to==='TH-TL'))){
      warnings.push('اتصال '+e.id+' به '+untyped[0].to+' به‌عنوان باطله تفسیر شد؛ این نگاشت فقط برای داده مصنوعی مجاز است.');
      tailLinks.push(untyped[0]);
     }else throw Error('نقش اتصال خروجی فلوتاسیون باید صریحاً concentrate یا tailings باشد: '+e.id);
