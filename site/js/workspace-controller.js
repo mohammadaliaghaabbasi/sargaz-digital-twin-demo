@@ -188,7 +188,7 @@ function runAdvisor(){
  $('ws-advice-result').textContent=JSON.stringify(card,null,2);
  const focusId=base.limitingEquipment?.[0]?.id||top?.result?.limitingEquipment?.[0]?.id;
  if(focusId)window.SargazSceneAPI.focusEquipment(focusId);
- p.runs.push({run_id:'ADVISOR-'+Date.now(),type:'advisor_screening',model_revision:p.model.revision,inputs:{feedTph:feed,targetTph:target},result:card,data_status:'SYNTHETIC'});p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
+ window.SargazProjectStore.recordSimulationRun({run_id:'ADVISOR-'+Date.now(),type:'advisor_screening',solver:'capacity-advisor',solver_version:'screening-1.0',model_revision:p.model.revision,inputs:{feedTph:feed,targetTph:target},result:card,data_status:'SYNTHETIC'});
  message(advice.message||'کارت مشاور غربالگری ثبت شد.');
 }
 function renderHistory(){const root=$('ws-history');if(!root)return;const runs=window.SargazProjectStore.load().runs||[];root.innerHTML=runs.slice().reverse().map((r,i)=>'<button class="ws-equipment" data-run-index="'+(runs.length-1-i)+'"><b>'+esc(r.type||r.test_id||'آزمون')+'</b><small>'+esc(r.run_id||'')+' · revision '+esc(r.model_revision??r.model_snapshot?.revision??'')+'</small></button>').join('')||'<small>هنوز آزمونی ذخیره نشده است.</small>';root.querySelectorAll('[data-run-index]').forEach(b=>b.addEventListener('click',()=>{const item=runs[Number(b.dataset.runIndex)];$('ws-test-result').textContent=JSON.stringify(item.result,null,2);const id=item.result?.limitingEquipment?.[0]?.id;if(id)window.SargazSceneAPI.focusEquipment(id);}));}
@@ -238,7 +238,7 @@ function runMine(){
  if(!mine.success){message(mine.error);return;}
  const p=window.SargazProjectStore.load(),plant=window.SargazScenarioEngine.run(p,{targetTph:100,feedTph:mine.mineSupplyTph});
  const result={mine,plant,modelRevision:p.model.revision},feed=Number(plant.throughputTph||0);
- p.model.mineInputs=m;p.model.mineResult=result;p.runs.push({run_id:'MINE-'+Date.now(),type:'mine_to_plant',model_revision:p.model.revision,inputs:m,result,data_status:'SYNTHETIC'});p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
+ window.SargazProjectStore.recordSimulationRun({run_id:'MINE-'+Date.now(),type:'mine_to_plant',solver:'mine-haulage+capacity-network',solver_version:'screening-1.0',model_revision:p.model.revision,inputs:m,result,data_status:'SYNTHETIC'});
  $('ws-mine-result').innerHTML='<b>تناژ جابه‌جا‌شده: '+Math.round(mine.totalMovedT).toLocaleString('en-US')+' t</b><br>چرخه تکمیل‌شده: '+mine.cycles+'<br>خوراک کانسنگ به ROM: '+mine.mineSupplyTph.toFixed(2)+' t/h<br>خوراک قابل عبور کارخانه: '+feed.toFixed(2)+' t/h<br>انتظار بارگیری: '+mine.shovelWaitMin.toFixed(1)+' min · انتظار سنگ‌شکن: '+mine.crusherWaitMin.toFixed(1)+' min<br>گلوگاه کارخانه: '+esc(plant.bottleneck)+'<br><small>موتور رویدادگسسته ساده با داده مصنوعی؛ نه dispatch واقعی معدن.</small>';
  window.SargazSceneAPI.setMineSimulation({truckCount:m.fleet,cycleMinutes:m.cycle});
  const bottleneck=plant.limitingEquipment[0]?.id;if(bottleneck)window.SargazSceneAPI.focusEquipment(bottleneck);
@@ -283,7 +283,7 @@ function runTest(){
   inputs={...inputs,blank,blankLimit,crmCertified:cert,crmMeasured:measured,crmLimit,duplicateA:a,duplicateB:b,rpdLimit};
  }else{message('نوع آزمون پشتیبانی نمی‌شود.');return;}
  const record={run_id:'TEST-'+Date.now(),type:kind,model_revision:p.model.revision,inputs,result,data_status:'SYNTHETIC',model_snapshot:{projectId:p.projectId,revision:p.model.revision,equipment:p.equipment.map(e=>({id:e.id,capacity:e.capacity,availability:e.availability})),links:p.links.map(l=>({...l}))}};
- p.runs.push(record);p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);lastResult=result;
+ window.SargazProjectStore.recordSimulationRun({...record,solver:'engineering-test:'+kind,solver_version:'screening-1.0'});lastResult=result;
  $('ws-test-result').textContent=JSON.stringify(result,null,2);
  window.SargazSceneAPI.showAnalysisResult(kind,result);
  message('آزمون اجرا و با snapshot نسخه‌دار در تاریخچه پروژه ذخیره شد؛ تجهیز/ناحیه مرتبط در صحنه مرکزی مشخص شد.');
@@ -320,7 +320,7 @@ function runDagBalance(){
   const inputSources=Object.fromEntries(Object.entries(resolved).map(([key,value])=>[key,value.source]));
   if(Object.values(inputs).some(v=>!Number.isFinite(v)))throw new Error('تمام ورودی‌های حل‌گر باید عددی باشند.');
   const working=window.SargazDagEngine.run(p,inputs);
-  working.sceneModelRevision=p.model.revision+1;
+  working.sceneModelRevision=p.model.revision;
   let reference=null,referenceError=null;
   if(baseline){
    try{reference=window.SargazDagEngine.run({...p,model:baseline.model,equipment:baseline.equipment,links:baseline.links,datasetStatus:baseline.datasetStatus||p.datasetStatus},inputs);}
@@ -341,7 +341,7 @@ function runDagBalance(){
    closure:working.closure,scope:'حل پایای DAG بدون recycle؛ مدل مفهومی/غربالگری، نه مدل As-built یا کنترل عملیاتی.'
   };
   const record={run_id:'DAG-'+Date.now(),type:'dag_balance',model_revision:p.model.revision,baseline_revision:baseline?.sourceRevision??null,inputs,result:{summary,reference,working},data_status:p.datasetStatus||'UNKNOWN',model_snapshot:{projectId:p.projectId,revision:p.model.revision,model:{...p.model},datasetStatus:p.datasetStatus||'UNKNOWN',equipment:p.equipment.map(e=>({...e})),links:p.links.map(l=>({...l})),dataCatalog:(p.dataCatalog||[]).map(x=>({...x}))},reference_snapshot:baseline?{revision:baseline.sourceRevision,model:{...(baseline.model||{})},datasetStatus:baseline.datasetStatus||'UNKNOWN',equipment:(baseline.equipment||[]).map(e=>({...e})),links:(baseline.links||[]).map(l=>({...l})),dataCatalog:(baseline.dataCatalog||[]).map(x=>({...x}))}:null};
-  p.runs.push(record);p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
+  window.SargazProjectStore.recordSimulationRun({...record,solver:'dag-process',solver_version:window.SargazDagEngine.version||'UNVERSIONED'});
   $('ws-dag-summary').textContent=[
    'مدل کاری: '+working.status+' · نسخه '+working.modelRevision,
    'مرجع: '+(reference?reference.status+' · نسخه '+baseline.sourceRevision:'قابل حل نیست'+(referenceError?' · '+referenceError:'')),
@@ -381,15 +381,14 @@ function runBaselineSolverCompare(){
    warnings:[...(base.warnings||[]),...(working.warnings||[])],
    scope:'غربالگری شبکه ظرفیت؛ نه شبیه‌سازی دینامیکی، نه حل DAG و نه تضمین تولید واقعی.'
   };
-  p.runs.push({
-   run_id:'BASELINE-COMPARE-'+Date.now(),type:'baseline_working_compare',
+  window.SargazProjectStore.recordSimulationRun({
+   run_id:'BASELINE-COMPARE-'+Date.now(),type:'baseline_working_compare',solver:'capacity-network',solver_version:'network-screening-1.0',
    model_revision:p.model.revision,baseline_revision:baseline.sourceRevision,
    inputs:{feedTph:feed,targetTph:target},
    result,data_status:p.datasetStatus||'UNKNOWN',
-   baseline_snapshot:{equipment:baseline.equipment,links:baseline.links,model:baseline.model},
-   working_snapshot:{equipment:p.equipment.map(e=>({...e})),links:p.links.map(l=>({...l})),model:{...p.model}}
+   baseline_snapshot:{equipment:baseline.equipment,sceneObjects:baseline.sceneObjects||[],links:baseline.links,model:baseline.model},
+   working_snapshot:{equipment:p.equipment.map(e=>({...e})),sceneObjects:(p.sceneObjects||[]).map(x=>({...x})),links:p.links.map(l=>({...l})),model:{...p.model}}
   });
-  p.runs=p.runs.slice(-30);window.SargazProjectStore.save(p);
   $('ws-baseline-solver-result').textContent=JSON.stringify(result,null,2);
   if(working.limitingEquipment?.[0])window.SargazSceneAPI.focusEquipment(working.limitingEquipment[0].id);
   message(valid?'مدل مرجع و مدل کاری با ورودی یکسان اجرا شدند؛ اختلاف ظرفیت شبکه در خروجی ثبت شد.':'یکی از دو مدل برای موتور ظرفیت معتبر نیست؛ هشدارهای خروجی را بررسی کنید.');
@@ -399,7 +398,7 @@ function compare(){
  const p=window.SargazProjectStore.load(),feed=Number($('ws-compare-feed').value),target=Number($('ws-compare-target').value),id=$('ws-compare-equipment').value,capacity=Number($('ws-compare-capacity').value);
  const base=window.SargazScenarioEngine.run(p,{feedTph:feed,targetTph:target}),proposal=window.SargazScenarioEngine.run(p,{feedTph:feed,targetTph:target,equipmentOverrides:{[id]:{capacity}}});
  const result={base:{throughputTph:base.value,bottleneck:base.bottleneck},proposal:{throughputTph:proposal.value,bottleneck:proposal.bottleneck},deltaTph:Number((proposal.value-base.value).toFixed(3)),modelRevision:p.model.revision};
- const scenarioId='SCN-'+Date.now();p.scenarios.push({id:scenarioId,name:'مقایسه ظرفیت '+id,target,feed,equipmentOverrides:{[id]:{capacity}},baselineResult:result.base,proposalResult:result.proposal,deltaTph:result.deltaTph,modelRevision:p.model.revision,dataStatus:'SYNTHETIC'});p.runs.push({run_id:'COMPARE-'+Date.now(),type:'scenario_compare',model_revision:p.model.revision,result:{...result,scenarioId},data_status:'SYNTHETIC'});p.runs=p.runs.slice(-30);p.scenarios=p.scenarios.slice(-30);window.SargazProjectStore.save(p);$('ws-compare-result').textContent=JSON.stringify(result,null,2);if(proposal.limitingEquipment?.[0])window.SargazSceneAPI.focusEquipment(proposal.limitingEquipment[0].id);message('مقایسه دو حالت از یک snapshot انجام شد.');
+ const scenarioId='SCN-'+Date.now();window.SargazProjectStore.recordScenario({id:scenarioId,name:'مقایسه ظرفیت '+id,target,feed,equipmentOverrides:{[id]:{capacity}},baselineResult:result.base,proposalResult:result.proposal,deltaTph:result.deltaTph,modelRevision:p.model.revision,dataStatus:'SYNTHETIC'});window.SargazProjectStore.recordSimulationRun({run_id:'COMPARE-'+Date.now(),type:'scenario_compare',solver:'capacity-network',solver_version:'network-screening-1.0',model_revision:p.model.revision,inputs:{feedTph:feed,targetTph:target,equipmentId:id,proposedCapacity:capacity},result:{...result,scenarioId},data_status:'SYNTHETIC'});$('ws-compare-result').textContent=JSON.stringify(result,null,2);if(proposal.limitingEquipment?.[0])window.SargazSceneAPI.focusEquipment(proposal.limitingEquipment[0].id);message('مقایسه دو حالت از یک snapshot انجام شد.');
 }
 document.addEventListener('DOMContentLoaded',init);
 if(document.readyState!=='loading')init();
