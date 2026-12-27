@@ -310,6 +310,7 @@ function drawProcessOverlay(){
  processOverlayGroup=new THREE.Group();processOverlayGroup.name='CANONICAL-PROCESS-LINK-OVERLAY';world.add(processOverlayGroup);
  const p=window.SargazProjectStore?.load?.(),links=p?.links||[];let drawn=0,skipped=0;
  links.forEach(link=>{
+  if(link.visible===false)return;
   const from=resolveSceneGroup(link.from),to=resolveSceneGroup(link.to);if(!from||!to){skipped++;return;}
   const a=from.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,7,0));
   const b=to.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,7,0));
