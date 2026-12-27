@@ -20,7 +20,7 @@
 ستون‌ها:
 
 ```csv
-id,domain,entityRef,field,key,value,unit,dataStatus,sourceType,sourceRef,measuredAt,validFrom,validTo,quality,approvedBy,applyToModel,notes
+id,domain,entityRef,field,key,value,unit,dataStatus,sourceType,sourceRef,measuredAt,validFrom,validTo,quality,uncertainty,uncertaintyUnit,approvedBy,applyToModel,notes
 ```
 
 - `id`: شناسه یکتا؛ اگر خالی باشد هنگام ورود ساخته می‌شود.
@@ -62,6 +62,8 @@ id,domain,entityRef,field,key,value,unit,dataStatus,sourceType,sourceRef,measure
       "sourceRef": "Survey report [document number]",
       "measuredAt": "2026-01-01T10:00:00+03:30",
       "quality": "PENDING_REVIEW",
+      "uncertainty": null,
+      "uncertaintyUnit": "",
       "approvedBy": null,
       "applyToModel": false,
       "notes": "Replace all placeholders with owner survey data."
