@@ -104,6 +104,7 @@
         dims: Array.isArray(item.dims) ? item.dims.map(Number) : [4,3,3],
         position: item.position && [item.position.x,item.position.y,item.position.z].every(v => Number.isFinite(Number(v))) ? {x:Number(item.position.x),y:Number(item.position.y),z:Number(item.position.z)} : null,
         enabled: item.enabled !== false,
+        visible: item.visible !== false,
         status: String(item.status || 'USER_ASSUMED'),
         source: String(item.source || 'USER_DEFINED'),
         notes: String(item.notes || '')
