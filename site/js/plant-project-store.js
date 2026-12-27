@@ -198,6 +198,23 @@
     const restored = normalize(source.pop());
     root.localStorage.setItem(fromKey, JSON.stringify(source));
     restored.model = { ...(restored.model || {}), revision: Number(current.model?.revision || 0) + 1 };
+    const integrity = root.SargazIntegrityEngine?.analyze?.(restored, current) || null;
+    if (integrity) {
+      restored.integrity = integrity;
+      const impact = integrity.impact || { changed: [], affected: [] };
+      if (impact.changed.length) {
+        const entry = {
+          id: 'CHANGE-' + String(restored.model.revision).padStart(6, '0'),
+          revision: restored.model.revision,
+          timestamp: new Date().toISOString(),
+          changed: impact.changed,
+          affectedDomains: impact.affected,
+          warningCodes: integrity.warnings.filter(w => w.severity === 'critical' || w.severity === 'high').map(w => w.code)
+        };
+        restored.changeLedger = [...(restored.changeLedger || []), entry].slice(-100);
+        restored.lastChange = entry;
+      }
+    }
     return publish(restored);
   }
   function read() {
