@@ -57,7 +57,7 @@ All 22 domains live under one project document and share the project revision, e
 
 ## منشأ و کیفیت داده / Data provenance contract
 
-هر مقدار مهندسی جدید باید تا حد امکان این metadata را حمل کند:
+هر مقدار مهندسی جدید باید تا حد امکان این metadata را حمل کند؛ کیفیت QA و عدم‌قطعیت نیز برای تحلیل مهندسی ثبت می‌شوند:
 
 ```json
 {
@@ -70,6 +70,8 @@ All 22 domains live under one project document and share the project revision, e
   "validFrom": null,
   "validTo": null,
   "quality": "UNVERIFIED",
+  "uncertainty": null,
+  "uncertaintyUnit": "",
   "approvedBy": null,
   "notes": "Illustrative only"
 }
