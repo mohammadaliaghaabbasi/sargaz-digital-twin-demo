@@ -32,7 +32,7 @@ class PublicSiteTests(unittest.TestCase):
 
     def test_scene_api_supports_live_project_equipment_edits(self):
         scene = (SITE / "js" / "sargaz-integrated-scene.js").read_text(encoding="utf-8")
-        for marker in ("version:'UWS-02'", "addEquipment:addProjectEquipment",
+        for marker in ("version:'UWS-03'", "addEquipment:addProjectEquipment",
                        "updateEquipment:updateProjectEquipment", "removeEquipment:removeProjectEquipment",
                        "startPlacement", "commitPlacement", "cancelPlacement",
                        "refreshProjectScene", "sargaz:scene-ready"):
