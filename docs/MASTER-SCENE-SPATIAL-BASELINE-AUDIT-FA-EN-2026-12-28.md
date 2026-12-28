@@ -2,8 +2,8 @@
 # Master Scene Spatial Baseline Audit
 
 تاریخ / Date: 2026-12-28
-نسخه کد آزموده‌شده / Tested code head: `0ebbb56011f53ccdf4cb3f2647fdf42d554a098d`
-اجرای آزمون / Workflow: https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52332145653
+نسخه کد آزموده‌شده / Tested code head: `fdf01eb727d3367b95e2d7edc87b5bde6455ab68`
+اجرای آزمون / Workflow: https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52333383616
 مبنای صحنه / Scene revision: `SARGAZ-CONCEPT-LAYOUT-003`
 
 ## نتیجه کلی / Overall Result
