@@ -2,8 +2,8 @@
 # Master Scene Identity Coverage Report
 
 تاریخ / Date: 2026-12-28
-نسخه آزموده‌شده / Tested head: `85a791c85f267a607c5a160d93ced9dde8dee694`
-اجرای مرورگر و ممیزی فضایی / Browser + spatial workflow: https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52332507903
+نسخه آزموده‌شده / Tested head: `fdf01eb727d3367b95e2d7edc87b5bde6455ab68`
+اجرای مرورگر و ممیزی فضایی / Browser + spatial workflow: https://github.com/mohammadaliaghaabbasi/sargaz-digital-twin-demo/actions/runs/52333383616
 
 ## نتیجه آزمون / Test Result
 
@@ -38,7 +38,7 @@ All reported identities were extracted from the runtime scene, not counted from 
 - [x] همه قطعات به مالک دقیق متصل‌اند.
 - [x] آزمون مرورگر دسکتاپ و mobile-emulation موفق.
 - [x] ممیزی فضایی همان اجرا: 88 گروه، 0 گروه بدون bounds، 69 کاندیدای AABB.
-- [ ] تکرار آزمون پس از تغییرات رابط کاربری پیش‌فرض و نمایش وضعیت مالکیت/اتصال/پارامتر.
+- [x] تکرار آزمون پس از تغییرات رابط کاربری پیش‌فرض و نمایش وضعیت مالکیت/اتصال/پارامتر؛ Browser smoke و spatial audit موفق.
 - [ ] تکمیل اتصال canonical و ممیزی مهندسی هندسه و پورت‌ها.
 
-**نتیجه:** مشکل شناسایی runtime و هویت قطعات در نسخه آزموده‌شده برطرف شده است؛ تکمیل اتصال مهندسی و اعتبار هندسه هنوز باز است.
+**نتیجه:** مشکل شناسایی runtime و هویت قطعات در نسخه آزموده‌شده برطرف شده است؛ دفتر تمام اجزای سه‌بعدی نمای پیش‌فرض است و جست‌وجوی قطعات هم آزموده شد. تکمیل اتصال مهندسی و اعتبار هندسه هنوز باز است.
