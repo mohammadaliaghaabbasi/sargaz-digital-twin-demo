@@ -162,7 +162,7 @@ const assert = require('node:assert/strict');
     assert.match(await desktop.locator('[data-master-part-id="'+firstVisualPartId+'"]').getAttribute('class'), /selected/, 'inspector must keep the exact visual child selected');
     await desktop.evaluate(() => window.SargazSceneAPI.focusEquipment('PIPE-MILL-CYCLONE'));
     await desktop.waitForTimeout(650);
-    const visiblePartTargets = await desktop.evaluate(ownerId => window.SargazAssetRegistry.sceneParts(ownerId).map(part=>({id:part.id,point:window.SargazSceneAPI.getMasterScenePartScreenPoint(ownerId,part.id)})).filter(item=>item.point?.inViewport), 'PIPE-MILL-CYCLONE');
+    const visiblePartTargets = await desktop.evaluate(ownerId => window.SargazAssetRegistry.sceneParts(ownerId).map(part=>({id:part.id,point:window.SargazSceneAPI.getMasterScenePartScreenPoint(ownerId,part.id)})).filter(item=>item.point?.inViewport&&item.point?.topHit), 'PIPE-MILL-CYCLONE');
     assert.ok(visiblePartTargets.length>0, 'at least one visual child must be projectable into the 3D viewport');
     const canvasTarget = visiblePartTargets[0];
     await desktop.evaluate(() => { window.__lastCanvasPartSelection = null; window.addEventListener('sargaz:scene-part-selection', e => { window.__lastCanvasPartSelection = e.detail; }, { once: true }); });
