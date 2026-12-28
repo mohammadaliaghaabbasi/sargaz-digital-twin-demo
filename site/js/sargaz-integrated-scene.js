@@ -237,7 +237,7 @@ function masterSceneAssetRecord(id,g,includeParts=false){
   const partId=String(id)+'::'+path.join('/'),partBox=new THREE.Box3().setFromObject(o),partSize=partBox.isEmpty()?new THREE.Vector3():partBox.getSize(new THREE.Vector3());
   parts.push({id:partId,name:String(o.userData.part||o.name||o.type),kind:o.type,dimensions:partSize.toArray(),editable:false,ownerId:String(id)});
  });
- return {id:String(id),name:String(g.userData.name||id),category:String(g.userData.category||'unclassified'),geometryRole:String(g.userData.geometryRole||'ASSEMBLY'),status:String(g.userData.status||'SYNTHETIC'),description:String(g.userData.desc||''),position,rotation,scale,bounds:includeParts?{min:box.isEmpty()?null:box.min.toArray(),max:box.isEmpty()?null:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),source:'RENDERED_WORLD_AABB_NOT_DESIGN_DIMENSIONS'}:null,partCount,parts,editable:true,editScope:'MASTER_GROUP_TRANSFORM_ONLY',canonicalEquipmentId:Object.entries(sceneRefs).find(([,sceneId])=>sceneId===String(id))?.[0]||null};
+ return {id:String(id),name:String(g.userData.name||id),category:String(g.userData.category||'unclassified'),geometryRole:String(g.userData.geometryRole||'ASSEMBLY'),status:String(g.userData.status||'SYNTHETIC'),description:String(g.userData.desc||''),position,rotation,scale,bounds:includeParts?{min:box.isEmpty()?null:box.min.toArray(),max:box.isEmpty()?null:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),source:'RENDERED_WORLD_AABB_NOT_DESIGN_DIMENSIONS'}:null,partCount,parts,editable:!animated.includes(g),editScope:animated.includes(g)?'ANIMATED_RUNTIME_OBJECT':'MASTER_GROUP_TRANSFORM_ONLY',canonicalEquipmentId:Object.entries(sceneRefs).find(([,sceneId])=>sceneId===String(id))?.[0]||null};
 }
 function getMasterSceneInventory(filter={}){
  const query=String(filter.query||'').trim().toLocaleLowerCase(),category=String(filter.category||'all');
@@ -249,6 +249,7 @@ function getMasterSceneAsset(id){const g=registry.get(String(id));return g&&!Str
 function updateMasterSceneTransform(id,patch={}){
  const item=getMasterSceneAsset(id);if(!item)throw new Error('جزء مرجع سه‌بعدی پیدا نشد: '+id);
  if(item.canonicalEquipmentId)throw new Error('این تجهیز به رکورد مهندسی '+item.canonicalEquipmentId+' متصل است؛ موقعیت و ابعاد آن را از فرم تجهیزات ویرایش کنید.');
+ if(!item.editable)throw new Error('موقعیت این جزء توسط انیمیشن/مدل عملیاتی کنترل می‌شود و ویرایش دستی آن مجاز نیست.');
  const next={position:patch.position||item.position,rotation:patch.rotation||item.rotation,scale:patch.scale||item.scale};
  const saved=window.SargazProjectStore.updateSceneOverride(String(id),next);
  applyMasterSceneOverrides();rebuildPickables();clearSceneHighlight();selectSceneEquipment(id);
