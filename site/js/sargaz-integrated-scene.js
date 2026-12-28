@@ -470,6 +470,10 @@ function getSceneGeometryAudit(){
  const pointBoxDistance=(p,box)=>{const dx=Math.max(box.min[0]-p[0],0,p[0]-box.max[0]),dy=Math.max(box.min[1]-p[1],0,p[1]-box.max[1]),dz=Math.max(box.min[2]-p[2],0,p[2]-box.max[2]);return Math.sqrt(dx*dx+dy*dy+dz*dz);};
  const pointDistance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
  const potentialOverlaps=[];
+ const routeBindingFor=id=>routeBindingById.get(String(id))||null;
+ const routeBetweenAssets=(left,right)=>[...routeBindingById.values()].find(x=>(x.fromAssetId===left&&x.toAssetId===right)||(x.fromAssetId===right&&x.toAssetId===left))||null;
+ const sharedRouteAsset=(left,right)=>{const a=routeBindingFor(left),b=routeBindingFor(right);if(!a||!b)return null;return [a.fromAssetId,a.toAssetId].find(id=>id===b.fromAssetId||id===b.toAssetId)||null;};
+ const containsBounds=(outer,inner)=>[0,1,2].every(k=>outer.min[k]<=inner.min[k]+.05&&outer.max[k]>=inner.max[k]-.05);
  for(let i=0;i<records.length;i++)for(let j=i+1;j<records.length;j++){
   const a=records[i],b=records[j],aa=collisionBounds[i],bb=collisionBounds[j];
   let hitCount=0,maxVolume=0,bestOverlap=null;
@@ -485,21 +489,32 @@ function getSceneGeometryAudit(){
   if(hitCount){
    const routeA=['PIPE','CONVEYOR','ROAD'].includes(a.geometryRole);
    const routeB=['PIPE','CONVEYOR','ROAD'].includes(b.geometryRole);
-   let reviewStatus='ASSET_AABB_CANDIDATE_REQUIRES_VISUAL_OR_CAD_REVIEW',contactLocation='ASSET_GROUP_AABB',endpointDistance=null;
+   let reviewStatus='ASSET_AABB_CANDIDATE_REQUIRES_VISUAL_OR_CAD_REVIEW',contactLocation='ASSET_GROUP_AABB',endpointDistance=null,routeBindingId=null,expectedAssetId=null,junctionAssetId=null;
    if(routeA&&routeB){
     const distances=[];
     for(const pa of [a.routeStart,a.routeEnd])for(const pb of [b.routeStart,b.routeEnd])if(pa&&pb)distances.push(pointDistance(pa,pb));
     endpointDistance=distances.length?Math.min(...distances):null;
     contactLocation=endpointDistance!==null&&endpointDistance<=3?'SHARED_ENDPOINT_OR_JUNCTION':'ROUTE_BODY_CROSSING';
-    reviewStatus=contactLocation==='SHARED_ENDPOINT_OR_JUNCTION'?'ROUTE_SHARED_ENDPOINT_CANDIDATE_REQUIRES_JUNCTION_REVIEW':'ROUTE_CROSSING_CANDIDATE_REQUIRES_REVIEW';
+    if(contactLocation==='SHARED_ENDPOINT_OR_JUNCTION'){
+     junctionAssetId=sharedRouteAsset(a.id,b.id);
+     if(junctionAssetId){reviewStatus='SYNTHETIC_SHARED_JUNCTION_UNVERIFIED';contactLocation='SYNTHETIC_SHARED_JUNCTION';}
+     else reviewStatus='ROUTE_SHARED_ENDPOINT_CANDIDATE_REQUIRES_JUNCTION_REVIEW';
+    }else reviewStatus='ROUTE_CROSSING_CANDIDATE_REQUIRES_REVIEW';
    }else if(routeA||routeB){
     const route=routeA?a:b,asset=routeA?b:a;
     const distances=[route.routeStart,route.routeEnd].filter(Boolean).map(p=>pointBoxDistance(p,asset));
     endpointDistance=distances.length?Math.min(...distances):null;
     contactLocation=endpointDistance!==null&&endpointDistance<=3?'NEAR_ROUTE_ENDPOINT':'ALONG_ROUTE_BODY';
-    reviewStatus=contactLocation==='NEAR_ROUTE_ENDPOINT'?'ROUTE_ENDPOINT_CONTACT_CANDIDATE_REQUIRES_PORT_REVIEW':'ROUTE_BODY_CLEARANCE_CANDIDATE_REQUIRES_REVIEW';
+    const binding=routeBindingFor(route.id),expected=binding&&(binding.fromAssetId===asset.id||binding.toAssetId===asset.id);
+    if(contactLocation==='NEAR_ROUTE_ENDPOINT'&&expected){reviewStatus='SYNTHETIC_ROUTE_ENDPOINT_UNVERIFIED';contactLocation='SYNTHETIC_ROUTE_ENDPOINT';routeBindingId=route.id;expectedAssetId=asset.id;}
+    else reviewStatus=contactLocation==='NEAR_ROUTE_ENDPOINT'?'ROUTE_ENDPOINT_CONTACT_CANDIDATE_REQUIRES_PORT_REVIEW':'ROUTE_BODY_CLEARANCE_CANDIDATE_REQUIRES_REVIEW';
+   }else{
+    const binding=routeBetweenAssets(a.id,b.id);
+    if(binding){reviewStatus='SYNTHETIC_ASSET_CONNECTION_ADJACENCY_UNVERIFIED';contactLocation='SYNTHETIC_ASSET_CONNECTION';routeBindingId=binding.id;}
+    else if(a.id==='MINE-PIT'&&containsBounds(a,b)){reviewStatus='MINE_ENVELOPE_CONTAINMENT_CANDIDATE_NOT_COLLISION_PROOF';contactLocation='ASSET_CONTAINMENT';expectedAssetId=b.id;}
+    else if(b.id==='MINE-PIT'&&containsBounds(b,a)){reviewStatus='MINE_ENVELOPE_CONTAINMENT_CANDIDATE_NOT_COLLISION_PROOF';contactLocation='ASSET_CONTAINMENT';expectedAssetId=a.id;}
    }
-   potentialOverlaps.push({a:a.id,b:b.id,overlap:bestOverlap,volume:maxVolume,overlappingSegmentPairs:hitCount,contactLocation,endpointDistance,reviewStatus});
+   potentialOverlaps.push({a:a.id,b:b.id,overlap:bestOverlap,volume:maxVolume,overlappingSegmentPairs:hitCount,contactLocation,endpointDistance,reviewStatus,routeBindingId,expectedAssetId,junctionAssetId});
   }
  }
  potentialOverlaps.sort((a,b)=>b.volume-a.volume);
@@ -509,7 +524,7 @@ function getSceneGeometryAudit(){
  return {
   schemaVersion:'1.1.0',auditType:'ROUTE_SEGMENT_AND_ASSET_AABB_BROADPHASE',candidateMethod:'ROUTE_SEGMENT_AABB_V1',
   coordinateBasis:'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES',sourceRevision:'SARGAZ-3D-MASTER-LOCK-001',layoutRevision:'SARGAZ-CONCEPT-LAYOUT-003',
-  summary:{registeredGroups:records.length,groupsWithoutRenderedBounds:missing.length,potentialAabbOverlaps:potentialOverlaps.length},
+  summary:{registeredGroups:records.length,groupsWithoutRenderedBounds:missing.length,potentialAabbOverlaps:potentialOverlaps.length,syntheticRouteEndpoints:potentialOverlaps.filter(x=>x.reviewStatus==='SYNTHETIC_ROUTE_ENDPOINT_UNVERIFIED').length,syntheticJunctions:potentialOverlaps.filter(x=>x.reviewStatus==='SYNTHETIC_SHARED_JUNCTION_UNVERIFIED').length,syntheticAssetAdjacencies:potentialOverlaps.filter(x=>x.reviewStatus==='SYNTHETIC_ASSET_CONNECTION_ADJACENCY_UNVERIFIED').length,mineContainmentCandidates:potentialOverlaps.filter(x=>x.reviewStatus==='MINE_ENVELOPE_CONTAINMENT_CANDIDATE_NOT_COLLISION_PROOF').length,unresolvedCandidates:potentialOverlaps.filter(x=>!String(x.reviewStatus).startsWith('SYNTHETIC_')&&!String(x.reviewStatus).startsWith('MINE_ENVELOPE_')).length},
   sceneBounds:sceneBounds.isEmpty()?null:{min:sceneBounds.min.toArray(),max:sceneBounds.max.toArray(),dimensions:sceneSize.toArray()},
   missingGeometry:missing,objects:records,potentialOverlaps,
   limitations:[
