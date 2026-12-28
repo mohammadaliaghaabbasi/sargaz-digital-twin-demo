@@ -70,3 +70,15 @@ test('visual child components are individually selectable from the master scene 
  assert.match(ui,/data-master-part-id/);
  assert.match(ui,/selectMasterScenePart/);
 });
+
+
+test('master scene inspector exposes explicit ownership, connectivity and parameter gaps',()=>{
+ const scene=read('site/js/sargaz-integrated-scene.js');
+ const ui=read('site/js/workspace-controller.js');
+ assert.match(scene,/ownerStatus:canonicalEquipmentId/);
+ assert.match(scene,/connectionStatus:isRoute/);
+ assert.match(scene,/parameterStatus:canonicalEquipmentId/);
+ assert.match(ui,/وضعیت مالکیت/);
+ assert.match(ui,/وضعیت اتصال/);
+ assert.match(ui,/وضعیت پارامترها/);
+});
