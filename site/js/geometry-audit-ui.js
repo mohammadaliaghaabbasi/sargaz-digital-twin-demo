@@ -1,9 +1,9 @@
 /* Read-only scene geometry audit UI. Does not mutate model geometry or project data. */
 (()=>{
  'use strict';
- const panel=document.querySelector('[data-workspace-panel="equipment"]');
- const grid=panel?.querySelector('.ws-grid');
- if(!grid||document.getElementById('ws-geometry-audit'))return;
+ const panel=document.querySelector('[data-equipment-view-panel="scene"]');
+ const host=panel?.querySelector('.master-scene-registry');
+ if(!host||document.getElementById('ws-geometry-audit'))return;
  const card=document.createElement('section');
  card.className='ws-card geometry-audit-card';
  card.id='ws-geometry-audit';
@@ -13,7 +13,7 @@
  const run=document.createElement('button');run.type='button';run.className='ws-action primary';run.id='ws-run-geometry-audit';run.textContent='اجرای بازرسی هندسی';
  const output=document.createElement('div');output.id='ws-geometry-audit-result';output.className='geometry-audit-report';output.setAttribute('role','status');output.setAttribute('aria-live','polite');output.textContent='هنوز گزارشی اجرا نشده است.';
  card.append(title,intro,run,output);
- grid.prepend(card);
+ host.append(card);
  run.addEventListener('click',()=>{
   const api=window.SargazSceneAPI;
   if(typeof api?.getSceneGeometryAudit!=='function'){output.textContent='موتور سه‌بعدی هنوز آماده نیست؛ چند لحظه بعد دوباره اجرا کنید.';return;}
