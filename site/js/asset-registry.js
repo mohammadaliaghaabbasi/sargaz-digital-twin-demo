@@ -76,6 +76,7 @@
  function get(id){return clone(list().find(x=>x.id===String(id))||null);}
  function sceneInventory(filter={}){return root.SargazSceneAPI?.getMasterSceneInventory?.(filter)||[];}
  function sceneParts(ownerId){return root.SargazSceneAPI?.getMasterScenePartInventory?.(ownerId)||[];}
+ function sceneRouteBindings(){return root.SargazSceneAPI?.getMasterSceneRouteBindings?.()||[];}
  function getSceneAsset(id){return root.SargazSceneAPI?.getMasterSceneAsset?.(id)||null;}
 
  function subscribe(callback){if(typeof callback!=='function')throw new TypeError('callback must be a function');return STORE().subscribe(()=>callback({revision:audit().revision,summary:audit()}));}
@@ -157,5 +158,5 @@
   return {contract:'EER',contractVersion:'1.0.0',projectId,modelRevision:revision,readOnly:true,valid:errors.length===0,summary:{elements:elements.length,equipment:elements.filter(x=>x.elementType==='EQUIPMENT').length,sceneObjects:elements.filter(x=>x.elementType==='SCENE_OBJECT').length,ports:elements.filter(x=>x.elementType==='PORT').length,connections:elements.filter(x=>x.elementType==='CONNECTION').length,streams:elements.filter(x=>x.elementType==='STREAM').length,parameters:elements.filter(x=>x.elementType==='PARAMETER').length,runs:runs.length,errors:errors.length,warnings:warnings.length},elements,errors,warnings};
  }
 
- root.SargazAssetRegistry=Object.freeze({list,get,audit,contract,subscribe,sceneInventory,sceneParts,getSceneAsset});
+ root.SargazAssetRegistry=Object.freeze({list,get,audit,contract,subscribe,sceneInventory,sceneParts,sceneRouteBindings,getSceneAsset});
 })(window);
