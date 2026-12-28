@@ -15,3 +15,5 @@ test('EER rejects duplicate IDs and invalid port directions',()=>{const p=struct
 console.log('PASS EER-1.0 runtime identity and relationship contract');
 
 test('EER rejects a stream that does not resolve to a canonical connection',()=>{const p=structuredClone(base);p.domains.process.streams[0].connectionRef='L-MISSING';const r=audit(p);assert.ok(r.errors.some(x=>x.code==='UNRESOLVED_STREAM_CONNECTION'));});
+
+test('EER resolves parameter owners that are existing domain records',()=>{const p=structuredClone(base);p.domains.geology={drillholes:[{id:'DH-1'}]};p.dataCatalog[0].entityRef='DH-1';const r=audit(p);assert.equal(r.valid,true);assert.ok(r.items.some(x=>x.elementId==='DH-1'&&x.elementType==='DOMAIN_RECORD'));});
