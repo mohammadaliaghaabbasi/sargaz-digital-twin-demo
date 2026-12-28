@@ -28,6 +28,7 @@ The previous renderer created many Three.js groups and meshes directly, while th
 ## یکپارچگی و بازتولیدپذیری / Integrity and Reproducibility
 - ثبت manifest تکرارپذیر است؛ اجرای مجدد بدون تغییر هندسه نباید Revision تازه بسازد.
 - تغییر جزء در Change Ledger ثبت و به حوزه‌های site/assets/process (در صورت مسیر فرآیندی)/simulation/advisor/reporting منتشر می‌شود.
+- Undo/Redo تغییر جزء از تاریخچه فشرده همان جزء استفاده می‌کند تا هر ویرایش هندسی، کل مدل بزرگ سه‌بعدی را دوباره در LocalStorage تکثیر نکند؛ تاریخچه عمومی نیز در صورت نزدیک‌شدن به سهمیه ذخیره‌سازی قدیمی‌ترین snapshotها را حذف می‌کند.
 - Snapshot اجرای شبیه‌سازی، `sceneComponents` را همراه همان Revision نگه می‌دارد.
 - مقایسه جزءبه‌جزء با Reference Model فقط وقتی معتبر است که آن Reference با manifest نسخه UWS-03 ثبت شده باشد. برای baselineهای قدیمی، مقایسه اجزای سه‌بعدی «ثبت‌نشده» می‌ماند؛ سیستم به‌صورت خودکار تاریخچه مرجع را جعل نمی‌کند.
 - EER مالکیت والد و شناسه هر جزء را بررسی می‌کند. اجزای فاقد والد یا شناسه تکراری باید خطا محسوب شوند.
