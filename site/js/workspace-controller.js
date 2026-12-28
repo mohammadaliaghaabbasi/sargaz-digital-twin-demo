@@ -474,7 +474,7 @@ function handleEerElementClick(event){
  const button=event.target.closest('[data-eer-id]');if(!button)return;
  const id=button.dataset.eerId,type=button.dataset.eerType,report=window.SargazAssetRegistry.contract(),item=eerFindElement(report,id,type);if(!item)return;
  $('ws-eer-detail').textContent='مسیر ارتباط: '+eerElementPath(item,report)+' · پروژه '+report.projectId+' · Revision '+report.modelRevision;
- const focus=equipmentId=>{if(!equipmentId)return false;const exists=window.SargazProjectStore.load().equipment.some(x=>x.id===equipmentId);if(!exists)return false;selected=equipmentId;showTab('equipment');renderEquipment();window.SargazSceneAPI.focusEquipment(equipmentId);return true;};
+ const focus=equipmentId=>{if(!equipmentId)return false;const exists=window.SargazProjectStore.load().equipment.some(x=>x.id===equipmentId);if(!exists)return false;selected=equipmentId;window.SargazSceneAPI.focusEquipment(equipmentId);return true;};
  if(type==='EQUIPMENT'){focus(item.elementId);return;}
  if(type==='PORT'||type==='PARAMETER'||type==='SCENE_OBJECT'){if(item.ownerRef&&focus(item.ownerRef))return;}
  if(type==='CONNECTION'){if(focus(item.from))message('اتصال '+id+' انتخاب شد؛ مبدأ و مقصد: '+item.from+' → '+item.to);return;}
