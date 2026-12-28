@@ -41,6 +41,7 @@ function makeSupportedPipe(parent,pts,r,material,name){
 function makeProcessPipe(id,name,pts,r,material){
  const g=group(id,name,'handling','SYNTHETIC','مسیر مفهومی لوله؛ مسیر، قطر و اتصال واقعی نیازمند مدارک فرآیندی و بازبینی متخصص است.');g.userData.geometryRole='PIPE';
  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+ const samples=curve.getPoints(Math.max(12,(pts.length-1)*12));g.userData.routeSamples=samples.map(p=>p.toArray());g.userData.routeRadius=[r,r,r];
  tube(g,pts,r,material,name);
  const count=Math.max(2,Math.ceil(curve.getLength()/18));
  for(let i=0;i<=count;i++){const p=curve.getPointAt(i/count);B(g,p.x,.1,p.z,1.2,.2,1.2,M.concrete,'پد ساپورت لوله');beam(g,[p.x,.2,p.z],[p.x,Math.max(.4,p.y-r-.3),p.z],.12,M.steelDark,'پایه ساپورت لوله');}
@@ -108,7 +109,7 @@ function makeMineToPlantRoad(){
  for(let i=0;i<34;i++){const t=(i+.5)/34,p=haulCurve.getPointAt(t),tan=haulCurve.getTangentAt(t),dash=B(g,p.x,.24,p.z,1.8,.07,.18,M.white,'خط‌کشی مسیر');dash.rotation.y=Math.atan2(tan.z,tan.x)}
  label('مسیر حمل کانسنگ از معدن به کارخانه',-52,16,14,20);return g
 }
-function makeConveyor(id,name,a,b,width=.95){const g=group(id,name,'handling');g.userData.geometryRole='CONVEYOR';const A=new THREE.Vector3(...a),Z=new THREE.Vector3(...b),v=Z.clone().sub(A),len=v.length(),mid=A.clone().add(Z).multiplyScalar(.5);const belt=B(g,mid.x,mid.y,mid.z,len,.22,width,M.belt,'تسمه نقاله');belt.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),v.clone().normalize());for(let i=0;i<=Math.floor(len/2.5);i++){const p=A.clone().lerp(Z,i/Math.floor(len/2.5)),zl=p.z-width*.65,zr=p.z+width*.65,top=p.y-.22;beam(g,[p.x,.12,zl],[p.x,top,zl],.13,M.steel,'ستون نگهدارنده نوار تا فونداسیون');beam(g,[p.x,.12,zr],[p.x,top,zr],.13,M.steel,'ستون نگهدارنده نوار تا فونداسیون');beam(g,[p.x,.28,zl],[p.x,.28,zr],.09,M.steelDark,'کلاف پای ستون');beam(g,[p.x,top-.25,zl],[p.x,top-.25,zr],.09,M.steelDark,'تیر عرضی زیر نوار');if(p.y>1.5){beam(g,[p.x,.35,zl],[p.x,top-.4,zr],.07,M.steelDark,'بادبند خرپایی پایه نوار');beam(g,[p.x,.35,zr],[p.x,top-.4,zl],.07,M.steelDark,'بادبند خرپایی پایه نوار')}const r=C(g,p.x,p.y-.05,p.z,.12,.12,width*1.55,M.steelDark,10,'رولیک نوار');r.rotation.x=Math.PI/2}
+function makeConveyor(id,name,a,b,width=.95){const g=group(id,name,'handling');g.userData.geometryRole='CONVEYOR';const A=new THREE.Vector3(...a),Z=new THREE.Vector3(...b),v=Z.clone().sub(A),len=v.length(),mid=A.clone().add(Z).multiplyScalar(.5);const routeDivisions=Math.max(2,Math.ceil(len/5));g.userData.routeSamples=Array.from({length:routeDivisions+1},(_,i)=>A.clone().lerp(Z,i/routeDivisions).toArray());g.userData.routeRadius=[width/2,.35,width/2];const belt=B(g,mid.x,mid.y,mid.z,len,.22,width,M.belt,'تسمه نقاله');belt.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),v.clone().normalize());for(let i=0;i<=Math.floor(len/2.5);i++){const p=A.clone().lerp(Z,i/Math.floor(len/2.5)),zl=p.z-width*.65,zr=p.z+width*.65,top=p.y-.22;beam(g,[p.x,.12,zl],[p.x,top,zl],.13,M.steel,'ستون نگهدارنده نوار تا فونداسیون');beam(g,[p.x,.12,zr],[p.x,top,zr],.13,M.steel,'ستون نگهدارنده نوار تا فونداسیون');beam(g,[p.x,.28,zl],[p.x,.28,zr],.09,M.steelDark,'کلاف پای ستون');beam(g,[p.x,top-.25,zl],[p.x,top-.25,zr],.09,M.steelDark,'تیر عرضی زیر نوار');if(p.y>1.5){beam(g,[p.x,.35,zl],[p.x,top-.4,zr],.07,M.steelDark,'بادبند خرپایی پایه نوار');beam(g,[p.x,.35,zr],[p.x,top-.4,zl],.07,M.steelDark,'بادبند خرپایی پایه نوار')}const r=C(g,p.x,p.y-.05,p.z,.12,.12,width*1.55,M.steelDark,10,'رولیک نوار');r.rotation.x=Math.PI/2}
  const drumA=C(g,A.x,A.y,A.z,.42,.42,width*1.5,M.steel,20,'درام ابتدا');drumA.rotation.x=Math.PI/2;const drumB=C(g,Z.x,Z.y,Z.z,.42,.42,width*1.5,M.steel,20,'درام انتها');drumB.rotation.x=Math.PI/2;
  for(let s of [-1,1])beam(g,[A.x,A.y-.3,A.z+s*width*.7],[Z.x,Z.y-.3,Z.z+s*width*.7],.07,M.steelDark,'ریل نوار');g.position.set(0,0,0);return g}
 function makeCrusher(){const g=group('JAW-CRUSHER','سنگ‌شکن فکی اولیه','crushing');plinth(g,0,0,17,14,1.2);steelFrame(g,0,0,12,10,13,4);B(g,0,7,0,5,5,5,M.steelDark,'بدنه سنگ‌شکن');B(g,0,7,2.3,3.1,4.4,.3,M.steel,'فک ثابت');const jaw=B(g,0,7,-2.3,3.1,4.4,.3,M.yellowDark,'فک متحرک');jaw.rotation.x=.12;for(let i=0;i<5;i++){beam(g,[-1.3,5+i*.8,2.6],[1.3,5+i*.8,2.6],.08,M.gold,'دندانه فک')}for(let s of [-1,1]){const fly=C(g,s*4.2,7,-1.5,2.1,2.1,.7,M.yellow,48,'فلایویل');fly.rotation.z=Math.PI/2;beam(g,[s*4.2,7,-1.5],[s*4.2,7,2],.24,M.steelDark,'محور فلایویل')}B(g,-4,2,0,3,2,3,M.steelDark,'موتور الکتریکی');B(g,0,1,-1,5,1,5,M.concrete,'فونداسیون');label('خردایش اولیه',48,20,0,13);return g}
@@ -360,29 +361,73 @@ function disposeBaselineComparison(){
  world.remove(baselineComparisonGroup);baselineComparisonGroup=null;
 }
 function getSceneGeometryAudit(){
- const records=[],missing=[];
+ const records=[],collisionBounds=[],missing=[];
  for(const [id,g] of registry){
   if(!g||!g.parent)continue;
   const box=new THREE.Box3().setFromObject(g);
   if(box.isEmpty()){missing.push(String(id));continue;}
   const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
   const worldPosition=g.getWorldPosition(new THREE.Vector3()),worldRotation=g.getWorldQuaternion(new THREE.Quaternion()),worldScale=g.getWorldScale(new THREE.Vector3());
-  records.push({id:String(id),name:String(g.userData?.name||id),category:String(g.userData?.category||'unclassified'),status:String(g.userData?.status||'UNSPECIFIED'),geometryRole:String(g.userData?.geometryRole||'EQUIPMENT_OR_ASSEMBLY'),groupPosition:worldPosition.toArray(),groupRotation:worldRotation.toArray(),groupScale:worldScale.toArray(),min:box.min.toArray(),max:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),dimensionsSource:'RENDERED_WORLD_AABB',geometryStatus:'RENDERED_BOUNDS_NOT_SURVEYED'});
+  const samples=Array.isArray(g.userData?.routeSamples)?g.userData.routeSamples:null;
+  const radius=Array.isArray(g.userData?.routeRadius)?g.userData.routeRadius:[0,0,0];
+  const segments=[];
+  if(samples&&samples.length>1){
+   for(let i=0;i<samples.length-1;i++){
+    const a=samples[i],b=samples[i+1];
+    segments.push({min:[0,1,2].map(k=>Math.min(a[k],b[k])-radius[k]),max:[0,1,2].map(k=>Math.max(a[k],b[k])+radius[k])});
+   }
+  }else segments.push({min:box.min.toArray(),max:box.max.toArray()});
+  records.push({
+   id:String(id),name:String(g.userData?.name||id),category:String(g.userData?.category||'unclassified'),
+   status:String(g.userData?.status||'UNSPECIFIED'),geometryRole:String(g.userData?.geometryRole||'EQUIPMENT_OR_ASSEMBLY'),
+   groupPosition:worldPosition.toArray(),groupRotation:worldRotation.toArray(),groupScale:worldScale.toArray(),
+   routeStart:samples?.[0]||null,routeEnd:samples?.[samples.length-1]||null,routeSampleCount:samples?.length||0,routeRadius:samples?radius:null,
+   min:box.min.toArray(),max:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),
+   dimensionsSource:'RENDERED_WORLD_AABB',geometryStatus:'RENDERED_BOUNDS_NOT_SURVEYED'
+  });
+  collisionBounds.push(segments);
  }
  const potentialOverlaps=[];
  for(let i=0;i<records.length;i++)for(let j=i+1;j<records.length;j++){
-  const a=records[i],b=records[j];
-  const dx=Math.min(a.max[0],b.max[0])-Math.max(a.min[0],b.min[0]);
-  const dy=Math.min(a.max[1],b.max[1])-Math.max(a.min[1],b.min[1]);
-  const dz=Math.min(a.max[2],b.max[2])-Math.max(a.min[2],b.min[2]);
-  if(dx>.25&&dy>.25&&dz>.25)potentialOverlaps.push({a:a.id,b:b.id,overlap:[dx,dy,dz],volume:dx*dy*dz,reviewStatus:'AABB_CANDIDATE_REQUIRES_VISUAL_OR_CAD_REVIEW'});
+  const a=records[i],b=records[j],aa=collisionBounds[i],bb=collisionBounds[j];
+  let hitCount=0,maxVolume=0,bestOverlap=null;
+  for(const x of aa)for(const y of bb){
+   const dx=Math.min(x.max[0],y.max[0])-Math.max(x.min[0],y.min[0]);
+   const dy=Math.min(x.max[1],y.max[1])-Math.max(x.min[1],y.min[1]);
+   const dz=Math.min(x.max[2],y.max[2])-Math.max(x.min[2],y.min[2]);
+   if(dx>.25&&dy>.25&&dz>.25){
+    hitCount++;const volume=dx*dy*dz;
+    if(volume>maxVolume){maxVolume=volume;bestOverlap=[dx,dy,dz];}
+   }
+  }
+  if(hitCount){
+   const routeA=a.geometryRole==='PIPE'||a.geometryRole==='CONVEYOR';
+   const routeB=b.geometryRole==='PIPE'||b.geometryRole==='CONVEYOR';
+   const reviewStatus=routeA&&routeB?'ROUTE_SEGMENT_AABB_CANDIDATE_REQUIRES_REVIEW':routeA||routeB?'ROUTE_TO_ASSET_CONTACT_CANDIDATE_REQUIRES_PORT_REVIEW':'ASSET_AABB_CANDIDATE_REQUIRES_VISUAL_OR_CAD_REVIEW';
+   potentialOverlaps.push({a:a.id,b:b.id,overlap:bestOverlap,volume:maxVolume,overlappingSegmentPairs:hitCount,reviewStatus});
+  }
  }
  potentialOverlaps.sort((a,b)=>b.volume-a.volume);
  const sceneBounds=new THREE.Box3();
  records.forEach(r=>{sceneBounds.expandByPoint(new THREE.Vector3(...r.min));sceneBounds.expandByPoint(new THREE.Vector3(...r.max));});
  const sceneSize=sceneBounds.isEmpty()?new THREE.Vector3():sceneBounds.getSize(new THREE.Vector3());
- return {schemaVersion:'1.0.0',auditType:'RENDERED_GEOMETRY_AABB',coordinateBasis:'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES',sourceRevision:'SARGAZ-3D-MASTER-LOCK-001',layoutRevision:'SARGAZ-CONCEPT-LAYOUT-002',summary:{registeredGroups:records.length,groupsWithoutRenderedBounds:missing.length,potentialAabbOverlaps:potentialOverlaps.length},sceneBounds:sceneBounds.isEmpty()?null:{min:sceneBounds.min.toArray(),max:sceneBounds.max.toArray(),dimensions:sceneSize.toArray()},missingGeometry:missing,objects:records,potentialOverlaps,limitations:['Rendered axis-aligned bounding boxes are not exact mesh collision tests.','Overlaps may be intentional for connected equipment, belts, pipes, foundations or nested assemblies.','Scene coordinates and dimensions are conceptual and are not survey-verified metres.','No automatic geometry correction or asset deletion is performed.']};
+ return {
+  schemaVersion:'1.1.0',auditType:'ROUTE_SEGMENT_AND_ASSET_AABB_BROADPHASE',candidateMethod:'ROUTE_SEGMENT_AABB_V1',
+  coordinateBasis:'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES',sourceRevision:'SARGAZ-3D-MASTER-LOCK-001',layoutRevision:'SARGAZ-CONCEPT-LAYOUT-002',
+  summary:{registeredGroups:records.length,groupsWithoutRenderedBounds:missing.length,potentialAabbOverlaps:potentialOverlaps.length},
+  sceneBounds:sceneBounds.isEmpty()?null:{min:sceneBounds.min.toArray(),max:sceneBounds.max.toArray(),dimensions:sceneSize.toArray()},
+  missingGeometry:missing,objects:records,potentialOverlaps,
+  limitations:[
+   'Route candidates use sampled centerline segment AABBs expanded by nominal visual radius; this is a broadphase approximation, not exact mesh-to-mesh collision detection.',
+   'Route support legs, foundations and maintenance clearances are not included in the route centerline envelope.',
+   'Equipment-to-equipment comparisons still use rendered group AABBs; nested assemblies and intentional contacts can be flagged.',
+   'Connection-end overlaps may be intentional and require canonical port/connection review.',
+   'Scene coordinates and dimensions are conceptual and are not survey-verified metres.',
+   'No automatic geometry correction or asset deletion is performed.'
+  ]
+ };
 }
+
 function getEquipmentGeometrySnapshot(){
  const p=window.SargazProjectStore?.load?.(),out={};
  (p?.equipment||[]).forEach(e=>{
