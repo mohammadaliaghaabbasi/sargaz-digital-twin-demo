@@ -11,7 +11,7 @@ const scene=fs.readFileSync(path.join(root,'site/js/sargaz-integrated-scene.js')
 const ui=fs.readFileSync(path.join(root,'site/js/workspace-ui.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'site/workspace-redesign.css'),'utf8');
 const lock=JSON.parse(fs.readFileSync(path.join(root,'site/data/3d-asset-lock.v1.json'),'utf8'));
-const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]);
+const ids=[...html.matchAll(/id="([^"]+)"/g)].map(m=>m[1]);
 
 test('all pre-redesign functional DOM IDs remain available and unique',()=>{
  const current=new Set(ids);
