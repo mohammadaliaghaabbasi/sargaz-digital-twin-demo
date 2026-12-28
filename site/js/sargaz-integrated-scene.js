@@ -363,7 +363,8 @@ function getSceneGeometryAudit(){
   const box=new THREE.Box3().setFromObject(g);
   if(box.isEmpty()){missing.push(String(id));continue;}
   const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
-  records.push({id:String(id),name:String(g.userData?.name||id),category:String(g.userData?.category||'unclassified'),status:String(g.userData?.status||'UNSPECIFIED'),min:box.min.toArray(),max:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),dimensionsSource:'RENDERED_WORLD_AABB',geometryStatus:'RENDERED_BOUNDS_NOT_SURVEYED'});
+  const worldPosition=g.getWorldPosition(new THREE.Vector3()),worldRotation=g.getWorldQuaternion(new THREE.Quaternion()),worldScale=g.getWorldScale(new THREE.Vector3());
+  records.push({id:String(id),name:String(g.userData?.name||id),category:String(g.userData?.category||'unclassified'),status:String(g.userData?.status||'UNSPECIFIED'),groupPosition:worldPosition.toArray(),groupRotation:worldRotation.toArray(),groupScale:worldScale.toArray(),min:box.min.toArray(),max:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),dimensionsSource:'RENDERED_WORLD_AABB',geometryStatus:'RENDERED_BOUNDS_NOT_SURVEYED'});
  }
  const potentialOverlaps=[];
  for(let i=0;i<records.length;i++)for(let j=i+1;j<records.length;j++){
