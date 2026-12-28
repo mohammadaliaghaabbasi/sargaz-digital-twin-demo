@@ -566,5 +566,14 @@
     "Every equipment dimension and operating parameter remains subject to OEM/source evidence.",
     "Existing asset IDs and locked minimum instance counts must remain intact.",
     "This revision is not a surveyed or owner-approved As-built model."
-  ]
+  ],
+  "implementation_status": "MERGED_TO_MAIN",
+  "implementation_commit": "daff31d39ffcab13e968ec1ce2e097fcb575da7d",
+  "validation": {
+    "head_sha": "56d6ea194c9e85af1e648ec74e6ef60886c76002",
+    "quality": "SUCCESS",
+    "integrated_simulator": "SUCCESS",
+    "browser_smoke": "SUCCESS",
+    "physical_safari_ios": "NOT_TESTED"
+  }
 }
