@@ -74,7 +74,7 @@ const assert = require('node:assert/strict');
     assert.match(await desktop.locator('#ws-asset-registry-summary').innerText(), /اجرای ناسازگار/);
     assert.match(await desktop.locator('#ws-asset-registry-list').innerText(), /CR-01/);
     assert.match(await desktop.locator('#ws-integrity-summary').innerText(), /Revision/);
-    await desktop.waitForFunction(() => document.querySelector('#ws-eer-summary')?.textContent.includes('EER'));
+    await desktop.waitForFunction(() => document.querySelector('#ws-eer-summary')?.textContent.includes('قرارداد'));
     assert.match(await desktop.locator('#ws-eer-summary').innerText(), /پورت‌ها/);
     assert.match(await desktop.locator('#ws-eer-elements').innerText(), /EQUIPMENT · CR-01/);
     await desktop.locator('#ws-eer-elements [data-eer-id="CR-01"][data-eer-type="EQUIPMENT"]').click();
