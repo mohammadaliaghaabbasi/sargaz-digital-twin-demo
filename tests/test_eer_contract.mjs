@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../site/js/engineering-element-reference.js',import.meta.url),'utf8');
+function audit(project){const window={};vm.runInNewContext(source,{window,JSON,Map,Set,String,Number,Object,Array});return window.SargazEngineeringIdentity.audit(project);}
+const base={projectId:'P-1',model:{revision:4},equipment:[{id:'EQ-A'},{id:'EQ-B'}],sceneObjects:[{id:'SC-A',equipmentRef:'EQ-A'}],links:[{id:'L-1',from:'EQ-A',to:'EQ-B',fromPort:'P-AO',toPort:'P-BI',rate:10}],domains:{process:{ports:[{id:'P-AO',equipmentRef:'EQ-A',direction:'OUT'},{id:'P-BI',equipmentRef:'EQ-B',direction:'IN'}],streams:[{id:'S-1',connectionRef:'L-1',unit:'t/h'}]}},dataCatalog:[{id:'D-1',entityRef:'EQ-A',field:'capacity',unit:'t/h',value:100,dataStatus:'SYNTHETIC'}],runs:[{run_id:'R-1',model_revision:4,model_fingerprint:'abc',model_snapshot:{revision:4}}]};
+test('EER validates equipment, scene, connection, ports, stream, parameter and exact run revision',()=>{const r=audit(base);assert.equal(r.valid,true);assert.equal(r.summary.equipment,2);assert.equal(r.summary.ports,2);assert.equal(r.summary.streams,1);assert.equal(r.summary.parameters,1);assert.ok(r.warnings.some(x=>x.code==='NON_VERIFIED_PARAMETER'));});
+test('EER reports missing equipment endpoints and unknown ports without changing source records',()=>{const p=structuredClone(base);p.links[0].to='EQ-MISSING';p.links[0].toPort='P-MISSING';const before=JSON.stringify(p);const r=audit(p);assert.ok(r.errors.some(x=>x.code==='UNRESOLVED_EQUIPMENT_REFERENCE'));assert.ok(r.errors.some(x=>x.code==='UNRESOLVED_PORT_REFERENCE'));assert.equal(JSON.stringify(p),before);});
+test('EER checks port ownership against connection endpoint',()=>{const p=structuredClone(base);p.domains.process.ports[0].equipmentRef='EQ-B';const r=audit(p);assert.ok(r.errors.some(x=>x.code==='PORT_OWNER_MISMATCH'));});
+test('EER reports unresolved parameter owner and missing unit without rewriting catalog',()=>{const p=structuredClone(base);p.dataCatalog[0].entityRef='EQ-X';p.dataCatalog[0].unit='';const before=JSON.stringify(p);const r=audit(p);assert.ok(r.errors.some(x=>x.code==='PARAMETER_UNIT_MISSING'));assert.ok(r.errors.some(x=>x.code==='UNRESOLVED_PARAMETER_OWNER'));assert.equal(JSON.stringify(p),before);});
+test('EER keeps legacy connections without port IDs valid but marks non-verified parameter provenance',()=>{const p=structuredClone(base);delete p.links[0].fromPort;delete p.links[0].toPort;p.domains.process.ports=[];const r=audit(p);assert.equal(r.valid,true);assert.ok(r.warnings.some(x=>x.code==='NON_VERIFIED_PARAMETER'));});
+test('EER rejects solver run whose immutable snapshot revision differs',()=>{const p=structuredClone(base);p.runs[0].model_snapshot.revision=3;const r=audit(p);assert.ok(r.errors.some(x=>x.code==='RUN_REVISION_MISMATCH'));});
+test('EER rejects duplicate IDs and invalid port directions',()=>{const p=structuredClone(base);p.domains.process.ports[0].direction='SIDEWAYS';p.sceneObjects.push({id:'EQ-A'});const r=audit(p);assert.ok(r.errors.some(x=>x.code==='DUPLICATE_ELEMENT_ID'));assert.ok(r.errors.some(x=>x.code==='INVALID_PORT_DIRECTION'));});
+console.log('PASS EER-1.0 runtime identity and relationship contract');
+
+test('EER rejects a stream that does not resolve to a canonical connection',()=>{const p=structuredClone(base);p.domains.process.streams[0].connectionRef='L-MISSING';const r=audit(p);assert.ok(r.errors.some(x=>x.code==='UNRESOLVED_STREAM_CONNECTION'));});
+
+test('EER resolves parameter owners that are existing domain records',()=>{const p=structuredClone(base);p.domains.geology={drillholes:[{id:'DH-1'}]};p.dataCatalog[0].entityRef='DH-1';const r=audit(p);assert.equal(r.valid,true);assert.ok(r.items.some(x=>x.elementId==='DH-1'&&x.elementType==='DOMAIN_RECORD'));});

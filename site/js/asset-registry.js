@@ -62,11 +62,12 @@
    else if(Number(run.model_snapshot.revision)!==Number(run.model_revision))invalidRuns.push({runId,reason:'REVISION_SNAPSHOT_MISMATCH',runRevision:Number(run.model_revision),snapshotRevision:Number(run.model_snapshot.revision)});
   });
   invalidRuns.forEach(run=>invalid.push({id:run.runId,reason:run.reason}));
+  const engineeringIdentity=root.SargazEngineeringIdentity?root.SargazEngineeringIdentity.audit(project):null;
   return {
    valid:duplicates.length===0&&invalid.length===0&&missingDomainIds.length===0&&unlinkedData.length===0&&unlinkedDomainRefs.length===0,
    revision:Number(project.model?.revision||0),total:items.length,
    counts:{equipment:items.filter(x=>x.recordType==='equipment').length,sceneObjects:items.filter(x=>x.recordType==='sceneObject').length,processConnections:items.filter(x=>x.recordType==='processConnection').length,domainRecords:domainRecords.length,dataRecords:(project.dataCatalog||[]).length,simulationRuns:runs.length},
-   duplicates,invalid,unlinkedData,domainCoverage,domainRecords,missingDomainIds,unlinkedDomainRefs,invalidRuns
+   duplicates,invalid,unlinkedData,domainCoverage,domainRecords,missingDomainIds,unlinkedDomainRefs,invalidRuns,engineeringIdentity
   };
  }
  function list(filter={}){

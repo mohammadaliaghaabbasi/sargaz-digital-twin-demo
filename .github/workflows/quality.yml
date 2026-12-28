@@ -35,6 +35,8 @@ jobs:
         run: node --test tests/test_engineering_review_integration.mjs
       - name: Test reusable multi-project definition and isolation
         run: node --test tests/test_project_definition.mjs && node --check site/js/project-definition.js
+      - name: Test EER runtime identity and relationship contract
+        run: node --test tests/test_eer_contract.mjs && node --check site/js/engineering-element-reference.js
       - name: Test unified asset registry identity and references
         run: node --test tests/test_asset_registry.mjs && node --check site/js/asset-registry.js
       - name: Test shared browser scenario engine
