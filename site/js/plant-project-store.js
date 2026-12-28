@@ -380,7 +380,7 @@
     const project = normalize(value), currentRaw = root.localStorage.getItem(KEY);
     let previous = null;
     if (currentRaw) {
-      try { previous = normalize(JSON.parse(currentRaw)); pushStack(HISTORY_KEY, previous); } catch {}
+      try { previous = normalize(JSON.parse(currentRaw)); if(!options.skipHistory)pushStack(HISTORY_KEY, previous); } catch {}
     }
     if (previous && !options.replaceRunLedger) project.runs=mergeImmutableRunLedger(previous.runs||[],project.runs||[]);
     if (previous?.modelBaseline && !options.replaceBaseline) project.modelBaseline = clone(previous.modelBaseline);
