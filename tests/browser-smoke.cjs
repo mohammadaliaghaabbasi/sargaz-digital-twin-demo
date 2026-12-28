@@ -20,6 +20,15 @@ const assert = require('node:assert/strict');
     assert.equal(canonical.domainCount, 22, 'all 22 capability domains must exist in the shared project');
     assert.equal(canonical.siteStatus, 'DATA_GATED');
     assert.equal(canonical.processStatus, 'PARTIAL');
+    const registry = await desktop.evaluate(() => ({
+      available: !!window.SargazAssetRegistry,
+      audit: window.SargazAssetRegistry?.audit(),
+      records: window.SargazAssetRegistry?.list().map(x => ({ id:x.id, recordType:x.recordType }))
+    }));
+    assert.equal(registry.available, true, 'unified asset registry must load before the workspace');
+    assert.equal(registry.audit.valid, true, 'seed model must have no cross-collection ID collision or invalid process endpoint');
+    assert.equal(registry.audit.counts.equipment, canonical.domainCount ? 4 : 0);
+    assert.equal(registry.records.length, registry.audit.total);
     const integrityChecks = await desktop.evaluate(() => {
       const base = window.SargazProjectStore.load();
       const changed = JSON.parse(JSON.stringify(base));
