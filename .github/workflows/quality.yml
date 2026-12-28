@@ -29,6 +29,8 @@ jobs:
         run: node tests/test_scene_object_registry.mjs
       - name: Test engineering file adapters and specialist review queue
         run: node --test tests/test_engineering_file_adapters.mjs && node --check site/js/engineering-file-adapters.js
+      - name: Test atomic ProjectStore engineering import and revision locking
+        run: node --test tests/test_engineering_review_store.mjs && node --check site/js/workspace-controller.js && node --check site/js/plant-project-store.js
       - name: Test reusable multi-project definition and isolation
         run: node --test tests/test_project_definition.mjs && node --check site/js/project-definition.js
       - name: Test unified asset registry identity and references
