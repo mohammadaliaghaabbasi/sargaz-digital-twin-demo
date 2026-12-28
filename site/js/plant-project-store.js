@@ -263,7 +263,7 @@
     const serialized=JSON.stringify(project);
     try{root.localStorage.setItem(KEY,serialized);}
     catch(error){if(error?.name!=='QuotaExceededError'&&error?.code!==22)throw error;try{root.localStorage.removeItem(HISTORY_KEY);root.localStorage.removeItem(FUTURE_KEY);root.localStorage.removeItem(COMPONENT_HISTORY_KEY);root.localStorage.removeItem(COMPONENT_FUTURE_KEY);}catch(_){}root.localStorage.setItem(KEY,serialized);}
-    root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision, changeKind:meta.changeKind||project.lastMutationKind||'model' } }));
+    root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision, changeKind:meta.changeKind||project.lastMutationKind||'model',runCreated:meta.runCreated||null } }));
     return clone(project);
   }
   function createBaseline(project, sourceKind='CURRENT_STATE_CAPTURED') {
@@ -705,9 +705,7 @@
     if(record.baseline_snapshot&&project.modelBaseline)record.baseline_snapshot={...clone(project.modelBaseline),...clone(record.baseline_snapshot),sceneObjects:record.baseline_snapshot.sceneObjects||clone(project.modelBaseline.sceneObjects||[]),sceneComponents:record.baseline_snapshot.sceneComponents||clone(project.modelBaseline.sceneComponents||[])};
     if(project.runs.some(x=>x.run_id===record.run_id))throw new Error('شناسه اجرای شبیه‌سازی تکراری است: '+record.run_id);
     project.runs=[...(project.runs||[]),record].slice(-30);
-    project.updatedAt=new Date().toISOString();
-    root.localStorage.setItem(KEY,JSON.stringify(project));
-    root.dispatchEvent(new CustomEvent('sargaz:project-updated',{detail:{key:KEY,revision:project.model.revision,runCreated:record.run_id}}));
+    publish(project,{changeKind:'simulationRun',runCreated:record.run_id});
     return clone(record);
   }
   function recordScenario(input) {
