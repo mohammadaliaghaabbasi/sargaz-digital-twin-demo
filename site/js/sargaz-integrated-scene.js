@@ -25,9 +25,61 @@ white:new THREE.MeshStandardMaterial({color:0xbac3c3,roughness:.7}),red:new THRE
 };
 const world=new THREE.Group();scene.add(world);
 const registry=new Map(),layers={mine:[],haul:[],feed:[],crushing:[],handling:[],grinding:[],flotation:[],dewatering:[],water:[],product:[],utilities:[]};
+const componentRegistry=new Map(),geometryDefinitionCache=new WeakMap();
+const componentSlug=value=>encodeURIComponent(String(value||'part').trim()).replace(/%/g,'_').replace(/[^A-Za-z0-9_-]/g,'_').slice(0,56);
+function nearestSceneAssembly(object){let node=object;while(node&&node!==world){if(node.userData?.id&&node.userData?.componentId)return node;node=node.parent;}return null;}
+function sceneLayerFor(assembly){const u=assembly?.userData||{};if(u.projectLayer)return u.projectLayer;if(['PIPE','CONVEYOR'].includes(String(u.geometryRole||'').toUpperCase()))return 'processConnections';const category=u.category||'';if(['mine','haul'].includes(category))return 'mineTerrain';if(['feed','crushing','handling','grinding','flotation','dewatering','water','product','utilities'].includes(category))return 'plantEquipment';return 'geometryDocuments';}
+function transformOf(object){return {position:{x:object.position.x,y:object.position.y,z:object.position.z},rotation:{x:object.rotation.x,y:object.rotation.y,z:object.rotation.z},scale:{x:object.scale.x,y:object.scale.y,z:object.scale.z}};}
+function sanitizeGeometryValue(value,depth=0){
+ if(value==null||['number','string','boolean'].includes(typeof value))return value;
+ if(depth>4)return {type:value?.constructor?.name||typeof value};
+ if(value?.isVector2)return {x:value.x,y:value.y};
+ if(value?.isVector3)return {x:value.x,y:value.y,z:value.z};
+ if(Array.isArray(value)){if(value.length>256)return {type:'ARRAY',length:value.length};return value.map(v=>sanitizeGeometryValue(v,depth+1));}
+ if(Array.isArray(value?.points))return {type:value.constructor?.name||'Curve',curveType:value.curveType||null,closed:!!value.closed,tension:Number.isFinite(value.tension)?value.tension:null,points:value.points.slice(0,256).map(p=>sanitizeGeometryValue(p,depth+1)),pointCount:value.points.length};
+ return {type:value.type||value.constructor?.name||'OBJECT'};
+}
+function materialDefinition(material){
+ const m=material||{},color=m.color?.getHexString?.();
+ const emissive=m.emissive?.getHexString?.(),map=m.map||null;return {type:String(m.type||'UNKNOWN'),color:color?'#'+color:null,emissive:emissive?'#'+emissive:null,emissiveIntensity:Number.isFinite(m.emissiveIntensity)?m.emissiveIntensity:null,metalness:Number.isFinite(m.metalness)?m.metalness:null,roughness:Number.isFinite(m.roughness)?m.roughness:null,opacity:Number.isFinite(m.opacity)?m.opacity:null,transparent:!!m.transparent,wireframe:!!m.wireframe,flatShading:!!m.flatShading,vertexColors:!!m.vertexColors,depthWrite:m.depthWrite!==false,depthTest:m.depthTest!==false,alphaTest:Number.isFinite(m.alphaTest)?m.alphaTest:null,side:Number.isFinite(m.side)?m.side:null,map:map?{type:String(map.type||'Texture'),colorSpace:String(map.colorSpace||''),source:typeof map.image?.src==='string'&&!map.image.src.startsWith('data:')?map.image.src.slice(0,512):null}:null};
+}
+function geometryValueTruncated(value){if(!value||typeof value!=='object')return false;if(value.type==='ARRAY'&&Number(value.length)>0)return true;if(Number(value.pointCount||0)>Number(value.points?.length||0))return true;if(Array.isArray(value))return value.some(geometryValueTruncated);return Object.values(value).some(geometryValueTruncated);}
+function geometryDefinitionFor(object){
+ const geometry=object?.geometry;if(!geometry)return null;const materialKey=JSON.stringify((Array.isArray(object.material)?object.material:[object.material]).filter(Boolean).map(materialDefinition)),cached=geometryDefinitionCache.get(geometry);if(cached?.materialKey===materialKey)return cached.definition;
+ if(!geometry.boundingBox)geometry.computeBoundingBox();
+ const box=geometry.boundingBox,size=box?.getSize(new THREE.Vector3())||new THREE.Vector3(),parameters={};
+ Object.entries(geometry.parameters||{}).forEach(([key,value])=>{parameters[key]=sanitizeGeometryValue(value);});
+ const position=geometry.attributes?.position,vertexCount=Number(position?.count||0),indexCount=Number(geometry.index?.count||0),samples=[];
+ if(position&&vertexCount){const sampleCount=Math.min(8,vertexCount);for(let i=0;i<sampleCount;i++){const index=Math.floor(i*(vertexCount-1)/Math.max(1,sampleCount-1));samples.push([Number(position.getX(index).toFixed(4)),Number(position.getY(index).toFixed(4)),Number((position.itemSize>2?position.getZ(index):0).toFixed(4))]);}}
+ const materials=(Array.isArray(object.material)?object.material:[object.material]).filter(Boolean).map(materialDefinition);
+ const parametricGeometryTypes=new Set(['BoxGeometry','CapsuleGeometry','CircleGeometry','ConeGeometry','CylinderGeometry','DodecahedronGeometry','IcosahedronGeometry','LatheGeometry','OctahedronGeometry','PlaneGeometry','PolyhedronGeometry','RingGeometry','SphereGeometry','TetrahedronGeometry','TorusGeometry','TorusKnotGeometry','TubeGeometry']),needsVertexData=!parametricGeometryTypes.has(String(geometry.type||'')),storeVertexData=false,vertexData=null,indexData=null;
+ const attributeNames=Object.keys(geometry.attributes||{}),attributesReconstructable=attributeNames.every(name=>['position','normal'].includes(name)),dataComplete=(parametricGeometryTypes.has(String(geometry.type||''))&&Object.keys(parameters).length>0&&!geometryValueTruncated(parameters))||(storeVertexData&&attributesReconstructable);
+ const payload={type:String(geometry.type||'BufferGeometry'),parameters,attributeNames,vertexCount,indexCount,positionItemSize:Number(position?.itemSize||0),bounds:{x:size.x,y:size.y,z:size.z},groups:(geometry.groups||[]).map(g=>({start:g.start,count:g.count,materialIndex:g.materialIndex})),drawRange:{start:geometry.drawRange?.start??0,count:Number.isFinite(geometry.drawRange?.count)?geometry.drawRange.count:null},samples,materials,dataComplete,vertexData,indexData};
+ const raw=JSON.stringify(payload);let hash=2166136261;const hashText=value=>{const str=String(value);for(let i=0;i<str.length;i++){hash^=str.charCodeAt(i);hash=Math.imul(hash,16777619);}};hashText(raw);const hashTypedArray=array=>{if(!array?.buffer)return;const bytes=new Uint8Array(array.buffer,array.byteOffset||0,array.byteLength);for(let i=0;i<bytes.length;i++){hash^=bytes[i];hash=Math.imul(hash,16777619);}};Object.entries(geometry.attributes||{}).forEach(([name,attribute])=>{hashText(name);if(attribute.array)hashTypedArray(attribute.array);else for(let i=0;i<attribute.count;i++){const getters=[attribute.getX,attribute.getY,attribute.getZ,attribute.getW];for(let c=0;c<attribute.itemSize;c++)hashText(getters[c]?getters[c].call(attribute,i):0);}});if(geometry.index?.array)hashTypedArray(geometry.index.array);
+ const definition={...payload,fingerprint:'fnv1a32:'+((hash>>>0).toString(16).padStart(8,'0'))};geometryDefinitionCache.set(geometry,{materialKey,definition});return definition;
+}
+function registerSceneComponent(object,assembly=null,kind='MESH'){
+ const parentAssembly=nearestSceneAssembly(object.parent),owner=kind==='ASSEMBLY'?parentAssembly:(assembly||parentAssembly),u=(kind==='ASSEMBLY'?object.userData:owner?.userData)||{},name=String(object.userData?.part||object.userData?.name||object.name||object.type||'جزء هندسی');
+ let id;
+ if(kind==='ASSEMBLY')id='SCENE-GROUP:'+String(object.userData.id);
+ else{const counters=owner?(owner.userData.componentNameCounts||(owner.userData.componentNameCounts={})):environmentComponentNameCounts;const slug=componentSlug(name),ordinal=(counters[slug]||0)+1;counters[slug]=ordinal;id='SCENE-PART:'+(owner?.userData.id||'SITE')+':'+slug+':'+String(ordinal).padStart(3,'0');}
+ object.userData.sceneComponentId=id;object.userData.sceneComponentKind=kind;
+ let bounds={x:0,y:0,z:0},geometryType=kind==='ASSEMBLY'?'THREE_GROUP':String(object.geometry?.type||'UNKNOWN');
+ if(object.geometry){if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();const size=object.geometry.boundingBox?.getSize(new THREE.Vector3());if(size)bounds={x:size.x,y:size.y,z:size.z};}
+ else if(kind==='ASSEMBLY'){const box=new THREE.Box3().setFromObject(object),size=box.getSize(new THREE.Vector3());if(!box.isEmpty())bounds={x:size.x,y:size.y,z:size.z};}
+ const record={id,ownerId:kind==='ASSEMBLY'?(parentAssembly?.userData.componentId||null):(owner?.userData.componentId||null),name,kind,geometryType,geometryDefinition:geometryDefinitionFor(object),layer:sceneLayerFor(kind==='ASSEMBLY'?object:owner),bounds,baseTransform:transformOf(object),transform:transformOf(object),visible:object.visible!==false,enabled:true,editable:kind==='ASSEMBLY'?!u.projectEquipmentId&&!u.projectSceneObjectId&&!u.systemRoot:!!owner,status:String(u.status||'SYNTHETIC'),equipmentRef:u.projectEquipmentId||null,sceneObjectRef:u.projectSceneObjectId||null,sourceRef:u.sourceRef||null};
+ componentRegistry.set(id,{object,record});return id;
+}
+const environmentComponentNameCounts={};
+function isTransientSceneObject(object){let node=object;while(node&&node!==world){const name=String(node.name||'').toUpperCase(),type=String(node.type||'');if(node.userData?.transientScene===true||node.isSprite||/HELPER$/.test(type)||['GRIDHELPER','AXESHELPER','POLARGRIDHELPER','BOX3HELPER','CAMERAHELPER'].includes(type.toUpperCase())||name.includes('GRID')||name.includes('OVERLAY')||name.includes('COMPARISON')||name.includes('DAG-SOLVED')||name.includes('OPERATIONAL-STATE'))return true;node=node.parent;}return false;}
+function registerUnclaimedSceneComponents(){world.traverse(object=>{if((object.isMesh||object.isLine||object.isPoints)&&!object.userData.sceneComponentId&&!isTransientSceneObject(object))registerSceneComponent(object,null,'MESH');});}
+function removeSceneComponentTree(rootObject){rootObject?.traverse(object=>{const id=object.userData?.sceneComponentId;if(id)componentRegistry.delete(id);});}
+function sceneComponentManifest(){return [...componentRegistry.values()].map(({object,record})=>{let bounds=record.bounds;if(object.geometry&&!object.isGroup){if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();const size=object.geometry.boundingBox?.getSize(new THREE.Vector3());if(size)bounds={x:size.x,y:size.y,z:size.z};}else if(object.isGroup&&!Object.values(record.bounds||{}).some(v=>Number(v)>0)){const box=new THREE.Box3().setFromObject(object),size=box.getSize(new THREE.Vector3());if(!box.isEmpty())bounds={x:size.x,y:size.y,z:size.z};}const parent=nearestSceneAssembly(object.parent),meta=record.kind==='ASSEMBLY'?object.userData:(parent?.userData||{});if(!record.baseBounds||!Object.values(record.baseBounds).some(v=>Number(v)>0))record.baseBounds={...bounds};if(!record.baseTransformCaptured){record.baseTransform=transformOf(object);record.baseTransformCaptured=true;}return {...record,geometryDefinition:geometryDefinitionFor(object),baseBounds:record.baseBounds||bounds,baseTransform:record.baseTransform,ownerId:record.kind==='ASSEMBLY'?(parent?.userData.componentId||null):(parent?.userData.componentId||null),ownerName:parent?.userData.name||null,layer:sceneLayerFor(record.kind==='ASSEMBLY'?object:parent),bounds,editable:record.kind==='ASSEMBLY'?!meta.projectEquipmentId&&!meta.projectSceneObjectId&&!meta.systemRoot:!!parent,status:String(meta.status||record.status||'SYNTHETIC'),equipmentRef:meta.projectEquipmentId||null,sceneObjectRef:meta.projectSceneObjectId||null,connectionRef:meta.connectionRef||record.connectionRef||null,geometryRole:meta.geometryRole||record.geometryRole||null,sourceRef:meta.sourceRef||null,transform:transformOf(object),visible:object.visible!==false};});}
+function applySceneComponentOverrides(){const project=window.SargazProjectStore?.load?.();if(!project)return;const byId=new Map((project.sceneComponents||[]).map(item=>[item.id,item]));componentRegistry.forEach(({object,record},id)=>{const item=byId.get(id);if(!item||item.orphaned)return;const u=object.userData||{},transform=item.transformOverride===true&&item.transform?item.transform:record.baseTransform;if(item.editable!==false&&transform){object.position.set(transform.position.x,transform.position.y,transform.position.z);object.rotation.set(transform.rotation.x,transform.rotation.y,transform.rotation.z);object.scale.set(transform.scale.x,transform.scale.y,transform.scale.z);}if(item.visibilityOverride===true)object.visible=item.visible!==false&&u.projectVisible!==false&&!u.twinLayerHidden;else if(u.projectVisible!==false&&!u.twinLayerHidden)object.visible=true;});}
+function syncSceneComponentManifest(){const store=window.SargazProjectStore;if(!store?.ensureSceneComponentManifest)return {total:0,active:0,orphaned:0};return store.ensureSceneComponentManifest(sceneComponentManifest());}
 const animated=[],ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function mat(color,metal=.2,rough=.6){return new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough})}
-function addMesh(g,geo,material,x=0,y=0,z=0,name=''){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;if(name)o.userData.part=name;g.add(o);return o}
+function addMesh(g,geo,material,x=0,y=0,z=0,name=''){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;o.userData.part=name||String(geo?.type||'Mesh')+' @ '+[x,y,z].map(v=>Number(v).toFixed(2)).join(',');g.add(o);registerSceneComponent(o,null,'MESH');return o}
 function B(g,x,y,z,w,h,d,m,name){return addMesh(g,new THREE.BoxGeometry(w,h,d),m,x,y,z,name)}
 function C(g,x,y,z,rt,rb,h,m,n=24,name=''){return addMesh(g,new THREE.CylinderGeometry(rt,rb,h,n),m,x,y,z,name)}
 function S(g,x,y,z,r,m,name=''){return addMesh(g,new THREE.SphereGeometry(r,12,10),m,x,y,z,name)}
@@ -52,10 +104,10 @@ function makeRoadRibbon(parent,pts,width,material,name='سطح جاده',thickne
  if(parent?.userData?.id==='HAUL-ROAD'){const routeDivisions=Math.max(12,(pts.length-1)*12);parent.userData.geometryRole='ROAD';parent.userData.routeSamples=Array.from({length:routeDivisions+1},(_,i)=>curve.getPointAt(i/routeDivisions).toArray());parent.userData.routeRadius=[width/2,thickness/2+.12,width/2];}
  for(let i=0;i<=steps;i++){const p=curve.getPointAt(i/steps),tan=curve.getTangentAt(i/steps),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();if(side.lengthSq()<.5)side.set(0,0,1);const l=p.clone().addScaledVector(side,-width/2),r=p.clone().addScaledVector(side,width/2);l.y+=.12;r.y+=.12;positions.push(l.x,l.y,l.z,r.x,r.y,r.z,l.x,l.y-thickness,l.z,r.x,r.y-thickness,r.z)}
  for(let i=0;i<steps;i++){const a=i*4,b=a+4;indices.push(a,a+1,b,a+1,b+1,b,a+2,b+2,a+3,a+3,b+2,b+3,a,b,a+2,b,b+2,a+2,a+1,a+3,b+1,a+3,b+3,b+1)}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return {mesh,curve}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.name=name;mesh.userData.part=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);registerSceneComponent(mesh,null,'MESH');return {mesh,curve}
 }
 function label(text,x,y,z,scale=16){const c=document.createElement('canvas');c.width=640;c.height=144;const q=c.getContext('2d');q.fillStyle='rgba(8,17,27,.91)';q.strokeStyle='#c6a567';q.lineWidth=4;q.roundRect(4,4,632,136,18);q.fill();q.stroke();q.fillStyle='#f0dfbd';q.font='bold 43px Tahoma';q.textAlign='center';q.textBaseline='middle';q.fillText(text,320,72);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.position.set(x,y,z);sp.scale.set(scale,scale*.225,1);world.add(sp);return sp}
-function group(id,name,category,status='SYNTHETIC',desc='مدل مفهومی؛ ابعاد و جزئیات باید با مدارک واقعی تطبیق داده شوند.',parent=world){const g=new THREE.Group();g.userData={id,name,category,status,desc};registry.set(id,g);layers[category]?.push(g);parent.add(g);return g}
+function group(id,name,category,status='SYNTHETIC',desc='مدل مفهومی؛ ابعاد و جزئیات باید با مدارک واقعی تطبیق داده شوند.',parent=world){const g=new THREE.Group();g.userData={id,name,category,status,desc,componentNameCounts:{},componentId:'SCENE-GROUP:'+id};registry.set(id,g);layers[category]?.push(g);parent.add(g);registerSceneComponent(g,null,'ASSEMBLY');return g}
 function plinth(g,x,z,w,d,h=.6){B(g,x,h/2,z,w,h,d,M.concrete,'فونداسیون بتنی')}
 function steelFrame(g,x,z,w,d,h,spacing=4){for(let xx=-w/2;xx<=w/2+.01;xx+=spacing)for(const zz of [-d/2,d/2])beam(g,[x+xx,.4,z+zz],[x+xx,h,z+zz],.23,M.steel,'ستون سازه');for(let yy=3;yy<=h;yy+=3){beam(g,[x-w/2,yy,z-d/2],[x+w/2,yy,z-d/2],.18,M.steelDark,'تیر طولی');beam(g,[x-w/2,yy,z+d/2],[x+w/2,yy,z+d/2],.18,M.steelDark,'تیر طولی');for(let xx=-w/2;xx<w/2;xx+=spacing){beam(g,[x+xx,yy,z-d/2],[x+xx+spacing,yy-3,z-d/2],.11,M.steelDark,'بادبند');beam(g,[x+xx,yy,z+d/2],[x+xx+spacing,yy-3,z+d/2],.11,M.steelDark,'بادبند')}}}
 function stairs(g,x,y,z,h=4){for(let i=0;i<12;i++)B(g,x+i*.32,y+i*h/12,z,.65,.16,.9,M.steel,'پله دسترسی');beam(g,[x-.3,y,z-.55],[x+3.4,y+h,z-.55],.07,M.gold,'نرده');beam(g,[x-.3,y,z+.55],[x+3.4,y+h,z+.55],.07,M.gold,'نرده')}
@@ -219,25 +271,26 @@ function makeWholeSite(){
 }
 
 makeWholeSite();
+registerUnclaimedSceneComponents();
 
 // User-defined assets live in the canonical mine-to-plant coordinate system.
 let customRoot=null,sceneObjectsRoot=null;
 const pickables=[];
 function rebuildPickables(){pickables.length=0;registry.forEach(g=>{g.traverse(o=>{if(o.isMesh){o.userData.owner=g;pickables.push(o)}})});}
 function disposeCustomRoot(){
- if(customRoot){customRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});world.remove(customRoot);customRoot=null;}
+ if(customRoot){removeSceneComponentTree(customRoot);customRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});world.remove(customRoot);customRoot=null;}
  for(const [id] of [...registry.entries()])if(id.startsWith('USER-EQ-'))registry.delete(id);for(const key of Object.keys(layers))layers[key]=layers[key].filter(g=>!String(g.userData?.id||'').startsWith('USER-EQ-'));
 }
 function makeUserEquipment(){
  disposeCustomRoot();
- customRoot=new THREE.Group();customRoot.name='USER-PROJECT-ASSETS';world.add(customRoot);
+ customRoot=new THREE.Group();customRoot.name='USER-PROJECT-ASSETS';customRoot.userData={id:'USER-PROJECT-ASSETS',name:'دارایی‌های افزوده‌شده پروژه',category:'utilities',status:'USER_ASSUMED',componentNameCounts:{},componentId:'SCENE-GROUP:USER-PROJECT-ASSETS',systemRoot:true};world.add(customRoot);registerSceneComponent(customRoot,null,'ASSEMBLY');
  const project=window.SargazProjectStore?.load?.();if(!project||!Array.isArray(project.equipment))return;
  const baseline=new Set(['CR-01','ML-01','FLOT-CU','TH-TL']);
  const refs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
  Object.values(refs).forEach(id=>{const base=registry.get(id);if(base){base.userData.projectEnabled=false;base.visible=false;}});
  project.equipment.forEach((e,index)=>{
   const base=baseline.has(e.id)?registry.get(refs[e.id]):null;
-  if(base){base.userData.projectEnabled=e.enabled!==false;base.userData.projectVisible=e.visible!==false;base.visible=e.visible!==false;if(!base.userData.unscaledBounds){const b=new THREE.Box3().setFromObject(base),v=b.getSize(new THREE.Vector3());base.userData.unscaledBounds=v.toArray();}const original=base.userData.unscaledBounds||[1,1,1],dims=e.dims||[4,3,3];if(dims.some((v,i)=>Math.abs(Number(v)-[4,3,3][i])>.001))base.scale.set(Number(dims[0])/Math.max(original[0],.001),Number(dims[2])/Math.max(original[1],.001),Number(dims[1])/Math.max(original[2],.001));else base.scale.set(1,1,1);if(e.position)base.position.set(Number(e.position.x)||0,Number(e.position.y)||0,Number(e.position.z)||0);return;}
+  if(base){base.userData.projectEquipmentId=e.id;base.userData.projectEnabled=e.enabled!==false;base.userData.projectVisible=e.visible!==false;base.visible=e.visible!==false;if(!base.userData.unscaledBounds){const b=new THREE.Box3().setFromObject(base),v=b.getSize(new THREE.Vector3());base.userData.unscaledBounds=v.toArray();}const original=base.userData.unscaledBounds||[1,1,1],dims=e.dims||[4,3,3];if(dims.some((v,i)=>Math.abs(Number(v)-[4,3,3][i])>.001))base.scale.set(Number(dims[0])/Math.max(original[0],.001),Number(dims[2])/Math.max(original[1],.001),Number(dims[1])/Math.max(original[2],.001));else base.scale.set(1,1,1);if(e.position)base.position.set(Number(e.position.x)||0,Number(e.position.y)||0,Number(e.position.z)||0);return;}
   if(e.visible===false)return;
   const p=e.position||{x:320+(index%4)*24,y:0,z:58+Math.floor(index/4)*22};
   const dims=Array.isArray(e.dims)?e.dims:[4,3,3],w=THREE.MathUtils.clamp(Number(dims[0])||4,1,28),d=THREE.MathUtils.clamp(Number(dims[1])||3,1,28),h=THREE.MathUtils.clamp(Number(dims[2])||3,1,22);
@@ -261,24 +314,28 @@ function makeUserEquipment(){
   if(!from||!to)return;
   const a=from.getWorldPosition(new THREE.Vector3()),b=to.getWorldPosition(new THREE.Vector3()),midX=(a.x+b.x)/2,midZ=(a.z+b.z)/2,top=Math.max(a.y,b.y)+7;
   const material=/آب|water/i.test(link.kind)?M.cyan:/کنسانتره|product/i.test(link.kind)?M.gold:M.blue;
-  makeSupportedPipe(customRoot,[[a.x,4,a.z],[midX,top,midZ],[b.x,4,b.z]],.13,material,'اتصال پروژه: '+link.kind);
+  const route=group('USER-LINK-'+link.id,'مسیر '+link.kind,'utilities',link.status||'USER_ASSUMED','مسیر اتصال فرآیندی',customRoot);route.userData.connectionRef=String(link.id);route.userData.geometryRole='PIPE';route.userData.projectLayer='processConnections';route.userData.sourceRef=link.sourceRef||null;makeSupportedPipe(route,[[a.x,4,a.z],[midX,top,midZ],[b.x,4,b.z]],.13,material,'اتصال پروژه: '+link.kind);
  });
  const cameraButton=document.querySelector('[data-camera="custom"]');if(cameraButton)cameraButton.hidden=positions.size===0;
 }
 makeUserEquipment();
+makeUserSceneObjects();
+registerUnclaimedSceneComponents();
+syncSceneComponentManifest();
+applySceneComponentOverrides();
 rebuildPickables();
 
-// Canonical workspace contract UWS-02: the homepage scene is the only editable viewport.
-let selectedEquipmentId=null,activeHighlight=null,placement=null;
+// Canonical workspace contract UWS-03: every persistent assembly and geometry part has a canonical editable record.
+let selectedEquipmentId=null,selectedSceneComponentRuntimeId=null,activeHighlight=null,placement=null;
 let processOverlayVisible=false,processOverlayRequested=false,processOverlayGroup=null,operationalOverlayGroup=null;
 const sceneRefs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
 function disposeSceneObjectsRoot(){
- if(sceneObjectsRoot){sceneObjectsRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});world.remove(sceneObjectsRoot);sceneObjectsRoot=null;}
+ if(sceneObjectsRoot){removeSceneComponentTree(sceneObjectsRoot);sceneObjectsRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});world.remove(sceneObjectsRoot);sceneObjectsRoot=null;}
  for(const [id] of [...registry.entries()])if(id.startsWith('USER-OBJ-'))registry.delete(id);
  for(const key of Object.keys(layers))layers[key]=layers[key].filter(g=>!String(g.userData?.id||'').startsWith('USER-OBJ-'));
 }
 function makeUserSceneObjects(){
- disposeSceneObjectsRoot();sceneObjectsRoot=new THREE.Group();sceneObjectsRoot.name='CANONICAL-USER-SCENE-OBJECTS';world.add(sceneObjectsRoot);
+ disposeSceneObjectsRoot();sceneObjectsRoot=new THREE.Group();sceneObjectsRoot.name='CANONICAL-USER-SCENE-OBJECTS';sceneObjectsRoot.userData={id:'CANONICAL-USER-SCENE-OBJECTS',name:'اشیای مکانی و سازه‌ای پروژه',category:'utilities',status:'USER_ASSUMED',componentNameCounts:{},componentId:'SCENE-GROUP:CANONICAL-USER-SCENE-OBJECTS',systemRoot:true};world.add(sceneObjectsRoot);registerSceneComponent(sceneObjectsRoot,null,'ASSEMBLY');
  const project=window.SargazProjectStore?.load?.();if(!project)return;
  const categoryFor={mineTerrain:'mine',plantEquipment:'utilities',processConnections:'utilities',operationalState:'utilities',geometryDocuments:'utilities',simulationResults:'utilities'};
  (project.sceneObjects||[]).forEach(item=>{
@@ -315,8 +372,48 @@ function makeUserSceneObjects(){
  });
 }
 function resolveSceneGroup(id){const key=String(id||'');return registry.get(key)||registry.get('USER-EQ-'+key)||registry.get('USER-OBJ-'+key)||registry.get(sceneRefs[key]||'')||null;}
+function sceneComponentInventory(){
+ const records=window.SargazProjectStore?.getSceneComponents?.()||[];
+ const active=records.filter(x=>!x.orphaned),ownerNames=new Map(active.map(x=>[x.id,x.name]));
+ return {total:records.length,active:active.length,orphaned:records.length-active.length,assemblies:active.filter(x=>x.kind==='ASSEMBLY').length,parts:active.filter(x=>x.kind!=='ASSEMBLY').length,
+  components:active.map(item=>({...item,ownerName:item.ownerId?ownerNames.get(item.ownerId)||item.ownerId:null,runtimePresent:componentRegistry.has(item.id)}))};
+}
+function auditSceneComponents(){
+ const inventory=sceneComponentInventory(),project=window.SargazProjectStore?.load?.()||{},records=project.sceneComponents||[],activeRecords=records.filter(x=>!x.orphaned),ids=new Set(activeRecords.map(x=>x.id)),equipmentIds=new Set((project.equipment||[]).map(x=>String(x.id))),sceneObjectIds=new Set((project.sceneObjects||[]).map(x=>String(x.id))),connectionIds=new Set((project.links||[]).map(x=>String(x.id))),issues=[];
+ componentRegistry.forEach(({object,record},id)=>{
+  if(!ids.has(id))issues.push({code:'SCENE_COMPONENT_NOT_PERSISTED',id,name:record.name});
+  if(record.ownerId&&!componentRegistry.has(record.ownerId))issues.push({code:'SCENE_COMPONENT_OWNER_MISSING',id,ownerId:record.ownerId});
+  if(object.isMesh||object.isLine||object.isPoints){const box=new THREE.Box3().setFromObject(object);if(box.isEmpty())issues.push({code:'EMPTY_RENDERED_BOUNDS',id,name:record.name});}
+ });
+ records.filter(x=>!x.orphaned&&!componentRegistry.has(x.id)).forEach(x=>issues.push({code:'PERSISTED_COMPONENT_NOT_RENDERED',id:x.id,name:x.name}));
+ activeRecords.filter(x=>x.ownerId&&!ids.has(x.ownerId)).forEach(x=>issues.push({code:'PERSISTED_OWNER_MISSING',id:x.id,ownerId:x.ownerId}));
+ activeRecords.filter(x=>x.equipmentRef&&!equipmentIds.has(String(x.equipmentRef))).forEach(x=>issues.push({code:'UNKNOWN_EQUIPMENT_REFERENCE',id:x.id,equipmentRef:x.equipmentRef}));
+ activeRecords.filter(x=>x.sceneObjectRef&&!sceneObjectIds.has(String(x.sceneObjectRef))).forEach(x=>issues.push({code:'UNKNOWN_SPATIAL_OBJECT_REFERENCE',id:x.id,sceneObjectRef:x.sceneObjectRef}));
+ activeRecords.filter(x=>x.connectionRef&&!connectionIds.has(String(x.connectionRef))).forEach(x=>issues.push({code:'UNKNOWN_PROCESS_CONNECTION_REFERENCE',id:x.id,connectionRef:x.connectionRef}));
+ activeRecords.filter(x=>Object.values(x.baseBounds||{}).some(v=>!Number.isFinite(Number(v))||Number(v)<0)).forEach(x=>issues.push({code:'INVALID_BASE_BOUNDS',id:x.id}));
+ activeRecords.filter(x=>x.kind==='MESH'&&!x.geometryFingerprint).forEach(x=>issues.push({code:'MISSING_GEOMETRY_DEFINITION',id:x.id}));
+
+ const unlinkedProcessGeometryRecords=activeRecords.filter(x=>x.layer==='processConnections'&&!x.connectionRef),incompleteGeometryRecords=activeRecords.filter(x=>x.kind==='MESH'&&x.geometryDataComplete!==true),unlinkedProcessGeometry=unlinkedProcessGeometryRecords.length,incompleteGeometryDefinitions=incompleteGeometryRecords.length;const warnings=[];if(unlinkedProcessGeometry)warnings.push({code:'PROCESS_GEOMETRY_WITHOUT_CONNECTION_REF',count:unlinkedProcessGeometry,ids:unlinkedProcessGeometryRecords.slice(0,100).map(x=>x.id),detail:'هندسه مفهومی مسیر هنوز به رکورد اتصال canonical متصل نشده است.'});if(incompleteGeometryDefinitions)warnings.push({code:'INCOMPLETE_GEOMETRY_DATA',count:incompleteGeometryDefinitions,ids:incompleteGeometryRecords.slice(0,100).map(x=>x.id),detail:'برای برخی هندسه‌های سفارشی داده کامل رأس/شاخص/attributeها ذخیره نشده است؛ fingerprint و نمونه‌ها موجودند.'});return {valid:issues.length===0,summary:{registered:inventory.active,assemblies:inventory.assemblies,parts:inventory.parts,orphaned:inventory.orphaned,unlinkedProcessGeometry,incompleteGeometryDefinitions,issues:issues.length,warnings:warnings.length},issues,warnings};
+}
+function selectSceneComponent(id){
+ const entry=componentRegistry.get(String(id));if(!entry)return false;
+ const object=entry.object;selectedSceneComponentRuntimeId=String(id);clearSceneHighlight();
+ const bounds=new THREE.Box3().setFromObject(object);if(!bounds.isEmpty()){activeHighlight=new THREE.Box3Helper(bounds,0xe4bd70);scene.add(activeHighlight);}
+ const record=window.SargazProjectStore?.getSceneComponents?.().find(x=>x.id===String(id))||entry.record;
+ selection.textContent=record.name+' · '+record.id;
+ window.dispatchEvent(new CustomEvent('sargaz:scene-component-selection',{detail:{id:record.id,ownerId:record.ownerId,name:record.name,kind:record.kind,equipmentRef:record.equipmentRef,sceneObjectRef:record.sceneObjectRef}}));
+ return true;
+}
+function focusSceneComponent(id){
+ const entry=componentRegistry.get(String(id));if(!entry)return false;selectSceneComponent(id);
+ const bounds=new THREE.Box3().setFromObject(entry.object),target=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
+ const direction=camera.position.clone().sub(controls.target).normalize(),distance=Math.max(16,Math.min(180,Math.max(size.x,size.y,size.z,4)*2.8));
+ cameraTween={fromP:camera.position.clone(),toP:target.clone().addScaledVector(direction,distance),fromT:controls.target.clone(),toT:target,start:performance.now(),duration:560};controls.enabled=false;return true;
+}
+function updateSceneComponent(id,patch){return window.SargazProjectStore.updateSceneComponent(id,patch);}
+function setSceneComponentVisibility(id,visible){return window.SargazProjectStore.setSceneComponentVisibility(id,visible);}
 function clearSceneHighlight(){if(activeHighlight){scene.remove(activeHighlight);activeHighlight.geometry.dispose();activeHighlight=null;}}
-function selectSceneEquipment(id){const g=resolveSceneGroup(id);if(!g)return false;selectedEquipmentId=String(id);selection.textContent=g.userData.name+' · '+g.userData.id;clearSceneHighlight();const bounds=new THREE.Box3().setFromObject(g);if(!bounds.isEmpty()){activeHighlight=new THREE.Box3Helper(bounds,0xe4bd70);scene.add(activeHighlight);}window.dispatchEvent(new CustomEvent('sargaz:scene-selection',{detail:{id:selectedEquipmentId,name:g.userData.name,category:g.userData.category,status:g.userData.status}}));return true;}
+function selectSceneEquipment(id){const g=resolveSceneGroup(id);if(!g)return false;selectedSceneComponentRuntimeId=null;selectedEquipmentId=String(id);selection.textContent=g.userData.name+' · '+g.userData.id;clearSceneHighlight();const bounds=new THREE.Box3().setFromObject(g);if(!bounds.isEmpty()){activeHighlight=new THREE.Box3Helper(bounds,0xe4bd70);scene.add(activeHighlight);}window.dispatchEvent(new CustomEvent('sargaz:scene-selection',{detail:{id:selectedEquipmentId,name:g.userData.name,category:g.userData.category,status:g.userData.status}}));return true;}
 function boundsRadius(g){const b=new THREE.Box3().setFromObject(g),v=b.getSize(new THREE.Vector3());return Math.max(v.x,v.y,v.z,8);}
 function focusSceneEquipment(id){const g=resolveSceneGroup(id);if(!g)return false;selectSceneEquipment(id);const target=g.getWorldPosition(new THREE.Vector3()),direction=camera.position.clone().sub(controls.target).normalize(),distance=Math.max(24,Math.min(220,boundsRadius(g)*2.8));cameraTween={fromP:camera.position.clone(),toP:target.clone().addScaledVector(direction,distance),fromT:controls.target.clone(),toT:target,start:performance.now(),duration:560};controls.enabled=false;return true;}
 function setSceneLayerVisibility(key,visible){registry.forEach(g=>{if(key==='all'||g.userData.category===key)g.visible=!!visible&&g.userData.projectVisible!==false;});}
@@ -622,13 +719,14 @@ function setTwinLayerVisibility(layer,visible){
  const result=window.SargazProjectStore.setTwinLayerVisibility(layer,visible);
  applyTwinLayerVisibility();return result;
 }
-function refreshProjectScene(){makeUserEquipment();makeUserSceneObjects();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}
+function refreshProjectScene(){makeUserEquipment();makeUserSceneObjects();registerUnclaimedSceneComponents();syncSceneComponentManifest();applySceneComponentOverrides();rebuildPickables();clearSceneHighlight();if(selectedSceneComponentRuntimeId&&componentRegistry.has(selectedSceneComponentRuntimeId))selectSceneComponent(selectedSceneComponentRuntimeId);else if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}
 window.SargazSceneAPI=Object.freeze({
- version:'UWS-02',
- getSnapshot(){const p=window.SargazProjectStore?.load?.();return {version:'UWS-02',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
+ version:'UWS-03',
+ getSnapshot(){const p=window.SargazProjectStore?.load?.(),inventory=sceneComponentInventory();return {version:'UWS-03',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,sceneComponentCount:inventory.active,sceneAssemblyCount:inventory.assemblies,scenePartCount:inventory.parts,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
  selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,setTwinLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
  showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,
- setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
+ getSceneInventory:sceneComponentInventory,getSceneComponentManifest:sceneComponentManifest,getSceneComponentDefinition(id){const entry=componentRegistry.get(String(id));return entry?.object?geometryDefinitionFor(entry.object):null;},auditSceneComponents,selectSceneComponent,focusSceneComponent,updateSceneComponent,setSceneComponentVisibility,
+  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,setEquipmentVisibility:setProjectEquipmentVisibility,
  duplicateEquipment(id,options){const item=window.SargazProjectStore.duplicateEquipment(id,options);selectSceneEquipment(item.id);return item;},
  clearEquipment(filter){return window.SargazProjectStore.clearEquipment(filter);},
@@ -641,10 +739,10 @@ window.SargazSceneAPI=Object.freeze({
  startPlacement,commitPlacement,cancelPlacement,refresh:refreshProjectScene,
  subscribeProject(callback){return window.SargazProjectStore?.subscribe?.(callback)||(()=>{});}
 });
-window.SargazProjectStore?.subscribe?.(()=>refreshProjectScene());
+window.SargazProjectStore?.subscribe?.(change=>{if(change?.changeKind==='sceneComponent'){applySceneComponentOverrides();rebuildPickables();clearSceneHighlight();if(selectedSceneComponentRuntimeId&&componentRegistry.has(selectedSceneComponentRuntimeId))selectSceneComponent(selectedSceneComponentRuntimeId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}else refreshProjectScene();});
 applyTwinLayerVisibility();
 canvas.addEventListener('pointermove',e=>{if(!placement)return;const rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(pointer,camera);const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();if(ray.ray.intersectPlane(plane,point)){placement.group.position.set(point.x,0,point.z);selection.textContent='پیش‌نمایش جانمایی · '+placement.id+' — تأیید یا لغو کنید';}});
-window.dispatchEvent(new CustomEvent('sargaz:scene-ready',{detail:{version:'UWS-02'}}));
+window.dispatchEvent(new CustomEvent('sargaz:scene-ready',{detail:{version:'UWS-03'}}));
 const views={
  overview:{p:[150,650,930],t:[150,0,0]},mine:{p:[-185,72,112],t:[-145,-8,0]},
  haul:{p:[-42,55,92],t:[-40,0,25]},crushing:{p:[88,105,145],t:[88,4,0]},
@@ -662,7 +760,7 @@ const layerButtons=[...document.querySelectorAll('[data-layer]')];
 layerButtons.forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.layer;registry.forEach(g=>{g.visible=key==='all'||g.userData.category===key});document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('selected',x===b));}));
 
 canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit){const o=hit.object.userData.owner;selection.textContent=o.userData.name+' · '+o.userData.id;canvas.style.cursor='pointer'}else{selection.textContent='برای شناسایی تجهیز، نشانگر را روی آن قرار دهید';canvas.style.cursor='grab'}});
-let pointerStart=null;canvas.addEventListener('pointerdown',e=>{pointerStart={x:e.clientX,y:e.clientY,id:e.pointerId}},{passive:true});canvas.addEventListener('pointerup',e=>{if(!pointerStart||pointerStart.id!==e.pointerId)return;const moved=Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y);pointerStart=null;if(moved>7)return;const rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit){const o=hit.object.userData.owner;selectSceneEquipment(o.userData.projectEquipmentId||o.userData.projectSceneObjectId||o.userData.id);const target=o.getWorldPosition(new THREE.Vector3()),delta=target.clone().sub(controls.target);cameraTween={fromP:camera.position.clone(),toP:camera.position.clone().add(delta),fromT:controls.target.clone(),toT:target,start:performance.now(),duration:420};controls.enabled=false;selection.textContent=o.userData.name+' | '+o.userData.desc}});canvas.addEventListener('pointercancel',()=>{pointerStart=null});
+let pointerStart=null;canvas.addEventListener('pointerdown',e=>{pointerStart={x:e.clientX,y:e.clientY,id:e.pointerId}},{passive:true});canvas.addEventListener('pointerup',e=>{if(!pointerStart||pointerStart.id!==e.pointerId)return;const moved=Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y);pointerStart=null;if(moved>7)return;const rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit){const componentId=hit.object.userData.sceneComponentId;if(componentId){focusSceneComponent(componentId);}else{const o=hit.object.userData.owner||hit.object;selectSceneEquipment(o.userData.projectEquipmentId||o.userData.projectSceneObjectId||o.userData.id);}}});canvas.addEventListener('pointercancel',()=>{pointerStart=null});
 let firstFit=true;function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;if(firstFit){moveCamera('overview');firstFit=false}camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(host);resize();
 let t=0,lastFrame=0;const frameInterval=smallGpu?1000/24:1000/30;function animate(now=0){if(document.hidden)return;requestAnimationFrame(animate);if(now-lastFrame<frameInterval)return;const frameScale=lastFrame?Math.min((now-lastFrame)/16.67,2):1;lastFrame=now;t+=.003*frameScale*mineSpeedMultiplier;animated.forEach((g,i)=>{const u=((t*.055+g.userData.routePhase*.19)%1+1)%1;const p=haulCurve.getPointAt(u),tan=haulCurve.getTangentAt(u);g.position.set(p.x,0,p.z);g.rotation.y=Math.atan2(tan.z,tan.x)});if(cameraTween){const q=Math.min(1,(performance.now()-cameraTween.start)/cameraTween.duration),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;camera.position.lerpVectors(cameraTween.fromP,cameraTween.toP,e);controls.target.lerpVectors(cameraTween.fromT,cameraTween.toT,e);if(q>=1){cameraTween=null;controls.enabled=true}}if(controls.enabled)controls.update();renderer.render(scene,camera)}document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastFrame=0;requestAnimationFrame(animate)}});animate();

@@ -31,7 +31,7 @@ test('EER contract is a read-only projection and accepts a coherent equipment-po
  assert.equal(result.valid,true);
  assert.equal(result.modelRevision,4);
  assert.deepEqual(JSON.parse(JSON.stringify(result.summary)),{
-  elements:8,equipment:2,sceneObjects:1,ports:2,connections:1,streams:1,parameters:1,runs:0,errors:0,warnings:0
+  elements:8,equipment:2,sceneObjects:1,sceneComponents:0,ports:2,connections:1,streams:1,parameters:1,runs:0,errors:0,warnings:0
  });
  assert.deepEqual(project,original,'contract evaluation must not mutate canonical project data');
 });
@@ -97,4 +97,36 @@ test('EER binds solved simulation edges to canonical connection IDs and exact ru
  const {registry}=setup(p),r=registry.contract(),codes=r.errors.map(x=>x.code);
  assert.ok(codes.includes('RUN_RESULT_REVISION_MISMATCH'));
  assert.ok(codes.includes('SOLVED_EDGE_CONNECTION_NOT_FOUND'));
+});
+
+test('EER registers component assemblies and parts and validates their parent identity',()=>{
+ const p=base();
+ p.sceneComponents=[
+  {id:'SCENE-GROUP:MILL',kind:'ASSEMBLY',name:'Mill'},
+  {id:'SCENE-PART:MILL:Shell:001',kind:'MESH',name:'Shell',ownerId:'SCENE-GROUP:MILL',connectionRef:'L-1',geometryRole:'PIPE',geometryType:'BoxGeometry',geometryDefinition:{type:'BoxGeometry',fingerprint:'fnv1a32:test',dataComplete:true}}
+ ];
+ const {registry}=setup(p),r=registry.contract();
+ assert.equal(r.valid,true);
+ assert.equal(r.summary.sceneComponents,2);
+ p.sceneComponents[1].ownerId='SCENE-GROUP:MISSING';
+ const broken=setup(p).registry.contract();
+ assert.ok(broken.errors.some(x=>x.code==='SCENE_COMPONENT_PARENT_NOT_FOUND'));
+ p.sceneComponents[1].ownerId='SCENE-GROUP:MILL';p.sceneComponents[1].connectionRef='L-MISSING';
+ const badConnection=setup(p).registry.contract();
+ assert.ok(badConnection.errors.some(x=>x.code==='SCENE_COMPONENT_CONNECTION_NOT_FOUND'));
+});
+
+test('orphaned historical scene components remain visible as warnings without invalidating active ownership',()=>{
+ const p=base();
+ p.sceneComponents=[{id:'SCENE-PART:OLD:Shell:001',kind:'MESH',name:'Old shell',orphaned:true,equipmentRef:'DELETED-EQ',connectionRef:'DELETED-LINK'}];
+ const {registry}=setup(p),r=registry.contract();
+ assert.equal(r.valid,true);
+ assert.ok(r.warnings.some(x=>x.code==='ORPHANED_SCENE_COMPONENT'));
+});
+
+test('active mesh scene components require a reconstructable geometry definition fingerprint',()=>{
+ const p=base();
+ p.sceneComponents=[{id:'SCENE-GROUP:MILL',kind:'ASSEMBLY',name:'Mill'},{id:'SCENE-PART:MILL:Shell:001',kind:'MESH',name:'Shell',ownerId:'SCENE-GROUP:MILL',geometryType:'BoxGeometry'}];
+ const {registry}=setup(p),r=registry.contract();
+ assert.ok(r.errors.some(x=>x.code==='SCENE_COMPONENT_GEOMETRY_DEFINITION_MISSING'));
 });
