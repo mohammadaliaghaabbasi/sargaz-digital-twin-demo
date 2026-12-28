@@ -190,7 +190,18 @@
       ],
       "members": [
         "SUBSTATION",
-        "WORKSHOP",
+        "WORKSHOP"
+      ]
+    },
+    {
+      "id": "PUMP_GALLERY",
+      "label_fa": "گالری پمپ‌های جانبی",
+      "label_en": "Ancillary pump gallery",
+      "center": [
+        158,
+        65
+      ],
+      "members": [
         "PUMP-1",
         "PUMP-2",
         "PUMP-3",
