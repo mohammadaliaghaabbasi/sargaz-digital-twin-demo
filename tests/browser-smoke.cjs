@@ -431,6 +431,11 @@ const assert = require('node:assert/strict');
     assert.equal(overlayState.meaning, 'TOPOLOGY_AND_DECLARED_LINK_LIMITS_ONLY_NOT_SOLVED_STREAM_FLOWS');
     const createdLinkId = await desktop.evaluate(id => window.SargazProjectStore.load().links.find(x=>x.from===id)?.id, addedId);
     assert.ok(createdLinkId, 'new process connection must have a stable ID');
+    await desktop.waitForFunction(id => window.SargazProjectStore.getSceneComponents().some(x=>x.connectionRef===id), createdLinkId);
+    const routeComponentBinding = await desktop.evaluate(id => window.SargazProjectStore.getSceneComponents().filter(x=>x.connectionRef===id), createdLinkId);
+    assert.ok(routeComponentBinding.some(x=>x.kind==='ASSEMBLY'&&x.geometryRole==='PIPE'&&x.layer==='processConnections'), 'each user process route must be a registered assembly bound to its canonical connection');
+    assert.ok(routeComponentBinding.some(x=>x.kind==='MESH'&&x.ownerId==='SCENE-GROUP:USER-LINK-'+createdLinkId), 'individual pipe/support geometry must be owned by the route assembly');
+
     await desktop.locator('#ws-links').locator('[data-link-select="' + createdLinkId + '"]').click();
     await desktop.waitForFunction(id => document.querySelector('#ws-links').dataset.selectedLinkId === id, createdLinkId);
     await desktop.waitForFunction(id => { const link=window.SargazProjectStore.load().links.find(x=>x.id===id); return !!link && document.querySelector('#ws-link-from').value===link.from && document.querySelector('#ws-link-to').value===link.to; }, createdLinkId);
