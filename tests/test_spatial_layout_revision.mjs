@@ -21,7 +21,7 @@ test('spatial layout revision is explicitly synthetic and uses no surveyed CRS o
 test('all major processing zones have ordered, separated conceptual coordinates',()=>{
  const layout=json('site/data/spatial-layout.synthetic.v2.json');
  const p=layout.equipment_positions;
- const ordered=['ROM-PILE','GRIZZLY','JAW-CRUSHER','CONE-CRUSHER','FINE-ORE-BIN','BALL-MILL','COND-TANK-CU','FLOT-CU','CU-THICKENER','FILTER-PRESS-CU','WATER-TANK-01','CU-STOCK','TAILINGS-STACK'].map(id=>p[id][0]);
+ const ordered=['ROM-PILE','GRIZZLY','JAW-CRUSHER','CONE-CRUSHER','FINE-ORE-BIN','BALL-MILL','COND-TANK-CU','FLOT-CU','CU-THICKENER','FILTER-PRESS-CU','CU-STOCK','WATER-TANK-01','TAILINGS-STACK'].map(id=>p[id][0]);
  for(let i=1;i<ordered.length;i++)assert.ok(ordered[i]>ordered[i-1], 'process progression must advance along X');
  assert.ok(Math.abs(p['FLOT-CU'][2]-p['FLOT-ZN'][2])>=60,'Cu and Zn process rows need spatial separation');
  assert.ok(Math.abs(p['CU-THICKENER'][2]-p['ZN-THICKENER'][2])>=80,'concentrate dewatering rows need spatial separation');
