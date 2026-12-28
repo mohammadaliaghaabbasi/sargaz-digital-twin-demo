@@ -52,9 +52,10 @@ function geometryDefinitionFor(object){
  const position=geometry.attributes?.position,vertexCount=Number(position?.count||0),indexCount=Number(geometry.index?.count||0),samples=[];
  if(position&&vertexCount){const sampleCount=Math.min(16,vertexCount);for(let i=0;i<sampleCount;i++){const index=Math.floor(i*(vertexCount-1)/Math.max(1,sampleCount-1));samples.push([Number(position.getX(index).toFixed(4)),Number(position.getY(index).toFixed(4)),Number((position.itemSize>2?position.getZ(index):0).toFixed(4))]);}}
  const materials=(Array.isArray(object.material)?object.material:[object.material]).filter(Boolean).map(materialDefinition);
- const needsVertexData=['BufferGeometry','ExtrudeGeometry','ShapeGeometry'].includes(String(geometry.type||'')),storeVertexData=needsVertexData&&vertexCount>0&&vertexCount<=2048,vertexData=storeVertexData?Array.from(position.array).map(Number):null,indexData=storeVertexData&&geometry.index?Array.from(geometry.index.array).map(Number):null;
+ const needsVertexData=['BufferGeometry','ExtrudeGeometry','ShapeGeometry'].includes(String(geometry.type||'')),storeVertexData=needsVertexData&&vertexCount>0&&vertexCount<=2048;let vertexData=null,indexData=null;
+ if(storeVertexData){if(position.array)vertexData=Array.from(position.array).map(Number);else{vertexData=[];for(let i=0;i<vertexCount;i++){vertexData.push(position.getX(i),position.getY(i));if(position.itemSize>2)vertexData.push(position.getZ(i));if(position.itemSize>3)vertexData.push(position.getW(i));}}if(geometry.index?.array)indexData=Array.from(geometry.index.array).map(Number);}
  const dataComplete=(Object.keys(parameters).length>0&&!geometryValueTruncated(parameters))||storeVertexData||!needsVertexData;
- const payload={type:String(geometry.type||'BufferGeometry'),parameters,vertexCount,indexCount,bounds:{x:size.x,y:size.y,z:size.z},samples,materials,dataComplete,vertexData,indexData};
+ const payload={type:String(geometry.type||'BufferGeometry'),parameters,vertexCount,indexCount,positionItemSize:Number(position?.itemSize||0),bounds:{x:size.x,y:size.y,z:size.z},samples,materials,dataComplete,vertexData,indexData};
  const raw=JSON.stringify(payload);let hash=2166136261;for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
  return {...payload,fingerprint:'fnv1a32:'+((hash>>>0).toString(16).padStart(8,'0'))};
 }
