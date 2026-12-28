@@ -420,12 +420,16 @@
   function undo(){
     const project=read();
     if(project.lastMutationKind==='sceneComponent'&&readStack(COMPONENT_HISTORY_KEY).length)return restoreSceneComponentHistory(COMPONENT_HISTORY_KEY,COMPONENT_FUTURE_KEY,'undo');
-    return restoreStack(HISTORY_KEY,FUTURE_KEY);
+    if(readStack(HISTORY_KEY).length)return restoreStack(HISTORY_KEY,FUTURE_KEY);
+    if(readStack(COMPONENT_HISTORY_KEY).length)return restoreSceneComponentHistory(COMPONENT_HISTORY_KEY,COMPONENT_FUTURE_KEY,'undo');
+    return null;
   }
   function redo(){
     const project=read();
     if(project.lastMutationKind==='sceneComponent'&&readStack(COMPONENT_FUTURE_KEY).length)return restoreSceneComponentHistory(COMPONENT_FUTURE_KEY,COMPONENT_HISTORY_KEY,'redo');
-    return restoreStack(FUTURE_KEY,HISTORY_KEY);
+    if(readStack(FUTURE_KEY).length)return restoreStack(FUTURE_KEY,HISTORY_KEY);
+    if(readStack(COMPONENT_FUTURE_KEY).length)return restoreSceneComponentHistory(COMPONENT_FUTURE_KEY,COMPONENT_HISTORY_KEY,'redo');
+    return null;
   }
   function restoreStack(fromKey, toKey) {
     const source = readStack(fromKey);
