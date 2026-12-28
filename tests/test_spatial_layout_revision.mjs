@@ -55,7 +55,8 @@ test('the canonical scene uses the new zone positions, routes and extended site 
  assert.match(scene,/patch\(145,0,730,270\)/);
  assert.match(scene,/GridHelper\(720,144/);
  assert.match(scene,/overview:\{p:\[150,650,930\]/);
- assert.match(scene,/function makeProcessPipe\(id,name,pts,r,material\)/);\n assert.match(scene,/groupPosition:worldPosition\.toArray\(\)/);
+ assert.match(scene,/function makeProcessPipe\(id,name,pts,r,material\)/);
+ assert.match(scene,/groupPosition:worldPosition\.toArray\(\)/);
  assert.doesNotMatch(scene,/makeSupportedPipe\(world,/);
 });
 
