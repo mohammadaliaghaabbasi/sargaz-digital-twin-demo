@@ -56,7 +56,7 @@ function geometryDefinitionFor(object){
  if(storeVertexData){if(position.array)vertexData=Array.from(position.array).map(Number);else{vertexData=[];for(let i=0;i<vertexCount;i++){vertexData.push(position.getX(i),position.getY(i));if(position.itemSize>2)vertexData.push(position.getZ(i));if(position.itemSize>3)vertexData.push(position.getW(i));}}if(geometry.index?.array)indexData=Array.from(geometry.index.array).map(Number);}
  const dataComplete=(Object.keys(parameters).length>0&&!geometryValueTruncated(parameters))||storeVertexData||!needsVertexData;
  const payload={type:String(geometry.type||'BufferGeometry'),parameters,vertexCount,indexCount,positionItemSize:Number(position?.itemSize||0),bounds:{x:size.x,y:size.y,z:size.z},samples,materials,dataComplete,vertexData,indexData};
- const raw=JSON.stringify(payload);let hash=2166136261;for(let i=0;i<raw.length;i++){hash^=raw.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ const raw=JSON.stringify(payload);let hash=2166136261;const hashText=value=>{const str=String(value);for(let i=0;i<str.length;i++){hash^=str.charCodeAt(i);hash=Math.imul(hash,16777619);}};hashText(raw);const hashTypedArray=array=>{if(!array?.buffer)return;const bytes=new Uint8Array(array.buffer,array.byteOffset||0,array.byteLength);for(let i=0;i<bytes.length;i++){hash^=bytes[i];hash=Math.imul(hash,16777619);}};if(position?.array)hashTypedArray(position.array);else if(position){for(let i=0;i<vertexCount;i++){hashText(position.getX(i));hashText(position.getY(i));hashText(position.itemSize>2?position.getZ(i):0);}}if(geometry.index?.array)hashTypedArray(geometry.index.array);
  return {...payload,fingerprint:'fnv1a32:'+((hash>>>0).toString(16).padStart(8,'0'))};
 }
 function registerSceneComponent(object,assembly=null,kind='MESH'){
