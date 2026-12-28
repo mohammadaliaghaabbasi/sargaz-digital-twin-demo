@@ -33,6 +33,7 @@ const assert = require('node:assert/strict');
     assert.ok(geometryAudit.objects.every(x => x.dimensions.every(v => Number.isFinite(v) && v >= 0)), 'rendered world bounds must have finite nonnegative dimensions');
     const byId = Object.fromEntries(geometryAudit.objects.map(x => [x.id, x]));
     assert.equal(byId['HAUL-ROAD']?.geometryRole, 'ROAD', 'haul road must be treated as a sampled route');
+    assert.equal(byId['MINE-PIT']?.geometryRole, 'EQUIPMENT_OR_ASSEMBLY', 'mine pit must remain an equipment/terrain assembly');
     assert.ok(byId['HAUL-ROAD']?.routeSampleCount >= 2, 'haul road must expose route centerline samples');
     for (const [id, expected] of Object.entries({
       'ROM-PILE':[0,0,0], 'GRIZZLY':[22,0,0], 'JAW-CRUSHER':[48,0,0],
