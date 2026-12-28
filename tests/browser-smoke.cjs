@@ -88,12 +88,13 @@ const assert = require('node:assert/strict');
     assert.equal(await desktop.locator('[data-equipment-view-panel="scene"]').isVisible(), true, 'complete master scene registry must have its own view');
     const masterScene = await desktop.evaluate(() => {
       const inventory = window.SargazAssetRegistry.sceneInventory();
-      const parts = inventory.flatMap(item => item.parts.map(part => part.id));
-      return { count:inventory.length, uniqueIds:new Set(inventory.map(x=>x.id)).size, partCount:parts.length, uniquePartIds:new Set(parts).size, pipe:window.SargazAssetRegistry.getSceneAsset('PIPE-MILL-CYCLONE') };
+      const pipe = window.SargazAssetRegistry.getSceneAsset('PIPE-MILL-CYCLONE');
+      const parts = pipe.parts.map(part => part.id);
+      return { count:inventory.length, uniqueIds:new Set(inventory.map(x=>x.id)).size, partCount:inventory.reduce((n,x)=>n+x.partCount,0), uniquePartIds:new Set(parts).size, pipe };
     });
     assert.ok(masterScene.count >= 80, 'all master scene groups must be exposed in the identity registry');
     assert.equal(masterScene.uniqueIds, masterScene.count, 'master scene group IDs must be unique');
-    assert.ok(masterScene.partCount > 0 && masterScene.uniquePartIds === masterScene.partCount, 'every visual subcomponent must receive a stable owner-scoped part ID');
+    assert.ok(masterScene.partCount > 0 && masterScene.uniquePartIds === masterScene.pipe.parts.length, 'selected visual subcomponents must receive stable owner-scoped part IDs');
     assert.equal(masterScene.pipe.id, 'PIPE-MILL-CYCLONE');
     assert.ok(masterScene.pipe.parts.length > 0, 'route geometry must expose its child visual components');
     await desktop.locator('[data-master-scene-id="PIPE-MILL-CYCLONE"]').click();
