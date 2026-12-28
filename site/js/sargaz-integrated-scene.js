@@ -243,8 +243,9 @@ function masterSceneAssetRecord(id,g,includeParts=false){
   parts.push({id:partId,name:String(o.userData.part||o.name||o.type),kind:o.type,dimensions:partSize.toArray(),editable:false,ownerId:String(id)});
  });
  const canonicalEquipmentId=Object.entries(sceneRefs).find(([,sceneId])=>sceneId===String(id))?.[0]||null,geometryRole=String(g.userData.geometryRole||'ASSEMBLY'),isRoute=['PIPE','CONVEYOR','ROAD'].includes(geometryRole);
+ const routeBinding=routeBindingById.get(String(id))||null;
  const projectId=window.SargazProjectStore?.load?.()?.projectId||null;
- return {id:String(id),projectId,name:String(g.userData.name||id),category:String(g.userData.category||'unclassified'),geometryRole,status:String(g.userData.status||'SYNTHETIC'),description:String(g.userData.desc||''),position,rotation,scale,bounds:includeParts?{min:box.isEmpty()?null:box.min.toArray(),max:box.isEmpty()?null:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),source:'RENDERED_WORLD_AABB_NOT_DESIGN_DIMENSIONS'}:null,partCount,parts,editable:!animated.includes(g),editScope:animated.includes(g)?'ANIMATED_RUNTIME_OBJECT':'MASTER_GROUP_TRANSFORM_ONLY',canonicalEquipmentId,ownerStatus:canonicalEquipmentId?'CANONICAL_EQUIPMENT_RECORD':'MASTER_SCENE_GROUP_ONLY',connectionStatus:isRoute?'NOT_BOUND_TO_CANONICAL_CONNECTION':'NOT_MAPPED_OR_NOT_APPLICABLE',parameterStatus:canonicalEquipmentId?'PARAMETERS_FROM_EQUIPMENT_RECORD':'NO_TYPED_PARAMETER_SCHEMA'};
+ return {id:String(id),projectId,name:String(g.userData.name||id),category:String(g.userData.category||'unclassified'),geometryRole,status:String(g.userData.status||'SYNTHETIC'),description:String(g.userData.desc||''),position,rotation,scale,bounds:includeParts?{min:box.isEmpty()?null:box.min.toArray(),max:box.isEmpty()?null:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),source:'RENDERED_WORLD_AABB_NOT_DESIGN_DIMENSIONS'}:null,partCount,parts,editable:!animated.includes(g),editScope:animated.includes(g)?'ANIMATED_RUNTIME_OBJECT':'MASTER_GROUP_TRANSFORM_ONLY',canonicalEquipmentId,ownerStatus:canonicalEquipmentId?'CANONICAL_EQUIPMENT_RECORD':'MASTER_SCENE_GROUP_ONLY',connectionStatus:isRoute?(routeBinding?'SYNTHETIC_CONCEPTUAL_BINDING_NOT_CANONICAL':'NOT_BOUND_TO_CANONICAL_CONNECTION'):'NOT_MAPPED_OR_NOT_APPLICABLE',routeBinding,parameterStatus:canonicalEquipmentId?'PARAMETERS_FROM_EQUIPMENT_RECORD':'NO_TYPED_PARAMETER_SCHEMA'};
 }
 function getMasterSceneInventory(filter={}){
  const query=String(filter.query||'').trim().toLocaleLowerCase(),category=String(filter.category||'all');
@@ -346,6 +347,7 @@ rebuildPickables();
 let selectedEquipmentId=null,activeHighlight=null,placement=null;
 let processOverlayVisible=false,processOverlayRequested=false,processOverlayGroup=null,operationalOverlayGroup=null;
 const sceneRefs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
+const routeBindingById=new Map((window.SargazSceneRouteBindings||[]).map(item=>[String(item.id),item]));
 function disposeSceneObjectsRoot(){
  if(sceneObjectsRoot){sceneObjectsRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});world.remove(sceneObjectsRoot);sceneObjectsRoot=null;}
  for(const [id] of [...registry.entries()])if(id.startsWith('USER-OBJ-'))registry.delete(id);
@@ -701,7 +703,7 @@ window.SargazSceneAPI=Object.freeze({
  version:'UWS-03',
  getSnapshot(){const p=window.SargazProjectStore?.load?.(),masterSceneAssetCount=[...registry.keys()].filter(id=>!String(id).startsWith('USER-')).length;return {version:'UWS-03',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,masterSceneAssetCount,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
  selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,setTwinLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
- showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,getMasterScenePartInventory,selectMasterScenePart,updateMasterSceneTransform,resetMasterSceneTransform,
+ showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,getMasterScenePartInventory,getMasterSceneRouteBindings:()=>[...routeBindingById.values()],selectMasterScenePart,updateMasterSceneTransform,resetMasterSceneTransform,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,setEquipmentVisibility:setProjectEquipmentVisibility,
  duplicateEquipment(id,options){const item=window.SargazProjectStore.duplicateEquipment(id,options);selectSceneEquipment(item.id);return item;},
