@@ -114,6 +114,7 @@
   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.connectionRef).forEach(e=>{if(!connectionById.has(String(e.connectionRef)))add(errors,'SCENE_COMPONENT_CONNECTION_NOT_FOUND',e.elementId,{connectionRef:e.connectionRef});});
 
    elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.ownerRef).forEach(e=>{if(!sceneComponentIds.has(String(e.ownerRef)))add(errors,'SCENE_COMPONENT_PARENT_NOT_FOUND',e.elementId,{ownerRef:e.ownerRef});});
+   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.connectionRef).forEach(e=>{if(!connectionById.has(String(e.connectionRef)))add(errors,'SCENE_COMPONENT_CONNECTION_NOT_FOUND',e.elementId,{connectionRef:e.connectionRef});});
   elements.filter(x=>x.elementType==='PORT').forEach(e=>{if(!e.ownerRef||!equipmentById.has(String(e.ownerRef)))add(errors,'PORT_OWNER_NOT_FOUND',e.elementId,{ownerRef:e.ownerRef});});
   elements.filter(x=>x.elementType==='CONNECTION').forEach(e=>{
    if(!equipmentById.has(e.from))add(errors,'UNKNOWN_CONNECTION_SOURCE',e.elementId,{equipmentRef:e.from});
