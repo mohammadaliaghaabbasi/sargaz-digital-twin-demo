@@ -29,8 +29,12 @@ const assert = require('node:assert/strict');
     const geometryAudit = await desktop.evaluate(() => window.SargazSceneAPI.getSceneGeometryAudit());
     assert.ok(geometryAudit.summary.registeredGroups > 0, 'geometry audit must inspect registered scene groups');
     assert.equal(geometryAudit.coordinateBasis, 'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES');
+    assert.equal(geometryAudit.candidateMethod, 'ROUTE_SEGMENT_AABB_V1');
     assert.ok(geometryAudit.objects.every(x => x.dimensions.every(v => Number.isFinite(v) && v >= 0)), 'rendered world bounds must have finite nonnegative dimensions');
     const byId = Object.fromEntries(geometryAudit.objects.map(x => [x.id, x]));
+    assert.equal(byId['HAUL-ROAD']?.geometryRole, 'ROAD', 'haul road must be treated as a sampled route');
+    assert.equal(byId['MINE-PIT']?.geometryRole, 'EQUIPMENT_OR_ASSEMBLY', 'mine pit must remain an equipment/terrain assembly');
+    assert.ok(byId['HAUL-ROAD']?.routeSampleCount >= 2, 'haul road must expose route centerline samples');
     for (const [id, expected] of Object.entries({
       'ROM-PILE':[0,0,0], 'GRIZZLY':[22,0,0], 'JAW-CRUSHER':[48,0,0],
       'VIB-SCREEN-01':[76,0,-11], 'VIB-SCREEN-02':[76,0,11], 'CONE-CRUSHER':[104,0,0],
@@ -47,6 +51,8 @@ const assert = require('node:assert/strict');
     }
     for (const id of ['BELT-ROM-CR','BELT-GRIZZLY-CRUSHER','BELT-CR-SCREEN','BELT-SCREEN-CONE','BELT-CONE-BIN','BELT-FEED-MILL','BELT-MILL-CU','BELT-MILL-ZN','PIPE-MILL-CYCLONE','PIPE-CU-FLOT','PIPE-ZN-FLOT','PIPE-CU-CONC','PIPE-CU-THICKENER-FILTER','PIPE-ZN-CONC','PIPE-ZN-THICKENER-FILTER','PIPE-CU-TAIL','PIPE-ZN-TAIL','PIPE-TAIL-FILTER','PIPE-RECLAIM-WATER','PIPE-RECLAIM-WATER-02','PIPE-PROCESS-WATER-CU','PIPE-PROCESS-WATER-ZN','PIPE-REAGENT-HEADER','PIPE-REAGENT-CU','PIPE-REAGENT-ZN','BELT-TAILINGS-STACK','BELT-CU-FILTER-STOCK','BELT-ZN-FILTER-STOCK']) {
       assert.ok(byId[id], 'registered process route missing from the canonical scene: '+id);
+      assert.ok(byId[id].routeSampleCount >= 2, 'registered process route must expose centerline samples: '+id);
+      assert.ok(Array.isArray(byId[id].routeStart) && Array.isArray(byId[id].routeEnd), 'registered process route must expose start/end coordinates: '+id);
       if (id.startsWith('PIPE-') || id === 'BELT-MILL-CU' || id === 'BELT-MILL-ZN') assert.equal(byId[id].geometryRole, 'PIPE', 'fluid route must be rendered as a pipe: '+id);
       else assert.equal(byId[id].geometryRole, 'CONVEYOR', 'dry material route must be rendered as a conveyor: '+id);
     }

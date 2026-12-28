@@ -575,5 +575,14 @@
     "integrated_simulator": "SUCCESS",
     "browser_smoke": "SUCCESS",
     "physical_safari_ios": "NOT_TESTED"
-  }
+  },
+  "haul_routes": [
+    {
+      "id": "HAUL-ROAD",
+      "type": "MINE_HAUL_ROAD",
+      "from": "MINE-PIT",
+      "to": "GRIZZLY",
+      "status": "CONCEPTUAL_ROUTE_REQUIRES_SURVEY_AND_TRAFFIC_REVIEW"
+    }
+  ]
 }

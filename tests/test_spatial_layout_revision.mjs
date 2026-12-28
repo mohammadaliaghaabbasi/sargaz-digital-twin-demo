@@ -61,6 +61,13 @@ test('the canonical scene uses the new zone positions, routes and extended site 
  assert.doesNotMatch(scene,/makeSupportedPipe\(world,/);
 });
 
+test('haul road is a separately identified route with a sampled centerline',()=>{
+ const layout=json('site/data/spatial-layout.synthetic.v2.json');
+ const scene=read('site/js/sargaz-integrated-scene.js');
+ assert.deepEqual(layout.haul_routes,[{id:'HAUL-ROAD',type:'MINE_HAUL_ROAD',from:'MINE-PIT',to:'GRIZZLY',status:'CONCEPTUAL_ROUTE_REQUIRES_SURVEY_AND_TRAFFIC_REVIEW'}]);
+ assert.match(scene,/parent\.userData\.geometryRole='ROAD'/);
+ assert.match(scene,/parent\.userData\.routeSamples=Array\.from/);
+});
 test('locked master asset inventory and the single canonical scene remain intact',()=>{
  const lock=json('site/data/3d-asset-lock.v1.json');
  const baseline=json('site/data/3d-asset-lock.baseline.v1.json');
