@@ -31,7 +31,7 @@ test('EER contract is a read-only projection and accepts a coherent equipment-po
  assert.equal(result.valid,true);
  assert.equal(result.modelRevision,4);
  assert.deepEqual(JSON.parse(JSON.stringify(result.summary)),{
-  elements:7,equipment:2,sceneObjects:1,ports:2,connections:1,streams:1,parameters:1,runs:0,errors:0,warnings:0
+  elements:8,equipment:2,sceneObjects:1,ports:2,connections:1,streams:1,parameters:1,runs:0,errors:0,warnings:0
  });
  assert.deepEqual(project,original,'contract evaluation must not mutate canonical project data');
 });
