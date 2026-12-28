@@ -25,6 +25,8 @@ assert.equal(seeded.active,2);
 assert.equal(seeded.added,2);
 assert.equal(store.getSceneComponents().length,2);
 assert.equal(store.getSceneComponents().find(x=>x.id===partId).ownerId,assemblyId);
+assert.equal('transform' in store.getSceneComponents().find(x=>x.id===partId),false,'code-defined base transforms must not be duplicated in persistent project storage');
+assert.equal('baseBounds' in store.getSceneComponents().find(x=>x.id===partId),false,'runtime geometry bounds must be hydrated from the canonical scene');
 const revisionAfterManifest=store.load().model.revision;
 const fullHistoryWritesBefore=storageWrites.filter(key=>key==='sargaz.digitalTwin.project.v1.undo').length;
 assert.equal(store.ensureSceneComponentManifest(manifest).added,0,'manifest sync must be idempotent');
