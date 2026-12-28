@@ -19,12 +19,15 @@
    geometryStatus:String(x.geometryStatus||'UNKNOWN'),geometryRef:x.geometryRef||null,
    source:String(x.source||'UNKNOWN'),sourceRef:x.sourceRef||null,revision:Number(p.model?.revision||0),raw:x
   }));
-  (p.sceneComponents||[]).forEach(x=>items.push({
-   id:String(x.id),recordType:'sceneComponent',objectType:String(x.kind||'MESH'),name:String(x.name||x.id),
-   layer:String(x.layer||'plantEquipment'),ownerRef:x.ownerId||null,equipmentRef:x.equipmentRef||null,sceneObjectRef:x.sceneObjectRef||null,connectionRef:x.connectionRef||null,geometryRole:x.geometryRole||null,position:x.transform?.position||null,dims:x.bounds||null,
-   visible:x.visible!==false,enabled:x.enabled!==false,geometryStatus:String(x.status||'UNKNOWN'),geometryRef:x.geometryType||null,
-   source:'MASTER_SCENE_MANIFEST',sourceRef:x.sourceRef||null,revision:Number(p.model?.revision||0),orphaned:x.orphaned===true,raw:x
-  }));
+  (p.sceneComponents||[]).forEach(x=>{
+   const t=x.transform||{},scale=t.scale||{x:1,y:1,z:1},baseScale=x.baseTransform?.scale||{x:1,y:1,z:1},baseDims=x.baseBounds||x.bounds||{x:0,y:0,z:0};
+   const dims={x:Number(baseDims.x||0)*Number(scale.x||1)/Math.max(.000001,Number(baseScale.x||1)),y:Number(baseDims.y||0)*Number(scale.y||1)/Math.max(.000001,Number(baseScale.y||1)),z:Number(baseDims.z||0)*Number(scale.z||1)/Math.max(.000001,Number(baseScale.z||1))};
+   items.push({id:String(x.id),recordType:'sceneComponent',objectType:String(x.kind||'MESH'),name:String(x.name||x.id),
+    layer:String(x.layer||'plantEquipment'),ownerRef:x.ownerId||null,equipmentRef:x.equipmentRef||null,sceneObjectRef:x.sceneObjectRef||null,connectionRef:x.connectionRef||null,geometryRole:x.geometryRole||null,
+    position:t.position||null,rotation:t.rotation||null,scale,dims,baseDims,transform:t,
+    visible:x.visible!==false,enabled:x.enabled!==false,geometryStatus:String(x.status||'UNKNOWN'),geometryRef:x.geometryType||null,
+    source:'MASTER_SCENE_MANIFEST',sourceRef:x.sourceRef||null,revision:Number(p.model?.revision||0),orphaned:x.orphaned===true,raw:x});
+  });
   (p.links||[]).forEach(x=>items.push({
    id:String(x.id),recordType:'processConnection',objectType:String(x.kind||'process-stream'),name:String(x.name||x.id),
    layer:'processConnections',from:String(x.from||''),to:String(x.to||''),fromPort:x.fromPort||null,toPort:x.toPort||null,
