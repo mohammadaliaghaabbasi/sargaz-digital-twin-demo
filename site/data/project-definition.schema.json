@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sargaz-digital-twin-demo.github.io/schemas/project-definition-1.0.0.json",
+  "title": "Industrial Digital Twin Project Definition",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "projectId",
+    "projectName",
+    "facilityType",
+    "lifecycleStatus",
+    "model",
+    "enabledDomains",
+    "dataSources",
+    "governance"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "projectId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,79}$"
+    },
+    "projectName": {
+      "type": "string",
+      "minLength": 1
+    },
+    "facilityType": {
+      "enum": [
+        "mine",
+        "mineral-processing-plant",
+        "integrated-mine-plant",
+        "manufacturing-plant",
+        "utility",
+        "other-industrial-facility"
+      ]
+    },
+    "industry": {
+      "type": "string"
+    },
+    "site": {
+      "type": "object",
+      "properties": {
+        "country": {
+          "type": "string"
+        },
+        "region": {
+          "type": "string"
+        },
+        "siteName": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "lifecycleStatus": {
+      "enum": [
+        "draft",
+        "data-collection",
+        "engineering-review",
+        "validated",
+        "active",
+        "archived"
+      ]
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "referenceModelId",
+        "workingModelId",
+        "units"
+      ],
+      "properties": {
+        "referenceModelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workingModelId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coordinateContractId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "units": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "enabledDomains": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "dataSources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sourceId",
+          "sourceType",
+          "status"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "sourceType": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "received",
+              "validated",
+              "connected",
+              "rejected"
+            ]
+          },
+          "adapterId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner": {
+            "type": "string"
+          },
+          "revision": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "governance": {
+      "type": "object",
+      "required": [
+        "owner",
+        "accessMode"
+      ],
+      "properties": {
+        "owner": {
+          "type": "string"
+        },
+        "technicalApprovers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "accessMode": {
+          "enum": [
+            "private",
+            "restricted",
+            "shared"
+          ]
+        },
+        "retentionPolicy": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "createdAt": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    }
+  }
+}
