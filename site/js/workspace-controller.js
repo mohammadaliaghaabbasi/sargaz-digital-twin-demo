@@ -210,7 +210,7 @@ function commitEngineeringReviewBatch(){
     quality:status==='APPROVED'?'SPECIALIST_REVIEWED':(r.quality||'EXTRACTED_UNVERIFIED'),
     notes:'Package '+batch.packageId+' · source revision '+batch.sourceRevision+' · reviewer '+entry.review.reviewer+' · evidence '+entry.review.evidence+' · parser '+engineeringReviewParsed.format
    });
-   if(r.applyToModel){const patch=engineeringEquipmentPatch(r);updates.push({...patch,dataRecordId:id});}
+   if(r.applyToModel){const patch=engineeringEquipmentPatch(r),existing=updates.find(x=>x.id===patch.id);if(existing){if(patch.patch.dims){const dims=(existing.patch.dims||window.SargazProjectStore.load().equipment.find(x=>x.id===patch.id)?.dims||[4,3,3]).slice();patch.patch.dims.forEach((v,i)=>{dims[i]=v;});existing.patch.dims=dims;}Object.assign(existing.patch,patch.patch);existing.dataRecordIds.push(id);existing.dataStatus=status;}else updates.push({...patch,dataRecordId:id,dataRecordIds:[id],dataStatus:status});}
   });
   const result=window.SargazProjectStore.commitEngineeringImport(records,updates,engineeringReviewBaseRevision,{packageId:batch.packageId,sourceRevision:batch.sourceRevision,sourceFile:engineeringReviewFile.name});
   engineeringReviewCommitted=true;
