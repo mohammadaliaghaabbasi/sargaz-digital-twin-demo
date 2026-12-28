@@ -152,7 +152,7 @@
     const definition=input?.geometryDefinition||null;
     const record={id,ownerId:item.ownerId?String(item.ownerId):null,name:String(item.name||id),kind:String(item.kind||'MESH'),
       geometryType:String(item.geometryType||definition?.type||'UNKNOWN'),geometryFingerprint:String(item.geometryFingerprint||definition?.fingerprint||''),
-      geometryDataComplete:item.geometryDataComplete===true||definition?.dataComplete===true,layer:String(item.layer||'plantEquipment'),
+      geometryDataComplete:item.geometryDataComplete===true||definition?.dataComplete===true?true:undefined,layer:String(item.layer||'plantEquipment'),
       visible:visibilityOverride?visibleValue!==false:undefined,visibilityOverride:visibilityOverride||undefined,
       editable:item.editable===false?false:undefined,transformOverride:transformOverride||undefined,
       transform:transformOverride?normalizeTransform(transformSource):undefined,
