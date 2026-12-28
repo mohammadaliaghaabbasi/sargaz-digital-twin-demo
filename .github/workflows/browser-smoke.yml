@@ -7,6 +7,7 @@ on:
       - "tests/browser-smoke.cjs"
       - "tests/spatial-clearance-audit.cjs"
       - "tests/test_governance_engine.mjs"
+      - "tests/test_scene_component_registry.mjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
     branches: [main]
@@ -45,10 +46,15 @@ jobs:
         run: |
           node --check site/js/plant-project-store.js
           node --check site/js/workspace-controller.js
+          node --check site/js/sargaz-integrated-scene.js
+          node --check site/js/asset-registry.js
+          node --check site/js/plant-project-store.js
       - name: Run immutable baseline regression tests
         run: node tests/test_baseline_model.mjs
       - name: Run cross-domain governance regression tests
         run: node tests/test_governance_engine.mjs
+      - name: Run canonical 3D component registry regression tests
+        run: node tests/test_scene_component_registry.mjs
       - name: Run desktop and mobile-emulation smoke tests
         run: node tests/browser-smoke.cjs
       - name: Export read-only spatial AABB clearance candidates
