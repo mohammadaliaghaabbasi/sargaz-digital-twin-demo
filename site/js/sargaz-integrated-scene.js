@@ -49,7 +49,7 @@ function makeProcessPipe(id,name,pts,r,material){
 }
 function makeRoadRibbon(parent,pts,width,material,name='سطح جاده',thickness=.35){
  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),steps=Math.max(48,pts.length*16),positions=[],indices=[];
- if(parent?.userData){const routeDivisions=Math.max(12,(pts.length-1)*12);parent.userData.geometryRole='ROAD';parent.userData.routeSamples=Array.from({length:routeDivisions+1},(_,i)=>curve.getPointAt(i/routeDivisions).toArray());parent.userData.routeRadius=[width/2,thickness/2+.12,width/2];}
+ if(parent?.userData?.id==='HAUL-ROAD'){const routeDivisions=Math.max(12,(pts.length-1)*12);parent.userData.geometryRole='ROAD';parent.userData.routeSamples=Array.from({length:routeDivisions+1},(_,i)=>curve.getPointAt(i/routeDivisions).toArray());parent.userData.routeRadius=[width/2,thickness/2+.12,width/2];}
  for(let i=0;i<=steps;i++){const p=curve.getPointAt(i/steps),tan=curve.getTangentAt(i/steps),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();if(side.lengthSq()<.5)side.set(0,0,1);const l=p.clone().addScaledVector(side,-width/2),r=p.clone().addScaledVector(side,width/2);l.y+=.12;r.y+=.12;positions.push(l.x,l.y,l.z,r.x,r.y,r.z,l.x,l.y-thickness,l.z,r.x,r.y-thickness,r.z)}
  for(let i=0;i<steps;i++){const a=i*4,b=a+4;indices.push(a,a+1,b,a+1,b+1,b,a+2,b+2,a+3,a+3,b+2,b+3,a,b,a+2,b,b+2,a+2,a+1,a+3,b+1,a+3,b+3,b+1)}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return {mesh,curve}
@@ -388,6 +388,8 @@ function getSceneGeometryAudit(){
   });
   collisionBounds.push(segments);
  }
+ const pointBoxDistance=(p,box)=>{const dx=Math.max(box.min[0]-p[0],0,p[0]-box.max[0]),dy=Math.max(box.min[1]-p[1],0,p[1]-box.max[1]),dz=Math.max(box.min[2]-p[2],0,p[2]-box.max[2]);return Math.sqrt(dx*dx+dy*dy+dz*dz);};
+ const pointDistance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
  const potentialOverlaps=[];
  for(let i=0;i<records.length;i++)for(let j=i+1;j<records.length;j++){
   const a=records[i],b=records[j],aa=collisionBounds[i],bb=collisionBounds[j];
@@ -404,8 +406,21 @@ function getSceneGeometryAudit(){
   if(hitCount){
    const routeA=['PIPE','CONVEYOR','ROAD'].includes(a.geometryRole);
    const routeB=['PIPE','CONVEYOR','ROAD'].includes(b.geometryRole);
-   const reviewStatus=routeA&&routeB?'ROUTE_SEGMENT_AABB_CANDIDATE_REQUIRES_REVIEW':routeA||routeB?'ROUTE_TO_ASSET_CONTACT_CANDIDATE_REQUIRES_PORT_REVIEW':'ASSET_AABB_CANDIDATE_REQUIRES_VISUAL_OR_CAD_REVIEW';
-   potentialOverlaps.push({a:a.id,b:b.id,overlap:bestOverlap,volume:maxVolume,overlappingSegmentPairs:hitCount,reviewStatus});
+   let reviewStatus='ASSET_AABB_CANDIDATE_REQUIRES_VISUAL_OR_CAD_REVIEW',contactLocation='ASSET_GROUP_AABB',endpointDistance=null;
+   if(routeA&&routeB){
+    const distances=[];
+    for(const pa of [a.routeStart,a.routeEnd])for(const pb of [b.routeStart,b.routeEnd])if(pa&&pb)distances.push(pointDistance(pa,pb));
+    endpointDistance=distances.length?Math.min(...distances):null;
+    contactLocation=endpointDistance!==null&&endpointDistance<=3?'SHARED_ENDPOINT_OR_JUNCTION':'ROUTE_BODY_CROSSING';
+    reviewStatus=contactLocation==='SHARED_ENDPOINT_OR_JUNCTION'?'ROUTE_SHARED_ENDPOINT_CANDIDATE_REQUIRES_JUNCTION_REVIEW':'ROUTE_CROSSING_CANDIDATE_REQUIRES_REVIEW';
+   }else if(routeA||routeB){
+    const route=routeA?a:b,asset=routeA?b:a;
+    const distances=[route.routeStart,route.routeEnd].filter(Boolean).map(p=>pointBoxDistance(p,asset));
+    endpointDistance=distances.length?Math.min(...distances):null;
+    contactLocation=endpointDistance!==null&&endpointDistance<=3?'NEAR_ROUTE_ENDPOINT':'ALONG_ROUTE_BODY';
+    reviewStatus=contactLocation==='NEAR_ROUTE_ENDPOINT'?'ROUTE_ENDPOINT_CONTACT_CANDIDATE_REQUIRES_PORT_REVIEW':'ROUTE_BODY_CLEARANCE_CANDIDATE_REQUIRES_REVIEW';
+   }
+   potentialOverlaps.push({a:a.id,b:b.id,overlap:bestOverlap,volume:maxVolume,overlappingSegmentPairs:hitCount,contactLocation,endpointDistance,reviewStatus});
   }
  }
  potentialOverlaps.sort((a,b)=>b.volume-a.volume);
