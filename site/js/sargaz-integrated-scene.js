@@ -25,7 +25,7 @@ white:new THREE.MeshStandardMaterial({color:0xbac3c3,roughness:.7}),red:new THRE
 };
 const world=new THREE.Group();scene.add(world);
 const registry=new Map(),layers={mine:[],haul:[],feed:[],crushing:[],handling:[],grinding:[],flotation:[],dewatering:[],water:[],product:[],utilities:[]};
-const componentRegistry=new Map();
+const componentRegistry=new Map(),geometryDefinitionCache=new WeakMap();
 const componentSlug=value=>encodeURIComponent(String(value||'part').trim()).replace(/%/g,'_').replace(/[^A-Za-z0-9_-]/g,'_').slice(0,56);
 function nearestSceneAssembly(object){let node=object;while(node&&node!==world){if(node.userData?.id&&node.userData?.componentId)return node;node=node.parent;}return null;}
 function sceneLayerFor(assembly){const u=assembly?.userData||{};if(u.projectLayer)return u.projectLayer;if(['PIPE','CONVEYOR'].includes(String(u.geometryRole||'').toUpperCase()))return 'processConnections';const category=u.category||'';if(['mine','haul'].includes(category))return 'mineTerrain';if(['feed','crushing','handling','grinding','flotation','dewatering','water','product','utilities'].includes(category))return 'plantEquipment';return 'geometryDocuments';}
