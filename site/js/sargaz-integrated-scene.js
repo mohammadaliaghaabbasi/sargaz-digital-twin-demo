@@ -38,6 +38,14 @@ function makeSupportedPipe(parent,pts,r,material,name){
  const count=Math.max(2,Math.ceil(curve.getLength()/15));
  for(let i=0;i<=count;i++){const p=curve.getPointAt(i/count);B(parent,p.x,.1,p.z,1.25,.2,1.25,M.concrete,'پد فونداسیون ساپورت لوله');beam(parent,[p.x,.2,p.z],[p.x,Math.max(.35,p.y-r-.28),p.z],.14,M.steelDark,'ستون ساپورت لوله');beam(parent,[p.x-.85,p.y-r-.28,p.z],[p.x+.85,p.y-r-.28,p.z],.1,M.steel,'براکت نگهدارنده لوله')}
 }
+function makeProcessPipe(id,name,pts,r,material){
+ const g=group(id,name,'handling','SYNTHETIC','مسیر مفهومی لوله؛ مسیر، قطر و اتصال واقعی نیازمند مدارک فرآیندی و بازبینی متخصص است.');
+ const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+ tube(g,pts,r,material,name);
+ const count=Math.max(2,Math.ceil(curve.getLength()/18));
+ for(let i=0;i<=count;i++){const p=curve.getPointAt(i/count);B(g,p.x,.1,p.z,1.2,.2,1.2,M.concrete,'پد ساپورت لوله');beam(g,[p.x,.2,p.z],[p.x,Math.max(.4,p.y-r-.3),p.z],.12,M.steelDark,'پایه ساپورت لوله');}
+ return g;
+}
 function makeRoadRibbon(parent,pts,width,material,name='سطح جاده',thickness=.35){
  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),steps=Math.max(48,pts.length*16),positions=[],indices=[];
  for(let i=0;i<=steps;i++){const p=curve.getPointAt(i/steps),tan=curve.getTangentAt(i/steps),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();if(side.lengthSq()<.5)side.set(0,0,1);const l=p.clone().addScaledVector(side,-width/2),r=p.clone().addScaledVector(side,width/2);l.y+=.12;r.y+=.12;positions.push(l.x,l.y,l.z,r.x,r.y,r.z,l.x,l.y-thickness,l.z,r.x,r.y-thickness,r.z)}
@@ -53,8 +61,8 @@ let haulCurve=null,mineSpeedMultiplier=1;
 function makeTerrain(){
  const patch=(x,z,w,d)=>{const p=addMesh(world,new THREE.PlaneGeometry(w,d),M.ground,x,0,z,'سطح زمین تراز صفر');p.rotation.x=-Math.PI/2;return p};
  // Ground is deliberately split around the open-pit void; a solid slab here would bury every lower bench.
- patch(135.5,0,479,210);patch(-200.5,0,29,210);patch(-145,-70,82,70);patch(-145,70,82,70);
- const grid=new THREE.GridHelper(360,72,0x59645f,0x3c4947);grid.position.set(175,.012,0);world.add(grid);
+ patch(145,0,730,270);patch(-200.5,0,29,210);patch(-145,-70,82,70);patch(-145,70,82,70);
+ const grid=new THREE.GridHelper(720,144,0x59645f,0x3c4947);grid.position.set(145,.012,0);world.add(grid);
  const pit=group('MINE-PIT','پیت معدن و دیواره‌های پله‌ای','mine');
  const cx=-145,cz=0,outerW=82,outerD=70,bench=5.2,step=4.1;
  for(let i=0;i<7;i++){
@@ -94,7 +102,7 @@ function makeLoader(id,x,z){const g=group(id,'لودر چرخ‌لاستیکی',
 function makeTruck(id,x,z,phase){const g=group(id,'دامپتراک معدنی '+id.split('-').at(-1),'haul','SYNTHETIC','دامپتراک نمایشی با جزئیات شاسی، محورها، چرخ‌ها، کابین و اتاق بار؛ مشخصات واقعی ناوگان تأیید نشده است.');B(g,0,2,0,10,1.1,4.6,M.yellowDark,'شاسی اصلی');B(g,-3,3.1,.15,3.1,2.3,4.1,M.yellow,'کابین راننده');B(g,-3.3,3.55,.1,2.4,1.3,4,M.glass,'شیشه کابین');B(g,2.4,3.35,0,5.8,1.1,4.5,M.rockLight,'اتاق بار');for(let s of [-1,1]){for(let xw of [-3.6,0,3.5]){const wheel=C(g,xw,1.25,s*2.45,1.05,1.05,.72,M.rubber,24,'لاستیک معدنی بزرگ');wheel.rotation.x=Math.PI/2;const hub=C(g,xw,1.25,s*2.45, .48,.48,.75,M.steel,20,'رینگ');hub.rotation.x=Math.PI/2;}}
  for(let s of [-1,1])beam(g,[1.4,2.2,s*1.4],[3.3,4.8,s*1.4],.17,M.steel,'جک هیدرولیک اتاق بار');B(g,-5,2.6,0,.35,1.1,4.5,M.white,'سپر جلو');g.position.set(x,0,z);g.userData.routePhase=phase;animated.push(g);return g}
 function makeMineToPlantRoad(){
- const g=group('HAUL-ROAD','جاده حمل پیوسته معدن تا کارخانه','haul');const pts=[[-103,.05,25],[-88,.05,18],[-72,.05,10],[-56,.05,5],[-40,.05,2],[-24,.05,1],[-8,.05,0],[8,.05,0]];
+ const g=group('HAUL-ROAD','جاده حمل پیوسته معدن تا کارخانه','haul');const pts=[[-103,.05,25],[-84,.05,25],[-62,.05,25],[-40,.05,25],[-18,.05,25],[4,.05,25],[22,.05,25],[28,.05,18]];
  const built=makeRoadRibbon(g,pts,12,M.road,'سطح جاده حمل',.48);haulCurve=built.curve;
  for(const side of [-1,1]){const edge=[];for(let i=0;i<=48;i++){const p=haulCurve.getPointAt(i/48),t=haulCurve.getTangentAt(i/48),n=new THREE.Vector3(-t.z,0,t.x).normalize();p.addScaledVector(n,side*6);p.y+=.22;edge.push(p.toArray())}tube(g,edge,.16,M.gold,'شانه و لبه جاده')}
  for(let i=0;i<34;i++){const t=(i+.5)/34,p=haulCurve.getPointAt(t),tan=haulCurve.getTangentAt(t),dash=B(g,p.x,.24,p.z,1.8,.07,.18,M.white,'خط‌کشی مسیر');dash.rotation.y=Math.atan2(tan.z,tan.x)}
@@ -103,14 +111,14 @@ function makeMineToPlantRoad(){
 function makeConveyor(id,name,a,b,width=.95){const g=group(id,name,'handling');const A=new THREE.Vector3(...a),Z=new THREE.Vector3(...b),v=Z.clone().sub(A),len=v.length(),mid=A.clone().add(Z).multiplyScalar(.5);const belt=B(g,mid.x,mid.y,mid.z,len,.22,width,M.belt,'تسمه نقاله');belt.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),v.clone().normalize());for(let i=0;i<=Math.floor(len/2.5);i++){const p=A.clone().lerp(Z,i/Math.floor(len/2.5)),zl=p.z-width*.65,zr=p.z+width*.65,top=p.y-.22;beam(g,[p.x,.12,zl],[p.x,top,zl],.13,M.steel,'ستون نگهدارنده نوار تا فونداسیون');beam(g,[p.x,.12,zr],[p.x,top,zr],.13,M.steel,'ستون نگهدارنده نوار تا فونداسیون');beam(g,[p.x,.28,zl],[p.x,.28,zr],.09,M.steelDark,'کلاف پای ستون');beam(g,[p.x,top-.25,zl],[p.x,top-.25,zr],.09,M.steelDark,'تیر عرضی زیر نوار');if(p.y>1.5){beam(g,[p.x,.35,zl],[p.x,top-.4,zr],.07,M.steelDark,'بادبند خرپایی پایه نوار');beam(g,[p.x,.35,zr],[p.x,top-.4,zl],.07,M.steelDark,'بادبند خرپایی پایه نوار')}const r=C(g,p.x,p.y-.05,p.z,.12,.12,width*1.55,M.steelDark,10,'رولیک نوار');r.rotation.x=Math.PI/2}
  const drumA=C(g,A.x,A.y,A.z,.42,.42,width*1.5,M.steel,20,'درام ابتدا');drumA.rotation.x=Math.PI/2;const drumB=C(g,Z.x,Z.y,Z.z,.42,.42,width*1.5,M.steel,20,'درام انتها');drumB.rotation.x=Math.PI/2;
  for(let s of [-1,1])beam(g,[A.x,A.y-.3,A.z+s*width*.7],[Z.x,Z.y-.3,Z.z+s*width*.7],.07,M.steelDark,'ریل نوار');g.position.set(0,0,0);return g}
-function makeCrusher(){const g=group('JAW-CRUSHER','سنگ‌شکن فکی اولیه','crushing');plinth(g,0,0,17,14,1.2);steelFrame(g,0,0,12,10,13,4);B(g,0,7,0,5,5,5,M.steelDark,'بدنه سنگ‌شکن');B(g,0,7,2.3,3.1,4.4,.3,M.steel,'فک ثابت');const jaw=B(g,0,7,-2.3,3.1,4.4,.3,M.yellowDark,'فک متحرک');jaw.rotation.x=.12;for(let i=0;i<5;i++){beam(g,[-1.3,5+i*.8,2.6],[1.3,5+i*.8,2.6],.08,M.gold,'دندانه فک')}for(let s of [-1,1]){const fly=C(g,s*4.2,7,-1.5,2.1,2.1,.7,M.yellow,48,'فلایویل');fly.rotation.z=Math.PI/2;beam(g,[s*4.2,7,-1.5],[s*4.2,7,2],.24,M.steelDark,'محور فلایویل')}B(g,-4,2,0,3,2,3,M.steelDark,'موتور الکتریکی');B(g,0,1,-1,5,1,5,M.concrete,'فونداسیون');label('خردایش اولیه',25,20,0,13);return g}
+function makeCrusher(){const g=group('JAW-CRUSHER','سنگ‌شکن فکی اولیه','crushing');plinth(g,0,0,17,14,1.2);steelFrame(g,0,0,12,10,13,4);B(g,0,7,0,5,5,5,M.steelDark,'بدنه سنگ‌شکن');B(g,0,7,2.3,3.1,4.4,.3,M.steel,'فک ثابت');const jaw=B(g,0,7,-2.3,3.1,4.4,.3,M.yellowDark,'فک متحرک');jaw.rotation.x=.12;for(let i=0;i<5;i++){beam(g,[-1.3,5+i*.8,2.6],[1.3,5+i*.8,2.6],.08,M.gold,'دندانه فک')}for(let s of [-1,1]){const fly=C(g,s*4.2,7,-1.5,2.1,2.1,.7,M.yellow,48,'فلایویل');fly.rotation.z=Math.PI/2;beam(g,[s*4.2,7,-1.5],[s*4.2,7,2],.24,M.steelDark,'محور فلایویل')}B(g,-4,2,0,3,2,3,M.steelDark,'موتور الکتریکی');B(g,0,1,-1,5,1,5,M.concrete,'فونداسیون');label('خردایش اولیه',48,20,0,13);return g}
 function makeScreen(id,x,z,level=0){const g=group(id,'سرند ارتعاشی چندطبقه '+id,'crushing');plinth(g,0,0,12,9,1);for(let s of [-1,1])for(let xx of [-3.7,3.7])beam(g,[xx,.8,s*2.5],[xx,5.5+level,s*2.5],.17,M.steel,'فنر سرند');const deck=B(g,0,4.5+level,0,9,1.15,6,M.steelDark,'بدنه سرند');deck.rotation.z=-.12;for(let i=0;i<3;i++){const mesh=B(g,0,4.8+level+i*.28,0,8.5,.1,5.5,i===0?M.gold:M.steel,'عرشه مشبک سرند');mesh.rotation.z=-.12}B(g,0,2.2,0,8,.35,5,M.concrete,'پایه');B(g,0,6.1+level,0,2,.5,2,M.yellow,'محرک ارتعاشی');g.position.set(x,0,z);return g}
 function makeConeCrusher(){const g=group('CONE-CRUSHER','سنگ‌شکن مخروطی ثانویه','crushing');plinth(g,0,0,12,11,1);C(g,0,3.5,0,3.4,2.7,5.8,M.steelDark,32,'هاوزینگ مخروطی');C(g,0,5,0,1.5,.35,4.8,M.yellow,24,'مخروط خردایش');C(g,0,7.3,0,3.8,3.8,.8,M.steel,32,'کلاهک سنگ‌شکن');B(g,-4,2,0,3,2.2,3,M.dark,'موتور محرک');beam(g,[-2,2,0],[0,2,0],.3,M.gold,'کوپلینگ');return g}
 function makeBin(){const g=group('FINE-ORE-BIN','فاین‌بین و بافر خوراک','feed');C(g,0,8,0,4.8,4.8,9,M.steel,32,'بدنه استوانه‌ای مخزن');C(g,0,2.7,0,1.6,4.8,2.7,M.steelDark,32,'قیف مخروطی');C(g,0,1,0,1.5,1.5,1,M.yellow,20,'فیدر تخلیه');for(let a=0;a<4;a++){const ang=a*Math.PI/2;beam(g,[Math.cos(ang)*3.5,.5,Math.sin(ang)*3.5],[Math.cos(ang)*3.5,6,Math.sin(ang)*3.5],.2,M.steelDark,'پایه مخزن')}stairs(g,-6,.5,0,4);return g}
 function makeBallMill(){const g=group('BALL-MILL','آسیاب گلوله‌ای و انتقال قدرت','grinding');plinth(g,0,0,23,13,1.4);const shell=C(g,0,6,0,4.3,4.3,14,M.blue,48,'پوسته آسیاب');shell.rotation.x=Math.PI/2;for(let x of [-7.2,7.2]){const head=C(g,x,6,0,4.5,4.5,1.1,M.steel,48,'هد انتهایی آسیاب');head.rotation.x=Math.PI/2;const tr=C(g,x*1.13,6,0,1.5,1.5,1.6,M.steelDark,32,'ترانیون');tr.rotation.x=Math.PI/2;C(g,x*1.25,6,0,2.2,2.2,1.2,M.gold,32,'یاتاقان اصلی').rotation.x=Math.PI/2}
- B(g,-10,2,0,5,3,6,M.steelDark,'موتور آسیاب');B(g,-8,2,0,3,1,3,M.gold,'گیربکس');beam(g,[-8,2,0],[-7,6,0],.4,M.steel,'کوپلینگ');for(let i=0;i<8;i++){const a=i*Math.PI/4;beam(g,[Math.cos(a)*4.2,6+Math.sin(a)*4.2,-5],[Math.cos(a)*4.2,6+Math.sin(a)*4.2,5],.08,M.gold,'ریب پوسته')}steelFrame(g,0,0,19,10,3,6);label('آسیاب و طبقه‌بندی',66,21,-4,13);return g}
+ B(g,-10,2,0,5,3,6,M.steelDark,'موتور آسیاب');B(g,-8,2,0,3,1,3,M.gold,'گیربکس');beam(g,[-8,2,0],[-7,6,0],.4,M.steel,'کوپلینگ');for(let i=0;i<8;i++){const a=i*Math.PI/4;beam(g,[Math.cos(a)*4.2,6+Math.sin(a)*4.2,-5],[Math.cos(a)*4.2,6+Math.sin(a)*4.2,5],.08,M.gold,'ریب پوسته')}steelFrame(g,0,0,19,10,3,6);label('آسیاب و طبقه‌بندی',160,21,-4,13);return g}
 function makeCyclones(){const g=group('CYCLONE-BANK','بانک هیدروسیکلون و مانیفولد','grinding');for(let i=0;i<6;i++){const x=(i%3)*3.1-3.1,z=Math.floor(i/3)*3-1.5;C(g,x,6,z,1.05,1.05,1.1,M.blue,24,'بدنه سیکلون');C(g,x,4.7,z,.95,.18,2.2,M.blue,24,'مخروط سیکلون');C(g,x,3.35,z,.18,.18,1.1,M.steelDark,16,'ته‌ریز');C(g,x,7,z,.35,.35,1.1,M.steel,16,'لوله سرریز');}
- tube(g,[[-5,7,0],[0,8,0],[5,7,0]],.32,M.steel,'مانیفولد خوراک');steelFrame(g,0,0,11,8,9,5);g.position.set(137,0,-25);return g}
+ tube(g,[[-5,7,0],[0,8,0],[5,7,0]],.32,M.steel,'مانیفولد خوراک');steelFrame(g,0,0,11,8,9,5);g.position.set(180,0,-30);return g}
 function makeSump(id,name,x,z){const g=group(id,name,'grinding');B(g,0,.5,0,6,1,5,M.concrete,'حوضچه سامپ');B(g,0,1.1,0,5,.25,4,M.water,'سطح پالپ');for(let i=0;i<2;i++){C(g,-1+i*2,2,0,.8,.8,1.5,M.steelDark,24,'بدنه پمپ');C(g,-1+i*2,3,0,.28,.28,.6,M.yellow,16,'موتور پمپ');tube(g,[[-1+i*2,2,0],[-1+i*2,4,0],[0,4,0]],.14,M.steel,'لوله دهش')}g.position.set(x,0,z);return g}
 function makeConditioning(id,name,x,z){const g=group(id,name,'flotation');C(g,0,3.8,0,3,3,7,M.blue,40,'مخزن آماده‌سازی');C(g,0,7.45,0,3.05,3.05,.25,M.steel,40,'سقف مخزن');beam(g,[0,4,0],[0,9,0],.18,M.steel,'شفت همزن');for(let i=0;i<4;i++){const a=i*Math.PI/2;beam(g,[0,4.5,0],[Math.cos(a)*2,4.5,Math.sin(a)*2],.16,M.gold,'پروانه همزن')}C(g,0,9.3,0,.65,.65,1.2,M.yellow,20,'گیربکس همزن');for(let a=0;a<4;a++){const ang=a*Math.PI/2;beam(g,[Math.cos(ang)*3,.5,Math.sin(ang)*3],[Math.cos(ang)*3,5,Math.sin(ang)*3],.13,M.steelDark,'پایه مخزن')}stairs(g,-4,.4,0,3);g.position.set(x,0,z);return g}
 function makeFlotation(id,name,x,z,color){const g=group(id,name,'flotation');const n=6;plinth(g,0,0,35,13,.8);for(let i=0;i<n;i++){const xx=(i-(n-1)/2)*5.2;B(g,xx,2.2,0,4.7,4.2,8.8,M.steelDark,'سلول فلوتاسیون');B(g,xx,4.35,0,4.45,.18,8.5,M.cyan,'سطح پالپ');C(g,xx,5.1,0,.72,.72,1.2,M.yellow,24,'موتور همزن');beam(g,[xx,4.6,0],[xx,2,0],.13,M.steel,'شفت همزن');for(let a=0;a<4;a++){const ang=a*Math.PI/2;beam(g,[xx,2.2,0],[xx+Math.cos(ang)*1.1,2.2,Math.sin(ang)*1.1],.12,M.gold,'پروانه سلول')}for(let s of [-1,1])beam(g,[xx,4.7,s*4.7],[xx+1,4.7,s*4.7],.09,M.steel,'لبه سرریز')}
@@ -123,12 +131,12 @@ C(g,8.8,3,0,.6,.6,3,M.yellow,24,'سیلندر هیدرولیک');B(g,-5,5.8,0,4,
 function makeTank(id,name,x,z,r=3,h=7){const g=group(id,name,'water');C(g,0,h/2,0,r,r,h,M.blue,36,'پوسته مخزن آب');C(g,0,h+.1,0,r*1.02,r*1.02,.25,M.steel,36,'سقف مخزن');for(let i=0;i<4;i++){const a=i*Math.PI/2;beam(g,[Math.cos(a)*r*.8,.5,Math.sin(a)*r*.8],[Math.cos(a)*r*.8,h,Math.sin(a)*r*.8],.14,M.steelDark,'پایه مخزن')}tube(g,[[-r,2,0],[-r-2,2,0],[-r-2,4,0]],.14,M.cyan,'خط ورودی آب');tube(g,[[r,3,0],[r+2,3,0],[r+2,1,0]],.14,M.cyan,'خط خروجی آب');g.position.set(x,0,z);return g}
 function makeConcentrateShed(id,name,x,z,color){const g=group(id,name,'product');B(g,0,.4,0,26,.8,18,M.concrete,'فونداسیون انبار روی تراز زمین');steelFrame(g,0,0,24,16,13,6);for(let xx of [-12,12])for(let zz of [-8,8])beam(g,[xx,12,zz],[0,17,zz],.18,M.steel,'خرپای سقف');const roof=B(g,0,13,0,25,.5,18,M.steelDark,'سقف سوله');roof.rotation.z=0;const pile=addMesh(g,new THREE.ConeGeometry(6,4,12),color,0,3,0,'دپوی کنسانتره');pile.scale.set(1.7,1,1.1);makeConveyor(id+'-LOAD','نوار بارگیری محصول',[x,2,z],[x+19,4,z],.8);g.position.set(x,0,z);return g}
 function makeUtilities(){
- let g=group('SUBSTATION','پست برق، ترانسفورماتور و MCC','utilities');plinth(g,0,0,22,15,.8);for(let i=0;i<3;i++){B(g,-7+i*7,3,0,4,5,5,M.steelDark,'ترانسفورماتور');for(let j=0;j<4;j++)C(g,-8.2+i*7+j*.8,6,0,.18,.18,1.5,M.white,12,'بوشینگ برق')}B(g,0,1.8,7,15,3,3,M.blue,'تابلوهای MCC');steelFrame(g,0,0,22,14,8,6);g.position.set(94,0,45);
- g=group('WORKSHOP','تعمیرگاه و کارگاه نگهداری','utilities');B(g,0,4,0,30,8,22,M.concrete,'سوله تعمیرگاه');B(g,0,8,0,30,.5,22,M.steelDark,'سقف تعمیرگاه');for(let x of [-9,0,9])B(g,x,3,11.2,5,5,.25,M.yellow,'در صنعتی');beam(g,[-12,7,0],[12,7,0],.25,M.gold,'ریل جرثقیل سقفی');B(g,0,7,0,2,.7,2,M.yellow,'جرثقیل سقفی');g.position.set(108,0,44);
- g=group('LAB','آزمایشگاه نمونه‌برداری و کنترل کیفیت','utilities');B(g,0,2,0,20,4,14,M.white,'ساختمان آزمایشگاه');for(let x of [-6,-2,2,6])B(g,x,1.2,0,2.5,1.2,2,M.steelDark,'میز آزمایش');B(g,0,3.5,0,8,.25,5,M.steel,'سقف');g.position.set(90,0,-47);
- g=group('CONTROL-ROOM','اتاق کنترل و اپراتور','utilities');B(g,0,2,0,18,4,12,M.concrete,'ساختمان کنترل');B(g,0,4.1,0,18,.25,12,M.steelDark,'سقف');for(let x=-5;x<=5;x+=2.5)B(g,x,2.2,5.9,2,.9,.12,M.glass,'پنجره اتاق کنترل');for(let x=-4;x<=4;x+=4)B(g,x,1,0,3,1.2,1.5,M.dark,'کنسول اپراتور');g.position.set(70,0,-48);
+ let g=group('SUBSTATION','پست برق، ترانسفورماتور و MCC','utilities');plinth(g,0,0,22,15,.8);for(let i=0;i<3;i++){B(g,-7+i*7,3,0,4,5,5,M.steelDark,'ترانسفورماتور');for(let j=0;j<4;j++)C(g,-8.2+i*7+j*.8,6,0,.18,.18,1.5,M.white,12,'بوشینگ برق')}B(g,0,1.8,7,15,3,3,M.blue,'تابلوهای MCC');steelFrame(g,0,0,22,14,8,6);g.position.set(145,0,100);
+ g=group('WORKSHOP','تعمیرگاه و کارگاه نگهداری','utilities');B(g,0,4,0,30,8,22,M.concrete,'سوله تعمیرگاه');B(g,0,8,0,30,.5,22,M.steelDark,'سقف تعمیرگاه');for(let x of [-9,0,9])B(g,x,3,11.2,5,5,.25,M.yellow,'در صنعتی');beam(g,[-12,7,0],[12,7,0],.25,M.gold,'ریل جرثقیل سقفی');B(g,0,7,0,2,.7,2,M.yellow,'جرثقیل سقفی');g.position.set(185,0,100);
+ g=group('LAB','آزمایشگاه نمونه‌برداری و کنترل کیفیت','utilities');B(g,0,2,0,20,4,14,M.white,'ساختمان آزمایشگاه');for(let x of [-6,-2,2,6])B(g,x,1.2,0,2.5,1.2,2,M.steelDark,'میز آزمایش');B(g,0,3.5,0,8,.25,5,M.steel,'سقف');g.position.set(115,0,-95);
+ g=group('CONTROL-ROOM','اتاق کنترل و اپراتور','utilities');B(g,0,2,0,18,4,12,M.concrete,'ساختمان کنترل');B(g,0,4.1,0,18,.25,12,M.steelDark,'سقف');for(let x=-5;x<=5;x+=2.5)B(g,x,2.2,5.9,2,.9,.12,M.glass,'پنجره اتاق کنترل');for(let x=-4;x<=4;x+=4)B(g,x,1,0,3,1.2,1.5,M.dark,'کنسول اپراتور');g.position.set(75,0,-95);
 }
-function makeAncillaries(){for(let i=0;i<5;i++){const x=20+i*9;const g=group('PUMP-'+(i+1),'پمپ و ایستگاه انتقال پالپ '+(i+1),'grinding');B(g,0,.6,0,5,1.2,4,M.concrete,'فونداسیون پمپ');C(g,0,2,0,1,1,1.8,M.steelDark,24,'پوسته پمپ');C(g,0,3.2,0,.55,.55,1,M.yellow,20,'موتور پمپ');tube(g,[[-1,2,0],[-2,2,0],[-2,4,0]],.16,M.steel,'لوله پالپ');g.position.set(x,0,30)}
+function makeAncillaries(){for(let i=0;i<5;i++){const x=140+i*9;const g=group('PUMP-'+(i+1),'پمپ و ایستگاه انتقال پالپ '+(i+1),'grinding');B(g,0,.6,0,5,1.2,4,M.concrete,'فونداسیون پمپ');C(g,0,2,0,1,1,1.8,M.steelDark,24,'پوسته پمپ');C(g,0,3.2,0,.55,.55,1,M.yellow,20,'موتور پمپ');tube(g,[[-1,2,0],[-2,2,0],[-2,4,0]],.16,M.steel,'لوله پالپ');g.position.set(x,0,85)}
  // road lights and tree clusters as contextual scale
  for(let x=-185;x<=135;x+=22)for(let z of [-75,75]){C(world,x,2,z,.2,.3,4,M.steel,8,'پایه روشنایی');B(world,x,4.2,z,.9,.18,.35,M.gold,'چراغ محوطه')}
 }
@@ -143,54 +151,54 @@ function makeWholeSite(){
  // feed and primary / secondary crushing
  const rom=group('ROM-PILE','دپوی سنگ معدن ROM','feed');const pile=addMesh(rom,new THREE.ConeGeometry(13,10,16),M.rockLight,0,5,0,'توده سنگ ROM');pile.scale.set(1.7,1,1.25);B(rom,0,.5,0,38,1,26,M.concrete,'سکوی دپو');B(rom,0,1.8,12,24,2,1,M.steelDark,'دیوار حائل');rom.position.set(0,0,0);
  const gr=group('GRIZZLY','گریزلی و هاپر دریافت','feed');B(gr,0,1,0,13,2,12,M.steelDark,'هاپر دریافت');for(let i=0;i<12;i++)beam(gr,[-5,3,-5+i*.9],[5,3,-5+i*.9],.13,M.steel,'میله گریزلی');B(gr,0,.2,0,15,.4,14,M.concrete,'فونداسیون هاپر');gr.position.set(22,0,0);
- const cr=makeCrusher();cr.position.set(40,0,0);
- makeScreen('VIB-SCREEN-01',62,-7,0);makeScreen('VIB-SCREEN-02',62,10,1);
- const cone=makeConeCrusher();cone.position.set(81,0,0);
- const bin=makeBin();bin.position.set(100,0,0);
- makeConveyor('BELT-ROM-CR','نوار نقاله ROM تا خردایش',[-10,6,0],[22,5,0],1.3);
- makeConveyor('BELT-CR-SCREEN','نوار خروجی سنگ‌شکن به سرند',[47,9,0],[57,8,-4],1.05);
- makeConveyor('BELT-SCREEN-CONE','نوار برگشتی سرند به مخروطی',[67,7,10],[81,8,0],.95);
- makeConveyor('BELT-CONE-BIN','نوار محصول خردایش به فاین‌بین',[88,8,0],[100,11,0],1.0);
+ const cr=makeCrusher();cr.position.set(48,0,0);
+ makeScreen('VIB-SCREEN-01',76,-11,0);makeScreen('VIB-SCREEN-02',76,11,1);
+ const cone=makeConeCrusher();cone.position.set(104,0,0);
+ const bin=makeBin();bin.position.set(130,0,0);
+ makeConveyor('BELT-ROM-CR','نوار نقاله ROM تا خردایش',[18,6,0],[26,5,0],1.3);
+ makeConveyor('BELT-CR-SCREEN','نوار خروجی سنگ‌شکن به سرند',[55,9,0],[69,8,-7],1.05);
+ makeConveyor('BELT-SCREEN-CONE','نوار برگشتی سرند به مخروطی',[83,7,11],[104,8,0],.95);
+ makeConveyor('BELT-CONE-BIN','نوار محصول خردایش به فاین‌بین',[111,8,0],[130,11,0],1.0);
  // covered transfer stations / chutes
- for(let i=0;i<4;i++){const x=18+i*21;const g=group('TRANSFER-CHUTE-'+(i+1),'شوت انتقال مواد '+(i+1),'handling');B(g,0,3,0,3,5,3,M.steelDark,'بدنه شوت');C(g,0,5,0,2.1,2.1,1.1,M.steel,16,'قیف ورودی');g.position.set(x,0,-13)}
+ for(let i=0;i<4;i++){const x=30+i*24;const g=group('TRANSFER-CHUTE-'+(i+1),'شوت انتقال مواد '+(i+1),'handling');B(g,0,3,0,3,5,3,M.steelDark,'بدنه شوت');C(g,0,5,0,2.1,2.1,1.1,M.steel,16,'قیف ورودی');g.position.set(x,0,-24)}
  // grinding, classification, slurry pumping
- const mill=makeBallMill();mill.position.set(119,0,0);
+ const mill=makeBallMill();mill.position.set(160,0,0);
  const cycl=makeCyclones(); // set already at local x75
- for(let i=0;i<3;i++)makeSump('SUMP-PUMP-'+(i+1),'سامپ و پمپ پالپ '+(i+1),105+i*15,23);
- makeConveyor('BELT-FEED-MILL','نوار خوراک فاین‌بین به آسیاب',[104,10,0],[112,8,0],.9);
+ for(let i=0;i<3;i++)makeSump('SUMP-PUMP-'+(i+1),'سامپ و پمپ پالپ '+(i+1),145+i*20,30);
+ makeConveyor('BELT-FEED-MILL','نوار خوراک فاین‌بین به آسیاب',[134,10,0],[153,8,0],.9);
  // flotation process in two branches; labels and physical piping
- makeConditioning('COND-TANK-CU','مخزن آماده‌سازی پالپ مس',148,-15);
- makeFlotation('FLOT-CU','بانک فلوتاسیون مس',174,-15,M.green);
- makeConditioning('COND-TANK-ZN','مخزن آماده‌سازی پالپ روی',148,18);
- makeFlotation('FLOT-ZN','بانک فلوتاسیون روی',174,18,M.blue);
- makeReagents();const reag=registry.get('REAGENT-STATION');reag.position.set(151,0,47);
- makeConveyor('BELT-MILL-CU','خط انتقال پالپ به مدار مس',[128,7,-5],[145,6,-15],.75);
- makeConveyor('BELT-MILL-ZN','خط انتقال پالپ به مدار روی',[128,7,5],[145,6,18],.75);
+ makeConditioning('COND-TANK-CU','مخزن آماده‌سازی پالپ مس',210,-32);
+ makeFlotation('FLOT-CU','بانک فلوتاسیون مس',244,-32,M.green);
+ makeConditioning('COND-TANK-ZN','مخزن آماده‌سازی پالپ روی',210,32);
+ makeFlotation('FLOT-ZN','بانک فلوتاسیون روی',244,32,M.blue);
+ makeReagents();const reag=registry.get('REAGENT-STATION');reag.position.set(210,0,78);
+ makeProcessPipe('BELT-MILL-CU','خط لوله پالپ آسیاب تا آماده‌سازی مس',[[160,5,8],[182,5,8],[194,5,-12],[210,5,-32]],.32,M.cyan);
+ makeProcessPipe('BELT-MILL-ZN','خط لوله پالپ آسیاب تا آماده‌سازی روی',[[160,5,-8],[182,5,-8],[194,5,12],[210,5,32]],.32,M.cyan);
  // concentrate and tailings thickening
- makeThickener('CU-THICKENER','تیکنر کنسانتره مس',220,-24,8,false);
- makeThickener('ZN-THICKENER','تیکنر کنسانتره روی',220,22,8,false);
- makeThickener('TAIL-THICKENER','تیکنر باطله قطر ۳۰ متر',246,0,15,true);
- makeFilterPress('FILTER-PRESS-CU','فیلترپرس کنسانتره مس',235,-42);
- makeFilterPress('FILTER-PRESS-ZN','فیلترپرس کنسانتره روی',235,42);
- makeFilterPress('FILTER-PRESS-TAIL','فیلترپرس باطله',274,0);
- makeTank('WATER-TANK-01','مخزن آب برگشتی شماره ۱',282,-27,4,8);makeTank('WATER-TANK-02','مخزن آب فرآیندی شماره ۲',282,27,4,8);
+ makeThickener('CU-THICKENER','تیکنر کنسانتره مس',310,-44,8,false);
+ makeThickener('ZN-THICKENER','تیکنر کنسانتره روی',310,44,8,false);
+ makeThickener('TAIL-THICKENER','تیکنر باطله مفهومی',350,0,15,true);
+ makeFilterPress('FILTER-PRESS-CU','فیلترپرس کنسانتره مس',330,-72);
+ makeFilterPress('FILTER-PRESS-ZN','فیلترپرس کنسانتره روی',330,72);
+ makeFilterPress('FILTER-PRESS-TAIL','فیلترپرس باطله',390,0);
+ makeTank('WATER-TANK-01','مخزن آب برگشتی شماره ۱',420,-32,4,8);makeTank('WATER-TANK-02','مخزن آب فرآیندی شماره ۲',420,32,4,8);
  // product sheds and tailings stack
- makeConcentrateShed('CU-STOCK','انبار کنسانتره مس',273,-65,M.gold);
- makeConcentrateShed('ZN-STOCK','انبار کنسانتره روی',273,65,M.blue);
- const tail=group('TAILINGS-STACK','محوطه مدیریت و دپوی باطله','water');B(tail,0,.3,0,56,.6,34,M.soil,'پد مدیریت باطله');for(let s of [-1,1])B(tail,0,1.8,s*16,58,3,2,M.rock,'خاکریز محیطی');const pond=addMesh(tail,new THREE.CircleGeometry(12,48),M.water,0,.65,0,'حوضچه آب برگشتی');pond.rotation.x=-Math.PI/2;tail.position.set(326,0,0);
+ makeConcentrateShed('CU-STOCK','انبار کنسانتره مس',405,-100,M.gold);
+ makeConcentrateShed('ZN-STOCK','انبار کنسانتره روی',405,100,M.blue);
+ const tail=group('TAILINGS-STACK','محوطه مدیریت و دپوی باطله','water');B(tail,0,.3,0,56,.6,34,M.soil,'پد مدیریت باطله');for(let s of [-1,1])B(tail,0,1.8,s*16,58,3,2,M.rock,'خاکریز محیطی');const pond=addMesh(tail,new THREE.CircleGeometry(12,48),M.water,0,.65,0,'حوضچه آب برگشتی');pond.rotation.x=-Math.PI/2;tail.position.set(470,0,0);
  makeUtilities();makeAncillaries();
  // full connected water / slurry / concentrate pipelines
- makeSupportedPipe(world,[[119,5,8],[140,5,8],[146,5,-15]],.32,M.cyan,'خط پالپ مدار مس');
- makeSupportedPipe(world,[[119,5,-8],[140,5,-8],[146,5,18]],.32,M.cyan,'خط پالپ مدار روی');
- makeSupportedPipe(world,[[204,4,-15],[212,4,-20],[220,3,-24]],.3,M.gold,'خط کنسانتره مس');
- makeSupportedPipe(world,[[204,4,18],[212,4,20],[220,3,22]],.3,M.gold,'خط کنسانتره روی');
- makeSupportedPipe(world,[[204,3,0],[226,3,0],[231,3,0],[246,3,0]],.34,M.cyan,'خط باطله به تیکنر');
- makeSupportedPipe(world,[[261,3,0],[270,3,0],[274,3,0]],.24,M.cyan,'خط تیکنر به فیلترپرس');
- makeSupportedPipe(world,[[288,3,-27],[298,3,-18],[298,3,18],[288,3,27]],.22,M.water,'خط آب برگشتی به مدار');
+ makeProcessPipe('PIPE-CU-FLOT','خط پالپ آماده‌سازی تا فلوتاسیون مس',[[210,5,-32],[226,5,-32],[244,5,-32]],.3,M.cyan);
+ makeProcessPipe('PIPE-ZN-FLOT','خط پالپ آماده‌سازی تا فلوتاسیون روی',[[210,5,32],[226,5,32],[244,5,32]],.3,M.cyan);
+ makeProcessPipe('PIPE-CU-CONC','خط کنسانتره مس به تیکنر',[[244,4,-32],[268,4,-36],[290,4,-42],[310,3,-44]],.3,M.gold);
+ makeProcessPipe('PIPE-ZN-CONC','خط کنسانتره روی به تیکنر',[[244,4,32],[268,4,36],[290,4,42],[310,3,44]],.3,M.gold);
+ makeProcessPipe('PIPE-CU-TAIL','خط باطله مدار مس به تیکنر باطله',[[244,3,-38],[270,3,-24],[315,3,-8],[350,3,0]],.34,M.red);makeProcessPipe('PIPE-ZN-TAIL','خط باطله مدار روی به تیکنر باطله',[[244,3,38],[270,3,24],[315,3,8],[350,3,0]],.34,M.red);
+ makeProcessPipe('PIPE-TAIL-FILTER','خط زیرریز تیکنر باطله به فیلترپرس',[[350,3,0],[370,3,0],[390,3,0]],.26,M.red);
+ makeProcessPipe('PIPE-RECLAIM-WATER','خط آب بازیافتی تیکنر به مخازن',[[350,4,0],[380,4,0],[402,4,-20],[420,4,-32]],.22,M.water);makeProcessPipe('PIPE-PROCESS-WATER-CU','خط آب برگشتی به مدار مس',[[420,4,-32],[400,4,-100],[260,4,-112],[210,4,-32]],.2,M.water);makeProcessPipe('PIPE-PROCESS-WATER-ZN','خط آب برگشتی به مدار روی',[[420,4,32],[400,4,100],[260,4,112],[210,4,32]],.2,M.water);
  // visual section labels along single continuous site axis
  label('معدن و استخراج',-151,48,0,23);label('جاده حمل و تحویل خوراک',-47,28,5,18);
- label('دپوی ROM و خردایش',52,30,-15,20);label('آسیاب و طبقه‌بندی',122,30,0,18);
- label('فلوتاسیون مس و روی',180,28,0,19);label('آبگیری، محصولات و باطله',270,48,0,20);
+ label('دپوی ROM و خردایش',70,30,-15,20);label('آسیاب و طبقه‌بندی',160,30,0,18);
+ label('فلوتاسیون مس و روی',250,30,0,19);label('آبگیری، محصولات و باطله',380,48,0,20);
 }
 
 makeWholeSite();
@@ -561,11 +569,11 @@ applyTwinLayerVisibility();
 canvas.addEventListener('pointermove',e=>{if(!placement)return;const rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(pointer,camera);const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();if(ray.ray.intersectPlane(plane,point)){placement.group.position.set(point.x,0,point.z);selection.textContent='پیش‌نمایش جانمایی · '+placement.id+' — تأیید یا لغو کنید';}});
 window.dispatchEvent(new CustomEvent('sargaz:scene-ready',{detail:{version:'UWS-02'}}));
 const views={
- overview:{p:[80,560,780],t:[80,0,0]},mine:{p:[-185,72,112],t:[-145,-8,0]},
- haul:{p:[-58,48,70],t:[-55,0,5]},crushing:{p:[66,78,100],t:[65,4,0]},
- plant:{p:[185,105,145],t:[180,4,0]},flotation:{p:[183,72,95],t:[175,3,0]},
- water:{p:[298,95,132],t:[276,3,0]},product:{p:[302,78,110],t:[292,3,0]},custom:{p:[150,125,190],t:[150,4,82]},
- top:{p:[80,820,.1],t:[80,0,0]}
+ overview:{p:[150,650,930],t:[150,0,0]},mine:{p:[-185,72,112],t:[-145,-8,0]},
+ haul:{p:[-42,55,92],t:[-40,0,25]},crushing:{p:[88,105,145],t:[88,4,0]},
+ plant:{p:[235,145,205],t:[235,4,0]},flotation:{p:[244,95,135],t:[244,3,0]},
+ water:{p:[405,145,205],t:[405,3,0]},product:{p:[405,125,220],t:[405,3,0]},custom:{p:[235,170,245],t:[235,4,82]},
+ top:{p:[150,1050,.1],t:[150,0,0]}
 };
 function moveCamera(key){const portrait=host.clientWidth/Math.max(1,host.clientHeight)<.9;let p,t;if(key==='overview'&&portrait){camera.up.set(1,0,0);p=[80,800,0];t=[80,0,0]}else if(key==='top'){camera.up.set(0,0,-1);p=views.top.p;t=views.top.t}else{camera.up.set(0,1,0);const v=views[key]||views.overview;p=v.p;t=v.t}cameraTween={fromP:camera.position.clone(),toP:new THREE.Vector3(...p),fromT:controls.target.clone(),toT:new THREE.Vector3(...t),start:performance.now(),duration:560};controls.enabled=false;document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('selected',b.dataset.camera===key))}
 document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>moveCamera(b.dataset.camera)));
