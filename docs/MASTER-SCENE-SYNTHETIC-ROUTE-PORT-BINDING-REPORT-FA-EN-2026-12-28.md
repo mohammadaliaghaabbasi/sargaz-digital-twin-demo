@@ -29,9 +29,10 @@
 
 - [x] 32 route ID یکتا در تعریف نگاشت.
 - [x] 64 port ID یکتا در تعریف نگاشت.
-- [ ] آزمون runtime: هر 32 route geometry یک binding داشته باشد.
-- [ ] آزمون runtime: تمام endpoint assetها در master scene موجود باشند یا صریحاً EXTERNAL باشند.
-- [ ] آزمون browser: نمایش مبدأ، مقصد، پورت‌ها، نوع جریان و وضعیت تأییدنشده در inspector.
+- [x] آزمون runtime: هر 32 route geometry یک binding دارد.
+- [x] آزمون runtime: تمام endpoint assetها در master scene موجودند یا صریحاً EXTERNAL هستند.
+- [x] آزمون browser: نمایش مبدأ، مقصد، پورت‌ها، نوع جریان و وضعیت تأییدنشده در inspector.
+- [x] 64 شناسه پورت یکتا؛ هیچ route یا endpoint بدون نگاشت مفهومی نیست.
 - [ ] تطبیق مهندسی: تأیید متخصص و مدارک مصوب؛ خارج از دامنه داده فعلی.
 
-**وضعیت:** نگاشت مفهومی تعریف شده است؛ تا عبور آزمون runtime و تأیید مهندسی، اتصال canonical محسوب نمی‌شود.
+**وضعیت:** پوشش runtime و نمایش inspector آزموده شده است؛ تا تأیید متخصص و اتصال به Connectionهای canonical در ProjectStore، این نگاشت اتصال عملیاتی معتبر محسوب نمی‌شود.
