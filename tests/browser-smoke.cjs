@@ -334,6 +334,7 @@ const assert = require('node:assert/strict');
     await desktop.waitForFunction(id => window.SargazProjectStore.load().equipment.find(x=>x.id===id)?.visible===true, addedId);
     // Generic mine/plant scene objects share the same working revision, viewport and undo history.
     const sceneCountBeforeObject = await desktop.evaluate(() => window.SargazSceneAPI.getSnapshot().sceneObjectCount);
+    await desktop.locator('[data-equipment-view="spatial"]').click();
     await desktop.locator('#ws-object-name').fill('پله آزمایشی معدن');
     await desktop.locator('#ws-object-kind').selectOption('bench');
     await desktop.locator('#ws-object-layer').selectOption('mineTerrain');
@@ -403,6 +404,7 @@ const assert = require('node:assert/strict');
     await desktop.locator('#ws-equipment-list').locator('[data-eid="' + addedId + '"]').click();
     const afterEdit = await desktop.evaluate(() => window.SargazSceneAPI.getSnapshot());
     assert.ok(afterEdit.sceneObjectCount > before.sceneObjectCount);
+    await desktop.locator('[data-equipment-view="connections"]').click();
     await desktop.locator('#ws-link-from').selectOption(addedId);
     await desktop.locator('#ws-link-to').selectOption('CR-01');
     await desktop.locator('#ws-connect').click();
