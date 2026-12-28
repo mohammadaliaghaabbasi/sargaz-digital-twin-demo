@@ -53,8 +53,10 @@ assert.equal(run.model_snapshot.sceneComponents.length,2,'immutable simulation s
 store.updateSceneComponent(partId,{transform:{position:{x:10,y:2,z:0},rotation:{x:0,y:0,z:0},scale:{x:1.25,y:1,z:1}}});
 assert.equal(store.isSimulationRunStale(run.run_id),true,'component edits must invalidate runs tied to an earlier revision');
 assert.equal(store.getSimulationRun(run.run_id).model_snapshot.sceneComponents.find(x=>x.id===partId).transform.position.x,9,'later edits must not mutate old run snapshots');
+assert.equal(store.canUndo(),true,'component edits must enable the Undo control');
 store.undo();
 assert.equal(store.getSceneComponents().find(x=>x.id===partId).transform.position.x,9,'undo must restore component transforms');
+assert.equal(store.canRedo(),true,'component undo must enable the Redo control');
 store.redo();
 assert.equal(store.getSceneComponents().find(x=>x.id===partId).transform.position.x,10,'redo must reapply component transforms');
 store.undo();
