@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let project=null,selected=null,selectedSceneObjectId=null,selectedLinkId=null,lastResult=null,initialized=false,editingDataId=null,engineeringReviewSession=null,engineeringReviewFile=null,engineeringReviewBaseRevision=null,engineeringReviewParsed=null,engineeringReviewCommitted=false;
+let project=null,selected=null,selectedSceneObjectId=null,selectedLinkId=null,lastResult=null,initialized=false,editingDataId=null,engineeringReviewSession=null,engineeringReviewFile=null,engineeringReviewBaseRevision=null,engineeringReviewParsed=null,engineeringReviewCommitted=false,engineeringReviewCommittedIds=new Set();
 function init(){
  if(initialized)return;
  if(!window.SargazSceneAPI||!window.SargazProjectStore){setTimeout(init,100);return;}
@@ -120,7 +120,7 @@ async function extractEngineeringFile(){
   const meta={projectId:p.projectId,packageId,owner,sourceRevision,sourceType:$('ws-eng-source-type').value,fileName:file.name};
   const session=window.SargazEngineeringFileAdapters.createReviewSession(meta);
   session.load(parsed.records.map((r,i)=>engineeringReviewPayloadFromExtracted(r,i,meta)));
-  engineeringReviewSession=session;engineeringReviewFile=file;engineeringReviewParsed=parsed;engineeringReviewBaseRevision=Number(p.model.revision);engineeringReviewCommitted=false;engineeringReviewSelected=null;
+  engineeringReviewSession=session;engineeringReviewFile=file;engineeringReviewParsed=parsed;engineeringReviewBaseRevision=Number(p.model.revision);engineeringReviewCommitted=false;engineeringReviewCommittedIds=new Set();engineeringReviewSelected=null;
   $('ws-eng-package-status').textContent='استخراج شد: '+parsed.records.length+' رکورد · '+parsed.format.toUpperCase()+' · checksum '+(parsed.checksum||'در دسترس نیست');
   $('ws-eng-commit-status').textContent='بسته به پروژه '+p.projectId+' و Revision '+engineeringReviewBaseRevision+' قفل شد.';
   $('ws-eng-apply-batch').disabled=false;
@@ -156,11 +156,21 @@ function saveEngineeringReviewEdit(){
  catch(error){message('ذخیره اصلاح ناموفق: '+error.message);}
 }
 function approveEngineeringReviewRecord(){
- try{if(!engineeringReviewSession||!engineeringReviewSelected)throw new Error('ابتدا یک رکورد را انتخاب کنید.');const reviewer=$('ws-eng-reviewer').value.trim(),evidence=$('ws-eng-evidence').value.trim();if(!reviewer||!evidence)throw new Error('نام متخصص و مرجع مدرک تأیید الزامی است.');const edit=readEngineeringReviewEdit();if(!edit.key||!edit.unit)throw new Error('کلید داده و واحد الزامی هستند.');engineeringReviewSession.edit(engineeringReviewSelected,edit);engineeringReviewSession.approve(engineeringReviewSelected,reviewer,evidence);renderEngineeringReviewQueue();message('رکورد تأیید شد؛ برای اعمال باید تمام رکوردهای بسته تعیین تکلیف شوند.');}
- catch(error){message('تأیید رکورد ناموفق: '+error.message);}
+ try{
+  if(!engineeringReviewSession||!engineeringReviewSelected)throw new Error('ابتدا یک رکورد را انتخاب کنید.');
+  const reviewer=$('ws-eng-reviewer').value.trim(),evidence=$('ws-eng-evidence').value.trim();
+  if(!reviewer||!evidence)throw new Error('نام متخصص و مرجع مدرک تأیید الزامی است.');
+  const edit=readEngineeringReviewEdit();if(!edit.key||!edit.unit)throw new Error('کلید داده و واحد الزامی هستند.');
+  engineeringReviewSession.edit(engineeringReviewSelected,edit);
+  engineeringReviewSession.approve(engineeringReviewSelected,reviewer,evidence);
+  const reviewed=engineeringReviewSession.get(engineeringReviewSelected);
+  const result=commitEngineeringReviewEntry({payload:reviewed,review:reviewed.decision});
+  renderEngineeringReviewQueue();
+  message('رکورد تأیید و در Revision '+result.revision+' همان مدل کاری ثبت شد؛ صحنه و اجرای شبیه‌سازی به همان نسخه متصل شدند.');
+ }catch(error){renderEngineeringReviewQueue();message('تأیید/اعمال رکورد ناموفق: '+error.message);}
 }
 function rejectEngineeringReviewRecord(){
- try{if(!engineeringReviewSession||!engineeringReviewSelected)throw new Error('ابتدا یک رکورد را انتخاب کنید.');const reviewer=$('ws-eng-reviewer').value.trim(),reason=$('ws-eng-rejection-reason').value.trim();if(!reviewer||!reason)throw new Error('نام متخصص و دلیل رد الزامی است.');engineeringReviewSession.reject(engineeringReviewSelected,reviewer,reason);renderEngineeringReviewQueue();message('رکورد رد شد و وارد مدل کاری نخواهد شد.');}
+ try{if(!engineeringReviewSession||!engineeringReviewSelected)throw new Error('ابتدا یک رکورد را انتخاب کنید.');const reviewer=$('ws-eng-reviewer').value.trim(),reason=$('ws-eng-rejection-reason').value.trim();if(!reviewer||!reason)throw new Error('نام متخصص و دلیل رد الزامی است.');engineeringReviewSession.reject(engineeringReviewSelected,reviewer,reason);renderEngineeringReviewQueue();message('رکورد رد شد و وارد مدل کاری نخواهد شد؛ هیچ Revision جدیدی ساخته نشد.');}
  catch(error){message('رد رکورد ناموفق: '+error.message);}
 }
 function engineeringEquipmentPatch(record){
@@ -185,48 +195,63 @@ function engineeringEquipmentPatch(record){
  }else throw new Error('اتصال محاسباتی برای فیلد '+field+' تعریف نشده است.');
  return {id:record.entityRef,patch,dataRecordId:record.recordId};
 }
+function engineeringCommitDataRecord(entry){
+ const r=entry.payload,status=String(r.dataStatus||'UNKNOWN').toUpperCase();
+ if(r.applyToModel&&!['MEASURED','APPROVED','ASSUMED'].includes(status))throw new Error('رکورد مصنوعی/نامعلوم قابل اعمال به مدل نیست: '+r.recordId);
+ const packageId=engineeringReviewSession.summary().packageId;
+ const id=(packageId+'-'+r.recordId).replace(/[^A-Za-z0-9_.-]/g,'-');
+ return {
+  id,domain:r.domain||'general',entityRef:r.entityRef||null,field:r.field||'',
+  applyToModel:!!r.applyToModel,key:r.key,value:status==='UNKNOWN'?null:r.value,unit:r.unit,
+  dataStatus:status,sourceType:r.sourceType||engineeringReviewSession.summary().sourceType,
+  sourceRef:r.sourceRef||engineeringReviewFile.name,measuredAt:r.measuredAt||null,
+  approvedBy:status==='APPROVED'?entry.review.reviewer:(status==='ASSUMED'?entry.review.reviewer:null),
+  quality:status==='APPROVED'?'SPECIALIST_REVIEWED':(r.quality||'EXTRACTED_UNVERIFIED'),
+  notes:'Package '+packageId+' · source revision '+engineeringReviewSession.summary().sourceRevision+' · reviewer '+entry.review.reviewer+' · evidence '+entry.review.evidence+' · parser '+engineeringReviewParsed.format
+ };
+}
+function runSimulationForEngineeringRevision(revision){
+ const runButton=$('ws-dag-run');if(!runButton)return {status:'unavailable'};
+ runButton.click();
+ const runs=window.SargazProjectStore.load().runs||[];
+ const run=runs.slice().reverse().find(x=>x.type==='dag_balance'&&Number(x.model_revision)===Number(revision));
+ return run?{status:'recorded',runId:run.run_id,revision:Number(run.model_revision)}:{status:'not-recorded',revision:Number(revision)};
+}
+function commitEngineeringReviewEntry(entry){
+ const record=entry.payload,recordId=record.recordId;
+ if(engineeringReviewCommittedIds.has(recordId))return {revision:engineeringReviewBaseRevision,alreadyCommitted:true};
+ const p=window.SargazProjectStore.load();
+ if(p.projectId!==engineeringReviewSession.summary().projectId)throw new Error('PROJECT_IDENTITY_MISMATCH: پروژه مقصد تغییر کرده است.');
+ if(Number(p.model.revision)!==Number(engineeringReviewBaseRevision))throw new Error('STALE_WORKING_REVISION: مدل کاری از زمان آخرین تأیید تغییر کرده است؛ ابتدا بسته را دوباره بررسی کنید.');
+ const dataRecord=engineeringCommitDataRecord(entry);
+ const patch=record.applyToModel?engineeringEquipmentPatch(record):null;
+ const updates=patch?[{...patch,dataRecordId:dataRecord.id,dataRecordIds:[dataRecord.id],dataStatus:record.dataStatus}]:[];
+ const meta=engineeringReviewSession.summary();
+ const result=window.SargazProjectStore.commitEngineeringImport([dataRecord],updates,engineeringReviewBaseRevision,{packageId:meta.packageId,sourceRevision:meta.sourceRevision,sourceFile:engineeringReviewFile.name});
+ engineeringReviewBaseRevision=result.revision;engineeringReviewCommittedIds.add(recordId);
+ window.SargazSceneAPI.refresh();
+ const snapshot=window.SargazSceneAPI.getSnapshot();
+ if(snapshot.projectId!==result.projectId||Number(snapshot.projectRevision)!==Number(result.revision))throw new Error('SCENE_REVISION_MISMATCH: داده ذخیره شد اما صحنه نسخه مورد انتظار را گزارش نکرد.');
+ renderEquipment();renderDataRegister();renderRevision();renderIntegrity();renderBaselineComparison();
+ const simulation=runSimulationForEngineeringRevision(result.revision);
+ $('ws-eng-commit-status').textContent='رکورد '+recordId+' اعمال شد · Revision '+result.previousRevision+' → '+result.revision+' · صحنه Revision '+snapshot.projectRevision+(simulation.status==='recorded'?' · شبیه‌سازی '+simulation.runId+' روی همین Revision ثبت شد.':simulation.status==='not-recorded'?' · حل‌گر نتیجه‌ای برای ثبت روی همین Revision نداد.':' · حل‌گر DAG در Workspace موجود نیست.');
+ return {...result,simulation};
+}
 function commitEngineeringReviewBatch(){
  try{
-  if(!engineeringReviewSession||!engineeringReviewFile||engineeringReviewCommitted)throw new Error('بسته قابل اعمالی وجود ندارد یا قبلاً اعمال شده است.');
-  const p=window.SargazProjectStore.load();
-  if(p.projectId!==$('ws-eng-project-id').value||p.projectId!==engineeringReviewSession.summary().projectId)throw new Error('PROJECT_IDENTITY_MISMATCH: پروژه مقصد تغییر کرده است.');
-  if(Number(p.model.revision)!==Number(engineeringReviewBaseRevision))throw new Error('STALE_WORKING_REVISION: مدل کاری پس از استخراج تغییر کرده است؛ بسته را دوباره استخراج و بررسی کنید.');
-  const reviewer=$('ws-eng-reviewer').value.trim();if(!reviewer)throw new Error('نام متخصص بررسی‌کننده الزامی است.');
-  const list=engineeringReviewSession.list(),mapping={};
-  list.forEach(r=>{mapping[r.recordId]={targetId:r.applyToModel?r.entityRef:r.recordId,targetType:r.applyToModel?'equipment-field':'data-record'};});
+  if(!engineeringReviewSession||!engineeringReviewFile)throw new Error('ابتدا یک بسته را استخراج کنید.');
+  const list=engineeringReviewSession.list(),pending=list.filter(r=>r.decision.status==='pending');
+  if(pending.length)throw new Error('برای اعمال بسته، ابتدا همه رکوردها را تأیید یا رد کنید. در انتظار: '+pending.length);
+  const mapping={};list.forEach(r=>{mapping[r.recordId]={targetId:r.applyToModel?r.entityRef:r.recordId,targetType:r.applyToModel?'equipment-field':'data-record'};});
   const batch=engineeringReviewSession.buildApprovedBatch({mappingByRecordId:mapping});
-  if(!batch.records.length)throw new Error('هیچ رکورد تأییدشده‌ای برای اعمال وجود ندارد.');
-  const records=[],updates=[];
-  batch.records.forEach(entry=>{
-   const r=entry.payload,status=String(r.dataStatus||'UNKNOWN').toUpperCase();
-   if(r.applyToModel&&!['MEASURED','APPROVED','ASSUMED'].includes(status))throw new Error('رکورد مصنوعی/نامعلوم قابل اعمال به مدل نیست: '+r.recordId);
-   const id=(batch.packageId+'-'+r.recordId).replace(/[^A-Za-z0-9_.-]/g,'-');
-   records.push({
-    id,domain:r.domain||'general',entityRef:r.entityRef||null,field:r.field||'',
-    applyToModel:!!r.applyToModel,key:r.key,value:status==='UNKNOWN'?null:r.value,unit:r.unit,
-    dataStatus:status,sourceType:r.sourceType||engineeringReviewSession.summary().sourceType,
-    sourceRef:r.sourceRef||engineeringReviewFile.name,measuredAt:r.measuredAt||null,
-    approvedBy:status==='APPROVED'?entry.review.reviewer:(status==='ASSUMED'?entry.review.reviewer:null),
-    quality:status==='APPROVED'?'SPECIALIST_REVIEWED':(r.quality||'EXTRACTED_UNVERIFIED'),
-    notes:'Package '+batch.packageId+' · source revision '+batch.sourceRevision+' · reviewer '+entry.review.reviewer+' · evidence '+entry.review.evidence+' · parser '+engineeringReviewParsed.format
-   });
-   if(r.applyToModel){const patch=engineeringEquipmentPatch(r),existing=updates.find(x=>x.id===patch.id);if(existing){if(patch.patch.dims){const dims=(existing.patch.dims||window.SargazProjectStore.load().equipment.find(x=>x.id===patch.id)?.dims||[4,3,3]).slice();patch.patch.dims.forEach((v,i)=>{dims[i]=v;});existing.patch.dims=dims;}Object.assign(existing.patch,patch.patch);existing.dataRecordIds.push(id);existing.dataStatus=status;}else updates.push({...patch,dataRecordId:id,dataRecordIds:[id],dataStatus:status});}
-  });
-  const result=window.SargazProjectStore.commitEngineeringImport(records,updates,engineeringReviewBaseRevision,{packageId:batch.packageId,sourceRevision:batch.sourceRevision,sourceFile:engineeringReviewFile.name});
-  engineeringReviewCommitted=true;
-  window.SargazSceneAPI.refresh();
-  const snapshot=window.SargazSceneAPI.getSnapshot();
-  if(snapshot.projectId!==result.projectId||Number(snapshot.projectRevision)!==Number(result.revision))throw new Error('SCENE_REVISION_MISMATCH: داده ذخیره شد اما صحنه نسخه مورد انتظار را گزارش نکرد.');
-  renderEquipment();renderDataRegister();renderRevision();renderIntegrity();renderBaselineComparison();
-  $('ws-eng-commit-status').textContent='اعمال شد: '+result.importedRecords+' رکورد · '+result.updatedEquipment.length+' تجهیز · Revision '+result.previousRevision+' → '+result.revision+' · صحنه همان Revision را نمایش می‌دهد.';
-  $('ws-eng-apply-batch').disabled=true;
-  const runButton=$('ws-dag-run');
-  if(runButton){runButton.click();const runs=window.SargazProjectStore.load().runs||[],run=runs.slice().reverse().find(x=>x.type==='dag_balance'&&Number(x.model_revision)===Number(result.revision));
-   if(run){$('ws-eng-commit-status').textContent+=' · شبیه‌سازی '+run.run_id+' روی همان Revision ثبت شد.';}
-   else{$('ws-eng-commit-status').textContent+=' · مدل و صحنه به‌روز شدند؛ اجرای DAG در این نوبت نتیجه قابل ثبت تولید نکرد. پیام حل‌گر را بررسی کنید.';}
-  }else{$('ws-eng-commit-status').textContent+=' · دکمه اجرای حل‌گر DAG در Workspace موجود نیست؛ شبیه‌سازی اجرا نشد.';}
-  renderHistory();message('بسته تأییدشده در همان ProjectStore اعمال شد؛ Revision جدید و صحنه اصلی به‌روزرسانی شدند.');
- }catch(error){$('ws-eng-commit-status').textContent='اعمال بسته ناموفق: '+error.message;message('اعمال بسته مهندسی انجام نشد: '+error.message);}
+  const remaining=batch.records.filter(entry=>!engineeringReviewCommittedIds.has(entry.recordId));
+  if(!remaining.length){engineeringReviewCommitted=true;$('ws-eng-apply-batch').disabled=true;message('تمام رکوردهای تأییدشده قبلاً اعمال شده‌اند.');return;}
+  for(const entry of remaining)commitEngineeringReviewEntry(entry);
+  engineeringReviewCommitted=true;$('ws-eng-apply-batch').disabled=true;
+  renderEngineeringReviewQueue();renderHistory();
+  $('ws-eng-commit-status').textContent='همه رکوردهای تأییدشده اعمال شدند؛ '+engineeringReviewCommittedIds.size+' Revision/رکورد در مدل کاری ثبت شده است. هر اجرای حل‌گر به Revision مربوط به همان رکورد متصل است.';
+  message('تمام رکوردهای تأییدشده به‌صورت نسخه‌دار به همان مدل کاری اعمال شدند.');
+ }catch(error){$('ws-eng-commit-status').textContent='اعمال بسته ناموفق/ناقص: '+error.message;message('اعمال بسته مهندسی انجام نشد یا متوقف شد: '+error.message);}
 }
 function resetEngineeringReview(){
  engineeringReviewSession=null;engineeringReviewFile=null;engineeringReviewParsed=null;engineeringReviewBaseRevision=null;engineeringReviewSelected=null;engineeringReviewCommitted=false;
