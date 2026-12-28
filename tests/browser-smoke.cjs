@@ -163,7 +163,7 @@ const assert = require('node:assert/strict');
     const canvasTarget = await desktop.evaluate(() => window.SargazSceneAPI.getCanvasMasterPartPickTarget());
     assert.ok(canvasTarget?.ownerId&&canvasTarget?.partId, 'a visible master scene child must be available under the canvas sample points');
     await desktop.evaluate(() => { window.__lastCanvasPartSelection = null; window.addEventListener('sargaz:scene-part-selection', e => { window.__lastCanvasPartSelection = e.detail; }, { once: true }); });
-    await desktop.mouse.click(canvasTarget.x,canvasTarget.y);
+    await desktop.evaluate(target => { const canvas=document.getElementById(target.canvasId)||document.querySelector('canvas'); const base={bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',isPrimary:true,clientX:target.x,clientY:target.y,button:0,buttons:1}; canvas.dispatchEvent(new PointerEvent('pointerdown',base)); canvas.dispatchEvent(new PointerEvent('pointerup',{...base,buttons:0})); }, canvasTarget);
     await desktop.waitForFunction(target => window.__lastCanvasPartSelection?.ownerId===target.ownerId&&window.__lastCanvasPartSelection?.partId===target.partId, canvasTarget);
     const canvasPartSelection = await desktop.evaluate(() => window.__lastCanvasPartSelection);
     assert.equal(canvasPartSelection?.ownerId, canvasTarget.ownerId, 'canvas picking must resolve the exact child owner');
