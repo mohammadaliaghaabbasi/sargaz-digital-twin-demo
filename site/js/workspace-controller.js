@@ -127,7 +127,7 @@ function saveMasterSceneTransform(){
 }
 function resetMasterSceneTransform(){
  if(!selectedMasterSceneId)return;
- try{window.SargazProjectStore.removeSceneOverride(selectedMasterSceneId);window.SargazSceneAPI.refresh();renderMasterScene();message('اصلاح هندسه حذف شد و جزء به مختصات مدل مرجع کد بازگشت.');}
+ try{window.SargazSceneAPI.resetMasterSceneTransform(selectedMasterSceneId);renderMasterScene();message('اصلاح هندسه حذف شد و تبدیل اولیه مدل مرجع بازگردانی شد.');}
  catch(error){message('بازگردانی ناموفق بود: '+error.message);}
 }
 function engineeringReviewPayloadFromExtracted(record,index,meta){
