@@ -295,6 +295,7 @@ const assert = require('node:assert/strict');
      const uiPartId = await millPart.getAttribute('data-scene-component-part');
      const geometryDefinition = await desktop.evaluate(id => window.SargazProjectStore.getSceneComponents().find(x=>x.id===id).geometryDefinition, uiPartId);
      assert.ok(geometryDefinition?.fingerprint && geometryDefinition?.type, 'every selectable geometry part must carry an exact geometry definition and stable fingerprint');
+     assert.equal(geometryDefinition.dataComplete,true,'the selected primitive part must have a complete reconstructable geometry definition');
 
      await millPart.click();
      assert.ok((await desktop.locator('#ws-component-selection').textContent()).includes(uiPartId), 'selecting a mesh part must load its own engineering record');
