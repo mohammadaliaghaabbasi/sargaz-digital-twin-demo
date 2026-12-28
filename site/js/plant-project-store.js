@@ -144,23 +144,25 @@
     return transform;
   }
   function normalizeSceneComponent(input,index=0,previous=null) {
-    const item={...(previous||{}),...(input||{})},id=String(item.id||('SCENE-COMPONENT-'+(index+1)));
-    if(!id.trim())throw new Error('شناسه جزء سه‌بعدی الزامی است.');
-    const bounds=item.bounds&&typeof item.bounds==='object'?item.bounds:{x:0,y:0,z:0};
-    const normalizedBounds={x:Number(bounds.x??0),y:Number(bounds.y??0),z:Number(bounds.z??0)},baseBoundsSource=item.baseBounds&&typeof item.baseBounds==='object'?item.baseBounds:normalizedBounds;
-    const normalizedBaseBounds={x:Number(baseBoundsSource.x??0),y:Number(baseBoundsSource.y??0),z:Number(baseBoundsSource.z??0)};
-    if([...Object.values(normalizedBounds),...Object.values(normalizedBaseBounds)].some(v=>!Number.isFinite(v)||v<0))throw new Error('ابعاد هندسی جزء نامعتبر است: '+id);
-    const baseTransform=normalizeComponentTransform(item.baseTransform||item.transform||{});
-    const transform=normalizeComponentTransform(item.transform||baseTransform,baseTransform);
-    const definition=item.geometryDefinition||null;
-    return {id,projectId:item.projectId?String(item.projectId):null,ownerId:item.ownerId?String(item.ownerId):null,ownerName:item.ownerName?String(item.ownerName):null,name:String(item.name||id),kind:String(item.kind||'MESH'),
-      geometryType:String(item.geometryType||definition?.type||'UNKNOWN'),geometryFingerprint:String(item.geometryFingerprint||definition?.fingerprint||''),geometryDataComplete:item.geometryDataComplete===true||definition?.dataComplete===true,
-      geometryVertexCount:Number(item.geometryVertexCount??definition?.vertexCount??0),geometryIndexCount:Number(item.geometryIndexCount??definition?.indexCount??0),geometryPositionItemSize:Number(item.geometryPositionItemSize??definition?.positionItemSize??0),
-      geometryAttributeNames:Array.isArray(item.geometryAttributeNames)?item.geometryAttributeNames.slice(0,16):(Array.isArray(definition?.attributeNames)?definition.attributeNames.slice(0,16):[]),geometryMaterialTypes:Array.isArray(item.geometryMaterialTypes)?item.geometryMaterialTypes.slice(0,8):(Array.isArray(definition?.materials)?definition.materials.map(x=>String(x.type||'UNKNOWN')).slice(0,8):[]),
-      layer:String(item.layer||'plantEquipment'),bounds:normalizedBounds,baseBounds:normalizedBaseBounds,baseTransform,transform,visible:item.visible!==false,enabled:item.enabled!==false,editable:item.editable!==false,
-      orphaned:item.orphaned===true,status:String(item.status||'SYNTHETIC'),equipmentRef:item.equipmentRef?String(item.equipmentRef):null,sceneObjectRef:item.sceneObjectRef?String(item.sceneObjectRef):null,
-      sourceRef:item.sourceRef?String(item.sourceRef):null,connectionRef:item.connectionRef?String(item.connectionRef):null,geometryRole:item.geometryRole?String(item.geometryRole):null,updatedAt:item.updatedAt||new Date().toISOString()};
+    const item={...(previous||{}),...(input||{})},id=String(item.id||('SCENE-COMPONENT-'+String(index+1).padStart(4,'0')));
+    const transformOverride=input?.transformOverride===true||(previous?.transformOverride===true&&input?.transformOverride!==false);
+    const visibilityOverride=input?.visibilityOverride===true||(previous?.visibilityOverride===true&&input?.visibilityOverride!==false);
+    const transformSource=input?.transformOverride===true?input.transform:(previous?.transformOverride===true?previous.transform:null);
+    const visibleValue=input?.visibilityOverride===true?input.visible:(previous?.visibilityOverride===true?previous.visible:undefined);
+    const definition=input?.geometryDefinition||null;
+    const record={id,ownerId:item.ownerId?String(item.ownerId):null,name:String(item.name||id),kind:String(item.kind||'MESH'),
+      geometryType:String(item.geometryType||definition?.type||'UNKNOWN'),geometryFingerprint:String(item.geometryFingerprint||definition?.fingerprint||''),
+      geometryDataComplete:item.geometryDataComplete===true||definition?.dataComplete===true,layer:String(item.layer||'plantEquipment'),
+      visible:visibilityOverride?visibleValue!==false:undefined,visibilityOverride:visibilityOverride||undefined,
+      editable:item.editable===false?false:undefined,transformOverride:transformOverride||undefined,
+      transform:transformOverride?normalizeTransform(transformSource):undefined,
+      orphaned:item.orphaned===true?true:undefined,status:item.status&&item.status!=='SYNTHETIC'?String(item.status):undefined,
+      equipmentRef:item.equipmentRef?String(item.equipmentRef):undefined,sceneObjectRef:item.sceneObjectRef?String(item.sceneObjectRef):undefined,
+      sourceRef:item.sourceRef?String(item.sourceRef):undefined,connectionRef:item.connectionRef?String(item.connectionRef):undefined,
+      geometryRole:item.geometryRole?String(item.geometryRole):undefined};
+    return record;
   }
+
   function normalize(value) {
     if (!value || !Array.isArray(value.equipment) || !Array.isArray(value.links)) throw new Error('ساختار مدل کارخانه معتبر نیست.');
     const project = {
