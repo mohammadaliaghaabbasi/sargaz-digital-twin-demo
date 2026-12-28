@@ -103,7 +103,7 @@ test('EER registers component assemblies and parts and validates their parent id
  const p=base();
  p.sceneComponents=[
   {id:'SCENE-GROUP:MILL',kind:'ASSEMBLY',name:'Mill'},
-  {id:'SCENE-PART:MILL:Shell:001',kind:'MESH',name:'Shell',ownerId:'SCENE-GROUP:MILL'}
+  {id:'SCENE-PART:MILL:Shell:001',kind:'MESH',name:'Shell',ownerId:'SCENE-GROUP:MILL',connectionRef:'L-1',geometryRole:'PIPE'}
  ];
  const {registry}=setup(p),r=registry.contract();
  assert.equal(r.valid,true);
@@ -111,4 +111,7 @@ test('EER registers component assemblies and parts and validates their parent id
  p.sceneComponents[1].ownerId='SCENE-GROUP:MISSING';
  const broken=setup(p).registry.contract();
  assert.ok(broken.errors.some(x=>x.code==='SCENE_COMPONENT_PARENT_NOT_FOUND'));
+ p.sceneComponents[1].ownerId='SCENE-GROUP:MILL';p.sceneComponents[1].connectionRef='L-MISSING';
+ const badConnection=setup(p).registry.contract();
+ assert.ok(badConnection.errors.some(x=>x.code==='SCENE_COMPONENT_CONNECTION_NOT_FOUND'));
 });
