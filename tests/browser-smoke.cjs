@@ -99,6 +99,7 @@ const assert = require('node:assert/strict');
     assert.equal(masterScene.allPartCount, masterScene.partCount, 'every registered master scene mesh must be present in the child-part inventory');
     assert.equal(masterScene.uniqueAllPartIds, masterScene.allPartCount, 'every visual child must have a unique owner-scoped ID across the entire scene');
     assert.equal(masterScene.invalidPartOwners, 0, 'every visual child ID must encode its exact owner');
+    console.log('MASTER_SCENE_IDENTITY_COVERAGE_JSON '+JSON.stringify({groups:masterScene.count,visualParts:masterScene.allPartCount,uniqueGroupIds:masterScene.uniqueIds,uniquePartIds:masterScene.uniqueAllPartIds,invalidPartOwners:masterScene.invalidPartOwners}));
     assert.equal(masterScene.pipe.id, 'PIPE-MILL-CYCLONE');
     assert.ok(masterScene.pipe.parts.length > 0, 'route geometry must expose its child visual components');
     await desktop.locator('#ws-master-scene-search').fill('PIPE-MILL-CYCLONE');
