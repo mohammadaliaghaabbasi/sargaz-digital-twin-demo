@@ -4,7 +4,7 @@ let project=null,selected=null,selectedSceneObjectId=null,selectedLinkId=null,la
 function init(){
  if(initialized)return;
  if(!window.SargazSceneAPI||!window.SargazProjectStore){setTimeout(init,100);return;}
- project=window.SargazProjectStore.load();window.SargazProjectStore.ensureBaselineGeometry();initialized=true;$('ws-data-value').disabled=$('ws-data-status').value==='UNKNOWN';$('ws-data-apply').disabled=true;
+ project=window.SargazProjectStore.load();window.SargazProjectStore.ensureBaselineGeometry();initialized=true;$('ws-data-value').disabled=$('ws-data-status').value==='UNKNOWN';$('ws-data-apply').disabled=true;$('ws-eng-apply-batch').disabled=true;$('ws-eng-project-id').value=project.projectId;
  document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.workspaceTab)));
  const params=new URLSearchParams(location.search),requested=params.get('mode');
  if(requested&&['equipment','mine','tests','scenarios','data'].includes(requested))showTab(requested);
@@ -232,7 +232,7 @@ function resetEngineeringReview(){
  engineeringReviewSession=null;engineeringReviewFile=null;engineeringReviewParsed=null;engineeringReviewBaseRevision=null;engineeringReviewSelected=null;engineeringReviewCommitted=false;
  $('ws-eng-file').value='';$('ws-eng-package-id').value='';$('ws-eng-owner').value='';$('ws-eng-source-revision').value='';
  $('ws-eng-package-status').textContent='هنوز فایلی انتخاب نشده است.';$('ws-eng-commit-status').textContent='هنوز بسته‌ای برای اعمال وجود ندارد.';
- $('ws-eng-apply-batch').disabled=false;$('ws-eng-record-id').value='';$('ws-eng-raw').textContent='یک رکورد را از صف انتخاب کنید.';
+ $('ws-eng-apply-batch').disabled=true;$('ws-eng-record-id').value='';$('ws-eng-raw').textContent='یک رکورد را از صف انتخاب کنید.';
  renderEngineeringReviewQueue();
 }
 
