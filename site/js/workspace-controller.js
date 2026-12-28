@@ -131,9 +131,9 @@ function renderEngineeringReviewQueue(){
  const list=$('ws-eng-record-list');if(!list)return;
  if(!engineeringReviewSession){list.innerHTML='<small>ابتدا فایل را استخراج کنید.</small>';$('ws-eng-summary').textContent='بسته‌ای بارگذاری نشده است.';return;}
  const rows=engineeringReviewSession.list(),labels={pending:'در انتظار',approved:'تأییدشده',rejected:'ردشده'};
- list.innerHTML=rows.map(r=>'<button type="button" class="ws-equipment '+(engineeringReviewSelected===r.recordId?'selected':'')+'" data-eng-record="'+esc(r.recordId)+'"><b>'+esc(r.recordId)+' · '+esc(r.sourceRef||'منبع نامشخص')+'</b><small>'+esc(labels[r.decision.status]||r.decision.status)+' · '+esc(r.entityRef||'بدون هدف')+' · '+esc(r.field||'بدون پارامتر')+'</small></button>').join('');
- const summary=engineeringReviewSession.summary();
- $('ws-eng-summary').textContent='کل '+summary.total+' · تأیید '+summary.approved+' · رد '+summary.rejected+' · در انتظار '+summary.pending+' · پروژه '+summary.projectId+' · Revision شروع '+engineeringReviewBaseRevision;
+ list.innerHTML=rows.map(r=>{const applied=engineeringReviewCommittedIds.has(r.recordId),status=applied?'اعمال‌شده / APPLIED':(labels[r.decision.status]||r.decision.status);return '<button type="button" class="ws-equipment '+(engineeringReviewSelected===r.recordId?'selected':'')+'" data-eng-record="'+esc(r.recordId)+'"><b>'+esc(r.recordId)+' · '+esc(r.sourceRef||'منبع نامشخص')+'</b><small>'+esc(status)+' · '+esc(r.entityRef||'بدون هدف')+' · '+esc(r.field||'بدون پارامتر')+'</small></button>';}).join('');
+ const summary=engineeringReviewSession.summary(),appliedCount=engineeringReviewCommittedIds.size;
+ $('ws-eng-summary').textContent='کل '+summary.total+' · تأیید '+summary.approved+' · اعمال‌شده '+appliedCount+' · رد '+summary.rejected+' · در انتظار '+summary.pending+' · پروژه '+summary.projectId+' · آخرین Revision '+engineeringReviewBaseRevision;
 }
 function selectEngineeringReviewRecord(event){
  const button=event.target.closest('[data-eng-record]');if(!button||!engineeringReviewSession)return;
