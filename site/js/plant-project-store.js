@@ -134,6 +134,28 @@
       source:String(item.source||'USER_DEFINED'),sourceRef:item.sourceRef||null,
       status:String(item.status||'USER_ASSUMED')};
   }
+  function normalizeComponentTransform(input={},fallback={}) {
+    const source=input&&typeof input==='object'?input:{},base=fallback&&typeof fallback==='object'?fallback:{};
+    const vector=(key,defaults)=>Object.fromEntries(['x','y','z'].map(axis=>[axis,Number(source[key]?.[axis]??defaults[axis])]));
+    const transform={position:vector('position',base.position||{x:0,y:0,z:0}),rotation:vector('rotation',base.rotation||{x:0,y:0,z:0}),scale:vector('scale',base.scale||{x:1,y:1,z:1})};
+    Object.entries(transform).forEach(([key,value])=>Object.entries(value).forEach(([axis,n])=>{if(!Number.isFinite(n))throw new Error('تبدیل هندسی نامعتبر است: '+key+'.'+axis);if(key==='scale'&&n<=0)throw new Error('ضریب مقیاس باید بزرگ‌تر از صفر باشد.');}));
+    return transform;
+  }
+  function normalizeSceneComponent(input,index=0,previous=null) {
+    const item={...(previous||{}),...(input||{})},id=String(item.id||('SCENE-COMPONENT-'+(index+1)));
+    if(!id.trim())throw new Error('شناسه جزء سه‌بعدی الزامی است.');
+    const bounds=item.bounds&&typeof item.bounds==='object'?item.bounds:{x:0,y:0,z:0};
+    const normalizedBounds={x:Number(bounds.x||0),y:Number(bounds.y||0),z:Number(bounds.z||0)};
+    if(Object.values(normalizedBounds).some(v=>!Number.isFinite(v)||v<0))throw new Error('ابعاد هندسی جزء نامعتبر است: '+id);
+    const baseTransform=normalizeComponentTransform(item.baseTransform||item.transform||{});
+    const transform=normalizeComponentTransform(item.transform||baseTransform,baseTransform);
+    return {...item,id,ownerId:item.ownerId?String(item.ownerId):null,name:String(item.name||id),kind:String(item.kind||'MESH'),
+      geometryType:String(item.geometryType||'UNKNOWN'),layer:String(item.layer||'plantEquipment'),bounds:normalizedBounds,
+      baseTransform,transform,visible:item.visible!==false,enabled:item.enabled!==false,editable:item.editable!==false,
+      orphaned:item.orphaned===true,status:String(item.status||'SYNTHETIC'),
+      equipmentRef:item.equipmentRef?String(item.equipmentRef):null,sceneObjectRef:item.sceneObjectRef?String(item.sceneObjectRef):null,
+      sourceRef:item.sourceRef?String(item.sourceRef):null,updatedAt:item.updatedAt||new Date().toISOString()};
+  }
   function normalize(value) {
     if (!value || !Array.isArray(value.equipment) || !Array.isArray(value.links)) throw new Error('ساختار مدل کارخانه معتبر نیست.');
     const project = {
@@ -159,6 +181,7 @@
         notes: String(item.notes || '')
       })),
       sceneObjects: Array.isArray(value.sceneObjects) ? value.sceneObjects.map((item,index)=>normalizeSceneObject(item,index)) : [],
+      sceneComponents: Array.isArray(value.sceneComponents) ? value.sceneComponents.map((item,index)=>normalizeSceneComponent(item,index)) : [],
       links: (()=>{const used=new Set();return value.links.map((link,index)=>normalizeProcessLink(link,index,used));})(),
       domains: mergeDomains(value.domains),
       dataCatalog: Array.isArray(value.dataCatalog) ? value.dataCatalog : [],
@@ -197,6 +220,9 @@
       id: link.id, fromNode: link.from, toNode: link.to,
       kind: link.kind, rate: link.rate, unit: 't/h', visible:link.visible!==false, streamRole:link.streamRole||null
     }));
+    const componentIds=new Set();
+    project.sceneComponents.forEach(item=>{if(componentIds.has(item.id))throw new Error('شناسه جزء سه‌بعدی تکراری است: '+item.id);componentIds.add(item.id);});
+    project.sceneComponents.forEach(item=>{if(item.ownerId&&!componentIds.has(item.ownerId))throw new Error('والد جزء سه‌بعدی پیدا نشد: '+item.id+' → '+item.ownerId);});
     const sceneIds = new Set();
     project.sceneObjects.forEach(item => { if(sceneIds.has(item.id)) throw new Error('شناسه اشیای صحنه باید یکتا باشد: '+item.id); sceneIds.add(item.id); });
     const ids = new Set();
@@ -242,6 +268,7 @@
       model: clone(project.model || {}),
       equipment: clone(project.equipment || []),
       sceneObjects: clone(project.sceneObjects || []),
+      sceneComponents: clone(project.sceneComponents || []),
       links: clone(project.links || []),
       dataCatalog: clone(project.dataCatalog || []),
       domains: clone(project.domains || {}),
@@ -294,6 +321,15 @@
       else if(!b)sceneObjects.push({id,status:'REMOVED',baseline:clone(a),working:null});
       else if(!equal(a,b))sceneObjects.push({id,status:'MODIFIED',baseline:clone(a),working:clone(b)});
     }
+    const beforeComponents=new Map((baseline.sceneComponents||[]).map(x=>[String(x.id),x]));
+    const afterComponents=new Map((project.sceneComponents||[]).map(x=>[String(x.id),x]));
+    const sceneComponents=[];
+    for(const id of new Set([...beforeComponents.keys(),...afterComponents.keys()])){
+      const a=beforeComponents.get(id),b=afterComponents.get(id);
+      if(!a)sceneComponents.push({id,status:'ADDED',baseline:null,working:clone(b)});
+      else if(!b)sceneComponents.push({id,status:'REMOVED',baseline:clone(a),working:null});
+      else if(!equal(a,b))sceneComponents.push({id,status:'MODIFIED',baseline:clone(a),working:clone(b)});
+    }
     const dataKey = x => String(x.id || [x.domain,x.entityRef,x.key].join('|'));
     const beforeData=new Map((baseline.dataCatalog||[]).map(x=>[dataKey(x),x]));
     const afterData=new Map((project.dataCatalog||[]).map(x=>[dataKey(x),x]));
@@ -317,7 +353,7 @@
     return {
       available:true,baselineId:baseline.id,baselineRevision:baseline.sourceRevision,baselineSource:baseline.sourceKind,
       baselineCreatedAt:baseline.createdAt,workingRevision:project.model?.revision||0,
-      equipment,sceneObjects,links,data,counts:{equipment:equipment.length,sceneObjects:sceneObjects.length,links:links.length,data:data.length,addedEquipment:equipment.filter(x=>x.status==='ADDED').length,removedEquipment:equipment.filter(x=>x.status==='REMOVED').length,modifiedEquipment:equipment.filter(x=>x.status==='MODIFIED').length},
+      equipment,sceneObjects,sceneComponents,links,data,counts:{equipment:equipment.length,sceneObjects:sceneObjects.length,sceneComponents:sceneComponents.length,links:links.length,data:data.length,addedEquipment:equipment.filter(x=>x.status==='ADDED').length,removedEquipment:equipment.filter(x=>x.status==='REMOVED').length,modifiedEquipment:equipment.filter(x=>x.status==='MODIFIED').length},
       metrics:{baseline:baselineMetrics,working:workingMetrics,delta:Object.fromEntries(Object.keys(baselineMetrics).map(k=>[k,Number((workingMetrics[k]-baselineMetrics[k]).toFixed(3))]))},
       interpretation:'ظرفیت وزنی، جمع ظرفیت تجهیزات فعال پس از اعمال دسترس‌پذیری است؛ throughput واقعی کارخانه یا حل جریان شبکه نیست.'
     };
@@ -603,7 +639,7 @@
     return clone({
       schemaVersion:project.schemaVersion,projectId:project.projectId,revision:Number(project.model?.revision||0),
       model:project.model,datasetStatus:project.datasetStatus,equipment:project.equipment,
-      sceneObjects:project.sceneObjects||[],links:project.links,dataCatalog:project.dataCatalog||[],domains:project.domains||{}
+      sceneObjects:project.sceneObjects||[],sceneComponents:project.sceneComponents||[],links:project.links,dataCatalog:project.dataCatalog||[],domains:project.domains||{}
     });
   }
   function fingerprint(value) {
@@ -697,6 +733,36 @@
     project.links=project.links.filter(x=>filter.all===true?false:ids?!ids.has(x.id):filter.kind?x.kind!==filter.kind:true);
     const removed=before-project.links.length;if(removed)write(project);return removed;
   }
+  function ensureSceneComponentManifest(manifest=[]) {
+    if(!Array.isArray(manifest))throw new Error('فهرست اجزای سه‌بعدی معتبر نیست.');
+    const project=read(),byId=new Map((project.sceneComponents||[]).map(item=>[item.id,item])),incoming=manifest.map((item,index)=>normalizeSceneComponent(item,index));
+    const incomingIds=new Set(),duplicates=[],added=[];
+    incoming.forEach(item=>{if(incomingIds.has(item.id))duplicates.push(item.id);incomingIds.add(item.id);});
+    if(duplicates.length)throw new Error('شناسه تکراری در صحنه سه‌بعدی: '+duplicates.join(', '));
+    let changed=false;
+    incoming.forEach(item=>{
+      const existing=byId.get(item.id);
+      if(!existing){project.sceneComponents.push(item);byId.set(item.id,item);added.push(item.id);changed=true;return;}
+      const next={...existing,ownerId:item.ownerId,name:item.name,kind:item.kind,geometryType:item.geometryType,layer:item.layer,bounds:item.bounds,
+        editable:item.editable,status:item.status,equipmentRef:item.equipmentRef,sceneObjectRef:item.sceneObjectRef,sourceRef:item.sourceRef,orphaned:false};
+      const metadataKeys=['ownerId','name','kind','geometryType','layer','bounds','editable','status','equipmentRef','sceneObjectRef','sourceRef','orphaned'];
+      if(metadataKeys.some(key=>JSON.stringify(existing[key]??null)!==JSON.stringify(next[key]??null))){Object.assign(existing,next);changed=true;}
+    });
+    project.sceneComponents.forEach(item=>{if(!incomingIds.has(item.id)&&item.orphaned!==true){item.orphaned=true;changed=true;}});
+    if(changed)write(project);
+    return {total:project.sceneComponents.length,active:incoming.length,orphaned:project.sceneComponents.filter(x=>x.orphaned).length,added:added.length};
+  }
+  function updateSceneComponent(id,patch={}) {
+    const project=read(),index=project.sceneComponents.findIndex(item=>item.id===String(id));
+    if(index<0)throw new Error('جزء سه‌بعدی پیدا نشد: '+id);
+    const previous=project.sceneComponents[index];
+    if(previous.orphaned)throw new Error('این جزء دیگر در صحنه فعال نیست و قابل ویرایش نیست.');
+    const next={...previous,...patch,id:String(id),updatedAt:new Date().toISOString()};
+    if(patch.transform)next.transform=normalizeComponentTransform({...previous.transform,...patch.transform},previous.baseTransform);
+    project.sceneComponents[index]=normalizeSceneComponent(next,index,previous);
+    write(project);return clone(project.sceneComponents[index]);
+  }
+  function setSceneComponentVisibility(id,visible){return updateSceneComponent(id,{visible:!!visible}).visible;}
   function addSceneObject(input) {
     const project=read(), item=normalizeSceneObject({...input,id:input?.id||('OBJ-'+Date.now().toString(36).toUpperCase())},project.sceneObjects.length);
     if(project.sceneObjects.some(x=>x.id===item.id))throw new Error('شناسه شیء صحنه تکراری است: '+item.id);
@@ -745,6 +811,8 @@
     exportDataTemplate,
     getDataCatalog() { return clone(read().dataCatalog); },
     addSceneObject, updateSceneObject, duplicateSceneObject, removeSceneObject, clearSceneObjects, setSceneObjectVisibility, setTwinLayerVisibility,
+    ensureSceneComponentManifest, updateSceneComponent, setSceneComponentVisibility,
+    getSceneComponents() { return clone(read().sceneComponents||[]); },
     recordSimulationRun, recordScenario, getSimulationRun, isSimulationRunStale,
     addProcessLink, updateProcessLink, duplicateProcessLink, removeProcessLink, setProcessLinkVisibility, clearProcessLinks,
     duplicateEquipment, clearEquipment,
@@ -760,6 +828,7 @@
       project.model=clone(baseline.model||project.model);
       project.equipment=clone(baseline.equipment||[]);
       project.sceneObjects=clone(baseline.sceneObjects||[]);
+      project.sceneComponents=clone(baseline.sceneComponents||[]);
       project.links=clone(baseline.links||[]);
       project.dataCatalog=clone(baseline.dataCatalog||[]);
       project.domains=clone(baseline.domains||{});
