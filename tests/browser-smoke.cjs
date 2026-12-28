@@ -287,7 +287,26 @@ const assert = require('node:assert/strict');
 
     // Direct add, placement confirmation, edit and delete all target the master scene.
     await desktop.locator('[data-workspace-tab="equipment"]').click();
-    await desktop.locator('#ws-new-name').fill('تجهیز آزمون مرورگر');
+    await desktop.locator('[data-equipment-view="components"]').click();
+     assert.equal(await desktop.locator('[data-equipment-view-panel="components"]').isVisible(), true, 'dedicated 3D component view must be reachable from the equipment workspace');
+     await desktop.locator('#ws-component-assemblies [data-scene-component-assembly="SCENE-GROUP:BALL-MILL"]').click();
+     const millPart = desktop.locator('#ws-component-parts [data-scene-component-part]').first();
+     await millPart.waitFor({state:'visible'});
+     const uiPartId = await millPart.getAttribute('data-scene-component-part');
+     await millPart.click();
+     assert.ok((await desktop.locator('#ws-component-selection').textContent()).includes(uiPartId), 'selecting a mesh part must load its own engineering record');
+     const dimensionEdit = await desktop.evaluate(id => {
+       const item = window.SargazProjectStore.getSceneComponents().find(x=>x.id===id);
+       const base = item.baseBounds.x, baseScale = item.baseTransform.scale.x;
+       const current = base * item.transform.scale.x / baseScale;
+       return {current,expectedScale:baseScale*(current+0.5)/base};
+     }, uiPartId);
+     await desktop.locator('#ws-component-dx').fill(String(dimensionEdit.current+0.5));
+     await desktop.locator('#ws-component-save').click();
+     await desktop.waitForFunction(({id,scale}) => Math.abs(window.SargazProjectStore.getSceneComponents().find(x=>x.id===id).transform.scale.x-scale)<1e-8, {id:uiPartId,scale:dimensionEdit.expectedScale});
+     await desktop.evaluate(() => window.SargazProjectStore.undo());
+     await desktop.locator('[data-equipment-view="assets"]').click();
+     await desktop.locator('#ws-new-name').fill('تجهیز آزمون مرورگر');
     await desktop.locator('#ws-new-capacity').fill('88');
     await desktop.locator('#ws-add').click();
     await desktop.waitForFunction(() => window.SargazSceneAPI.getSnapshot().equipmentCount === 5, { timeout: 10000 });
