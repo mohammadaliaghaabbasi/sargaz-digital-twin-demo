@@ -621,7 +621,7 @@
     return clone({
       schemaVersion:project.schemaVersion,projectId:project.projectId,revision:Number(project.model?.revision||0),
       model:project.model,datasetStatus:project.datasetStatus,equipment:project.equipment,
-      sceneObjects:project.sceneObjects||[],links:project.links,dataCatalog:project.dataCatalog||[],domains:project.domains||{}
+      sceneObjects:project.sceneObjects||[],sceneOverrides:project.sceneOverrides||[],links:project.links,dataCatalog:project.dataCatalog||[],domains:project.domains||{}
     });
   }
   function fingerprint(value) {
