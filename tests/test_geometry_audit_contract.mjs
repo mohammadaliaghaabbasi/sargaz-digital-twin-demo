@@ -29,7 +29,7 @@ test('geometry audit UI is additive, read-only and loaded into the existing work
  const html=read('site/index.html');
  const ui=read('site/js/geometry-audit-ui.js');
  assert.match(html,/js\/geometry-audit-ui\.js/);
- assert.match(ui,/data-workspace-panel="equipment"/);
+ assert.match(ui,/data-equipment-view-panel="scene"/);
  assert.match(ui,/getSceneGeometryAudit/);
  assert.match(ui,/textContent/);
  assert.match(ui,/مختصات مدل مفهومی و غیرنقشه‌برداری‌شده/);
