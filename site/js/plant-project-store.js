@@ -143,16 +143,6 @@
     Object.entries(transform).forEach(([key,value])=>Object.entries(value).forEach(([axis,n])=>{if(!Number.isFinite(n))throw new Error('تبدیل هندسی نامعتبر است: '+key+'.'+axis);if(key==='scale'&&n<=0)throw new Error('ضریب مقیاس باید بزرگ‌تر از صفر باشد.');}));
     return transform;
   }
-  function compactGeometryDefinition(definition){
-    if(!definition)return null;
-    const parameters={};
-    Object.entries(definition.parameters||{}).forEach(([key,value])=>{
-      if(value==null||['number','string','boolean'].includes(typeof value))parameters[key]=value;
-      else if(Array.isArray(value))parameters[key]={type:'ARRAY',length:value.length};
-      else if(typeof value==='object')parameters[key]={type:String(value.type||'OBJECT'),pointCount:Number(value.pointCount||value.points?.length||0)};
-    });
-    return {type:String(definition.type||'UNKNOWN'),fingerprint:String(definition.fingerprint||''),dataComplete:definition.dataComplete===true,vertexCount:Number(definition.vertexCount||0),indexCount:Number(definition.indexCount||0),positionItemSize:Number(definition.positionItemSize||0),attributeNames:Array.isArray(definition.attributeNames)?definition.attributeNames.slice(0,16):[],bounds:definition.bounds||null,groups:Array.isArray(definition.groups)?definition.groups.slice(0,16):[],drawRange:definition.drawRange||null,samples:Array.isArray(definition.samples)?definition.samples.slice(0,8):[],parameters,materialTypes:Array.isArray(definition.materials)?definition.materials.map(x=>String(x.type||'UNKNOWN')).slice(0,8):[]};
-  }
   function normalizeSceneComponent(input,index=0,previous=null) {
     const item={...(previous||{}),...(input||{})},id=String(item.id||('SCENE-COMPONENT-'+(index+1)));
     if(!id.trim())throw new Error('شناسه جزء سه‌بعدی الزامی است.');
