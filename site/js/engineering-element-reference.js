@@ -24,7 +24,7 @@
   Object.entries(p.domains||{}).forEach(([domain,bucket])=>{
    if(!bucket||typeof bucket!=='object'||Array.isArray(bucket))return;
    Object.entries(bucket).forEach(([collection,records])=>{
-    if(collection==='records'||!Array.isArray(records))return;
+    if(collection==='records'||!Array.isArray(records)||(domain==='process'&&['ports','streams'].includes(collection)))return;
     records.forEach(raw=>{if(!raw||typeof raw!=='object'||Array.isArray(raw))return;const x=add('DOMAIN_RECORD',raw,{domain,collection});if(x)domainIds.add(x.elementId);});
    });
   });
