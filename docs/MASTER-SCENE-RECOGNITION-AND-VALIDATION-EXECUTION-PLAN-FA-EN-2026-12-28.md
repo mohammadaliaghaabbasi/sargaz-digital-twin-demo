@@ -116,10 +116,10 @@ A rendered object is not considered recognized merely because it appears on scre
 - [x] کارت ممیزی هندسی به همان نمای پیش‌فرض صحنه منتقل شد.
 - [x] معیارهای تعداد گروه‌ها، تعداد قطعات، شناسه‌های یکتا و مالکیت نامعتبر در خروجی آزمون چاپ می‌شوند.
 - [x] نسخه انتظار API در spatial audit از UWS-02 به UWS-03 اصلاح شد.
-- [ ] اجرای نهایی workflow روی آخرین commit و سبز شدن همه checkها.
-- [ ] استخراج و انتشار inventory کامل runtime گروه‌ها و Meshها.
+- [x] اجرای quality، simulator، browser smoke و spatial audit روی کد `fdf01eb`؛ همه موفق.
+- [x] استخراج inventory کامل runtime: 88 گروه و 2,625 قطعه بصری با شناسه یکتا و مالک معتبر.
 - [ ] تکمیل ممیزی هندسه و اتصال پنج گروه.
 - [ ] رفع و بازآزمایی تمام موارد قطعی.
-- [ ] گزارش نهایی و ادغام PR.
+- [ ] تکمیل بررسی 69 کاندیدای AABB و اتصال canonical مسیرها؛ سپس گزارش نهایی و ادغام PR.
 
-Latest implementation head at time of writing: `fdf01eb727d3367b95e2d7edc87b5bde6455ab68`. Final quality, simulator, browser and spatial audit checks are pending on this head; only their completed results may be used for final closure. Runtime spatial baseline evidence is recorded in `docs/MASTER-SCENE-SPATIAL-BASELINE-AUDIT-FA-EN-2026-12-28.md` (88 groups, zero missing bounds, 69 AABB candidates on the tested baseline).
+Latest code head tested: `fdf01eb727d3367b95e2d7edc87b5bde6455ab68`. Quality, simulator, browser smoke and spatial audit all passed on this code head. Later commits in this branch update documentation only. Runtime identity evidence: 88 groups, 2,625 visual parts, zero missing owners. Spatial evidence: 88 groups, zero missing bounds, 69 AABB candidates. This does not close engineering connectivity or collision review.
