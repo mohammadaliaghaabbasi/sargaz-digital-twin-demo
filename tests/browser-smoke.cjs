@@ -48,7 +48,7 @@ const assert = require('node:assert/strict');
     assert.equal(editedComponent.newX, editedComponent.oldX+0.25, 'part-level numeric edits must persist');
     assert.equal(editedComponent.revisionDelta, 1, 'part-level geometry edits must create a model revision');
     await desktop.evaluate(() => window.SargazProjectStore.undo());
-    assert.equal(await desktop.evaluate(id => window.SargazProjectStore.getSceneComponents().find(x => x.id === id).transform.position.x, sceneComponentSample.id), sceneComponentSample.position.x, 'undo must restore part-level geometry');
+    assert.equal(await desktop.evaluate(id => window.SargazSceneAPI.getSceneComponentManifest().find(x => x.id === id).transform.position.x, sceneComponentSample.id), sceneComponentSample.position.x, 'undo must restore part-level geometry');
     await desktop.locator('#ws-layout-density').waitFor({ state: 'visible' });
     await desktop.locator('#ws-run-geometry-audit').waitFor({ state: 'visible' });
     const geometryAudit = await desktop.evaluate(() => window.SargazSceneAPI.getSceneGeometryAudit());
