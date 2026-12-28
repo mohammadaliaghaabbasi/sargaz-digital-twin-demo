@@ -109,9 +109,9 @@ function renderMasterScene(){
  meta.innerHTML=[['شناسه پایدار',item.id],['حوزه',item.category],['نقش هندسی',item.geometryRole],['وضعیت داده',item.status],['مرز هندسی رندرشده',fmt(item.bounds.dimensions)],['مرکز جهانی',fmt(item.bounds.center)],['تعداد قطعات بصری',item.partCount],['رکورد تجهیز مرتبط',item.canonicalEquipmentId||'ثبت نشده'],['وضعیت پارامتر فرایندی',item.canonicalEquipmentId?'از رکورد تجهیز قابل بررسی است':'برای این جزء هنوز رکورد پارامتر فرایندی تعریف نشده']].map(([k,v])=>'<div class="meta-row"><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>').join('');
  const transform=overrides.find(x=>x.id===item.id),position=transform?.position||item.position,rotation=transform?.rotation||item.rotation,scale=transform?.scale||item.scale;
  [['ws-master-x',position[0]??position.x],['ws-master-y',position[1]??position.y],['ws-master-z',position[2]??position.z],['ws-master-rx',(rotation[0]??rotation.x)*180/Math.PI],['ws-master-ry',(rotation[1]??rotation.y)*180/Math.PI],['ws-master-rz',(rotation[2]??rotation.z)*180/Math.PI],['ws-master-sx',scale[0]??scale.x],['ws-master-sy',scale[1]??scale.y],['ws-master-sz',scale[2]??scale.z]].forEach(([id,value])=>$(id).value=Number(value).toFixed(3));
- const locked=!!item.canonicalEquipmentId;
+ const locked=!!item.canonicalEquipmentId||!item.editable;
  ['ws-master-x','ws-master-y','ws-master-z','ws-master-rx','ws-master-ry','ws-master-rz','ws-master-sx','ws-master-sy','ws-master-sz','ws-master-save','ws-master-reset'].forEach(id=>$(id).disabled=locked);
- $('ws-master-save').title=locked?'این جزء به رکورد تجهیزات متصل است؛ از فرم تجهیزات استفاده کنید.':'ذخیره تبدیل هندسی';
+ $('ws-master-save').title=item.canonicalEquipmentId?'این جزء به رکورد تجهیزات متصل است؛ از فرم تجهیزات استفاده کنید.':!item.editable?'موقعیت این جزء توسط انیمیشن کنترل می‌شود.':'ذخیره تبدیل هندسی';
  partList.innerHTML=item.parts.map(part=>'<div class="master-part-row"><code>'+esc(part.id)+'</code><span>'+esc(part.name)+' · '+esc(fmt(part.dimensions))+'</span></div>').join('')||'<p class="muted">قطعه بصری فرزند ثبت نشده است.</p>';
 }
 function saveMasterSceneTransform(){
