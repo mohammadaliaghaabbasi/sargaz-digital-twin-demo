@@ -109,6 +109,9 @@
   const sceneIds=new Set((project.sceneObjects||[]).map(x=>String(x.id)));
   elements.filter(x=>x.elementType==='EQUIPMENT').forEach(e=>{if(e.geometryRef&&!sceneIds.has(String(e.geometryRef)))add(errors,'UNKNOWN_GEOMETRY_REFERENCE',e.elementId,{geometryRef:String(e.geometryRef)});});
   elements.filter(x=>x.elementType==='SCENE_OBJECT'&&x.ownerRef).forEach(e=>{if(!equipmentById.has(String(e.ownerRef)))add(errors,'UNKNOWN_SCENE_OWNER',e.elementId,{ownerRef:String(e.ownerRef)});});
+   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.equipmentRef).forEach(e=>{if(!equipmentById.has(String(e.equipmentRef)))add(errors,'SCENE_COMPONENT_EQUIPMENT_NOT_FOUND',e.elementId,{equipmentRef:e.equipmentRef});});
+   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.sceneObjectRef).forEach(e=>{if(!sceneIds.has(String(e.sceneObjectRef)))add(errors,'SCENE_COMPONENT_SPATIAL_OBJECT_NOT_FOUND',e.elementId,{sceneObjectRef:e.sceneObjectRef});});
+
    elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.ownerRef).forEach(e=>{if(!sceneComponentIds.has(String(e.ownerRef)))add(errors,'SCENE_COMPONENT_PARENT_NOT_FOUND',e.elementId,{ownerRef:e.ownerRef});});
   elements.filter(x=>x.elementType==='PORT').forEach(e=>{if(!e.ownerRef||!equipmentById.has(String(e.ownerRef)))add(errors,'PORT_OWNER_NOT_FOUND',e.elementId,{ownerRef:e.ownerRef});});
   elements.filter(x=>x.elementType==='CONNECTION').forEach(e=>{
