@@ -262,7 +262,7 @@
     project.updatedAt = new Date().toISOString();
     const serialized=JSON.stringify(project);
     try{root.localStorage.setItem(KEY,serialized);}
-    catch(error){if(error?.name!=='QuotaExceededError'&&error?.code!==22)throw error;try{root.localStorage.removeItem(HISTORY_KEY);root.localStorage.removeItem(FUTURE_KEY);}catch(_){}root.localStorage.setItem(KEY,serialized);}
+    catch(error){if(error?.name!=='QuotaExceededError'&&error?.code!==22)throw error;try{root.localStorage.removeItem(HISTORY_KEY);root.localStorage.removeItem(FUTURE_KEY);root.localStorage.removeItem(COMPONENT_HISTORY_KEY);root.localStorage.removeItem(COMPONENT_FUTURE_KEY);}catch(_){}root.localStorage.setItem(KEY,serialized);}
     root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision, changeKind:meta.changeKind||project.lastMutationKind||'model' } }));
     return clone(project);
   }
