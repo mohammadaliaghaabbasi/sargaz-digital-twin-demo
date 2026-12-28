@@ -25,6 +25,7 @@ test('all major processing zones have ordered, separated conceptual coordinates'
  for(let i=1;i<ordered.length;i++)assert.ok(ordered[i]>ordered[i-1], 'process progression must advance along X');
  assert.ok(Math.abs(p['FLOT-CU'][2]-p['FLOT-ZN'][2])>=60,'Cu and Zn process rows need spatial separation');
  assert.ok(Math.abs(p['CU-THICKENER'][2]-p['ZN-THICKENER'][2])>=80,'concentrate dewatering rows need spatial separation');
+ assert.deepEqual(p['REAGENT-HEADER'],[220,0,78]);
 });
 
 test('every conceptual route has explicit endpoints and a rendered scene group identity',()=>{
