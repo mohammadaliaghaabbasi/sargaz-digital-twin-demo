@@ -18,6 +18,9 @@ A rendered object is not considered recognized merely because it appears on scre
 - کلیک روی Mesh در Canvas فقط گروه مادر را انتخاب می‌کرد.
 - شناسه قطعات بصری با مسیر نام/شاخص درخت فرزند و شناسه مالک ساخته می‌شود.
 - اصلاح جاری: انتخاب قطعه از inspector و انتخاب مستقیم قطعه در Canvas؛ قطعه با رنگ مستقل برجسته و رویداد انتخاب شامل owner ID و part ID منتشر می‌شود.
+- نمای پیش‌فرض پنل سمت چپ به دفتر تمام اجزای سه‌بعدی تغییر کرد؛ دفتر تجهیزات مهندسی جداگانه و با شمار رکوردهای canonical نمایش داده می‌شود.
+- جست‌وجوی دفتر صحنه، نام و شناسه قطعات بصری را نیز جست‌وجو می‌کند.
+- وضعیت مالکیت، اتصال canonical و شِمای پارامتر هر گروه در inspector صریح نمایش داده می‌شود.
 - انواع بصری Mesh، Line، Points و Sprite در inventory/picking لحاظ می‌شوند.
 - Unified Asset Registry متد `sceneParts(ownerId)` را برای فهرست سبک همه قطعات ارائه می‌کند.
 - دامنه ویرایش فعلی: تبدیل گروه مادر (موقعیت/چرخش/مقیاس). انتخاب مستقل قطعه به معنی ویرایش مستقل مش یا پارامتر فرایندی نیست. این محدودیت باید در رابط کاربری آشکار باشد تا قابلیت غیرموجود ادعا نشود.
@@ -108,6 +111,9 @@ A rendered object is not considered recognized merely because it appears on scre
 - [x] کلیک مستقیم Canvas برای انتخاب همان Mesh اصلاح شد.
 - [x] آزمون مرورگر برای رویداد انتخاب قطعه افزوده شد.
 - [x] آزمون پوشش سراسری برای یکتایی شناسه همه اجزای بصری و مالکیت owner-scoped افزوده شد.
+- [x] نمای پیش‌فرض «تمام اجزای سه‌بعدی» و جست‌وجوی نام قطعات در پنل سمت چپ پیاده‌سازی شد.
+- [x] وضعیت فقدان مالکیت مهندسی، اتصال canonical و شِمای پارامتر برای هر گروه به‌صورت آشکار نمایش داده می‌شود.
+- [x] کارت ممیزی هندسی به همان نمای پیش‌فرض صحنه منتقل شد.
 - [x] معیارهای تعداد گروه‌ها، تعداد قطعات، شناسه‌های یکتا و مالکیت نامعتبر در خروجی آزمون چاپ می‌شوند.
 - [x] نسخه انتظار API در spatial audit از UWS-02 به UWS-03 اصلاح شد.
 - [ ] اجرای نهایی workflow روی آخرین commit و سبز شدن همه checkها.
@@ -116,4 +122,4 @@ A rendered object is not considered recognized merely because it appears on scre
 - [ ] رفع و بازآزمایی تمام موارد قطعی.
 - [ ] گزارش نهایی و ادغام PR.
 
-Latest implementation/test commit at time of writing: `85a791c85f267a607c5a160d93ced9dde8dee694`. The full browser + spatial audit workflow is pending on this head; only its completed result may be used for final closure.
+Latest implementation head at time of writing: `fdf01eb727d3367b95e2d7edc87b5bde6455ab68`. Final quality, simulator, browser and spatial audit checks are pending on this head; only their completed results may be used for final closure. Runtime spatial baseline evidence is recorded in `docs/MASTER-SCENE-SPATIAL-BASELINE-AUDIT-FA-EN-2026-12-28.md` (88 groups, zero missing bounds, 69 AABB candidates on the tested baseline).
