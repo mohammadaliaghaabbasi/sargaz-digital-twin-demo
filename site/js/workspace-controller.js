@@ -370,7 +370,7 @@ function renderEquipment(){
  const roles={crusher:'کاهش ابعاد خوراک جامد',mill:'آسیاب و ریزکردن ماده',flotation:'جداسازی کانی‌ها در مدار فلوتاسیون',pump:'انتقال آب یا پالپ',thickener:'ته‌نشینی و بازیابی آب',filter:'آبگیری کنسانتره یا باطله',tank:'ذخیره یا آماده‌سازی سیال',other:'تجهیز با نوع تعریف‌شده توسط کاربر'};
  const visible=project.equipment.filter(e=>(category==='all'||e.type===category)&&(!query||[e.name,e.id,e.type,labels[e.type]].some(v=>String(v||'').toLocaleLowerCase().includes(query))));
  const hiddenCount=project.equipment.filter(e=>e.visible===false).length;
- $('ws-equipment-count').textContent='نمایش '+visible.length+' از '+project.equipment.length+' تجهیز · '+hiddenCount+' تجهیز مخفی در مدل (از همین فهرست قابل بازیابی)';
+ $('ws-equipment-count').textContent='نمایش '+visible.length.toLocaleString('fa-IR')+' از '+project.equipment.length.toLocaleString('fa-IR')+' تجهیز · '+hiddenCount.toLocaleString('fa-IR')+' تجهیز مخفی در مدل (از همین فهرست قابل بازیابی)';
  $('ws-equipment-list').innerHTML=visible.map(e=>{
   const state=e.visible===false?'مخفی از مدل سه‌بعدی':'نمایان در مدل سه‌بعدی';
   const source=String(e.status||'').toUpperCase();
