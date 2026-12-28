@@ -10,6 +10,8 @@ test('spatial layout revision is explicitly synthetic and uses no surveyed CRS o
  assert.equal(layout.revision,'SARGAZ-CONCEPT-LAYOUT-003');
  assert.equal(layout.supersedes,'SARGAZ-CONCEPT-LAYOUT-002');
  assert.equal(json('site/data/spatial-layout.synthetic.v2.json').revision,'SARGAZ-CONCEPT-LAYOUT-002');
+ assert.equal(json('site/data/scene-asset-mapping.synthetic.v1.json').layout_revision,'SARGAZ-CONCEPT-LAYOUT-003');
+ assert.equal(json('site/data/scene-asset-mapping.synthetic.v1.json').layout_manifest,'spatial-layout.synthetic.v3.json');
  assert.equal(layout.dataset_status,'SYNTHETIC_CONCEPTUAL_NOT_AS_BUILT');
  assert.equal(layout.coordinate_contract.basis,'LOCAL_CONCEPTUAL_SCENE_UNITS');
  assert.equal(layout.coordinate_contract.unit,'scene unit; not asserted to be metre');
