@@ -31,6 +31,18 @@ const assert = require('node:assert/strict');
     assert.equal(geometryAudit.coordinateBasis, 'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES');
     assert.ok(geometryAudit.objects.every(x => x.dimensions.every(v => Number.isFinite(v) && v >= 0)), 'rendered world bounds must have finite nonnegative dimensions');
     const byId = Object.fromEntries(geometryAudit.objects.map(x => [x.id, x]));
+    console.log('SPATIAL_AABB_AUDIT '+JSON.stringify({
+      layoutRevision: geometryAudit.layoutRevision,
+      summary: geometryAudit.summary,
+      sceneBounds: geometryAudit.sceneBounds,
+      candidates: geometryAudit.potentialOverlaps.slice(0,100).map(x => ({
+        a:x.a,b:x.b,overlap:x.overlap,volume:x.volume,
+        aCategory:byId[x.a]?.category,bCategory:byId[x.b]?.category,
+        aRole:byId[x.a]?.geometryRole,bRole:byId[x.b]?.geometryRole,
+        aPosition:byId[x.a]?.groupPosition,bPosition:byId[x.b]?.groupPosition,
+        aDimensions:byId[x.a]?.dimensions,bDimensions:byId[x.b]?.dimensions
+      }))
+    }));
     for (const [id, expected] of Object.entries({
       'ROM-PILE':[0,0,0], 'GRIZZLY':[22,0,0], 'JAW-CRUSHER':[48,0,0],
       'VIB-SCREEN-01':[76,0,-11], 'VIB-SCREEN-02':[76,0,11], 'CONE-CRUSHER':[104,0,0],
