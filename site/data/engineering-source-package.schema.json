@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Industrial Engineering Source Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "packageId",
+    "projectId",
+    "sourceType",
+    "title",
+    "owner",
+    "sourceRevision",
+    "status",
+    "files",
+    "records",
+    "approvals"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "packageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "projectId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceType": {
+      "enum": [
+        "survey-cad",
+        "oem-equipment",
+        "pfd-pid",
+        "laboratory",
+        "operational"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceOrganization": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceRevision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "documentDate": {
+      "type": "string"
+    },
+    "receivedAt": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "received",
+        "under-review",
+        "approved",
+        "rejected",
+        "superseded"
+      ]
+    },
+    "confidentiality": {
+      "enum": [
+        "public",
+        "internal",
+        "restricted",
+        "confidential"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "fileId",
+          "fileName"
+        ],
+        "properties": {
+          "fileId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mediaType": {
+            "type": "string"
+          },
+          "checksum": {
+            "type": "string"
+          },
+          "fileRevision": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "coordinate": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "units": {
+      "type": "object"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "recordId",
+          "sourceRef",
+          "quality"
+        ],
+        "properties": {
+          "recordId": {
+            "type": "string"
+          },
+          "sourceRef": {
+            "type": "string"
+          },
+          "quality": {
+            "enum": [
+              "measured",
+              "verified-document",
+              "operator-entered",
+              "estimated",
+              "synthetic",
+              "unknown"
+            ]
+          },
+          "timestamp": {
+            "type": "string"
+          },
+          "value": {},
+          "unit": {
+            "type": "string"
+          },
+          "mapping": {
+            "type": "object",
+            "properties": {
+              "targetId": {
+                "type": "string"
+              },
+              "targetType": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "pending",
+                  "approved",
+                  "rejected"
+                ]
+              },
+              "approvedBy": {
+                "type": "string"
+              },
+              "approvalRef": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "approver": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "approvalRef": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
