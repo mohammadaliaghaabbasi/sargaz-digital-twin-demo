@@ -250,6 +250,12 @@ function getMasterSceneInventory(filter={}){
   .sort((a,b)=>a.category.localeCompare(b.category)||a.id.localeCompare(b.id));
 }
 function getMasterSceneAsset(id){const g=registry.get(String(id));return g&&!String(id).startsWith('USER-')?masterSceneAssetRecord(id,g,true):null;}
+function getMasterScenePartInventory(ownerId){
+ const id=String(ownerId),g=registry.get(id);if(!g||id.startsWith('USER-'))return [];
+ const parts=[];
+ g.traverse(o=>{if(o===g||!o.isMesh)return;parts.push({id:masterScenePartId(id,o,g),name:String(o.userData.part||o.name||o.type),kind:o.type,ownerId:id,editable:false,editScope:'INSPECT_ONLY_PARENT_GROUP_TRANSFORM'});});
+ return parts;
+}
 function masterScenePartId(ownerId,o,g){
  const path=[];let current=o;while(current&&current!==g){path.unshift((current.name||current.type||'part')+'['+(current.parent?.children.indexOf(current)??0)+']');current=current.parent;}
  return String(ownerId)+'::'+path.join('/');
@@ -692,7 +698,7 @@ window.SargazSceneAPI=Object.freeze({
  version:'UWS-03',
  getSnapshot(){const p=window.SargazProjectStore?.load?.(),masterSceneAssetCount=[...registry.keys()].filter(id=>!String(id).startsWith('USER-')).length;return {version:'UWS-03',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,masterSceneAssetCount,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
  selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,setTwinLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
- showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,selectMasterScenePart,updateMasterSceneTransform,resetMasterSceneTransform,
+ showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,getMasterScenePartInventory,selectMasterScenePart,updateMasterSceneTransform,resetMasterSceneTransform,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,setEquipmentVisibility:setProjectEquipmentVisibility,
  duplicateEquipment(id,options){const item=window.SargazProjectStore.duplicateEquipment(id,options);selectSceneEquipment(item.id);return item;},
