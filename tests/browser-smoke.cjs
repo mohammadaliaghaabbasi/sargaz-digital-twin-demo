@@ -24,7 +24,9 @@ const assert = require('node:assert/strict');
       })).catch(e => ({ evaluateError: e.message }));
       throw new Error('Canonical scene did not become ready: '+error.message+'; browserErrors='+JSON.stringify(errors)+'; diagnostics='+JSON.stringify(diagnostics));
     }
-    const persistedProjectChars = await desktop.evaluate(() => localStorage.getItem('sargaz.digitalTwin.project.v1')?.length || 0);
+    const storageMetrics = await desktop.evaluate(() => {const raw=localStorage.getItem('sargaz.digitalTwin.project.v1')||'';const p=raw?JSON.parse(raw):{};return {chars:raw.length,topLevel:Object.entries(p).map(([k,v])=>[k,JSON.stringify(v)?.length||0]).sort((a,b)=>b[1]-a[1]).slice(0,12),sceneComponents:p.sceneComponents?.length||0,componentKeys:Object.keys(p.sceneComponents?.[0]||{})};});
+    console.log('PROJECT_STORAGE_METRICS '+JSON.stringify(storageMetrics));
+    const persistedProjectChars=storageMetrics.chars;
     assert.ok(persistedProjectChars < 2200000, 'canonical project must retain safe LocalStorage headroom after the complete scene manifest is registered; chars=' + persistedProjectChars);
     const componentAudit = await desktop.evaluate(() => window.SargazSceneAPI.auditSceneComponents());
     assert.equal(componentAudit.valid, true, 'every rendered assembly and mesh part must have a persisted stable ID and valid parent reference: '+JSON.stringify(componentAudit.issues.slice(0,8)));
