@@ -32,7 +32,7 @@ const assert = require('node:assert/strict');
       assert.ok(byId[id], 'spatially positioned scene group missing: '+id);
       assert.ok(expected.every((v,i)=>Math.abs(byId[id].groupPosition[i]-v)<1e-6), 'unexpected group position: '+id);
     }
-    for (const id of ['PIPE-MILL-CYCLONE','PIPE-CU-FLOT','PIPE-ZN-FLOT','PIPE-CU-CONC','PIPE-ZN-CONC','PIPE-CU-TAIL','PIPE-ZN-TAIL','PIPE-TAIL-FILTER','PIPE-RECLAIM-WATER','PIPE-PROCESS-WATER-CU','PIPE-PROCESS-WATER-ZN']) {
+    for (const id of ['PIPE-MILL-CYCLONE','PIPE-CU-FLOT','PIPE-ZN-FLOT','PIPE-CU-CONC','PIPE-ZN-CONC','PIPE-CU-TAIL','PIPE-ZN-TAIL','PIPE-TAIL-FILTER',      'PIPE-RECLAIM-WATER','PIPE-RECLAIM-WATER-02','PIPE-PROCESS-WATER-CU','PIPE-PROCESS-WATER-ZN','PIPE-REAGENT-CU','PIPE-REAGENT-ZN']) {
       assert.ok(byId[id], 'registered process pipe missing from the canonical scene: '+id);
     }
     assert.equal(new Set(geometryAudit.objects.map(x => x.id)).size, geometryAudit.objects.length, 'geometry audit object IDs must be unique');
