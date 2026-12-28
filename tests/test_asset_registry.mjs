@@ -23,3 +23,28 @@ test('registry surfaces data references that do not resolve without silently rem
  const r=setup({model:{revision:1},equipment:[{id:'EQ-1'}],sceneObjects:[],links:[],dataCatalog:[{id:'D-1',entityRef:'EQ-404'}]});
  assert.deepEqual(JSON.parse(JSON.stringify(r.audit().unlinkedData)),[{recordId:'D-1',entityRef:'EQ-404'}]);
 });
+
+test('domain records are counted and unresolved explicit references are reported without remapping',()=>{
+ const r=setup({model:{revision:9},equipment:[{id:'EQ-1'}],sceneObjects:[],links:[],dataCatalog:[],domains:{
+  geology:{drillholes:[{id:'DH-1',equipmentRef:'EQ-404'}],blocks:[]},
+  minePlanning:{benches:[{id:'BENCH-1',sourceRef:'survey-file-1'}]},
+  romBlending:{stockpiles:[{id:'STOCK-1'}]}
+ }});
+ const a=r.audit();
+ assert.equal(a.counts.domainRecords,3);
+ assert.equal(a.domainCoverage.geology.records,1);
+ assert.deepEqual(JSON.parse(JSON.stringify(a.unlinkedDomainRefs)),[{domain:'geology',collection:'drillholes',recordId:'DH-1',field:'equipmentRef',reference:'EQ-404'}]);
+ assert.equal(a.valid,false);
+});
+test('simulation runs must retain a snapshot and exact revision binding',()=>{
+ const r=setup({model:{revision:12},equipment:[],sceneObjects:[],links:[],dataCatalog:[],domains:{},runs:[
+  {run_id:'RUN-OK',model_revision:10,model_fingerprint:'FNV1A32-aabbccdd',model_snapshot:{revision:10}},
+  {run_id:'RUN-BAD',model_revision:11,model_fingerprint:'FNV1A32-bbccddee',model_snapshot:{revision:8}}
+ ]});
+ const a=r.audit();
+ assert.deepEqual(JSON.parse(JSON.stringify(a.invalidRuns)),[{runId:'RUN-BAD',reason:'REVISION_SNAPSHOT_MISMATCH',runRevision:11,snapshotRevision:8}]);
+});
+test('domain records without stable IDs are surfaced instead of receiving invented IDs',()=>{
+ const r=setup({model:{revision:1},equipment:[],sceneObjects:[],links:[],dataCatalog:[],domains:{minePlanning:{benches:[{elevation:1200}]}}});
+ assert.deepEqual(JSON.parse(JSON.stringify(r.audit().missingDomainIds)),[{domain:'minePlanning',collection:'benches',index:0}]);
+});
