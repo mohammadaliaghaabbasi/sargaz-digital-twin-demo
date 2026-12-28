@@ -9,7 +9,7 @@
  card.id='ws-geometry-audit';
  const title=document.createElement('h3');title.textContent='بازرسی هندسی مدل / Geometry Audit';
  const intro=document.createElement('p');intro.className='muted';
- intro.textContent='اندازه‌های محاطی اجسام، محدوده کلی صحنه و هم‌پوشانی‌های احتمالی را از هندسه رندرشده بررسی می‌کند؛ این آزمون، نقشه‌برداری یا تشخیص قطعی برخورد نیست.';
+ intro.textContent='اندازه‌های محاطی تجهیزات و مسیرهای نمونه‌برداری‌شده لوله/نوار را بررسی می‌کند؛ هم‌پوشانی‌ها فقط کاندید بازبینی‌اند، نه برخورد قطعی یا Clearance مهندسی.';
  const run=document.createElement('button');run.type='button';run.className='ws-action primary';run.id='ws-run-geometry-audit';run.textContent='اجرای بازرسی هندسی';
  const output=document.createElement('div');output.id='ws-geometry-audit-result';output.className='geometry-audit-report';output.setAttribute('role','status');output.setAttribute('aria-live','polite');output.textContent='هنوز گزارشی اجرا نشده است.';
  card.append(title,intro,run,output);
@@ -27,7 +27,7 @@
     'ابعاد کلی صحنه (واحد مفهومی): '+(report.sceneBounds?.dimensions||[]).map(v=>Number(v).toFixed(1)).join(' × '),
     '',
     'موارد نیازمند بازبینی (نه برخورد قطعی):',
-    ...(report.potentialOverlaps.slice(0,12).map(x=>x.a+' ↔ '+x.b+' | '+x.overlap.map(v=>v.toFixed(2)).join(' × '))),
+    ...(report.potentialOverlaps.slice(0,12).map(x=>x.a+' ↔ '+x.b+' | '+x.reviewStatus+' | '+x.overlap.map(v=>v.toFixed(2)).join(' × ')+' | '+(x.overlappingSegmentPairs||1)+' جفت قطعه)),
     ...(report.potentialOverlaps.length>12?['… و '+(report.potentialOverlaps.length-12)+' مورد دیگر']:[]),
     '',
     'محدودیت: مختصات مدل مفهومی و غیرنقشه‌برداری‌شده است؛ هم‌پوشانی جعبه‌های محاطی ممکن است ناشی از اتصال عمدی نوار، لوله، فونداسیون یا زیرمجموعه‌ها باشد.'
