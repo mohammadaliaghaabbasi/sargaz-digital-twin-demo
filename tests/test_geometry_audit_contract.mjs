@@ -35,3 +35,16 @@ test('synthetic site evidence continues to deny surveyed geometry and CRS',()=>{
  assert.equal(evidence.plant_boundary_polygon,null);
  assert.equal(evidence.mine_boundary_polygon,null);
 });
+
+test('every conceptual layout asset has an explicit scene identity mapping or an explicit missing status',()=>{
+ const layout=JSON.parse(read('site/data/plant-layout.synthetic.json'));
+ const mapping=JSON.parse(read('site/data/scene-asset-mapping.synthetic.v1.json'));
+ const scene=read('site/js/sargaz-integrated-scene.js');
+ assert.equal(mapping.mapping_policy,'EXPLICIT_ONE_TO_MANY_OR_UNMAPPED_NO_SILENT_ALIAS');
+ assert.deepEqual(mapping.mappings.map(x=>x.layout_asset_id).sort(),layout.equipment.map(x=>x.id).sort());
+ for(const item of mapping.mappings){
+  if(item.status==='NOT_PRESENT_IN_MASTER_SCENE')assert.equal(item.scene_asset_ids.length,0);
+  else assert.ok(item.scene_asset_ids.length>0,item.layout_asset_id+' must have explicit scene targets');
+  for(const id of item.scene_asset_ids)assert.ok(scene.includes("'"+id+"'"),'scene target must exist in the canonical scene source: '+id);
+ }
+});
