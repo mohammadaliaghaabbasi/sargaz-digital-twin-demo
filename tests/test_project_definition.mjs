@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require=createRequire(import.meta.url);const api=require('../site/js/project-definition.js');
+const base={projectId:'SARGAZ-001',projectName:'Sargaz Demonstrator',facilityType:'integrated-mine-plant',industry:'Copper',lifecycleStatus:'draft',governance:{owner:'owner-team',accessMode:'private'},enabledDomains:['mine','process'],dataSources:[{sourceId:'SURVEY-01',sourceType:'survey-cad',status:'received'}]};
+test('creates separate reference and working model identities',()=>{const p=api.createProjectDefinition(base);assert.equal(p.model.referenceModelId,'SARGAZ-001:reference');assert.equal(p.model.workingModelId,'SARGAZ-001:working');assert.equal(api.validateProjectDefinition(p).valid,true);});
+test('rejects invalid IDs, facility types and duplicate sources',()=>{const p=api.createProjectDefinition({...base,projectId:'x',facilityType:'unknown',dataSources:[{sourceId:'D1'},{sourceId:'D1'}]});const v=api.validateProjectDefinition(p);assert.equal(v.valid,false);assert.ok(v.errors.includes('INVALID_PROJECT_ID'));assert.ok(v.errors.includes('UNSUPPORTED_FACILITY_TYPE'));assert.ok(v.errors.includes('DUPLICATE_DATA_SOURCE_ID:D1'));});
+test('requires separate reference and working identities',()=>{const p=api.createProjectDefinition(base);p.model.workingModelId=p.model.referenceModelId;assert.ok(api.validateProjectDefinition(p).errors.includes('REFERENCE_AND_WORKING_MUST_BE_SEPARATE'));});
+test('prevents silent project merge',()=>{const p=api.createProjectDefinition(base);assert.throws(()=>api.assertProjectIsolation(p,p),/cannot be silently merged/);});
+test('comparison manifest preserves boundaries and rejects duplicate IDs',()=>{const a=api.createProjectDefinition(base),b=api.createProjectDefinition({...base,projectId:'PLANT-002',projectName:'Plant 2'});assert.equal(api.comparisonManifest([a,b]).valid,true);assert.equal(api.comparisonManifest([a,a]).valid,false);});
+test('connected sources require explicit adapters',()=>{const p=api.createProjectDefinition({...base,dataSources:[{sourceId:'HIST-1',sourceType:'historian',status:'connected'}]});assert.ok(api.validateProjectDefinition(p).errors.includes('CONNECTED_SOURCE_REQUIRES_ADAPTER:HIST-1'));});
