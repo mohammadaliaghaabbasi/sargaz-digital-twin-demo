@@ -1,0 +1,692 @@
+{
+  "schema_version": "1.0.0",
+  "baseline": "2026-12-28 EER workspace integration baseline",
+  "dom_ids": [
+    "touch-mode",
+    "ws-baseline-toggle",
+    "baseline-diff-readout",
+    "loading",
+    "world",
+    "selection",
+    "workspace",
+    "ws-panel-close",
+    "ws-revision",
+    "ws-equipment-list",
+    "ws-place",
+    "ws-commit",
+    "ws-cancel",
+    "ws-delete",
+    "ws-equipment-duplicate",
+    "ws-clear-equipment-type",
+    "ws-equipment-clear-type",
+    "ws-undo",
+    "ws-redo",
+    "ws-export",
+    "ws-import",
+    "ws-import-file",
+    "ws-new-name",
+    "ws-new-type",
+    "ws-new-capacity",
+    "ws-new-availability",
+    "ws-new-length",
+    "ws-new-width",
+    "ws-new-height",
+    "ws-add",
+    "ws-edit-name",
+    "ws-edit-capacity",
+    "ws-edit-availability",
+    "ws-edit-enabled",
+    "ws-edit-length",
+    "ws-edit-width",
+    "ws-edit-height",
+    "ws-edit-x",
+    "ws-edit-z",
+    "ws-save-edit",
+    "ws-scene-object-manager",
+    "ws-scene-object-list",
+    "ws-object-name",
+    "ws-object-kind",
+    "ws-object-layer",
+    "ws-object-status",
+    "ws-object-x",
+    "ws-object-y",
+    "ws-object-z",
+    "ws-object-length",
+    "ws-object-width",
+    "ws-object-height",
+    "ws-object-source",
+    "ws-object-geometry-ref",
+    "ws-object-approved-by",
+    "ws-object-lod",
+    "ws-object-add",
+    "ws-object-save",
+    "ws-object-duplicate",
+    "ws-object-visibility",
+    "ws-object-delete",
+    "ws-object-clear-layer",
+    "ws-object-selection",
+    "ws-link-from",
+    "ws-link-to",
+    "ws-link-kind",
+    "ws-link-rate",
+    "ws-connect",
+    "ws-overlay",
+    "ws-link-save",
+    "ws-link-clear",
+    "ws-links",
+    "ws-feed-nodes",
+    "ws-product-nodes",
+    "ws-save-endpoints",
+    "ws-fleet",
+    "ws-cycle",
+    "ws-hours",
+    "ws-payload",
+    "ws-mine-availability",
+    "ws-ore-fraction",
+    "ws-crusher-capacity",
+    "ws-mine-run",
+    "ws-mine-result",
+    "ws-test-kind",
+    "ws-test-equipment",
+    "ws-test-feed",
+    "ws-test-target",
+    "ws-test-availability",
+    "ws-test-grade",
+    "ws-test-recovery",
+    "ws-test-zn-grade",
+    "ws-test-zn-recovery",
+    "ws-test-shift-hours",
+    "ws-test-down-hours",
+    "ws-water-thickener",
+    "ws-water-filter",
+    "ws-test-run",
+    "mb-feed",
+    "mb-cu",
+    "mb-zn",
+    "mb-tail",
+    "mb-feed-cu",
+    "mb-feed-zn",
+    "mb-cu-cu",
+    "mb-cu-zn",
+    "mb-zn-cu",
+    "mb-zn-zn",
+    "mb-tail-cu",
+    "mb-tail-zn",
+    "mb-u-feed",
+    "mb-u-cu",
+    "mb-u-zn",
+    "mb-u-tail",
+    "mb-tol-solids",
+    "mb-tol-metal",
+    "qc-blank",
+    "qc-blank-limit",
+    "qc-crm-certified",
+    "qc-crm-measured",
+    "qc-crm-limit",
+    "qc-dup-a",
+    "qc-dup-b",
+    "qc-rpd-limit",
+    "ws-dag-panel",
+    "ws-dag-use-data",
+    "ws-dag-feed",
+    "ws-dag-water",
+    "ws-dag-cu-grade",
+    "ws-dag-zn-grade",
+    "ws-dag-cu-rec",
+    "ws-dag-zn-rec",
+    "ws-dag-conc-solids",
+    "ws-dag-conc-water",
+    "ws-dag-thk-water",
+    "ws-dag-filter-water",
+    "ws-dag-run",
+    "ws-dag-summary",
+    "ws-dag-streams",
+    "ws-dag-result",
+    "ws-test-result",
+    "ws-export-runs",
+    "ws-history",
+    "ws-baseline-summary",
+    "ws-baseline-set",
+    "ws-baseline-reset",
+    "ws-engineering-review",
+    "ws-eng-source-type",
+    "ws-eng-package-id",
+    "ws-eng-owner",
+    "ws-eng-source-revision",
+    "ws-eng-file",
+    "ws-eng-project-id",
+    "ws-eng-extract",
+    "ws-eng-reset",
+    "ws-eng-package-status",
+    "ws-eng-reviewer",
+    "ws-eng-evidence",
+    "ws-eng-rejection-reason",
+    "ws-eng-record-list",
+    "ws-eng-summary",
+    "ws-eng-record-id",
+    "ws-eng-raw",
+    "ws-eng-domain",
+    "ws-eng-entity",
+    "ws-eng-field",
+    "ws-eng-key",
+    "ws-eng-value",
+    "ws-eng-unit",
+    "ws-eng-status",
+    "ws-eng-measured-at",
+    "ws-eng-apply-model",
+    "ws-eng-save-edit",
+    "ws-eng-approve",
+    "ws-eng-reject",
+    "ws-eng-apply-batch",
+    "ws-eng-commit-status",
+    "ws-data-template",
+    "ws-data-export",
+    "ws-data-export-json",
+    "ws-data-import-json",
+    "ws-data-import-csv",
+    "ws-data-json-file",
+    "ws-data-csv-file",
+    "ws-data-domain",
+    "ws-data-entity",
+    "ws-data-field",
+    "ws-data-key",
+    "ws-data-value",
+    "ws-data-unit",
+    "ws-data-status",
+    "ws-data-source-type",
+    "ws-data-quality",
+    "ws-data-uncertainty",
+    "ws-data-uncertainty-unit",
+    "ws-data-source-ref",
+    "ws-data-measured-at",
+    "ws-data-approved-by",
+    "ws-data-valid-from",
+    "ws-data-valid-to",
+    "ws-data-apply",
+    "ws-data-notes",
+    "ws-data-save",
+    "ws-data-cancel",
+    "ws-data-editing",
+    "ws-data-filter",
+    "ws-data-search",
+    "ws-data-list",
+    "ws-data-count",
+    "ws-integrity-panel",
+    "ws-integrity-summary",
+    "ws-asset-registry-summary",
+    "ws-asset-registry-list",
+    "ws-eer-panel",
+    "ws-eer-summary",
+    "ws-eer-search",
+    "ws-eer-elements",
+    "ws-eer-issues",
+    "ws-eer-detail",
+    "ws-integrity-impact",
+    "ws-integrity-history",
+    "ws-integrity-warnings",
+    "ws-domain-coverage",
+    "ws-compare-equipment",
+    "ws-compare-capacity",
+    "ws-compare-feed",
+    "ws-compare-target",
+    "ws-compare",
+    "ws-baseline-solver-run",
+    "ws-advise",
+    "ws-compare-result",
+    "ws-baseline-solver-result",
+    "ws-advice-result",
+    "ws-message",
+    "results-drawer",
+    "results-details",
+    "results-grid",
+    "result-mine-slot",
+    "result-test-slot",
+    "result-compare-slot",
+    "result-advice-slot",
+    "publicFactsTitle",
+    "publicFacts"
+  ],
+  "workspace_tabs": [
+    "equipment",
+    "mine",
+    "tests",
+    "scenarios",
+    "data"
+  ],
+  "twin_layers": [
+    "mineTerrain",
+    "plantEquipment",
+    "processConnections",
+    "operationalState",
+    "geometryDocuments",
+    "simulationResults"
+  ],
+  "scene_api_methods": [
+    "getSnapshot",
+    "selectEquipment",
+    "focusEquipment",
+    "setLayerVisibility",
+    "setTwinLayerVisibility",
+    "showAnalysisResult",
+    "showProcessOverlay",
+    "showDagResults",
+    "showBaselineComparison",
+    "addEquipment",
+    "updateEquipment",
+    "removeEquipment",
+    "setEquipmentVisibility",
+    "addSceneObject",
+    "updateSceneObject",
+    "duplicateSceneObject"
+  ],
+  "asset_lock": {
+    "asset_lock": "SARGAZ-3D-MASTER-LOCK-001",
+    "policy": "ADD_OR_REFINE_ONLY",
+    "group_ids": [
+      "MINE-PIT",
+      "DRILL-RIG",
+      "EXCAVATOR",
+      "DOZER",
+      "LOADER",
+      "DUMP-TRUCK",
+      "HAUL-ROAD",
+      "ROM-PILE",
+      "GRIZZLY",
+      "JAW-CRUSHER",
+      "VIB-SCREEN",
+      "CONE-CRUSHER",
+      "BELT-CONVEYOR",
+      "TRANSFER-CHUTE",
+      "FINE-ORE-BIN",
+      "BALL-MILL",
+      "CYCLONE-BANK",
+      "SUMP-PUMP",
+      "COND-TANK",
+      "FLOT-CU",
+      "FLOT-ZN",
+      "REAGENT-STATION",
+      "CU-THICKENER",
+      "ZN-THICKENER",
+      "TAIL-THICKENER",
+      "FILTER-PRESS",
+      "WATER-TANK",
+      "TAILINGS-STACK",
+      "CU-STOCK",
+      "ZN-STOCK",
+      "SUBSTATION",
+      "WORKSHOP",
+      "LAB",
+      "CONTROL-ROOM"
+    ],
+    "minimum_instances": 55,
+    "assets": [
+      {
+        "id": "MINE-PIT",
+        "min_instances": 1,
+        "subcomponents": [
+          "پله‌های اصلی",
+          "کف‌های عملیاتی",
+          "رمپ مارپیچ",
+          "پله‌های ایمنی",
+          "دیواره‌های سنگی"
+        ]
+      },
+      {
+        "id": "DRILL-RIG",
+        "min_instances": 3,
+        "subcomponents": [
+          "شاسی زنجیری",
+          "برج حفاری",
+          "دکل و جک",
+          "کابین",
+          "مجموعه مته"
+        ]
+      },
+      {
+        "id": "EXCAVATOR",
+        "min_instances": 2,
+        "subcomponents": [
+          "شاسی",
+          "زنجیرها",
+          "گردان",
+          "کابین",
+          "بوم",
+          "استیک",
+          "باکت و دندانه"
+        ]
+      },
+      {
+        "id": "DOZER",
+        "min_instances": 1,
+        "subcomponents": [
+          "تیغه",
+          "شاسی زنجیری",
+          "کابین",
+          "موتورخانه"
+        ]
+      },
+      {
+        "id": "LOADER",
+        "min_instances": 1,
+        "subcomponents": [
+          "شاسی",
+          "چهار چرخ",
+          "کابین",
+          "بازوها",
+          "باکت"
+        ]
+      },
+      {
+        "id": "DUMP-TRUCK",
+        "min_instances": 5,
+        "subcomponents": [
+          "شاسی",
+          "محورها",
+          "چرخ‌های بزرگ",
+          "کابین",
+          "اتاق بار",
+          "سیلندر بالابر"
+        ]
+      },
+      {
+        "id": "HAUL-ROAD",
+        "min_instances": 1,
+        "subcomponents": [
+          "سطح مسیر",
+          "شانه جاده",
+          "خط‌کشی",
+          "نقاط تخلیه"
+        ]
+      },
+      {
+        "id": "ROM-PILE",
+        "min_instances": 1,
+        "subcomponents": [
+          "توده سنگ",
+          "دیوار حائل",
+          "فیدر زیر دپو",
+          "گیت تخلیه"
+        ]
+      },
+      {
+        "id": "GRIZZLY",
+        "min_instances": 1,
+        "subcomponents": [
+          "قیف",
+          "شبکه گریزلی",
+          "پایه فلزی",
+          "شوت"
+        ]
+      },
+      {
+        "id": "JAW-CRUSHER",
+        "min_instances": 1,
+        "subcomponents": [
+          "فریم",
+          "فک ثابت و متحرک",
+          "فلایویل‌ها",
+          "موتور و کوپلینگ",
+          "شوت خروجی"
+        ]
+      },
+      {
+        "id": "VIB-SCREEN",
+        "min_instances": 2,
+        "subcomponents": [
+          "بدنه",
+          "عرشه‌های سرند",
+          "فنرها",
+          "محرک ارتعاشی",
+          "شوت‌های خروجی"
+        ]
+      },
+      {
+        "id": "CONE-CRUSHER",
+        "min_instances": 1,
+        "subcomponents": [
+          "بدنه مخروطی",
+          "هاوزینگ",
+          "موتور",
+          "شوت خوراک و محصول"
+        ]
+      },
+      {
+        "id": "BELT-CONVEYOR",
+        "min_instances": 5,
+        "subcomponents": [
+          "تسمه",
+          "رولیک‌ها",
+          "درام محرک",
+          "درام انتهایی",
+          "سازه خرپایی",
+          "گالری و پایه‌ها"
+        ]
+      },
+      {
+        "id": "TRANSFER-CHUTE",
+        "min_instances": 4,
+        "subcomponents": [
+          "قیف بالایی",
+          "بدنه شوت",
+          "لاینر",
+          "پایه نگهدارنده"
+        ]
+      },
+      {
+        "id": "FINE-ORE-BIN",
+        "min_instances": 1,
+        "subcomponents": [
+          "بدنه مخزن",
+          "قیف مخروطی",
+          "پایه‌ها",
+          "فیدر تخلیه"
+        ]
+      },
+      {
+        "id": "BALL-MILL",
+        "min_instances": 1,
+        "subcomponents": [
+          "پوسته استوانه‌ای",
+          "هدهای انتهایی",
+          "ترانیون",
+          "یاتاقان‌ها",
+          "موتور",
+          "گیربکس",
+          "کوپلینگ",
+          "پایه بتنی"
+        ]
+      },
+      {
+        "id": "CYCLONE-BANK",
+        "min_instances": 1,
+        "subcomponents": [
+          "سیکلون‌های مخروطی",
+          "مانیفولد خوراک",
+          "لوله سرریز",
+          "لوله ته‌ریز",
+          "سازه دسترسی"
+        ]
+      },
+      {
+        "id": "SUMP-PUMP",
+        "min_instances": 3,
+        "subcomponents": [
+          "حوضچه",
+          "پمپ",
+          "موتور",
+          "لوله مکش و دهش"
+        ]
+      },
+      {
+        "id": "COND-TANK",
+        "min_instances": 2,
+        "subcomponents": [
+          "پوسته استوانه‌ای",
+          "سقف",
+          "موتور",
+          "گیربکس",
+          "شفت و پروانه",
+          "نردبان"
+        ]
+      },
+      {
+        "id": "FLOT-CU",
+        "min_instances": 1,
+        "subcomponents": [
+          "سلول‌های متعدد",
+          "لبه سرریز",
+          "موتورهای همزن",
+          "پل دسترسی",
+          "لوله هوا"
+        ]
+      },
+      {
+        "id": "FLOT-ZN",
+        "min_instances": 1,
+        "subcomponents": [
+          "سلول‌های متعدد",
+          "لبه سرریز",
+          "موتورهای همزن",
+          "پل دسترسی",
+          "لوله هوا"
+        ]
+      },
+      {
+        "id": "REAGENT-STATION",
+        "min_instances": 1,
+        "subcomponents": [
+          "مخازن معرف",
+          "پمپ‌های دوزینگ",
+          "سینی جمع‌آوری",
+          "لوله‌کشی",
+          "سازه سایبان"
+        ]
+      },
+      {
+        "id": "CU-THICKENER",
+        "min_instances": 1,
+        "subcomponents": [
+          "مخزن دایره‌ای",
+          "پل مرکزی",
+          "بازوی پارویی",
+          "درایو مرکزی",
+          "لوله خوراک و سرریز"
+        ]
+      },
+      {
+        "id": "ZN-THICKENER",
+        "min_instances": 1,
+        "subcomponents": [
+          "مخزن دایره‌ای",
+          "پل مرکزی",
+          "بازوی پارویی",
+          "درایو مرکزی",
+          "لوله خوراک و سرریز"
+        ]
+      },
+      {
+        "id": "TAIL-THICKENER",
+        "min_instances": 1,
+        "subcomponents": [
+          "مخزن دایره‌ای",
+          "پل مرکزی",
+          "بازوی پارویی",
+          "درایو مرکزی",
+          "لاین خوراک",
+          "کانال سرریز"
+        ]
+      },
+      {
+        "id": "FILTER-PRESS",
+        "min_instances": 3,
+        "subcomponents": [
+          "فریم ثابت",
+          "صفحات فیلتر",
+          "ریل و تای‌بار",
+          "سیلندر هیدرولیک",
+          "پاورپک",
+          "سینی جمع‌آوری"
+        ]
+      },
+      {
+        "id": "WATER-TANK",
+        "min_instances": 2,
+        "subcomponents": [
+          "پوسته مخزن",
+          "سقف",
+          "نازل",
+          "لوله ورودی و خروجی",
+          "پایه"
+        ]
+      },
+      {
+        "id": "TAILINGS-STACK",
+        "min_instances": 1,
+        "subcomponents": [
+          "حوضچه/پد",
+          "خاکریز محیطی",
+          "لاین انتقال",
+          "حوضچه آب برگشتی"
+        ]
+      },
+      {
+        "id": "CU-STOCK",
+        "min_instances": 1,
+        "subcomponents": [
+          "سوله",
+          "دپو محصول",
+          "نوار بارگیری"
+        ]
+      },
+      {
+        "id": "ZN-STOCK",
+        "min_instances": 1,
+        "subcomponents": [
+          "سوله",
+          "دپو محصول",
+          "نوار بارگیری"
+        ]
+      },
+      {
+        "id": "SUBSTATION",
+        "min_instances": 1,
+        "subcomponents": [
+          "ترانسفورماتور",
+          "تابلوهای MCC",
+          "سازه حفاظتی",
+          "کابل‌رو"
+        ]
+      },
+      {
+        "id": "WORKSHOP",
+        "min_instances": 1,
+        "subcomponents": [
+          "سوله",
+          "درهای صنعتی",
+          "جرثقیل سقفی",
+          "محوطه خدمات"
+        ]
+      },
+      {
+        "id": "LAB",
+        "min_instances": 1,
+        "subcomponents": [
+          "ساختمان",
+          "اتاق آماده‌سازی نمونه",
+          "میز آزمایش",
+          "هود"
+        ]
+      },
+      {
+        "id": "CONTROL-ROOM",
+        "min_instances": 1,
+        "subcomponents": [
+          "ساختمان",
+          "پنجره دید",
+          "کنسول کنترل",
+          "آنتن ارتباطی"
+        ]
+      }
+    ]
+  }
+}
