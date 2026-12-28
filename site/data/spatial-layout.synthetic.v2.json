@@ -152,7 +152,8 @@
       ],
       "members": [
         "WATER-TANK-01",
-        "WATER-TANK-02"
+        "WATER-TANK-02",
+        "RECLAIM-HEADER"
       ]
     },
     {
@@ -388,6 +389,11 @@
       220,
       0,
       78
+    ],
+    "RECLAIM-HEADER": [
+      370,
+      0,
+      12
     ]
   },
   "material_and_process_routes": [
@@ -500,15 +506,21 @@
       "to": "FILTER-PRESS-TAIL"
     },
     {
-      "id": "PIPE-RECLAIM-WATER",
+      "id": "PIPE-RECLAIM-WATER-HEADER",
       "type": "RECLAIM_WATER_PIPE",
       "from": "TAIL-THICKENER",
+      "to": "RECLAIM-HEADER"
+    },
+    {
+      "id": "PIPE-RECLAIM-WATER",
+      "type": "RECLAIM_WATER_PIPE",
+      "from": "RECLAIM-HEADER",
       "to": "WATER-TANK-01"
     },
     {
       "id": "PIPE-RECLAIM-WATER-02",
       "type": "RECLAIM_WATER_PIPE",
-      "from": "TAIL-THICKENER",
+      "from": "RECLAIM-HEADER",
       "to": "WATER-TANK-02"
     },
     {
@@ -583,6 +595,33 @@
       "from": "MINE-PIT",
       "to": "GRIZZLY",
       "status": "CONCEPTUAL_ROUTE_REQUIRES_SURVEY_AND_TRAFFIC_REVIEW"
+    }
+  ],
+  "route_clearance_actions": [
+    {
+      "route_id": "PIPE-PROCESS-WATER-CU",
+      "change": "Moved to an outer west-to-east service corridor at X=432 and Z=-122 to bypass the Cu product shed.",
+      "status": "IMPLEMENTED_CONCEPTUAL"
+    },
+    {
+      "route_id": "PIPE-PROCESS-WATER-ZN",
+      "change": "Moved to an outer west-to-east service corridor at X=432 and Z=122 to bypass the Zn product shed.",
+      "status": "IMPLEMENTED_CONCEPTUAL"
+    },
+    {
+      "route_id": "PIPE-RECLAIM-WATER",
+      "change": "Separated from the tailings filter-press centerline via a dedicated reclaim header and north/south branches.",
+      "status": "IMPLEMENTED_CONCEPTUAL"
+    },
+    {
+      "route_id": "PIPE-RECLAIM-WATER-02",
+      "change": "Separated from the tailings filter-press centerline via a dedicated reclaim header and north/south branches.",
+      "status": "IMPLEMENTED_CONCEPTUAL"
+    },
+    {
+      "route_id": "HAUL-ROAD",
+      "change": "Small AABB body candidate near ROM stockpile remains for visual/CAD review; no automatic move is justified.",
+      "status": "REVIEW_REQUIRED"
     }
   ]
 }
