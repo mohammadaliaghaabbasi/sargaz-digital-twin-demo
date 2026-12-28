@@ -27,7 +27,7 @@
     'ابعاد کلی صحنه (واحد مفهومی): '+(report.sceneBounds?.dimensions||[]).map(v=>Number(v).toFixed(1)).join(' × '),
     '',
     'موارد نیازمند بازبینی (نه برخورد قطعی):',
-    ...(report.potentialOverlaps.slice(0,12).map(x=>x.a+' ↔ '+x.b+' | '+x.reviewStatus+' | '+x.overlap.map(v=>v.toFixed(2)).join(' × ')+' | '+(x.overlappingSegmentPairs||1)+' جفت قطعه')),
+    ...(report.potentialOverlaps.slice(0,12).map(x=>x.a+' ↔ '+x.b+' | '+x.contactLocation+' | '+x.reviewStatus+' | '+x.overlap.map(v=>v.toFixed(2)).join(' × ')+' | '+(x.overlappingSegmentPairs||1)+' جفت قطعه')),
     ...(report.potentialOverlaps.length>12?['… و '+(report.potentialOverlaps.length-12)+' مورد دیگر']:[]),
     '',
     'محدودیت: مختصات مدل مفهومی و غیرنقشه‌برداری‌شده است؛ هم‌پوشانی جعبه‌های محاطی ممکن است ناشی از اتصال عمدی نوار، لوله، فونداسیون یا زیرمجموعه‌ها باشد.'
