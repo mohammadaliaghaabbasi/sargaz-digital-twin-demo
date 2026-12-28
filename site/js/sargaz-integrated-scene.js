@@ -364,7 +364,7 @@ function auditSceneComponents(){
  activeRecords.filter(x=>x.connectionRef&&!connectionIds.has(String(x.connectionRef))).forEach(x=>issues.push({code:'UNKNOWN_PROCESS_CONNECTION_REFERENCE',id:x.id,connectionRef:x.connectionRef}));
  activeRecords.filter(x=>Object.values(x.baseBounds||{}).some(v=>!Number.isFinite(Number(v))||Number(v)<0)).forEach(x=>issues.push({code:'INVALID_BASE_BOUNDS',id:x.id}));
 
- return {valid:issues.length===0,summary:{registered:inventory.active,assemblies:inventory.assemblies,parts:inventory.parts,orphaned:inventory.orphaned,issues:issues.length},issues};
+ const unlinkedProcessGeometry=activeRecords.filter(x=>x.layer==='processConnections'&&!x.connectionRef).length;const warnings=unlinkedProcessGeometry?[{code:'PROCESS_GEOMETRY_WITHOUT_CONNECTION_REF',count:unlinkedProcessGeometry,detail:'هندسه مفهومی مسیر هنوز به رکورد اتصال canonical متصل نشده است.'}]:[];return {valid:issues.length===0,summary:{registered:inventory.active,assemblies:inventory.assemblies,parts:inventory.parts,orphaned:inventory.orphaned,unlinkedProcessGeometry,issues:issues.length,warnings:warnings.length},issues,warnings};
 }
 function selectSceneComponent(id){
  const entry=componentRegistry.get(String(id));if(!entry)return false;
