@@ -2,13 +2,13 @@
    Projects remain canonical in ProjectStore; this module validates/projections existing records only. */
 (function(root){
  'use strict';
- const clone=x=>JSON.parse(JSON.stringify(x));
  const arr=x=>Array.isArray(x)?x:[];
  const id=x=>x===undefined||x===null?'':String(x).trim();
  const status=x=>String(x||'UNKNOWN').toUpperCase();
  function audit(project){
   const p=project||{},projectId=id(p.projectId),revision=Number(p.model?.revision||0);
   const items=[],errors=[],warnings=[],byId=new Map(),equipment=new Map(),scene=new Map(),connections=new Map(),ports=new Map();
+  if(!projectId)errors.push({code:'PROJECT_ID_MISSING'});
   const add=(type,raw,extra={})=>{
    const elementId=id(raw?.id??raw?.recordId??raw?.streamId);
    if(!elementId){errors.push({code:'MISSING_ELEMENT_ID',type,reason:'Element has no stable ID.'});return null;}
@@ -22,7 +22,8 @@
   arr(p.links).forEach(raw=>{const x=add('CONNECTION',raw,{from:id(raw.from),to:id(raw.to),fromPort:raw.fromPort||null,toPort:raw.toPort||null});if(x)connections.set(x.elementId,raw);});
   const process=p.domains?.process||{};
   arr(process.ports).forEach(raw=>{const x=add('PORT',raw,{equipmentRef:id(raw.equipmentRef||raw.equipmentId||raw.ownerEquipmentId),direction:String(raw.direction||'UNKNOWN')});if(x)ports.set(x.elementId,raw);});
-  arr(process.streams).forEach(raw=>add('STREAM',raw,{connectionRef:id(raw.connectionRef||raw.linkId||raw.edgeRef),fromPort:raw.fromPort||null,toPort:raw.toPort||null,unit:raw.unit||null}));
+  const streams=[];
+  arr(process.streams).forEach(raw=>{const x=add('STREAM',raw,{connectionRef:id(raw.connectionRef||raw.linkId||raw.edgeRef),fromPort:raw.fromPort||null,toPort:raw.toPort||null,unit:raw.unit||null});if(x)streams.push(x);});
   // A Data Catalog row is the existing parameter record; no new parameter store is created.
   arr(p.dataCatalog).forEach(raw=>{
    const x=add('PARAMETER',raw,{entityRef:id(raw.entityRef||raw.assetId),field:id(raw.field||raw.key),unit:id(raw.unit),value:raw.value});
@@ -38,6 +39,10 @@
    const owner=id(port.equipmentRef||port.equipmentId||port.ownerEquipmentId);
    if(owner&&owner!==expected)errors.push({code:'PORT_OWNER_MISMATCH',owner:connectionId,portId:id(portId),expectedEquipment:expected,actualEquipment:owner});
   };
+  streams.forEach(stream=>{
+   if(!stream.connectionRef||!connections.has(stream.connectionRef))errors.push({code:'UNRESOLVED_STREAM_CONNECTION',elementId:stream.elementId,reference:stream.connectionRef||null});
+   if((stream.fromPort||stream.toPort)&&!stream.unit)errors.push({code:'STREAM_UNIT_MISSING',elementId:stream.elementId});
+  });
   connections.forEach((link,connectionId)=>{
    checkEquipmentRef(link.from,connectionId,'from');checkEquipmentRef(link.to,connectionId,'to');
    checkPort(link.fromPort,connectionId,'fromPort');checkPort(link.toPort,connectionId,'toPort');
