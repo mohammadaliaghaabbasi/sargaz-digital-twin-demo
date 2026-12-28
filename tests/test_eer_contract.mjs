@@ -13,3 +13,5 @@ test('EER keeps legacy connections without port IDs valid but marks non-verified
 test('EER rejects solver run whose immutable snapshot revision differs',()=>{const p=structuredClone(base);p.runs[0].model_snapshot.revision=3;const r=audit(p);assert.ok(r.errors.some(x=>x.code==='RUN_REVISION_MISMATCH'));});
 test('EER rejects duplicate IDs and invalid port directions',()=>{const p=structuredClone(base);p.domains.process.ports[0].direction='SIDEWAYS';p.sceneObjects.push({id:'EQ-A'});const r=audit(p);assert.ok(r.errors.some(x=>x.code==='DUPLICATE_ELEMENT_ID'));assert.ok(r.errors.some(x=>x.code==='INVALID_PORT_DIRECTION'));});
 console.log('PASS EER-1.0 runtime identity and relationship contract');
+
+test('EER rejects a stream that does not resolve to a canonical connection',()=>{const p=structuredClone(base);p.domains.process.streams[0].connectionRef='L-MISSING';const r=audit(p);assert.ok(r.errors.some(x=>x.code==='UNRESOLVED_STREAM_CONNECTION'));});
