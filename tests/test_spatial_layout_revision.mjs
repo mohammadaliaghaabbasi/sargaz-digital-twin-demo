@@ -6,8 +6,10 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const json=p=>JSON.parse(read(p));
 
 test('spatial layout revision is explicitly synthetic and uses no surveyed CRS or metre claim',()=>{
- const layout=json('site/data/spatial-layout.synthetic.v2.json');
- assert.equal(layout.revision,'SARGAZ-CONCEPT-LAYOUT-002');
+ const layout=json('site/data/spatial-layout.synthetic.v3.json');
+ assert.equal(layout.revision,'SARGAZ-CONCEPT-LAYOUT-003');
+ assert.equal(layout.supersedes,'SARGAZ-CONCEPT-LAYOUT-002');
+ assert.equal(json('site/data/spatial-layout.synthetic.v2.json').revision,'SARGAZ-CONCEPT-LAYOUT-002');
  assert.equal(layout.dataset_status,'SYNTHETIC_CONCEPTUAL_NOT_AS_BUILT');
  assert.equal(layout.coordinate_contract.basis,'LOCAL_CONCEPTUAL_SCENE_UNITS');
  assert.equal(layout.coordinate_contract.unit,'scene unit; not asserted to be metre');
@@ -19,7 +21,7 @@ test('spatial layout revision is explicitly synthetic and uses no surveyed CRS o
 });
 
 test('all major processing zones have ordered, separated conceptual coordinates',()=>{
- const layout=json('site/data/spatial-layout.synthetic.v2.json');
+ const layout=json('site/data/spatial-layout.synthetic.v3.json');
  const p=layout.equipment_positions;
  const ordered=['ROM-PILE','GRIZZLY','JAW-CRUSHER','CONE-CRUSHER','FINE-ORE-BIN','BALL-MILL','COND-TANK-CU','FLOT-CU','CU-THICKENER','FILTER-PRESS-CU','CU-STOCK','WATER-TANK-01','TAILINGS-STACK'].map(id=>p[id][0]);
  for(let i=1;i<ordered.length;i++)assert.ok(ordered[i]>ordered[i-1], 'process progression must advance along X');
@@ -30,7 +32,7 @@ test('all major processing zones have ordered, separated conceptual coordinates'
 });
 
 test('every conceptual route has explicit endpoints and a rendered scene group identity',()=>{
- const layout=json('site/data/spatial-layout.synthetic.v2.json');
+ const layout=json('site/data/spatial-layout.synthetic.v3.json');
  const scene=read('site/js/sargaz-integrated-scene.js');
  const routes=layout.material_and_process_routes;
  const ids=new Set();
@@ -63,7 +65,7 @@ test('the canonical scene uses the new zone positions, routes and extended site 
 });
 
 test('reclaim water manifold and product-water bypasses are versioned in the layout manifest',()=>{
- const layout=json('site/data/spatial-layout.synthetic.v2.json');
+ const layout=json('site/data/spatial-layout.synthetic.v3.json');
  const routes=layout.material_and_process_routes;
  assert.ok(routes.some(x=>x.id==='PIPE-RECLAIM-WATER-HEADER'&&x.from==='TAIL-THICKENER'&&x.to==='RECLAIM-HEADER'));
  assert.ok(routes.some(x=>x.id==='PIPE-RECLAIM-WATER'&&x.from==='RECLAIM-HEADER'&&x.to==='WATER-TANK-01'));
@@ -72,9 +74,10 @@ test('reclaim water manifold and product-water bypasses are versioned in the lay
  assert.ok(layout.route_clearance_actions.some(x=>x.route_id==='PIPE-PROCESS-WATER-ZN'&&x.status==='IMPLEMENTED_CONCEPTUAL'));
 });
 test('haul road is a separately identified route with a sampled centerline',()=>{
- const layout=json('site/data/spatial-layout.synthetic.v2.json');
+ const layout=json('site/data/spatial-layout.synthetic.v3.json');
  const scene=read('site/js/sargaz-integrated-scene.js');
  assert.deepEqual(layout.haul_routes,[{id:'HAUL-ROAD',type:'MINE_HAUL_ROAD',from:'MINE-PIT',to:'GRIZZLY',status:'CONCEPTUAL_ROUTE_REQUIRES_SURVEY_AND_TRAFFIC_REVIEW'}]);
+ assert.match(scene,/parent\?\.userData\?\.id==='HAUL-ROAD'/);
  assert.match(scene,/parent\.userData\.geometryRole='ROAD'/);
  assert.match(scene,/parent\.userData\.routeSamples=Array\.from/);
 });
