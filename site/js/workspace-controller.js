@@ -152,12 +152,13 @@ function readEngineeringReviewEdit(){
  return {domain:$('ws-eng-domain').value,entityRef:$('ws-eng-entity').value.trim()||null,field:$('ws-eng-field').value.trim(),key:$('ws-eng-key').value.trim(),value,unit:$('ws-eng-unit').value.trim(),dataStatus:status,measuredAt:$('ws-eng-measured-at').value?new Date($('ws-eng-measured-at').value).toISOString():null,applyToModel:$('ws-eng-apply-model').checked};
 }
 function saveEngineeringReviewEdit(){
- try{if(!engineeringReviewSession||!engineeringReviewSelected)throw new Error('ابتدا یک رکورد را انتخاب کنید.');const edit=readEngineeringReviewEdit();if(!edit.key||!edit.unit)throw new Error('کلید داده و واحد الزامی هستند.');engineeringReviewSession.edit(engineeringReviewSelected,edit);renderEngineeringReviewQueue();$('ws-eng-raw').textContent='اصلاحات ذخیره شد؛ برای ورود به بسته باید رکورد را تأیید کنید.';message('اصلاح رکورد در صف بررسی ذخیره شد؛ هنوز وارد مدل نشده است.');}
+ try{if(!engineeringReviewSession||!engineeringReviewSelected)throw new Error('ابتدا یک رکورد را انتخاب کنید.');if(engineeringReviewCommittedIds.has(engineeringReviewSelected))throw new Error('این رکورد قبلاً اعمال شده است؛ برای اصلاح آن یک بسته با نسخه منبع جدید بسازید.');const edit=readEngineeringReviewEdit();if(!edit.key||!edit.unit)throw new Error('کلید داده و واحد الزامی هستند.');engineeringReviewSession.edit(engineeringReviewSelected,edit);renderEngineeringReviewQueue();$('ws-eng-raw').textContent='اصلاحات ذخیره شد؛ برای ورود به بسته باید رکورد را تأیید کنید.';message('اصلاح رکورد در صف بررسی ذخیره شد؛ هنوز وارد مدل نشده است.');}
  catch(error){message('ذخیره اصلاح ناموفق: '+error.message);}
 }
 function approveEngineeringReviewRecord(){
  try{
   if(!engineeringReviewSession||!engineeringReviewSelected)throw new Error('ابتدا یک رکورد را انتخاب کنید.');
+  if(engineeringReviewCommittedIds.has(engineeringReviewSelected))throw new Error('این رکورد قبلاً اعمال شده است؛ برای اصلاح آن یک بسته با نسخه منبع جدید بسازید.');
   const reviewer=$('ws-eng-reviewer').value.trim(),evidence=$('ws-eng-evidence').value.trim();
   if(!reviewer||!evidence)throw new Error('نام متخصص و مرجع مدرک تأیید الزامی است.');
   const edit=readEngineeringReviewEdit();if(!edit.key||!edit.unit)throw new Error('کلید داده و واحد الزامی هستند.');
@@ -170,7 +171,7 @@ function approveEngineeringReviewRecord(){
  }catch(error){renderEngineeringReviewQueue();message('تأیید/اعمال رکورد ناموفق: '+error.message);}
 }
 function rejectEngineeringReviewRecord(){
- try{if(!engineeringReviewSession||!engineeringReviewSelected)throw new Error('ابتدا یک رکورد را انتخاب کنید.');const reviewer=$('ws-eng-reviewer').value.trim(),reason=$('ws-eng-rejection-reason').value.trim();if(!reviewer||!reason)throw new Error('نام متخصص و دلیل رد الزامی است.');engineeringReviewSession.reject(engineeringReviewSelected,reviewer,reason);renderEngineeringReviewQueue();message('رکورد رد شد و وارد مدل کاری نخواهد شد؛ هیچ Revision جدیدی ساخته نشد.');}
+ try{if(!engineeringReviewSession||!engineeringReviewSelected)throw new Error('ابتدا یک رکورد را انتخاب کنید.');if(engineeringReviewCommittedIds.has(engineeringReviewSelected))throw new Error('رکورد اعمال‌شده قابل رد کردن نیست؛ برای اصلاح آن بسته جدید بسازید.');const reviewer=$('ws-eng-reviewer').value.trim(),reason=$('ws-eng-rejection-reason').value.trim();if(!reviewer||!reason)throw new Error('نام متخصص و دلیل رد الزامی است.');engineeringReviewSession.reject(engineeringReviewSelected,reviewer,reason);renderEngineeringReviewQueue();message('رکورد رد شد و وارد مدل کاری نخواهد شد؛ هیچ Revision جدیدی ساخته نشد.');}
  catch(error){message('رد رکورد ناموفق: '+error.message);}
 }
 function engineeringEquipmentPatch(record){
@@ -227,7 +228,7 @@ function commitEngineeringReviewEntry(entry){
  const patch=record.applyToModel?engineeringEquipmentPatch(record):null;
  const updates=patch?[{...patch,dataRecordId:dataRecord.id,dataRecordIds:[dataRecord.id],dataStatus:record.dataStatus}]:[];
  const meta=engineeringReviewSession.summary();
- const result=window.SargazProjectStore.commitEngineeringImport([dataRecord],updates,engineeringReviewBaseRevision,{packageId:meta.packageId,sourceRevision:meta.sourceRevision,sourceFile:engineeringReviewFile.name});
+ const result=window.SargazProjectStore.commitEngineeringImport([dataRecord],updates,engineeringReviewBaseRevision,{packageId:meta.packageId,sourceRevision:meta.sourceRevision,sourceFile:engineeringReviewFile.name,sourceType:meta.sourceType,owner:meta.owner,parserFormat:engineeringReviewParsed.format,checksum:engineeringReviewParsed.checksum||''});
  engineeringReviewBaseRevision=result.revision;engineeringReviewCommittedIds.add(recordId);
  window.SargazSceneAPI.refresh();
  const snapshot=window.SargazSceneAPI.getSnapshot();
