@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
     assert.equal(home.status(), 200);
     await desktop.locator('#world').waitFor({ state: 'attached' });
     try {
-      await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
+      await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-03', { timeout: 20000 });
     } catch (error) {
       const diagnostics = await desktop.evaluate(() => ({
         title: document.title,
