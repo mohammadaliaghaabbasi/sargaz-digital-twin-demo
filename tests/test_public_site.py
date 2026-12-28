@@ -32,7 +32,7 @@ class PublicSiteTests(unittest.TestCase):
 
     def test_scene_api_supports_live_project_equipment_edits(self):
         scene = (SITE / "js" / "sargaz-integrated-scene.js").read_text(encoding="utf-8")
-        for marker in ("version:'UWS-02'", "addEquipment:addProjectEquipment",
+        for marker in ("version:'UWS-03'", "addEquipment:addProjectEquipment",
                        "updateEquipment:updateProjectEquipment", "removeEquipment:removeProjectEquipment",
                        "startPlacement", "commitPlacement", "cancelPlacement",
                        "refreshProjectScene", "sargaz:scene-ready"):
@@ -49,7 +49,8 @@ class PublicSiteTests(unittest.TestCase):
         self.assertIn("const DOMAIN_DEFAULTS", store)
         self.assertIn("function mergeDomains", store)
         self.assertIn("dataCatalog", store)
-        self.assertIn("window.SargazProjectStore?.subscribe?.(()=>refreshProjectScene())", scene)
+        self.assertIn("window.SargazProjectStore?.subscribe?.(change=>{if(change?.changeKind==='sceneComponent')", scene)
+        self.assertIn("else refreshProjectScene()", scene)
         self.assertIn("function restoreStack", store)
         self.assertIn("undo()", store)
         self.assertIn("redo()", store)
