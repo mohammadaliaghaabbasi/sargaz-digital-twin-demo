@@ -151,7 +151,7 @@
     "No mapping is approved as-built or specialist-verified.",
     "Missing scene assets remain explicit; they are not generated as placeholders."
   ],
-  "layout_revision": "SARGAZ-CONCEPT-LAYOUT-002",
-  "layout_manifest": "spatial-layout.synthetic.v2.json",
+  "layout_revision": "SARGAZ-CONCEPT-LAYOUT-003",
+  "layout_manifest": "spatial-layout.synthetic.v3.json",
   "mapping_status": "CONCEPTUAL_ONLY_REQUIRES_SPECIALIST_REVIEW"
 }
