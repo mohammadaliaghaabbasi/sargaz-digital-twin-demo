@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
+
+test('scene exposes a read-only rendered geometry audit without claiming survey accuracy',()=>{
+ const scene=read('site/js/sargaz-integrated-scene.js');
+ assert.match(scene,/function getSceneGeometryAudit\(\)/);
+ assert.match(scene,/dimensionsSource:'RENDERED_WORLD_AABB'/);
+ assert.match(scene,/LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES/);
+ assert.match(scene,/AABB_CANDIDATE_REQUIRES_VISUAL_OR_CAD_REVIEW/);
+ assert.match(scene,/getSceneGeometryAudit,/);
+ assert.match(scene,/No automatic geometry correction or asset deletion is performed/);
+});
+
+test('geometry audit UI is additive, read-only and loaded into the existing workspace',()=>{
+ const html=read('site/index.html');
+ const ui=read('site/js/geometry-audit-ui.js');
+ assert.match(html,/js\/geometry-audit-ui\.js/);
+ assert.match(ui,/data-workspace-panel="equipment"/);
+ assert.match(ui,/getSceneGeometryAudit/);
+ assert.match(ui,/textContent/);
+ assert.match(ui,/مختصات مدل مفهومی و غیرنقشه‌برداری‌شده/);
+ assert.doesNotMatch(ui,/removeEquipment|removeSceneObject|setEquipmentVisibility|updateEquipment/);
+});
+
+test('synthetic site evidence continues to deny surveyed geometry and CRS',()=>{
+ const layout=JSON.parse(read('site/data/plant-layout.synthetic.json'));
+ const evidence=JSON.parse(read('site/data/site-layout-evidence.v1.json'));
+ assert.equal(layout.dataset_status,'SYNTHETIC');
+ assert.equal(layout.scale_status,'not_to_scale');
+ assert.equal(evidence.status,'EVIDENCE_BOUNDED_LAYOUT_NO_GEOMETRY');
+ assert.equal(evidence.crs,null);
+ assert.equal(evidence.plant_boundary_polygon,null);
+ assert.equal(evidence.mine_boundary_polygon,null);
+});
