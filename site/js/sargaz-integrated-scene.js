@@ -269,8 +269,8 @@ function getMasterScenePartScreenPoint(ownerId,partId){
  let found=null;g.traverse(o=>{if(found||o===g||!isSceneVisualPart(o))return;if(masterScenePartId(ownerId,o,g)===String(partId))found=o;});
  if(!found)return null;
  const bounds=new THREE.Box3().setFromObject(found);if(bounds.isEmpty())return null;
- const point=bounds.getCenter(new THREE.Vector3()).project(camera),rect=canvas.getBoundingClientRect();
- return {x:rect.left+(point.x+1)*.5*rect.width,y:rect.top+(1-point.y)*.5*rect.height,inViewport:point.z>=-1&&point.z<=1&&point.x>=-1&&point.x<=1&&point.y>=-1&&point.y<=1};
+ controls.update();camera.updateMatrixWorld(true);camera.updateProjectionMatrix();const worldCenter=bounds.getCenter(new THREE.Vector3()),point=worldCenter.clone().project(camera),rect=canvas.getBoundingClientRect();
+ return {x:rect.left+(point.x+1)*.5*rect.width,y:rect.top+(1-point.y)*.5*rect.height,ndc:point.toArray(),worldCenter:worldCenter.toArray(),inViewport:point.z>=-1&&point.z<=1&&point.x>=-1&&point.x<=1&&point.y>=-1&&point.y<=1};
 }
 function selectMasterScenePart(ownerId,partId){
  const g=registry.get(String(ownerId));if(!g)return false;
