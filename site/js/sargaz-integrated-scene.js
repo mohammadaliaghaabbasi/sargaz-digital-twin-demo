@@ -519,8 +519,8 @@ function getSceneGeometryAudit(){
    }else{
     const binding=routeBetweenAssets(a.id,b.id);
     if(binding){reviewStatus='SYNTHETIC_ASSET_CONNECTION_ADJACENCY_UNVERIFIED';contactLocation='SYNTHETIC_ASSET_CONNECTION';routeBindingId=binding.id;}
-    else if(a.id==='MINE-PIT'&&containsBounds(a,b)){reviewStatus='MINE_ENVELOPE_CONTAINMENT_CANDIDATE_NOT_COLLISION_PROOF';contactLocation='ASSET_CONTAINMENT';expectedAssetId=b.id;}
-    else if(b.id==='MINE-PIT'&&containsBounds(b,a)){reviewStatus='MINE_ENVELOPE_CONTAINMENT_CANDIDATE_NOT_COLLISION_PROOF';contactLocation='ASSET_CONTAINMENT';expectedAssetId=a.id;}
+    else if(a.id==='MINE-PIT'){expectedAssetId=b.id;if(containsBounds(a,b)){reviewStatus='MINE_ENVELOPE_CONTAINMENT_CANDIDATE_NOT_COLLISION_PROOF';contactLocation='ASSET_CONTAINMENT';}else{reviewStatus='MINE_ENVELOPE_OVERLAP_REQUIRES_GEOTECHNICAL_REVIEW';contactLocation='MINE_ENVELOPE_OVERLAP';}}
+    else if(b.id==='MINE-PIT'){expectedAssetId=a.id;if(containsBounds(b,a)){reviewStatus='MINE_ENVELOPE_CONTAINMENT_CANDIDATE_NOT_COLLISION_PROOF';contactLocation='ASSET_CONTAINMENT';}else{reviewStatus='MINE_ENVELOPE_OVERLAP_REQUIRES_GEOTECHNICAL_REVIEW';contactLocation='MINE_ENVELOPE_OVERLAP';}}
    }
    potentialOverlaps.push({a:a.id,b:b.id,overlap:bestOverlap,volume:maxVolume,overlappingSegmentPairs:hitCount,contactLocation,endpointDistance,reviewStatus,routeBindingId,expectedAssetId,junctionAssetId});
   }
@@ -532,7 +532,7 @@ function getSceneGeometryAudit(){
  return {
   schemaVersion:'1.1.0',auditType:'ROUTE_SEGMENT_AND_ASSET_AABB_BROADPHASE',candidateMethod:'ROUTE_SEGMENT_AABB_V1',
   coordinateBasis:'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES',sourceRevision:'SARGAZ-3D-MASTER-LOCK-001',layoutRevision:'SARGAZ-CONCEPT-LAYOUT-003',
-  summary:{registeredGroups:records.length,groupsWithoutRenderedBounds:missing.length,potentialAabbOverlaps:potentialOverlaps.length,syntheticRouteEndpoints:potentialOverlaps.filter(x=>x.reviewStatus==='SYNTHETIC_ROUTE_ENDPOINT_UNVERIFIED').length,syntheticJunctions:potentialOverlaps.filter(x=>x.reviewStatus==='SYNTHETIC_SHARED_JUNCTION_UNVERIFIED').length,syntheticAssetAdjacencies:potentialOverlaps.filter(x=>x.reviewStatus==='SYNTHETIC_ASSET_CONNECTION_ADJACENCY_UNVERIFIED').length,mineContainmentCandidates:potentialOverlaps.filter(x=>x.reviewStatus==='MINE_ENVELOPE_CONTAINMENT_CANDIDATE_NOT_COLLISION_PROOF').length,unresolvedCandidates:potentialOverlaps.filter(x=>!String(x.reviewStatus).startsWith('SYNTHETIC_')&&!String(x.reviewStatus).startsWith('MINE_ENVELOPE_')).length},
+  summary:{registeredGroups:records.length,groupsWithoutRenderedBounds:missing.length,potentialAabbOverlaps:potentialOverlaps.length,syntheticRouteEndpoints:potentialOverlaps.filter(x=>x.reviewStatus==='SYNTHETIC_ROUTE_ENDPOINT_UNVERIFIED').length,syntheticJunctions:potentialOverlaps.filter(x=>x.reviewStatus==='SYNTHETIC_SHARED_JUNCTION_UNVERIFIED').length,syntheticAssetAdjacencies:potentialOverlaps.filter(x=>x.reviewStatus==='SYNTHETIC_ASSET_CONNECTION_ADJACENCY_UNVERIFIED').length,mineContainmentCandidates:potentialOverlaps.filter(x=>x.reviewStatus==='MINE_ENVELOPE_CONTAINMENT_CANDIDATE_NOT_COLLISION_PROOF').length,mineEnvelopeOverlapCandidates:potentialOverlaps.filter(x=>x.reviewStatus==='MINE_ENVELOPE_OVERLAP_REQUIRES_GEOTECHNICAL_REVIEW').length,routeBodyClearanceCandidates:potentialOverlaps.filter(x=>x.reviewStatus==='ROUTE_BODY_CLEARANCE_CANDIDATE_REQUIRES_REVIEW').length,unresolvedCandidates:potentialOverlaps.filter(x=>!String(x.reviewStatus).startsWith('SYNTHETIC_')&&x.reviewStatus!=='MINE_ENVELOPE_CONTAINMENT_CANDIDATE_NOT_COLLISION_PROOF').length},
   sceneBounds:sceneBounds.isEmpty()?null:{min:sceneBounds.min.toArray(),max:sceneBounds.max.toArray(),dimensions:sceneSize.toArray()},
   missingGeometry:missing,objects:records,potentialOverlaps,
   limitations:[
