@@ -295,7 +295,7 @@ const assert = require('node:assert/strict');
      const millPart = desktop.locator('#ws-component-parts [data-scene-component-part]').first();
      await millPart.waitFor({state:'visible'});
      const uiPartId = await millPart.getAttribute('data-scene-component-part');
-     const geometryDefinition = await desktop.evaluate(id => window.SargazProjectStore.getSceneComponents().find(x=>x.id===id).geometryDefinition, uiPartId);
+     const geometryDefinition = await desktop.evaluate(id => {const x=window.SargazProjectStore.getSceneComponents().find(x=>x.id===id);return {type:x.geometryType,fingerprint:x.geometryFingerprint,dataComplete:x.geometryDataComplete,vertexCount:x.geometryVertexCount};}, uiPartId);
      assert.ok(geometryDefinition?.fingerprint && geometryDefinition?.type, 'every selectable geometry part must carry an exact geometry definition and stable fingerprint');
      assert.equal(geometryDefinition.dataComplete,true,'the selected primitive part must have a complete reconstructable geometry definition');
 
