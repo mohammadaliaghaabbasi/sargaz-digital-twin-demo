@@ -17,6 +17,8 @@ const assert = require('node:assert/strict');
    return {
     layoutRevision:r.layoutRevision,
     coordinateBasis:r.coordinateBasis,
+    auditType:r.auditType,
+    candidateMethod:r.candidateMethod,
     summary:r.summary,
     candidateCount:r.potentialOverlaps.length,
     omittedCandidateCount:Math.max(0,r.potentialOverlaps.length-100),
@@ -27,6 +29,7 @@ const assert = require('node:assert/strict');
      aCategory:byId[x.a]?.category,bCategory:byId[x.b]?.category,
      aRole:byId[x.a]?.geometryRole,bRole:byId[x.b]?.geometryRole,
      aPosition:byId[x.a]?.groupPosition,bPosition:byId[x.b]?.groupPosition,
+     aRouteStart:byId[x.a]?.routeStart,aRouteEnd:byId[x.a]?.routeEnd,bRouteStart:byId[x.b]?.routeStart,bRouteEnd:byId[x.b]?.routeEnd,
      aDimensions:byId[x.a]?.dimensions,bDimensions:byId[x.b]?.dimensions,
      aBounds:byId[x.a]?{min:byId[x.a].min,max:byId[x.a].max}:null,
      bBounds:byId[x.b]?{min:byId[x.b].min,max:byId[x.b].max}:null
@@ -35,6 +38,7 @@ const assert = require('node:assert/strict');
   });
   assert.ok(report.summary.registeredGroups>0);
   assert.equal(report.layoutRevision,'SARGAZ-CONCEPT-LAYOUT-002');
+  assert.equal(report.candidateMethod,'ROUTE_SEGMENT_AABB_V1');
   assert.equal(report.coordinateBasis,'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES');
   console.log('SPATIAL_AABB_AUDIT_JSON_BEGIN');
   console.log(JSON.stringify(report));
