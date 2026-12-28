@@ -89,6 +89,11 @@ const assert = require('node:assert/strict');
     assert.equal(await desktop.locator('[data-equipment-view-panel="connections"]').isVisible(), true, 'process connections must have a separate workspace view');
     await desktop.locator('[data-equipment-view="scene"]').click();
     assert.equal(await desktop.locator('[data-equipment-view-panel="scene"]').isVisible(), true, 'complete master scene registry must have its own view');
+    const childSearchTerm = await desktop.evaluate(() => window.SargazAssetRegistry.sceneParts('PIPE-MILL-CYCLONE')[0]?.name);
+    assert.ok(childSearchTerm, 'route must expose at least one visual child for global search');
+    await desktop.locator('#ws-master-scene-search').fill(childSearchTerm);
+    assert.ok(await desktop.locator('[data-master-scene-id="PIPE-MILL-CYCLONE"]').count()===1, 'global scene search must find parent groups by child component name');
+    await desktop.locator('#ws-master-scene-search').fill('PIPE-MILL-CYCLONE');
     const masterScene = await desktop.evaluate(() => {
       const inventory = window.SargazAssetRegistry.sceneInventory();
       const pipe = window.SargazAssetRegistry.getSceneAsset('PIPE-MILL-CYCLONE');
