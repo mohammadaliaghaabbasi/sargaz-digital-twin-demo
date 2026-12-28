@@ -168,6 +168,7 @@ const assert = require('node:assert/strict');
     const canvasPartSelection = await desktop.evaluate(() => window.__lastCanvasPartSelection);
     assert.equal(canvasPartSelection?.ownerId, canvasTarget.ownerId, 'canvas picking must resolve the exact child owner');
     assert.equal(canvasPartSelection?.partId, canvasTarget.partId, 'canvas picking must resolve the exact visual child, not only its parent');
+    await desktop.locator('[data-master-scene-id="PIPE-MILL-CYCLONE"]').click();
 
     await desktop.locator('#ws-master-reset').click();
     await desktop.waitForFunction(() => !window.SargazProjectStore.load().sceneOverrides.some(x=>x.id==='PIPE-MILL-CYCLONE'));
