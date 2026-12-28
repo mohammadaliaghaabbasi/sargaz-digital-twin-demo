@@ -705,7 +705,7 @@ window.SargazSceneAPI=Object.freeze({
  startPlacement,commitPlacement,cancelPlacement,refresh:refreshProjectScene,
  subscribeProject(callback){return window.SargazProjectStore?.subscribe?.(callback)||(()=>{});}
 });
-window.SargazProjectStore?.subscribe?.(()=>refreshProjectScene());
+window.SargazProjectStore?.subscribe?.(change=>{if(change?.changeKind==='sceneComponent'){applySceneComponentOverrides();rebuildPickables();clearSceneHighlight();if(selectedSceneComponentRuntimeId&&componentRegistry.has(selectedSceneComponentRuntimeId))selectSceneComponent(selectedSceneComponentRuntimeId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}else refreshProjectScene();});
 applyTwinLayerVisibility();
 canvas.addEventListener('pointermove',e=>{if(!placement)return;const rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(pointer,camera);const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0),point=new THREE.Vector3();if(ray.ray.intersectPlane(plane,point)){placement.group.position.set(point.x,0,point.z);selection.textContent='پیش‌نمایش جانمایی · '+placement.id+' — تأیید یا لغو کنید';}});
 window.dispatchEvent(new CustomEvent('sargaz:scene-ready',{detail:{version:'UWS-02'}}));
