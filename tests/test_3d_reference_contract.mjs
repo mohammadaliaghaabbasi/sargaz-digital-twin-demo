@@ -63,7 +63,7 @@ test('reference, working model and immutable solver snapshots are wired into the
   assert.match(workspace, /reference_snapshot/);
   assert.match(workspace, /model_snapshot/);
   assert.match(workspace, /SargazSceneAPI\.showDagResults/);
-  assert.match(scene, /version:'UWS-02'/);
+  assert.match(scene, /version:'UWS-03'/);
   assert.match(scene, /sceneModelRevision/);
 });
 
