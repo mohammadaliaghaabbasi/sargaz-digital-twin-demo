@@ -51,7 +51,7 @@ test('EER rejects missing endpoints, missing port and port owned by the wrong en
 test('EER validates scene ownership and explicit geometry references without inventing links',()=>{
  const p=base();
  p.sceneObjects[0].equipmentRef='EQ-404';
- p.equipment[0].geometryRef='SC-404';
+ p.equipment[0].sceneObjectRef='SC-404';
  const {registry}=setup(p),r=registry.contract();
  assert.ok(r.errors.some(x=>x.code==='UNKNOWN_SCENE_OWNER'));
  assert.ok(r.errors.some(x=>x.code==='UNKNOWN_GEOMETRY_REFERENCE'));
