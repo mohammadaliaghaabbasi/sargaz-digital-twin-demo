@@ -21,7 +21,7 @@
   }));
   (p.sceneComponents||[]).forEach(x=>items.push({
    id:String(x.id),recordType:'sceneComponent',objectType:String(x.kind||'MESH'),name:String(x.name||x.id),
-   layer:String(x.layer||'plantEquipment'),ownerRef:x.ownerId||null,position:x.transform?.position||null,dims:x.bounds||null,
+   layer:String(x.layer||'plantEquipment'),ownerRef:x.ownerId||null,equipmentRef:x.equipmentRef||null,sceneObjectRef:x.sceneObjectRef||null,connectionRef:x.connectionRef||null,geometryRole:x.geometryRole||null,position:x.transform?.position||null,dims:x.bounds||null,
    visible:x.visible!==false,enabled:x.enabled!==false,geometryStatus:String(x.status||'UNKNOWN'),geometryRef:x.geometryType||null,
    source:'MASTER_SCENE_MANIFEST',sourceRef:x.sourceRef||null,revision:Number(p.model?.revision||0),orphaned:x.orphaned===true,raw:x
   }));
