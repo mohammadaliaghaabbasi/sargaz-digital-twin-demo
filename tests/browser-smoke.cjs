@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
     assert.equal(home.status(), 200);
     await desktop.locator('#world').waitFor({ state: 'attached' });
     try {
-      await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
+      await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-03', { timeout: 20000 });
     } catch (error) {
       const diagnostics = await desktop.evaluate(() => ({
         title: document.title,
@@ -24,6 +24,27 @@ const assert = require('node:assert/strict');
       })).catch(e => ({ evaluateError: e.message }));
       throw new Error('Canonical scene did not become ready: '+error.message+'; browserErrors='+JSON.stringify(errors)+'; diagnostics='+JSON.stringify(diagnostics));
     }
+    const componentAudit = await desktop.evaluate(() => window.SargazSceneAPI.auditSceneComponents());
+    assert.equal(componentAudit.valid, true, 'every rendered assembly and mesh part must have a persisted stable ID and valid parent reference: '+JSON.stringify(componentAudit.issues.slice(0,8)));
+    assert.ok(componentAudit.summary.assemblies > 0, 'the component manifest must include scene assemblies');
+    assert.ok(componentAudit.summary.parts > 0, 'the component manifest must include individual geometry parts');
+    const sceneComponentSample = await desktop.evaluate(() => {
+      const inventory = window.SargazSceneAPI.getSceneInventory();
+      const part = inventory.components.find(x => x.kind !== 'ASSEMBLY' && x.ownerId === 'SCENE-GROUP:BALL-MILL');
+      return part ? {id:part.id,position:part.transform.position,revision:window.SargazProjectStore.load().model.revision} : null;
+    });
+    assert.ok(sceneComponentSample?.id, 'the ball mill must expose separately addressable geometry parts');
+    const editedComponent = await desktop.evaluate(id => {
+      const before = window.SargazProjectStore.getSceneComponents().find(x => x.id === id);
+      const oldX = before.transform.position.x, revision = window.SargazProjectStore.load().model.revision;
+      window.SargazSceneAPI.updateSceneComponent(id,{transform:{position:{x:oldX+0.25}}});
+      const after = window.SargazProjectStore.getSceneComponents().find(x => x.id === id);
+      return {oldX,newX:after.transform.position.x,revisionDelta:window.SargazProjectStore.load().model.revision-revision};
+    }, sceneComponentSample.id);
+    assert.equal(editedComponent.newX, editedComponent.oldX+0.25, 'part-level numeric edits must persist');
+    assert.equal(editedComponent.revisionDelta, 1, 'part-level geometry edits must create a model revision');
+    await desktop.evaluate(() => window.SargazProjectStore.undo());
+    assert.equal(await desktop.evaluate(id => window.SargazProjectStore.getSceneComponents().find(x => x.id === id).transform.position.x, sceneComponentSample.id), sceneComponentSample.position.x, 'undo must restore part-level geometry');
     await desktop.locator('#ws-layout-density').waitFor({ state: 'visible' });
     await desktop.locator('#ws-run-geometry-audit').waitFor({ state: 'visible' });
     const geometryAudit = await desktop.evaluate(() => window.SargazSceneAPI.getSceneGeometryAudit());
@@ -266,7 +287,26 @@ const assert = require('node:assert/strict');
 
     // Direct add, placement confirmation, edit and delete all target the master scene.
     await desktop.locator('[data-workspace-tab="equipment"]').click();
-    await desktop.locator('#ws-new-name').fill('تجهیز آزمون مرورگر');
+    await desktop.locator('[data-equipment-view="components"]').click();
+     assert.equal(await desktop.locator('[data-equipment-view-panel="components"]').isVisible(), true, 'dedicated 3D component view must be reachable from the equipment workspace');
+     await desktop.locator('#ws-component-assemblies [data-scene-component-assembly="SCENE-GROUP:BALL-MILL"]').click();
+     const millPart = desktop.locator('#ws-component-parts [data-scene-component-part]').first();
+     await millPart.waitFor({state:'visible'});
+     const uiPartId = await millPart.getAttribute('data-scene-component-part');
+     await millPart.click();
+     assert.ok((await desktop.locator('#ws-component-selection').textContent()).includes(uiPartId), 'selecting a mesh part must load its own engineering record');
+     const dimensionEdit = await desktop.evaluate(id => {
+       const item = window.SargazProjectStore.getSceneComponents().find(x=>x.id===id);
+       const base = item.baseBounds.x, baseScale = item.baseTransform.scale.x;
+       const current = base * item.transform.scale.x / baseScale;
+       return {current,expectedScale:baseScale*(current+0.5)/base};
+     }, uiPartId);
+     await desktop.locator('#ws-component-dx').fill(String(dimensionEdit.current+0.5));
+     await desktop.locator('#ws-component-save').click();
+     await desktop.waitForFunction(({id,scale}) => Math.abs(window.SargazProjectStore.getSceneComponents().find(x=>x.id===id).transform.scale.x-scale)<1e-8, {id:uiPartId,scale:dimensionEdit.expectedScale});
+     await desktop.evaluate(() => window.SargazProjectStore.undo());
+     await desktop.locator('[data-equipment-view="assets"]').click();
+     await desktop.locator('#ws-new-name').fill('تجهیز آزمون مرورگر');
     await desktop.locator('#ws-new-capacity').fill('88');
     await desktop.locator('#ws-add').click();
     await desktop.waitForFunction(() => window.SargazSceneAPI.getSnapshot().equipmentCount === 5, { timeout: 10000 });
@@ -391,6 +431,11 @@ const assert = require('node:assert/strict');
     assert.equal(overlayState.meaning, 'TOPOLOGY_AND_DECLARED_LINK_LIMITS_ONLY_NOT_SOLVED_STREAM_FLOWS');
     const createdLinkId = await desktop.evaluate(id => window.SargazProjectStore.load().links.find(x=>x.from===id)?.id, addedId);
     assert.ok(createdLinkId, 'new process connection must have a stable ID');
+    await desktop.waitForFunction(id => window.SargazProjectStore.getSceneComponents().some(x=>x.connectionRef===id), createdLinkId);
+    const routeComponentBinding = await desktop.evaluate(id => window.SargazProjectStore.getSceneComponents().filter(x=>x.connectionRef===id), createdLinkId);
+    assert.ok(routeComponentBinding.some(x=>x.kind==='ASSEMBLY'&&x.geometryRole==='PIPE'&&x.layer==='processConnections'), 'each user process route must be a registered assembly bound to its canonical connection');
+    assert.ok(routeComponentBinding.some(x=>x.kind==='MESH'&&x.ownerId==='SCENE-GROUP:USER-LINK-'+createdLinkId), 'individual pipe/support geometry must be owned by the route assembly');
+
     await desktop.locator('#ws-links').locator('[data-link-select="' + createdLinkId + '"]').click();
     await desktop.waitForFunction(id => document.querySelector('#ws-links').dataset.selectedLinkId === id, createdLinkId);
     await desktop.waitForFunction(id => { const link=window.SargazProjectStore.load().links.find(x=>x.id===id); return !!link && document.querySelector('#ws-link-from').value===link.from && document.querySelector('#ws-link-to').value===link.to; }, createdLinkId);
