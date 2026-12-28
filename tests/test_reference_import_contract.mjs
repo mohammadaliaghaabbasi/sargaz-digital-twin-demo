@@ -12,7 +12,7 @@ test('coordinate contract rejects missing CRS, datum, unit, axis, origin, tolera
 });
 test('coordinate transform requires explicit contract and converts units and axis order',()=>{
  assert.deepEqual(Array.from(api.toSceneMetres([500010,3500020,4],validCrs)),[10,20,4]);
- assert.deepEqual(Array.from(api.toSceneMetres([3500020,500010,4],{...validCrs,axisOrder:'N,E,UP'})),[10,20,4]);
+ assert.deepEqual(Array.from(api.toSceneMetres([3500020,500010,4],{...validCrs,axisOrder:'N,E,UP',origin:[3500000,500000,0]})),[10,20,4]);
  assert.throws(()=>api.toSceneMetres([1,2,3],{unit:'m'}),/Invalid coordinate contract/);
 });
 test('inventory conflicts are reported and never auto-merged',()=>{
