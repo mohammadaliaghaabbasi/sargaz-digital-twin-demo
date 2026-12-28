@@ -159,7 +159,7 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
 .master-scene-item .ws-equipment-pick small{font-size:9px;line-height:1.5}
 .master-scene-item .master-scene-focus{font-size:9px;padding:5px 7px;min-height:28px}
 .master-part-list{max-height:240px;overflow:auto;border:1px solid #2c4053;border-radius:7px;padding:5px}
-.master-part-row{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:4px 5px;border:0;border-bottom:1px solid #263a4d;background:transparent;text-align:left;cursor:pointer;font:inherit;font-size:9px;color:#b9c8d2}.master-part-row:hover,.master-part-row:focus-visible{background:#1b3042;outline:1px solid #55c9a5}
+.master-part-row{display:grid;width:100%;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:4px 5px;border:0;border-bottom:1px solid #263a4d;background:transparent;text-align:left;cursor:pointer;font:inherit;font-size:9px;color:#b9c8d2}.master-part-row:hover,.master-part-row:focus-visible{background:#1b3042;outline:1px solid #55c9a5}.master-part-row.selected{background:#183c3a;outline:1px solid #55c9a5}
 .master-part-row:last-child{border-bottom:0}
 .master-part-row code{color:#d7c49c;overflow-wrap:anywhere}
 .master-part-row span{color:#8da1b2}
