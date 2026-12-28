@@ -34,7 +34,9 @@ const assert = require('node:assert/strict');
       assert.ok(expected.every((v,i)=>Math.abs(byId[id].groupPosition[i]-v)<1e-6), 'unexpected group position: '+id);
     }
     for (const id of ['BELT-ROM-CR','BELT-GRIZZLY-CRUSHER','BELT-CR-SCREEN','BELT-SCREEN-CONE','BELT-CONE-BIN','BELT-FEED-MILL','BELT-MILL-CU','BELT-MILL-ZN','PIPE-MILL-CYCLONE','PIPE-CU-FLOT','PIPE-ZN-FLOT','PIPE-CU-CONC','PIPE-CU-THICKENER-FILTER','PIPE-ZN-CONC','PIPE-ZN-THICKENER-FILTER','PIPE-CU-TAIL','PIPE-ZN-TAIL','PIPE-TAIL-FILTER','PIPE-RECLAIM-WATER','PIPE-RECLAIM-WATER-02','PIPE-PROCESS-WATER-CU','PIPE-PROCESS-WATER-ZN','PIPE-REAGENT-HEADER','PIPE-REAGENT-CU','PIPE-REAGENT-ZN','BELT-TAILINGS-STACK','BELT-CU-FILTER-STOCK','BELT-ZN-FILTER-STOCK']) {
-      assert.ok(byId[id], 'registered process pipe missing from the canonical scene: '+id);
+      assert.ok(byId[id], 'registered process route missing from the canonical scene: '+id);
+      if (id.startsWith('PIPE-') || id === 'BELT-MILL-CU' || id === 'BELT-MILL-ZN') assert.equal(byId[id].geometryRole, 'PIPE', 'fluid route must be rendered as a pipe: '+id);
+      else assert.equal(byId[id].geometryRole, 'CONVEYOR', 'dry material route must be rendered as a conveyor: '+id);
     }
     assert.equal(new Set(geometryAudit.objects.map(x => x.id)).size, geometryAudit.objects.length, 'geometry audit object IDs must be unique');
     await desktop.locator('#ws-run-geometry-audit').click();
