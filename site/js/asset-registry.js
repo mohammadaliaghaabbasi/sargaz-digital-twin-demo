@@ -34,7 +34,9 @@
    if(['DESIGN','AS_BUILT','SURVEYED','OPERATING'].includes(item.geometryStatus)&&(!item.sourceRef||!item.raw?.approvedBy))invalid.push({id:item.id,reason:'MISSING_GEOMETRY_PROVENANCE'});
   });
   const assetIds=new Set(items.filter(x=>x.recordType!=='processConnection').map(x=>x.id));
-  (project.dataCatalog||[]).forEach(row=>{const ref=row.entityRef||row.assetId;if(ref&&!assetIds.has(String(ref)))unlinkedData.push({recordId:row.id,entityRef:String(ref),domain:row.domain||'general'});});
+  const domainIds=new Set();
+  Object.values(project.domains||{}).forEach(bucket=>{if(!bucket||typeof bucket!=='object')return;Object.entries(bucket).forEach(([key,records])=>{if(key!=='records'&&Array.isArray(records))records.forEach(record=>{const id=record?.id??record?.recordId??record?.sampleId;if(id!==undefined&&id!==null&&String(id).trim())domainIds.add(String(id));});});});
+  (project.dataCatalog||[]).forEach(row=>{const ref=row.entityRef||row.assetId;if(ref&&!assetIds.has(String(ref))&&!domainIds.has(String(ref)))unlinkedData.push({recordId:row.id,entityRef:String(ref),domain:row.domain||'general'});});
   (project.links||[]).forEach(link=>{if(!assetIds.has(String(link.from))||!assetIds.has(String(link.to)))invalid.push({id:link.id,reason:'UNKNOWN_ENDPOINT'});});
   const domainCoverage={},domainRecords=[];
   Object.entries(project.domains||{}).forEach(([domain,bucket])=>{
@@ -49,7 +51,7 @@
      const entry={domain,collection,id:id===null?null:String(id),index,sourceStatus:String(record.dataStatus||record.status||'UNKNOWN'),sourceRef:record.sourceRef||null};
      domainRecords.push(entry);
      if(id===null||String(id).trim()==='')missingDomainIds.push({domain,collection,index});
-     REFERENCE_FIELDS.forEach(field=>{const ref=record[field];if(ref!==undefined&&ref!==null&&String(ref).trim()&&!assetIds.has(String(ref))&&!items.some(x=>x.recordType==='processConnection'&&x.id===String(ref)))unlinkedDomainRefs.push({domain,collection,recordId:id===null?null:String(id),field,reference:String(ref)});});
+     REFERENCE_FIELDS.forEach(field=>{const ref=record[field];if(ref!==undefined&&ref!==null&&String(ref).trim()&&!assetIds.has(String(ref))&&!domainIds.has(String(ref))&&!items.some(x=>x.recordType==='processConnection'&&x.id===String(ref)))unlinkedDomainRefs.push({domain,collection,recordId:id===null?null:String(id),field,reference:String(ref)});});
     });
    });
   });
