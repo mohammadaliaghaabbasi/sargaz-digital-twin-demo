@@ -145,7 +145,7 @@
     const item={...(previous||{}),...(input||{})},id=String(item.id||('SCENE-COMPONENT-'+(index+1)));
     if(!id.trim())throw new Error('شناسه جزء سه‌بعدی الزامی است.');
     const bounds=item.bounds&&typeof item.bounds==='object'?item.bounds:{x:0,y:0,z:0};
-    const normalizedBounds={x:Number(bounds.x||0),y:Number(bounds.y||0),z:Number(bounds.z||0)};
+    const normalizedBounds={x:Number(bounds.x??0),y:Number(bounds.y??0),z:Number(bounds.z??0)};
     if(Object.values(normalizedBounds).some(v=>!Number.isFinite(v)||v<0))throw new Error('ابعاد هندسی جزء نامعتبر است: '+id);
     const baseTransform=normalizeComponentTransform(item.baseTransform||item.transform||{});
     const transform=normalizeComponentTransform(item.transform||baseTransform,baseTransform);
@@ -760,7 +760,7 @@
     const previous=project.sceneComponents[index];
     if(previous.orphaned)throw new Error('این جزء دیگر در صحنه فعال نیست و قابل ویرایش نیست.');
     const next={...previous,...patch,id:String(id),updatedAt:new Date().toISOString()};
-    if(patch.transform)next.transform=normalizeComponentTransform({...previous.transform,...patch.transform},previous.baseTransform);
+    if(patch.transform){const merged={};['position','rotation','scale'].forEach(key=>{merged[key]={...(previous.transform?.[key]||{}),...(patch.transform?.[key]||{})};});next.transform=normalizeComponentTransform(merged,previous.baseTransform);}
     project.sceneComponents[index]=normalizeSceneComponent(next,index,previous);
     write(project);return clone(project.sceneComponents[index]);
   }
