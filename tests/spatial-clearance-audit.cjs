@@ -10,7 +10,7 @@ const assert = require('node:assert/strict');
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
   const response=await page.goto('http://127.0.0.1:4173/',{waitUntil:'domcontentloaded'});
   assert.equal(response.status(),200);
-  await page.waitForFunction(()=>!!window.SargazSceneAPI&&window.SargazSceneAPI.getSnapshot()?.version==='UWS-02',null,{timeout:30000});
+  await page.waitForFunction(()=>!!window.SargazSceneAPI&&window.SargazSceneAPI.getSnapshot()?.version==='UWS-03',null,{timeout:30000});
   const report=await page.evaluate(()=>{
    const r=window.SargazSceneAPI.getSceneGeometryAudit();
    const byId=Object.fromEntries(r.objects.map(x=>[x.id,x]));
