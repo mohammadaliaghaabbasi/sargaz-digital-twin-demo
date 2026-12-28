@@ -38,5 +38,5 @@ test('locked 3D asset manifest is preserved without reduction',()=>{
  assert.deepEqual(lock.assets.map(x=>x.id),baseline.asset_lock.group_ids);
  assert.equal(lock.assets.length,34);
  assert.equal(lock.assets.reduce((n,x)=>n+x.min_instances,0),55);
- assert.equal(lock.assets.reduce((n,x)=>n+x.subcomponents.length,0),baseline.asset_lock.group_ids.length?lock.assets.reduce((n,x)=>n+x.subcomponents.length,0):0);
+ assert.deepEqual(lock.assets.map(x=>({id:x.id,min_instances:x.min_instances,subcomponents:x.subcomponents})),baseline.asset_lock.assets);
 });
