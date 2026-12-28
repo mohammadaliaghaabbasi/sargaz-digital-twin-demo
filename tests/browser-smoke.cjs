@@ -11,7 +11,19 @@ const assert = require('node:assert/strict');
     const home = await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     assert.equal(home.status(), 200);
     await desktop.locator('#world').waitFor({ state: 'attached' });
-    await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
+    try {
+      await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
+    } catch (error) {
+      const diagnostics = await desktop.evaluate(() => ({
+        title: document.title,
+        body: document.body.innerText.slice(0, 1800),
+        canvas: !!document.querySelector('#world'),
+        loading: document.querySelector('#loading')?.textContent,
+        sceneApi: !!window.SargazSceneAPI,
+        sceneScript: [...document.scripts].map(x => x.src).filter(Boolean)
+      })).catch(e => ({ evaluateError: e.message }));
+      throw new Error('Canonical scene did not become ready: '+error.message+'; browserErrors='+JSON.stringify(errors)+'; diagnostics='+JSON.stringify(diagnostics));
+    }
     await desktop.locator('#ws-layout-density').waitFor({ state: 'visible' });
     await desktop.locator('#ws-run-geometry-audit').waitFor({ state: 'visible' });
     const geometryAudit = await desktop.evaluate(() => window.SargazSceneAPI.getSceneGeometryAudit());
