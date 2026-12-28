@@ -33,7 +33,7 @@
     'محدودیت: مختصات مدل مفهومی و غیرنقشه‌برداری‌شده است؛ هم‌پوشانی جعبه‌های محاطی ممکن است ناشی از اتصال عمدی نوار، لوله، فونداسیون یا زیرمجموعه‌ها باشد.'
    ];
    output.textContent=lines.join('\n');
-   output.dataset.auditRevision=report.sourceRevision;
+   output.dataset.auditRevision=report.layoutRevision||report.sourceRevision;
   }catch(error){output.textContent='اجرای بازرسی ناموفق بود: '+(error?.message||String(error));}
   finally{run.disabled=false;run.textContent='اجرای مجدد بازرسی هندسی';}
  });
