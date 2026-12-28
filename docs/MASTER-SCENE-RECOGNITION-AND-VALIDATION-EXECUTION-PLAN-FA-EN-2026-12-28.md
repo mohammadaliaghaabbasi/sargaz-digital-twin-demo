@@ -18,6 +18,8 @@ A rendered object is not considered recognized merely because it appears on scre
 - کلیک روی Mesh در Canvas فقط گروه مادر را انتخاب می‌کرد.
 - شناسه قطعات بصری با مسیر نام/شاخص درخت فرزند و شناسه مالک ساخته می‌شود.
 - اصلاح جاری: انتخاب قطعه از inspector و انتخاب مستقیم قطعه در Canvas؛ قطعه با رنگ مستقل برجسته و رویداد انتخاب شامل owner ID و part ID منتشر می‌شود.
+- انواع بصری Mesh، Line، Points و Sprite در inventory/picking لحاظ می‌شوند.
+- Unified Asset Registry متد `sceneParts(ownerId)` را برای فهرست سبک همه قطعات ارائه می‌کند.
 - دامنه ویرایش فعلی: تبدیل گروه مادر (موقعیت/چرخش/مقیاس). انتخاب مستقل قطعه به معنی ویرایش مستقل مش یا پارامتر فرایندی نیست. این محدودیت باید در رابط کاربری آشکار باشد تا قابلیت غیرموجود ادعا نشود.
 
 ## برنامه اجرایی هفت‌مرحله‌ای / Seven Execution Stages
@@ -105,6 +107,8 @@ A rendered object is not considered recognized merely because it appears on scre
 - [x] انتخاب قطعه از inspector به برجسته‌سازی همان Mesh متصل شد.
 - [x] کلیک مستقیم Canvas برای انتخاب همان Mesh اصلاح شد.
 - [x] آزمون مرورگر برای رویداد انتخاب قطعه افزوده شد.
+- [x] آزمون پوشش سراسری برای یکتایی شناسه همه اجزای بصری و مالکیت owner-scoped افزوده شد.
+- [x] معیارهای تعداد گروه‌ها، تعداد قطعات، شناسه‌های یکتا و مالکیت نامعتبر در خروجی آزمون چاپ می‌شوند.
 - [x] نسخه انتظار API در spatial audit از UWS-02 به UWS-03 اصلاح شد.
 - [ ] اجرای نهایی workflow روی آخرین commit و سبز شدن همه checkها.
 - [ ] استخراج و انتشار inventory کامل runtime گروه‌ها و Meshها.
@@ -112,4 +116,4 @@ A rendered object is not considered recognized merely because it appears on scre
 - [ ] رفع و بازآزمایی تمام موارد قطعی.
 - [ ] گزارش نهایی و ادغام PR.
 
-Last implementation commit at time of writing: `f009470da2730682b23eb87d8505d828bd13a93e` (canvas child selection). Later commits may supersede this SHA; final report must record the tested head SHA.
+Latest implementation/test commit at time of writing: `85a791c85f267a607c5a160d93ced9dde8dee694`. The full browser + spatial audit workflow is pending on this head; only its completed result may be used for final closure.
