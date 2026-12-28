@@ -433,7 +433,7 @@
     const current = read();
     pushStack(toKey, current);
     const restored = normalize(source.pop());
-    const changeKind=current.lastMutationKind==='sceneComponent'?'sceneComponent':'historyRestore';
+    const changeKind='historyRestore';
     restored.lastMutationKind=changeKind;
     restored.runs=mergeImmutableRunLedger(current.runs||[],restored.runs||[]);
     root.localStorage.setItem(fromKey, JSON.stringify(source));
