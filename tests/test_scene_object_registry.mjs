@@ -88,6 +88,25 @@ store.save(promoted);
 assert.equal(store.load().sceneObjects[0].geometryStatus,'SURVEYED');
 store.setBaselineFromCurrent();
 assert.equal(store.getBaseline().sceneObjects.length,2);
+assert.equal(store.getBaseline().sceneOverrides.length,0,'baseline must capture an empty master geometry override set');
+const revisionBeforeOverride=store.load().model.revision;
+const override=store.updateSceneOverride('PIPE-TEST-01',{
+  position:{x:12,y:3,z:-8},rotation:{x:0,y:Math.PI/2,z:0},scale:{x:1.2,y:1,z:.8}
+});
+assert.equal(override.id,'PIPE-TEST-01');
+assert.equal(store.load().sceneOverrides.length,1);
+assert.equal(store.load().model.revision,revisionBeforeOverride+1,'master geometry edits must create a new Working revision');
+assert.equal(store.compareBaseline().sceneOverrides[0].status,'ADDED','master geometry overrides must be revision-diffed');
+assert.throws(()=>store.updateSceneOverride('BAD-SCALE',{scale:{x:0,y:1,z:1}}),/مقیاس/,'zero scale must be rejected');
+const overrideRunRevision=store.load().model.revision;
+const overrideRun=store.recordSimulationRun({run_id:'RUN-SCENE-OVERRIDE-01',type:'geometry',solver:'test-solver',solver_version:'1.0.0',model_revision:overrideRunRevision,inputs:{},result:{status:'ok'},data_status:'SYNTHETIC'});
+assert.equal(overrideRun.model_snapshot.sceneOverrides.length,1,'immutable simulation snapshots must include scene overrides');
+store.removeSceneOverride('PIPE-TEST-01');
+assert.equal(store.load().sceneOverrides.length,0);
+store.undo();
+assert.equal(store.load().sceneOverrides.length,1,'undo must restore master geometry overrides');
+store.removeSceneOverride('PIPE-TEST-01');
+
 
 store.removeSceneObject(duplicate.id);
 assert.equal(store.getSceneObjects().length,1);

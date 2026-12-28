@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let project=null,selected=null,selectedSceneObjectId=null,selectedLinkId=null,lastResult=null,initialized=false,editingDataId=null,engineeringReviewSession=null,engineeringReviewFile=null,engineeringReviewBaseRevision=null,engineeringReviewParsed=null,engineeringReviewCommitted=false,engineeringReviewCommittedIds=new Set();
+let project=null,selected=null,selectedSceneObjectId=null,selectedMasterSceneId=null,selectedMasterPartId=null,selectedLinkId=null,lastResult=null,initialized=false,editingDataId=null,engineeringReviewSession=null,engineeringReviewFile=null,engineeringReviewBaseRevision=null,engineeringReviewParsed=null,engineeringReviewCommitted=false,engineeringReviewCommittedIds=new Set();
 function init(){
  if(initialized)return;
  if(!window.SargazSceneAPI||!window.SargazProjectStore){setTimeout(init,100);return;}
@@ -8,8 +8,9 @@ function init(){
  document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.workspaceTab)));
  const params=new URLSearchParams(location.search),requested=params.get('mode');
  if(requested&&['equipment','mine','tests','scenarios','data'].includes(requested))showTab(requested);
- window.SargazProjectStore.subscribe(()=>{project=window.SargazProjectStore.load();renderEquipment();renderSceneObjects();renderConnectionOptions();renderRevision();renderDataRegister();renderIntegrity();renderBaselineComparison();});
- window.addEventListener('sargaz:scene-selection',e=>{const current=window.SargazProjectStore.load();if(current.equipment.some(item=>item.id===e.detail.id)){selected=e.detail.id;renderEquipment();}});
+ window.SargazProjectStore.subscribe(()=>{project=window.SargazProjectStore.load();renderEquipment();renderSceneObjects();renderConnectionOptions();if(!document.querySelector('[data-equipment-view-panel="scene"]').hidden)renderMasterScene();renderRevision();renderDataRegister();renderIntegrity();renderBaselineComparison();});
+ window.addEventListener('sargaz:scene-selection',e=>{const current=window.SargazProjectStore.load();if(current.equipment.some(item=>item.id===e.detail.id)){selected=e.detail.id;renderEquipment();}else if(e.detail.recordType==='MASTER_SCENE_ASSET'){selectedMasterSceneId=e.detail.id;showEquipmentView('scene');}});
+ window.addEventListener('sargaz:scene-part-selection',e=>{selectedMasterSceneId=e.detail.ownerId;selectedMasterPartId=e.detail.partId;showEquipmentView('scene');renderMasterScene();});
  $('ws-baseline-toggle').addEventListener('click',()=>{const button=$('ws-baseline-toggle'),visible=button.getAttribute('aria-pressed')!=='true',result=window.SargazSceneAPI.showBaselineComparison(visible);button.setAttribute('aria-pressed',String(visible));button.textContent=visible?'پنهان‌کردن اختلاف با مرجع':'نمایش اختلاف با مدل مرجع';message(visible?'خطوط کهربایی=هندسه مرجع · خطوط سبز=هندسه مدل کاری. تعداد اجسام مرجع '+result.baselineObjects+' و کاری '+result.workingObjects+'.':'لایه مقایسه هندسی پنهان شد.');});
  $('ws-baseline-set').addEventListener('click',()=>{if(!confirm('وضعیت فعلی داده‌ها، تجهیزات، اتصالات و هندسه به‌عنوان مرجع جدید ثبت شود؟ مرجع قبلی در تاریخچه Undo باقی می‌ماند.'))return;try{window.SargazProjectStore.setBaselineFromCurrent();window.SargazProjectStore.ensureBaselineGeometry();window.SargazSceneAPI.showBaselineComparison(false);$('ws-baseline-toggle').setAttribute('aria-pressed','false');$('ws-baseline-toggle').textContent='نمایش اختلاف با مدل مرجع';renderBaselineComparison();message('نسخه مرجع جدید ثبت شد؛ ویرایش‌های بعدی فقط روی مدل کاری اعمال می‌شوند.');}catch(error){message('ثبت مرجع ناموفق بود: '+error.message);}});
  $('ws-baseline-reset').addEventListener('click',()=>{if(!confirm('تمام تغییرات مدل کاری در تجهیزات، اتصالات و داده‌ها با نسخه مرجع جایگزین شوند؟ تاریخچه اجراها حفظ می‌شود اما نتایج نسخه‌های قدیمی منقضی خواهند شد.'))return;try{window.SargazProjectStore.resetWorkingToBaseline();renderBaselineComparison();message('مدل کاری از نسخه مرجع بازسازی شد. تاریخچه نتایج حفظ و نسخه‌های قدیمی علامت‌گذاری می‌شوند.');}catch(error){message('بازگردانی ناموفق بود: '+error.message);}});
@@ -26,6 +27,10 @@ function init(){
  $('ws-equipment-duplicate').addEventListener('click',duplicateSelectedEquipment);
  $('ws-equipment-clear-type').addEventListener('click',clearEquipmentGroup);
   $('ws-equipment-search').addEventListener('input',renderEquipment);
+  $('ws-master-scene-search').addEventListener('input',renderMasterScene);
+  $('ws-master-scene-category').addEventListener('change',renderMasterScene);
+  $('ws-master-save').addEventListener('click',saveMasterSceneTransform);
+  $('ws-master-reset').addEventListener('click',resetMasterSceneTransform);
   $('ws-equipment-filter').addEventListener('change',renderEquipment);
   document.querySelectorAll('[data-equipment-view]').forEach(button=>button.addEventListener('click',()=>showEquipmentView(button.dataset.equipmentView)));
  $('ws-equipment-list').addEventListener('click',e=>{const b=e.target.closest('[data-eq-visibility]');if(!b)return;e.stopPropagation();try{const id=b.dataset.eqVisibility,p=window.SargazProjectStore.load(),item=p.equipment.find(x=>x.id===id);if(!item)return;const next=item.visible===false;window.SargazSceneAPI.setEquipmentVisibility(id,next);renderEquipment();message(next?'تجهیز دوباره در صحنه نمایش داده شد.':'تجهیز از صحنه مخفی شد؛ از همین فهرست قابل بازیابی است.');}catch(error){message('خطا: '+error.message);}});
@@ -75,16 +80,58 @@ function init(){
  $('ws-dag-run').addEventListener('click',runDagBalance);
  $('ws-compare').addEventListener('click',compare);
  $('ws-baseline-solver-run').addEventListener('click',runBaselineSolverCompare);
- renderEquipment();renderSceneObjects();renderRevision();renderConnectionOptions();renderDataRegister();renderIntegrity();renderBaselineComparison();
+ showEquipmentView(document.querySelector('[data-equipment-view].active')?.dataset.equipmentView||'scene');renderEquipment();renderSceneObjects();renderRevision();renderConnectionOptions();renderDataRegister();renderIntegrity();renderBaselineComparison();
 }
-function showTab(key){document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.classList.toggle('active',b.dataset.workspaceTab===key));document.querySelectorAll('[data-workspace-panel]').forEach(p=>p.hidden=p.dataset.workspacePanel!==key);if(key==='data')renderDataRegister();if(key==='equipment')showEquipmentView(document.querySelector('[data-equipment-view].active')?.dataset.equipmentView||'assets');}
+function showTab(key){document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.classList.toggle('active',b.dataset.workspaceTab===key));document.querySelectorAll('[data-workspace-panel]').forEach(p=>p.hidden=p.dataset.workspacePanel!==key);if(key==='data')renderDataRegister();if(key==='equipment')showEquipmentView(document.querySelector('[data-equipment-view].active')?.dataset.equipmentView||'scene');}
 function showEquipmentView(key){
- const valid=['assets','spatial','connections'].includes(key)?key:'assets';
+ const valid=['assets','spatial','connections','scene'].includes(key)?key:'assets';
  document.querySelectorAll('[data-equipment-view]').forEach(button=>{const active=button.dataset.equipmentView===valid;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));});
  document.querySelectorAll('[data-equipment-view-panel]').forEach(panel=>panel.hidden=panel.dataset.equipmentViewPanel!==valid);
  if(valid==='assets')renderEquipment();
  if(valid==='spatial')renderSceneObjects();
  if(valid==='connections')renderConnectionOptions();
+ if(valid==='scene')renderMasterScene();
+}
+function selectMasterSceneAsset(id){
+ const item=window.SargazSceneAPI.getMasterSceneAsset(id);if(!item){message('جزء سه‌بعدی پیدا نشد: '+id);return;}
+ selectedMasterSceneId=String(id);selectedMasterPartId=null;window.SargazSceneAPI.focusEquipment(selectedMasterSceneId);renderMasterScene();
+}
+function renderMasterScene(){
+ const query=$('ws-master-scene-search')?.value||'',category=$('ws-master-scene-category')?.value||'all';
+ const all=window.SargazSceneAPI.getMasterSceneInventory(),items=all.filter(item=>{if(category!=='all'&&item.category!==category)return false;if(!query)return true;const q=query.toLocaleLowerCase(),groupMatch=[item.id,item.name,item.category,item.geometryRole].join(' ').toLocaleLowerCase().includes(q);return groupMatch||window.SargazAssetRegistry.sceneParts(item.id).some(part=>[part.id,part.name,part.kind].join(' ').toLocaleLowerCase().includes(q));});
+ const overrides=window.SargazProjectStore.load().sceneOverrides||[],overrideIds=new Set(overrides.map(x=>x.id));
+ $('ws-master-scene-count').textContent=items.length.toLocaleString('fa-IR')+' از '+all.length.toLocaleString('fa-IR')+' گروه اصلی · '+all.reduce((n,x)=>n+x.partCount,0).toLocaleString('fa-IR')+' جزء بصری زیرمجموعه · '+overrideIds.size.toLocaleString('fa-IR')+' اصلاح هندسه ذخیره‌شده';
+ $('ws-master-scene-list').innerHTML=items.map(item=>'<article class="ws-equipment master-scene-item '+(selectedMasterSceneId===item.id?'selected':'')+'"><button type="button" class="ws-equipment-pick" data-master-scene-id="'+esc(item.id)+'"><b>'+esc(item.name)+'</b><small>'+esc(item.id)+' · '+esc(item.category)+' · '+esc(item.geometryRole)+'</small><small>'+esc(item.status)+' · '+item.partCount.toLocaleString('fa-IR')+' جزء بصری'+(overrideIds.has(item.id)?' · ویرایش‌شده در مدل کاری':'')+'</small></button><button type="button" class="ws-action master-scene-focus" data-master-scene-focus="'+esc(item.id)+'">پیداکردن در صحنه</button></article>').join('')||'<p class="muted">جزئی با این عبارت پیدا نشد.</p>';
+ $('ws-master-scene-list').querySelectorAll('[data-master-scene-id],[data-master-scene-focus]').forEach(button=>button.addEventListener('click',()=>selectMasterSceneAsset(button.dataset.masterSceneId||button.dataset.masterSceneFocus)));
+ const item=selectedMasterSceneId?window.SargazSceneAPI.getMasterSceneAsset(selectedMasterSceneId):null,meta=$('ws-master-scene-metadata'),partList=$('ws-master-part-list');
+ if(!item){$('ws-master-scene-selection').textContent='از فهرست یا مستقیماً از صحنه سه‌بعدی یک جزء انتخاب کنید.';meta.innerHTML='';partList.innerHTML='';return;}
+ $('ws-master-scene-selection').textContent=item.name+' · '+item.id;
+ const fmt=v=>Array.isArray(v)?v.map(n=>Number(n).toFixed(2)).join(' × '):'—';
+ meta.innerHTML=[['شناسه پایدار',item.id],['حوزه',item.category],['نقش هندسی',item.geometryRole],['وضعیت داده',item.status],['مرز هندسی رندرشده',fmt(item.bounds.dimensions)],['مرکز جهانی',fmt(item.bounds.center)],['تعداد قطعات بصری',item.partCount],['رکورد تجهیز مرتبط',item.canonicalEquipmentId||'ثبت نشده'],['وضعیت مالکیت',item.ownerStatus==='CANONICAL_EQUIPMENT_RECORD'?'متصل به رکورد مهندسی':'فقط گروه صحنه؛ رکورد مهندسی مستقل ندارد'],['وضعیت اتصال',item.connectionStatus==='SYNTHETIC_CONCEPTUAL_BINDING_NOT_CANONICAL'?'نگاشت پورت مفهومی و تأییدنشده؛ نه اتصال canonical':item.connectionStatus==='NOT_BOUND_TO_CANONICAL_CONNECTION'?'مسیر فاقد نگاشت اتصال':'اتصال canonical هنوز تطبیق/ثبت نشده'],['مبدأ و مقصد مفهومی',item.routeBinding?item.routeBinding.fromAssetId+' ['+item.routeBinding.fromPortId+'] → '+item.routeBinding.toAssetId+' ['+item.routeBinding.toPortId+']':'—'],['نوع جریان',item.routeBinding?.flowType||'—'],['اعتبار نگاشت',item.routeBinding?.verificationStatus||'—'],['وضعیت پارامترها',item.parameterStatus==='PARAMETERS_FROM_EQUIPMENT_RECORD'?'از رکورد تجهیز قابل بررسی است':'شِمای پارامتر مهندسی ندارد'],['دامنه ویرایش',item.editScope==='MASTER_GROUP_TRANSFORM_ONLY'?'ویرایش تبدیل گروه مادر':'کنترل‌شده توسط انیمیشن/مدل عملیاتی']].map(([k,v])=>'<div class="meta-row"><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>').join('');
+ const transform=overrides.find(x=>x.id===item.id),position=transform?.position||item.position,rotation=transform?.rotation||item.rotation,scale=transform?.scale||item.scale;
+ [['ws-master-x',position[0]??position.x],['ws-master-y',position[1]??position.y],['ws-master-z',position[2]??position.z],['ws-master-rx',(rotation[0]??rotation.x)*180/Math.PI],['ws-master-ry',(rotation[1]??rotation.y)*180/Math.PI],['ws-master-rz',(rotation[2]??rotation.z)*180/Math.PI],['ws-master-sx',scale[0]??scale.x],['ws-master-sy',scale[1]??scale.y],['ws-master-sz',scale[2]??scale.z]].forEach(([id,value])=>$(id).value=Number(value).toFixed(3));
+ const locked=!!item.canonicalEquipmentId||!item.editable;
+ ['ws-master-x','ws-master-y','ws-master-z','ws-master-rx','ws-master-ry','ws-master-rz','ws-master-sx','ws-master-sy','ws-master-sz','ws-master-save','ws-master-reset'].forEach(id=>$(id).disabled=locked);
+ $('ws-master-save').title=item.canonicalEquipmentId?'این جزء به رکورد تجهیزات متصل است؛ از فرم تجهیزات استفاده کنید.':!item.editable?'موقعیت این جزء توسط انیمیشن کنترل می‌شود.':'ذخیره تبدیل هندسی';
+ const groupMatches=!query||[item.id,item.name,item.category,item.geometryRole].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase());const visibleParts=groupMatches?item.parts:item.parts.filter(part=>[part.id,part.name,part.kind].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+ partList.innerHTML=visibleParts.map(part=>'<button type="button" class="master-part-row '+(selectedMasterPartId===part.id?'selected':'')+'" data-master-part-id="'+esc(part.id)+'" data-master-part-owner="'+esc(item.id)+'"><code>'+esc(part.id)+'</code><span>'+esc(part.name)+' · '+esc(fmt(part.dimensions))+' · انتخاب و بازرسی</span></button>').join('')||'<p class="muted">قطعه بصری فرزند ثبت نشده است.</p>';
+ partList.querySelectorAll('[data-master-part-id]').forEach(button=>button.addEventListener('click',()=>{const ok=window.SargazSceneAPI.selectMasterScenePart(button.dataset.masterPartOwner,button.dataset.masterPartId);if(!ok)message('قطعه بصری در صحنه پیدا نشد؛ فهرست را دوباره بارگذاری کنید.');}));
+}
+function saveMasterSceneTransform(){
+ if(!selectedMasterSceneId){message('ابتدا یک جزء از دفتر سه‌بعدی انتخاب کنید.');return;}
+ const number=id=>{const value=Number($(id).value);if(!Number.isFinite(value))throw new Error('تمام مقادیر هندسی باید عددی باشند.');return value;};
+ try{
+  const position={x:number('ws-master-x'),y:number('ws-master-y'),z:number('ws-master-z')};
+  const rotation={x:number('ws-master-rx')*Math.PI/180,y:number('ws-master-ry')*Math.PI/180,z:number('ws-master-rz')*Math.PI/180};
+  const scale={x:number('ws-master-sx'),y:number('ws-master-sy'),z:number('ws-master-sz')};
+  window.SargazSceneAPI.updateMasterSceneTransform(selectedMasterSceneId,{position,rotation,scale});
+  message('تبدیل هندسی در مدل کاری ذخیره شد؛ نسخه پروژه افزایش یافت. این تغییر هنوز داده As-built یا تأییدشده محسوب نمی‌شود.');
+ }catch(error){message('ذخیره هندسه ناموفق بود: '+error.message);}
+}
+function resetMasterSceneTransform(){
+ if(!selectedMasterSceneId)return;
+ try{window.SargazSceneAPI.resetMasterSceneTransform(selectedMasterSceneId);renderMasterScene();message('اصلاح هندسه حذف شد و تبدیل اولیه مدل مرجع بازگردانی شد.');}
+ catch(error){message('بازگردانی ناموفق بود: '+error.message);}
 }
 function engineeringReviewPayloadFromExtracted(record,index,meta){
  const raw=record.values??record.text??record.geometry??record;

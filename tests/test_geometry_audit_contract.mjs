@@ -29,7 +29,7 @@ test('geometry audit UI is additive, read-only and loaded into the existing work
  const html=read('site/index.html');
  const ui=read('site/js/geometry-audit-ui.js');
  assert.match(html,/js\/geometry-audit-ui\.js/);
- assert.match(ui,/data-workspace-panel="equipment"/);
+ assert.match(ui,/data-equipment-view-panel="scene"/);
  assert.match(ui,/getSceneGeometryAudit/);
  assert.match(ui,/textContent/);
  assert.match(ui,/مختصات مدل مفهومی و غیرنقشه‌برداری‌شده/);
@@ -58,4 +58,27 @@ test('every conceptual layout asset has an explicit scene identity mapping or an
   else assert.ok(item.scene_asset_ids.length>0,item.layout_asset_id+' must have explicit scene targets');
   for(const id of item.scene_asset_ids)assert.ok(scene.includes("'"+id+"'"),'scene target must exist in the canonical scene source: '+id);
  }
+});
+
+
+test('visual child components are individually selectable from the master scene inspector',()=>{
+ const scene=read('site/js/sargaz-integrated-scene.js');
+ const ui=read('site/js/workspace-controller.js');
+ assert.match(scene,/function selectMasterScenePart\(ownerId,partId\)/);
+ assert.match(scene,/scene-part-selection/);
+ assert.match(scene,/selectMasterScenePart,/);
+ assert.match(ui,/data-master-part-id/);
+ assert.match(ui,/selectMasterScenePart/);
+});
+
+
+test('master scene inspector exposes explicit ownership, connectivity and parameter gaps',()=>{
+ const scene=read('site/js/sargaz-integrated-scene.js');
+ const ui=read('site/js/workspace-controller.js');
+ assert.match(scene,/ownerStatus:canonicalEquipmentId/);
+ assert.match(scene,/connectionStatus:isRoute/);
+ assert.match(scene,/parameterStatus:canonicalEquipmentId/);
+ assert.match(ui,/وضعیت مالکیت/);
+ assert.match(ui,/وضعیت اتصال/);
+ assert.match(ui,/وضعیت پارامترها/);
 });
