@@ -749,7 +749,9 @@
       if(metadataKeys.some(key=>JSON.stringify(existing[key]??null)!==JSON.stringify(next[key]??null))){Object.assign(existing,next);changed=true;}
     });
     project.sceneComponents.forEach(item=>{if(!incomingIds.has(item.id)&&item.orphaned!==true){item.orphaned=true;changed=true;}});
-    if(changed)write(project);
+    const seedReferenceComponents=!!project.modelBaseline&&!(project.modelBaseline.sceneComponents||[]).length&&incoming.length>0;
+    if(seedReferenceComponents){project.modelBaseline={...project.modelBaseline,sceneComponents:clone(incoming),sceneComponentManifest:'UWS-03',geometryCapturedAt:new Date().toISOString()};changed=true;}
+    if(changed)write(project,{replaceBaseline:seedReferenceComponents});
     return {total:project.sceneComponents.length,active:incoming.length,orphaned:project.sceneComponents.filter(x=>x.orphaned).length,added:added.length};
   }
   function updateSceneComponent(id,patch={}) {
