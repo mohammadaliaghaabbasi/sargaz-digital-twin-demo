@@ -97,6 +97,8 @@ const assert = require('node:assert/strict');
     assert.ok(masterScene.partCount > 0 && masterScene.uniquePartIds === masterScene.pipe.parts.length, 'selected visual subcomponents must receive stable owner-scoped part IDs');
     assert.equal(masterScene.pipe.id, 'PIPE-MILL-CYCLONE');
     assert.ok(masterScene.pipe.parts.length > 0, 'route geometry must expose its child visual components');
+    await desktop.locator('#ws-master-scene-search').fill('PIPE-MILL-CYCLONE');
+    await desktop.locator('[data-master-scene-id="PIPE-MILL-CYCLONE"]').scrollIntoViewIfNeeded();
     await desktop.locator('[data-master-scene-id="PIPE-MILL-CYCLONE"]').click();
     assert.match(await desktop.locator('#ws-master-scene-selection').textContent(), /PIPE-MILL-CYCLONE/);
     const beforeTransform = await desktop.evaluate(() => window.SargazSceneAPI.getMasterSceneAsset('PIPE-MILL-CYCLONE').position[0]);
