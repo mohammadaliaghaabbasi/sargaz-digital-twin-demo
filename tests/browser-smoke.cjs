@@ -33,13 +33,14 @@ const assert = require('node:assert/strict');
     assert.ok(componentAudit.summary.assemblies > 0, 'the component manifest must include scene assemblies');
     assert.ok(componentAudit.summary.parts > 0, 'the component manifest must include individual geometry parts');
     const sceneComponentSample = await desktop.evaluate(() => {
-      const inventory = window.SargazSceneAPI.getSceneInventory();
-      const part = inventory.components.find(x => x.kind !== 'ASSEMBLY' && x.ownerId === 'SCENE-GROUP:BALL-MILL');
-      return part ? {id:part.id,position:part.transform.position,revision:window.SargazProjectStore.load().model.revision} : null;
+      const inventory = window.SargazSceneAPI.getSceneComponentManifest();
+      const candidates = inventory.filter(x => x.kind !== 'ASSEMBLY' && x.ownerId === 'SCENE-GROUP:BALL-MILL');
+      const part = candidates.find(x => x.transform?.position);
+      return part ? {id:part.id,position:part.transform.position,revision:window.SargazProjectStore.load().model.revision,candidateCount:candidates.length} : {candidateCount:candidates.length,candidates:candidates.slice(0,5).map(x=>({id:x.id,kind:x.kind,transform:x.transform}))};
     });
-    assert.ok(sceneComponentSample?.id, 'the ball mill must expose separately addressable geometry parts');
+    assert.ok(sceneComponentSample?.id, 'the ball mill must expose separately addressable geometry parts with editable transforms: '+JSON.stringify(sceneComponentSample));
     const editedComponent = await desktop.evaluate(id => {
-      const before = window.SargazProjectStore.getSceneComponents().find(x => x.id === id);
+      const before = window.SargazSceneAPI.getSceneComponentManifest().find(x => x.id === id);
       const oldX = before.transform.position.x, revision = window.SargazProjectStore.load().model.revision;
       window.SargazSceneAPI.updateSceneComponent(id,{transform:{position:{x:oldX+0.25}}});
       const after = window.SargazProjectStore.getSceneComponents().find(x => x.id === id);
