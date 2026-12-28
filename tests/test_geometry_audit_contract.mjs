@@ -12,7 +12,7 @@ test('scene exposes a read-only rendered geometry audit without claiming survey 
  assert.match(scene,/AABB_CANDIDATE_REQUIRES_VISUAL_OR_CAD_REVIEW/);
  assert.match(scene,/getSceneGeometryAudit,/);
  assert.match(scene,/ROUTE_SEGMENT_AABB_V1/);
- assert.match(scene,/routeSamples=curve\.getPoints/);
+ assert.match(scene,/g\.userData\.routeSamples=samples\.map/);
  assert.match(scene,/routeRadius=\[r,r,r\]/);
  assert.match(scene,/ROUTE_TO_ASSET_CONTACT_CANDIDATE_REQUIRES_PORT_REVIEW/);
  assert.match(scene,/ROUTE_SEGMENT_AABB_CANDIDATE_REQUIRES_REVIEW/);
