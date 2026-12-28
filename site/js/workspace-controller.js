@@ -60,6 +60,8 @@ function init(){
  $('ws-eng-approve').addEventListener('click',approveEngineeringReviewRecord);
  $('ws-eng-reject').addEventListener('click',rejectEngineeringReviewRecord);
  $('ws-eng-apply-batch').addEventListener('click',commitEngineeringReviewBatch);
+ $('ws-eer-elements').addEventListener('click',handleEerElementClick);
+ $('ws-eer-search').addEventListener('input',()=>renderEerDiagnostics(window.SargazProjectStore.load()));
 
  ['ws-data-filter','ws-data-search'].forEach(id=>$(id).addEventListener(id==='ws-data-search'?'input':'change',renderDataRegister));
  ['ws-data-domain','ws-data-entity','ws-data-field'].forEach(id=>$(id).addEventListener('change',suggestDataKey));$('ws-data-key').addEventListener('input',()=>$('ws-data-key').dataset.auto='false');
@@ -443,9 +445,50 @@ async function importProject(e){const file=e.target.files?.[0];if(!file)return;t
 function downloadText(name,text,mime){const blob=new Blob([text],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function suggestDataKey(){const domain=$('ws-data-domain').value,entity=$('ws-data-entity').value.trim(),field=$('ws-data-field').value.trim();if(field&&(!$('ws-data-key').value||$('ws-data-key').dataset.auto==='true')){$('ws-data-key').value=[domain,entity,field].filter(Boolean).join('.');$('ws-data-key').dataset.auto='true';}}
 function clearDataForm(){editingDataId=null;['ws-data-entity','ws-data-field','ws-data-key','ws-data-value','ws-data-unit','ws-data-source-ref','ws-data-quality','ws-data-uncertainty','ws-data-uncertainty-unit','ws-data-measured-at','ws-data-approved-by','ws-data-valid-from','ws-data-valid-to','ws-data-notes'].forEach(id=>$(id).value='');$('ws-data-domain').value='process';$('ws-data-status').value='UNKNOWN';$('ws-data-source-type').value='OWNER_DATA';$('ws-data-apply').checked=false;$('ws-data-apply').disabled=true;$('ws-data-value').disabled=true;$('ws-data-key').dataset.auto='false';$('ws-data-editing').textContent='';$('ws-data-save').textContent='ثبت رکورد داده';}
+function eerFindElement(report,id,type){return report.elements.find(item=>item.elementId===id&&item.elementType===type);}
+function eerElementPath(item,report){
+ const byId=new Map(report.elements.map(x=>[x.elementId,x]));
+ const ref=id=>{const x=byId.get(String(id||''));return x?x.elementType+' '+x.elementId:String(id||'ثبت نشده');};
+ if(item.elementType==='EQUIPMENT')return 'تجهیز '+item.elementId+' · هندسه: '+(item.geometryRef?ref(item.geometryRef):'اتصال صریح به شیء صحنه ثبت نشده')+' · منبع: '+(item.sourceRefs.join('، ')||'ثبت نشده');
+ if(item.elementType==='SCENE_OBJECT')return 'شیء صحنه '+item.elementId+' · مالک تجهیز: '+(item.ownerRef?ref(item.ownerRef):'مالک ثبت نشده')+' · مرجع هندسه: '+(item.geometryRef||'ثبت نشده')+' · منبع: '+(item.sourceRefs.join('، ')||'ثبت نشده');
+ if(item.elementType==='PORT')return 'پورت '+item.elementId+' · متعلق به: '+ref(item.ownerRef)+' · جهت: '+item.direction+' · نوع کمیت: '+(item.quantityKind||'ثبت نشده')+' · منبع: '+(item.sourceRefs.join('، ')||'ثبت نشده');
+ if(item.elementType==='CONNECTION')return 'اتصال '+item.elementId+' · مبدأ: '+ref(item.from)+' / پورت '+(item.fromPort||'ثبت نشده')+' → مقصد: '+ref(item.to)+' / پورت '+(item.toPort||'ثبت نشده')+' · منبع: '+(item.sourceRefs.join('، ')||'ثبت نشده');
+ if(item.elementType==='STREAM')return 'جریان '+item.elementId+' · اتصال مرجع: '+ref(item.connectionRef)+' · پورت مبدأ: '+(item.fromPort||'ثبت نشده')+' · پورت مقصد: '+(item.toPort||'ثبت نشده')+' · منبع: '+(item.sourceRefs.join('، ')||'ثبت نشده');
+ if(item.elementType==='PARAMETER')return 'پارامتر '+item.parameterKey+' · مالک: '+ref(item.ownerRef)+' · واحد: '+(item.unit||'ثبت نشده')+' · نسخه منبع: '+(item.sourceRevision??'ثبت نشده')+' · منبع: '+(item.sourceRefs.join('، ')||'ثبت نشده');
+ return item.elementType+' '+item.elementId;
+}
+function renderEerDiagnostics(projectArg){
+ const summary=$('ws-eer-summary'),list=$('ws-eer-elements'),issues=$('ws-eer-issues');if(!summary||!list||!issues||!window.SargazAssetRegistry?.contract)return;
+ try{
+  const report=window.SargazAssetRegistry.contract(),query=($('ws-eer-search')?.value||'').trim().toLowerCase();
+  const s=report.summary;
+  summary.innerHTML='<b>قرارداد '+esc(report.contractVersion)+' · پروژه '+esc(report.projectId)+' · Revision '+esc(report.modelRevision)+'</b><br>عناصر '+s.elements+' · تجهیزات '+s.equipment+' · اشیای صحنه '+s.sceneObjects+' · پورت‌ها '+s.ports+' · اتصالات '+s.connections+' · جریان‌ها '+s.streams+' · پارامترها '+s.parameters+' · اجراها '+s.runs+'<br><b style="color:'+(report.valid?'#8ed0ad':'#f0a08d')+'">'+(report.valid?'بدون خطای قراردادی':'دارای '+s.errors+' خطای قراردادی')+'</b> · هشدارها '+s.warnings+' · گزارش فقط‌خواندنی';
+  const matches=report.elements.filter(item=>!query||[item.elementId,item.elementType,item.ownerRef,item.from,item.to,item.connectionRef,item.parameterKey,item.unit,...(item.sourceRefs||[])].join(' ').toLowerCase().includes(query));
+  list.innerHTML=matches.slice(0,120).map(item=>'<button type="button" class="ws-equipment" data-eer-id="'+esc(item.elementId)+'" data-eer-type="'+esc(item.elementType)+'"><b>'+esc(item.elementType)+' · '+esc(item.elementId)+'</b><small>'+esc(eerElementPath(item,report))+'</small><small>وضعیت: '+esc(item.status||'UNKNOWN')+' · Revision '+esc(item.modelRevision)+'</small></button>').join('')||'<small>عنصری با این جست‌وجو پیدا نشد.</small>';
+  const issueRows=[...report.errors.map(x=>({...x,severity:'ERROR'})),...report.warnings.map(x=>({...x,severity:'WARNING'}))];
+  issues.innerHTML=issueRows.slice(0,80).map(x=>'<div class="ws-equipment"><b>['+x.severity+'] '+esc(x.code)+'</b><small>عنصر: '+esc(x.elementId||'نامشخص')+' · '+esc(JSON.stringify(Object.fromEntries(Object.entries(x).filter(([k])=>!['code','elementId','severity'].includes(k)))))+'</small></div>').join('')||'<small>خطا یا هشدار EER ثبت نشده است.</small>';
+  if(matches.length>120)summary.innerHTML+=' · نمایش ۱۲۰ مورد نخست از '+matches.length+' عنصر';
+ }catch(error){summary.textContent='اجرای گزارش EER ناموفق بود: '+error.message;list.innerHTML='';issues.innerHTML='';}
+}
+function handleEerElementClick(event){
+ const button=event.target.closest('[data-eer-id]');if(!button)return;
+ const id=button.dataset.eerId,type=button.dataset.eerType,report=window.SargazAssetRegistry.contract(),item=eerFindElement(report,id,type);if(!item)return;
+ $('ws-eer-detail').textContent='مسیر ارتباط: '+eerElementPath(item,report)+' · پروژه '+report.projectId+' · Revision '+report.modelRevision;
+ const focus=equipmentId=>{if(!equipmentId)return false;const exists=window.SargazProjectStore.load().equipment.some(x=>x.id===equipmentId);if(!exists)return false;selected=equipmentId;window.SargazSceneAPI.focusEquipment(equipmentId);return true;};
+ if(type==='EQUIPMENT'){focus(item.elementId);return;}
+ if(type==='PORT'||type==='PARAMETER'||type==='SCENE_OBJECT'){if(item.ownerRef&&focus(item.ownerRef))return;}
+ if(type==='CONNECTION'){if(focus(item.from))message('اتصال '+id+' انتخاب شد؛ مبدأ و مقصد: '+item.from+' → '+item.to);return;}
+ if(type==='STREAM'){const link=report.elements.find(x=>x.elementType==='CONNECTION'&&x.elementId===item.connectionRef);if(link&&focus(link.from))message('جریان '+id+' از اتصال '+link.elementId+' به صحنه پیوند شد.');return;}
+ if(type==='PARAMETER'){
+  const record=window.SargazProjectStore.getDataCatalog().find(x=>String(x.id)===id);
+  if(record){showTab('data');$('ws-data-search').value=id;renderDataRegister();return;}
+ }
+ message('مسیر ارتباط نمایش داده شد؛ برای این نوع عنصر هنوز کنترل مستقیم صحنه تعریف نشده است.');
+}
 function renderIntegrity(){
  const root=$('ws-integrity-panel');if(!root)return;
  const p=window.SargazProjectStore.load(),engine=window.SargazIntegrityEngine;
+ renderEerDiagnostics(p);
  const report=p.integrity?.engineVersion==='INTEGRITY-1.1'?p.integrity:(engine?engine.analyze(p):p.integrity);if(!report)return;
  const labels=engine?.domainLabels||{},impact=report.impact||p.lastChange||{changed:[],affected:[]};
  const severity={critical:'بحرانی',high:'زیاد',medium:'متوسط',info:'اطلاع'};
