@@ -29,6 +29,7 @@ const assert = require('node:assert/strict');
     const geometryAudit = await desktop.evaluate(() => window.SargazSceneAPI.getSceneGeometryAudit());
     assert.ok(geometryAudit.summary.registeredGroups > 0, 'geometry audit must inspect registered scene groups');
     assert.equal(geometryAudit.coordinateBasis, 'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES');
+    assert.equal(geometryAudit.candidateMethod, 'ROUTE_SEGMENT_AABB_V1');
     assert.ok(geometryAudit.objects.every(x => x.dimensions.every(v => Number.isFinite(v) && v >= 0)), 'rendered world bounds must have finite nonnegative dimensions');
     const byId = Object.fromEntries(geometryAudit.objects.map(x => [x.id, x]));
     for (const [id, expected] of Object.entries({
