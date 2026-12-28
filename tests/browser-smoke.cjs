@@ -30,6 +30,7 @@ const assert = require('node:assert/strict');
     assert.ok(geometryAudit.summary.registeredGroups > 0, 'geometry audit must inspect registered scene groups');
     assert.equal(geometryAudit.coordinateBasis, 'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES');
     assert.equal(geometryAudit.candidateMethod, 'ROUTE_SEGMENT_AABB_V1');
+    assert.equal(geometryAudit.layoutRevision, 'SARGAZ-CONCEPT-LAYOUT-003');
     const hasBodyCandidate = (a,b) => geometryAudit.potentialOverlaps.some(x => [x.a,x.b].sort().join('|') === [a,b].sort().join('|') && x.contactLocation === 'ALONG_ROUTE_BODY');
     for (const [asset,route] of [
       ['CU-STOCK','PIPE-PROCESS-WATER-CU'],
