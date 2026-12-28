@@ -162,3 +162,8 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
  #ws-component-inspector .ws-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
  #ws-component-assemblies,#ws-component-parts{max-height:260px}
 }
+
+
+.component-geometry-details{margin:8px 0;border:1px solid #354b5f;border-radius:8px;background:#0b1723;padding:7px 9px}
+.component-geometry-details>summary{cursor:pointer;color:#d4c39f;font-size:10px}
+.component-geometry-details pre{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;color:#c5d4df;font:9px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;margin:8px 0 0;padding:8px;background:#08121c;border-radius:6px}
