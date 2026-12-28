@@ -229,7 +229,7 @@ function applyMasterSceneOverrides(){
  });
 }
 function masterSceneAssetRecord(id,g,includeParts=false){
- const box=new THREE.Box3().setFromObject(g),size=box.isEmpty()?new THREE.Vector3():box.getSize(new THREE.Vector3()),center=box.isEmpty()?new THREE.Vector3():box.getCenter(new THREE.Vector3());
+ const box=includeParts?new THREE.Box3().setFromObject(g):null,size=box&&!box.isEmpty()?box.getSize(new THREE.Vector3()):new THREE.Vector3(),center=box&&!box.isEmpty()?box.getCenter(new THREE.Vector3()):new THREE.Vector3();
  const position=g.position.toArray(),rotation=g.rotation.toArray().slice(0,3),scale=g.scale.toArray();let partCount=0;const parts=[];
  g.traverse(o=>{
   if(o===g||!o.isMesh)return;partCount++;if(!includeParts)return;
@@ -237,7 +237,7 @@ function masterSceneAssetRecord(id,g,includeParts=false){
   const partId=String(id)+'::'+path.join('/'),partBox=new THREE.Box3().setFromObject(o),partSize=partBox.isEmpty()?new THREE.Vector3():partBox.getSize(new THREE.Vector3());
   parts.push({id:partId,name:String(o.userData.part||o.name||o.type),kind:o.type,dimensions:partSize.toArray(),editable:false,ownerId:String(id)});
  });
- return {id:String(id),name:String(g.userData.name||id),category:String(g.userData.category||'unclassified'),geometryRole:String(g.userData.geometryRole||'ASSEMBLY'),status:String(g.userData.status||'SYNTHETIC'),description:String(g.userData.desc||''),position,rotation,scale,bounds:{min:box.isEmpty()?null:box.min.toArray(),max:box.isEmpty()?null:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),source:'RENDERED_WORLD_AABB_NOT_DESIGN_DIMENSIONS'},partCount,parts,editable:true,editScope:'MASTER_GROUP_TRANSFORM_ONLY',canonicalEquipmentId:Object.entries(sceneRefs).find(([,sceneId])=>sceneId===String(id))?.[0]||null};
+ return {id:String(id),name:String(g.userData.name||id),category:String(g.userData.category||'unclassified'),geometryRole:String(g.userData.geometryRole||'ASSEMBLY'),status:String(g.userData.status||'SYNTHETIC'),description:String(g.userData.desc||''),position,rotation,scale,bounds:includeParts?{min:box.isEmpty()?null:box.min.toArray(),max:box.isEmpty()?null:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),source:'RENDERED_WORLD_AABB_NOT_DESIGN_DIMENSIONS'}:null,partCount,parts,editable:true,editScope:'MASTER_GROUP_TRANSFORM_ONLY',canonicalEquipmentId:Object.entries(sceneRefs).find(([,sceneId])=>sceneId===String(id))?.[0]||null};
 }
 function getMasterSceneInventory(filter={}){
  const query=String(filter.query||'').trim().toLocaleLowerCase(),category=String(filter.category||'all');
@@ -662,7 +662,7 @@ function setTwinLayerVisibility(layer,visible){
 function refreshProjectScene(){makeUserEquipment();makeUserSceneObjects();applyMasterSceneOverrides();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}
 window.SargazSceneAPI=Object.freeze({
  version:'UWS-03',
- getSnapshot(){const p=window.SargazProjectStore?.load?.(),inventory=getMasterSceneInventory();return {version:'UWS-03',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,masterSceneAssetCount:inventory.length,masterScenePartCount:inventory.reduce((n,x)=>n+x.partCount,0),layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
+ getSnapshot(){const p=window.SargazProjectStore?.load?.(),masterSceneAssetCount=[...registry.keys()].filter(id=>!String(id).startsWith('USER-')).length;return {version:'UWS-03',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,masterSceneAssetCount,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
  selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,setTwinLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
  showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,updateMasterSceneTransform,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
