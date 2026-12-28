@@ -297,7 +297,7 @@ applySceneComponentOverrides();
 rebuildPickables();
 
 // Canonical workspace contract UWS-02: the homepage scene is the only editable viewport.
-let selectedEquipmentId=null,activeHighlight=null,placement=null;
+let selectedEquipmentId=null,selectedSceneComponentRuntimeId=null,activeHighlight=null,placement=null;
 let processOverlayVisible=false,processOverlayRequested=false,processOverlayGroup=null,operationalOverlayGroup=null;
 const sceneRefs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
 function disposeSceneObjectsRoot(){
@@ -362,7 +362,7 @@ function auditSceneComponents(){
 }
 function selectSceneComponent(id){
  const entry=componentRegistry.get(String(id));if(!entry)return false;
- const object=entry.object;selectedEquipmentId=String(id);clearSceneHighlight();
+ const object=entry.object;selectedSceneComponentRuntimeId=String(id);clearSceneHighlight();
  const bounds=new THREE.Box3().setFromObject(object);if(!bounds.isEmpty()){activeHighlight=new THREE.Box3Helper(bounds,0xe4bd70);scene.add(activeHighlight);}
  const record=window.SargazProjectStore?.getSceneComponents?.().find(x=>x.id===String(id))||entry.record;
  selection.textContent=record.name+' · '+record.id;
@@ -684,7 +684,7 @@ function setTwinLayerVisibility(layer,visible){
  const result=window.SargazProjectStore.setTwinLayerVisibility(layer,visible);
  applyTwinLayerVisibility();return result;
 }
-function refreshProjectScene(){makeUserEquipment();makeUserSceneObjects();registerUnclaimedSceneComponents();syncSceneComponentManifest();applySceneComponentOverrides();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}
+function refreshProjectScene(){makeUserEquipment();makeUserSceneObjects();registerUnclaimedSceneComponents();syncSceneComponentManifest();applySceneComponentOverrides();rebuildPickables();clearSceneHighlight();if(selectedSceneComponentRuntimeId&&componentRegistry.has(selectedSceneComponentRuntimeId))selectSceneComponent(selectedSceneComponentRuntimeId);else if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}
 window.SargazSceneAPI=Object.freeze({
  version:'UWS-02',
  getSnapshot(){const p=window.SargazProjectStore?.load?.(),inventory=sceneComponentInventory();return {version:'UWS-03',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,sceneComponentCount:inventory.active,sceneAssemblyCount:inventory.assemblies,scenePartCount:inventory.parts,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
