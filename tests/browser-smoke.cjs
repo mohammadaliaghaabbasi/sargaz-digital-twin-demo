@@ -18,6 +18,23 @@ const assert = require('node:assert/strict');
     assert.ok(geometryAudit.summary.registeredGroups > 0, 'geometry audit must inspect registered scene groups');
     assert.equal(geometryAudit.coordinateBasis, 'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES');
     assert.ok(geometryAudit.objects.every(x => x.dimensions.every(v => Number.isFinite(v) && v >= 0)), 'rendered world bounds must have finite nonnegative dimensions');
+    const byId = Object.fromEntries(geometryAudit.objects.map(x => [x.id, x]));
+    for (const [id, expected] of Object.entries({
+      'ROM-PILE':[0,0,0], 'GRIZZLY':[22,0,0], 'JAW-CRUSHER':[48,0,0],
+      'VIB-SCREEN-01':[76,0,-11], 'VIB-SCREEN-02':[76,0,11], 'CONE-CRUSHER':[104,0,0],
+      'FINE-ORE-BIN':[130,0,0], 'BALL-MILL':[160,0,0], 'CYCLONE-BANK':[180,0,-30],
+      'COND-TANK-CU':[210,0,-32], 'FLOT-CU':[244,0,-32], 'COND-TANK-ZN':[210,0,32], 'FLOT-ZN':[244,0,32],
+      'CU-THICKENER':[310,0,-44], 'ZN-THICKENER':[310,0,44], 'TAIL-THICKENER':[350,0,0],
+      'FILTER-PRESS-CU':[330,0,-72], 'FILTER-PRESS-ZN':[330,0,72], 'FILTER-PRESS-TAIL':[390,0,0],
+      'WATER-TANK-01':[420,0,-32], 'WATER-TANK-02':[420,0,32], 'CU-STOCK':[405,0,-100],
+      'ZN-STOCK':[405,0,100], 'TAILINGS-STACK':[470,0,0]
+    })) {
+      assert.ok(byId[id], 'spatially positioned scene group missing: '+id);
+      assert.ok(expected.every((v,i)=>Math.abs(byId[id].groupPosition[i]-v)<1e-6), 'unexpected group position: '+id);
+    }
+    for (const id of ['PIPE-MILL-CYCLONE','PIPE-CU-FLOT','PIPE-ZN-FLOT','PIPE-CU-CONC','PIPE-ZN-CONC','PIPE-CU-TAIL','PIPE-ZN-TAIL','PIPE-TAIL-FILTER','PIPE-RECLAIM-WATER','PIPE-PROCESS-WATER-CU','PIPE-PROCESS-WATER-ZN']) {
+      assert.ok(byId[id], 'registered process pipe missing from the canonical scene: '+id);
+    }
     assert.equal(new Set(geometryAudit.objects.map(x => x.id)).size, geometryAudit.objects.length, 'geometry audit object IDs must be unique');
     await desktop.locator('#ws-run-geometry-audit').click();
     await desktop.waitForFunction(() => document.querySelector('#ws-geometry-audit-result')?.textContent.includes('گروه‌های دارای هندسه'));
