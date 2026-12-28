@@ -335,7 +335,7 @@ function loadSceneComponentForm(item){
  selectedSceneComponentId=item.id;
  selectedSceneAssemblyId=item.kind==='ASSEMBLY'?item.id:(item.ownerId||null);
  const t=item.transform||{},p=t.position||{},r=t.rotation||{},scale=t.scale||{x:1,y:1,z:1},baseScale=item.baseTransform?.scale||{x:1,y:1,z:1},baseBounds=item.baseBounds||item.bounds||{x:0,y:0,z:0},currentDims={x:Number(baseBounds.x||0)*Number(scale.x||1)/Math.max(.000001,Number(baseScale.x||1)),y:Number(baseBounds.y||0)*Number(scale.y||1)/Math.max(.000001,Number(baseScale.y||1)),z:Number(baseBounds.z||0)*Number(scale.z||1)/Math.max(.000001,Number(baseScale.z||1))};
- $('ws-component-selection').textContent=item.name+' · '+item.id+' · '+item.kind+' · والد: '+(item.ownerId||'ریشه صحنه')+' · '+item.layer+' · '+item.status;
+ $('ws-component-selection').textContent=item.name+' · '+item.id+' · '+item.kind+' · والد: '+(item.ownerId||'ریشه صحنه')+' · '+item.layer+' · '+item.status+(item.connectionRef?' · اتصال فرآیندی: '+item.connectionRef:'')+(item.geometryRole?' · نقش هندسه: '+item.geometryRole:'');
  const b=item.bounds||{x:0,y:0,z:0};
  $('ws-component-bounds').textContent='ابعاد فعلی X/Y/Z: '+[currentDims.x,currentDims.y,currentDims.z].map(v=>Number(v).toLocaleString('fa-IR',{maximumFractionDigits:2})).join(' × ')+' واحد مدل · ابعاد پایه: '+[baseBounds.x,baseBounds.y,baseBounds.z].map(v=>Number(v).toLocaleString('fa-IR',{maximumFractionDigits:2})).join(' × ')+' · وضعیت منبع: '+item.status;
  [['x',p.x],['y',p.y],['z',p.z]].forEach(([k,v])=>$('ws-component-'+k).value=Number(v||0));
