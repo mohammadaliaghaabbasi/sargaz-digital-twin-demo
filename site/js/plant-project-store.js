@@ -263,7 +263,7 @@
     const serialized=JSON.stringify(project);
     try{root.localStorage.setItem(KEY,serialized);}
     catch(error){if(error?.name!=='QuotaExceededError'&&error?.code!==22)throw error;try{root.localStorage.removeItem(HISTORY_KEY);root.localStorage.removeItem(FUTURE_KEY);root.localStorage.removeItem(COMPONENT_HISTORY_KEY);root.localStorage.removeItem(COMPONENT_FUTURE_KEY);}catch(_){}root.localStorage.setItem(KEY,serialized);}
-    root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision, changeKind:meta.changeKind||project.lastMutationKind||'model',runCreated:meta.runCreated||null } }));
+    root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision, changeKind:meta.changeKind||project.lastMutationKind||'model',runCreated:meta.runCreated||null,scenarioCreated:meta.scenarioCreated||null } }));
     return clone(project);
   }
   function createBaseline(project, sourceKind='CURRENT_STATE_CAPTURED') {
@@ -711,9 +711,8 @@
   function recordScenario(input) {
     const project=read(),scenario={...clone(input),id:String(input.id||('SCN-'+Date.now().toString(36).toUpperCase())),createdAt:input.createdAt||new Date().toISOString(),modelRevision:Number(input.modelRevision??project.model.revision),modelSnapshot:modelSnapshot(project)};
     if(project.scenarios.some(x=>x.id===scenario.id))throw new Error('شناسه سناریوی تکراری است: '+scenario.id);
-    project.scenarios=[...(project.scenarios||[]),scenario].slice(-30);project.updatedAt=new Date().toISOString();
-    root.localStorage.setItem(KEY,JSON.stringify(project));
-    root.dispatchEvent(new CustomEvent('sargaz:project-updated',{detail:{key:KEY,revision:project.model.revision,scenarioCreated:scenario.id}}));
+    project.scenarios=[...(project.scenarios||[]),scenario].slice(-30);
+    publish(project,{changeKind:'scenario',scenarioCreated:scenario.id});
     return clone(scenario);
   }
   function getSimulationRun(id) { return clone(read().runs.find(x=>x.run_id===String(id))||null); }
