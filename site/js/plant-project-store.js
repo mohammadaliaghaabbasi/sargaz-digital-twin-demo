@@ -531,7 +531,7 @@
     updates.forEach(update => {
       const equipment = project.equipment.find(item => item.id === update.id);
       Object.assign(equipment, update.patch, {
-        status: 'APPROVED',
+        status: update.dataStatus || 'APPROVED',
         source: metadata.packageId || 'ENGINEERING_IMPORT',
         dataRecordRef: update.dataRecordId || null
       });
