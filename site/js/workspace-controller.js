@@ -112,7 +112,8 @@ function renderMasterScene(){
  const locked=!!item.canonicalEquipmentId||!item.editable;
  ['ws-master-x','ws-master-y','ws-master-z','ws-master-rx','ws-master-ry','ws-master-rz','ws-master-sx','ws-master-sy','ws-master-sz','ws-master-save','ws-master-reset'].forEach(id=>$(id).disabled=locked);
  $('ws-master-save').title=item.canonicalEquipmentId?'این جزء به رکورد تجهیزات متصل است؛ از فرم تجهیزات استفاده کنید.':!item.editable?'موقعیت این جزء توسط انیمیشن کنترل می‌شود.':'ذخیره تبدیل هندسی';
- partList.innerHTML=item.parts.map(part=>'<div class="master-part-row"><code>'+esc(part.id)+'</code><span>'+esc(part.name)+' · '+esc(fmt(part.dimensions))+'</span></div>').join('')||'<p class="muted">قطعه بصری فرزند ثبت نشده است.</p>';
+ partList.innerHTML=item.parts.map(part=>'<button type="button" class="master-part-row" data-master-part-id="'+esc(part.id)+'" data-master-part-owner="'+esc(item.id)+'"><code>'+esc(part.id)+'</code><span>'+esc(part.name)+' · '+esc(fmt(part.dimensions))+' · انتخاب و بازرسی</span></button>').join('')||'<p class="muted">قطعه بصری فرزند ثبت نشده است.</p>';
+ partList.querySelectorAll('[data-master-part-id]').forEach(button=>button.addEventListener('click',()=>{const ok=window.SargazSceneAPI.selectMasterScenePart(button.dataset.masterPartOwner,button.dataset.masterPartId);if(!ok)message('قطعه بصری در صحنه پیدا نشد؛ فهرست را دوباره بارگذاری کنید.');}));
 }
 function saveMasterSceneTransform(){
  if(!selectedMasterSceneId){message('ابتدا یک جزء از دفتر سه‌بعدی انتخاب کنید.');return;}
