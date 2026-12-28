@@ -784,10 +784,8 @@
     incoming.forEach(item=>{
       const existing=byId.get(item.id);
       if(!existing){project.sceneComponents.push(item);byId.set(item.id,item);added.push(item.id);changed=true;return;}
-      const geometryChanged=item.kind==='MESH'&&String(existing.geometryFingerprint||'')!==String(item.geometryFingerprint||'');
-      const next={...existing,ownerId:item.ownerId,ownerName:item.ownerName,name:item.name,kind:item.kind,geometryType:item.geometryType,geometryFingerprint:item.geometryFingerprint,geometryDataComplete:item.geometryDataComplete,geometryVertexCount:item.geometryVertexCount,geometryIndexCount:item.geometryIndexCount,geometryPositionItemSize:item.geometryPositionItemSize,geometryAttributeNames:item.geometryAttributeNames,geometryMaterialTypes:item.geometryMaterialTypes,layer:item.layer,bounds:geometryChanged?item.bounds:existing.bounds,
-        baseBounds:geometryChanged?item.bounds:existing.baseBounds,editable:item.editable,status:item.status,equipmentRef:item.equipmentRef,sceneObjectRef:item.sceneObjectRef,sourceRef:item.sourceRef,connectionRef:item.connectionRef,geometryRole:item.geometryRole,orphaned:false};
-      const metadataKeys=['ownerId','ownerName','name','kind','geometryType','geometryFingerprint','geometryDataComplete','geometryVertexCount','geometryIndexCount','geometryPositionItemSize','geometryAttributeNames','geometryMaterialTypes','layer','bounds','baseBounds','editable','status','equipmentRef','sceneObjectRef','sourceRef','connectionRef','geometryRole','orphaned'];
+      const next={...existing,ownerId:item.ownerId,name:item.name,kind:item.kind,geometryType:item.geometryType,geometryFingerprint:item.geometryFingerprint,geometryDataComplete:item.geometryDataComplete,layer:item.layer,editable:item.editable,status:item.status,equipmentRef:item.equipmentRef,sceneObjectRef:item.sceneObjectRef,sourceRef:item.sourceRef,connectionRef:item.connectionRef,geometryRole:item.geometryRole,orphaned:undefined};
+      const metadataKeys=['ownerId','name','kind','geometryType','geometryFingerprint','geometryDataComplete','layer','editable','status','equipmentRef','sceneObjectRef','sourceRef','connectionRef','geometryRole','orphaned'];
       if(metadataKeys.some(key=>JSON.stringify(existing[key]??null)!==JSON.stringify(next[key]??null))){Object.assign(existing,next);changed=true;}
     });
     project.sceneComponents.forEach(item=>{if(!incomingIds.has(item.id)&&item.orphaned!==true){item.orphaned=true;changed=true;}});
@@ -799,7 +797,7 @@
     if(index<0)throw new Error('جزء سه‌بعدی پیدا نشد: '+id);
     const previous=project.sceneComponents[index];
     if(previous.orphaned)throw new Error('این جزء دیگر در صحنه فعال نیست و قابل ویرایش نیست.');
-    const next={...previous,...patch,id:String(id),updatedAt:new Date().toISOString()};
+    const next={...previous,...patch,id:String(id)};if(Object.prototype.hasOwnProperty.call(patch,'transform'))next.transformOverride=patch.transformOverride!==false;if(Object.prototype.hasOwnProperty.call(patch,'visible'))next.visibilityOverride=patch.visibilityOverride!==false;
     if(patch.transform){const merged={};['position','rotation','scale'].forEach(key=>{merged[key]={...(previous.transform?.[key]||{}),...(patch.transform?.[key]||{})};});next.transform=normalizeComponentTransform(merged,previous.baseTransform);}
     project.sceneComponents[index]=normalizeSceneComponent(next,index,previous);
     pushStack(COMPONENT_HISTORY_KEY,{id:String(id),before:clone(previous),after:clone(project.sceneComponents[index])});
