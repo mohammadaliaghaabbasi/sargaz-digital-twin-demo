@@ -63,10 +63,36 @@ test('reference, working model and immutable solver snapshots are wired into the
   assert.match(workspace, /reference_snapshot/);
   assert.match(workspace, /model_snapshot/);
   assert.match(workspace, /SargazSceneAPI\.showDagResults/);
-  assert.match(scene, /version:'UWS-02'/);
+  assert.match(scene, /version:'UWS-03'/);
   assert.match(scene, /sceneModelRevision/);
 });
 
+test('the master scene registry exposes every selectable group and stable owner-scoped visual part IDs', () => {
+  const scene = read('site/js/sargaz-integrated-scene.js');
+  const registry = read('site/js/asset-registry.js');
+  const home = read('site/index.html');
+  const workspace = read('site/js/workspace-controller.js');
+  assert.match(scene, /getMasterSceneInventory/);
+  assert.match(scene, /getMasterSceneAsset/);
+  assert.match(scene, /updateMasterSceneTransform/);
+  assert.match(scene, /partId=String\(id\)\+'::'/);
+  assert.match(registry, /sceneInventory/);
+  assert.match(registry, /getSceneAsset/);
+  assert.match(home, /data-equipment-view="scene"/);
+  assert.match(home, /ws-master-scene-list/);
+  assert.match(home, /ws-master-part-list/);
+  assert.match(workspace, /function renderMasterScene/);
+  assert.match(workspace, /saveMasterSceneTransform/);
+});
+test('master geometry overrides are versioned, reversible and included in immutable simulation snapshots', () => {
+  const store = read('site/js/plant-project-store.js');
+  assert.match(store, /sceneOverrides: \[\]/);
+  assert.match(store, /function updateSceneOverride/);
+  assert.match(store, /function removeSceneOverride/);
+  assert.match(store, /sceneOverrides: clone\(project\.sceneOverrides \|\| \[\]\)/);
+  assert.match(store, /sceneOverrides:project\.sceneOverrides\|\|\[\]/);
+  assert.match(store, /project\.sceneOverrides=clone\(baseline\.sceneOverrides\|\|\[\]\)/);
+});
 test('survey CRS, detailed geometry and real-device validation are not falsely marked complete', () => {
   const referenceContract = read('docs/REFERENCE-AND-WORKING-MODEL-FA-EN.md');
   const architecture = read('docs/UNIFIED_SCENE_ARCHITECTURE_DECISION_FA_EN.md');
