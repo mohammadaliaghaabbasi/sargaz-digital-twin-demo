@@ -27,6 +27,18 @@
   if(p.sourceType==='pfd-pid'&&!p.records.length)errors.push('PROCESS_GRAPH_RECORDS_REQUIRED');
   if(p.sourceType==='laboratory'&&!p.records.length)errors.push('LAB_RESULT_RECORDS_REQUIRED');
   if(p.sourceType==='operational'&&!p.records.length)errors.push('OPERATIONAL_RECORDS_REQUIRED');
+  const requiredByType={
+   'survey-cad':['geometryType'],
+   'oem-equipment':['equipmentTag','manufacturer','model'],
+   'pfd-pid':['recordKind','sourceTag'],
+   'laboratory':['sampleId','analyte','method','value','unit','timestamp'],
+   'operational':['tag','value','unit','timestamp','timeZone']
+  };
+  (p.records||[]).forEach((r,i)=>{
+   (requiredByType[p.sourceType]||[]).forEach(field=>{if(r[field]===undefined||r[field]===null||r[field]==='')errors.push('SOURCE_TYPE_FIELD_REQUIRED:'+field+':'+i);});
+   if(p.sourceType==='pfd-pid'&&r.recordKind==='connection'&&(!nonempty(r.fromRef)||!nonempty(r.toRef)))errors.push('PROCESS_CONNECTION_ENDPOINTS_REQUIRED:'+i);
+   if(p.sourceType==='survey-cad'&&r.geometryType==='point'&&!Array.isArray(r.coordinates))errors.push('SURVEY_POINT_COORDINATES_REQUIRED:'+i);
+  });
   const ids=new Set();
   (p.records||[]).forEach((r,i)=>{
    if(!nonempty(r.recordId))errors.push('RECORD_ID_REQUIRED:'+i);
@@ -37,7 +49,7 @@
    if(r.mapping?.targetId&&!nonempty(r.mapping.targetType))errors.push('MAPPING_TARGET_TYPE_REQUIRED:'+i);
    if(r.mapping?.status==='approved'&&(!nonempty(r.mapping.targetId)||!nonempty(r.mapping.approvedBy)||!nonempty(r.mapping.approvalRef)))errors.push('APPROVED_MAPPING_EVIDENCE_REQUIRED:'+i);
   });
-  if(p.status==='approved'&&!p.approvals.some(a=>nonempty(a.approver)&&nonempty(a.role)&&nonempty(a.approvalRef)))errors.push('PACKAGE_APPROVAL_EVIDENCE_REQUIRED');
+  if(p.status==='approved'&&!(p.approvals||[]).some(a=>nonempty(a.approver)&&nonempty(a.role)&&nonempty(a.approvalRef)))errors.push('PACKAGE_APPROVAL_EVIDENCE_REQUIRED');
   if(p.status==='approved'&&p.records.some(r=>r.mapping?.status==='pending'))warnings.push('PACKAGE_HAS_UNRESOLVED_RECORD_MAPPINGS');
   return {valid:errors.length===0,errors,warnings};
  }
