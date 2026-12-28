@@ -250,6 +250,20 @@ function getMasterSceneInventory(filter={}){
   .sort((a,b)=>a.category.localeCompare(b.category)||a.id.localeCompare(b.id));
 }
 function getMasterSceneAsset(id){const g=registry.get(String(id));return g&&!String(id).startsWith('USER-')?masterSceneAssetRecord(id,g,true):null;}
+function masterScenePartId(ownerId,o,g){
+ const path=[];let current=o;while(current&&current!==g){path.unshift((current.name||current.type||'part')+'['+(current.parent?.children.indexOf(current)??0)+']');current=current.parent;}
+ return String(ownerId)+'::'+path.join('/');
+}
+function selectMasterScenePart(ownerId,partId){
+ const g=registry.get(String(ownerId));if(!g)return false;
+ let found=null;g.traverse(o=>{if(found||o===g||!o.isMesh)return;if(masterScenePartId(ownerId,o,g)===String(partId))found=o;});
+ if(!found)return false;
+ clearSceneHighlight();const bounds=new THREE.Box3().setFromObject(found);
+ if(!bounds.isEmpty()){activeHighlight=new THREE.Box3Helper(bounds,0x55c9a5);scene.add(activeHighlight);}
+ selection.textContent=String(found.userData.part||found.name||found.type)+' · '+String(partId)+' · مالک: '+String(ownerId);
+ window.dispatchEvent(new CustomEvent('sargaz:scene-part-selection',{detail:{ownerId:String(ownerId),partId:String(partId),name:String(found.userData.part||found.name||found.type),kind:found.type,dimensions:bounds.getSize(new THREE.Vector3()).toArray(),editable:false,editScope:'INSPECT_ONLY_PARENT_GROUP_TRANSFORM'}}));
+ return true;
+}
 function resetMasterSceneTransform(id){
  const key=String(id),g=registry.get(key),baseline=masterTransformBaseline.get(key);
  if(!g||!baseline)throw new Error('جزء مرجع یا تبدیل اولیه آن پیدا نشد: '+key);
@@ -678,7 +692,7 @@ window.SargazSceneAPI=Object.freeze({
  version:'UWS-03',
  getSnapshot(){const p=window.SargazProjectStore?.load?.(),masterSceneAssetCount=[...registry.keys()].filter(id=>!String(id).startsWith('USER-')).length;return {version:'UWS-03',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,masterSceneAssetCount,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
  selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,setTwinLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
- showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,updateMasterSceneTransform,resetMasterSceneTransform,
+ showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,selectMasterScenePart,updateMasterSceneTransform,resetMasterSceneTransform,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,setEquipmentVisibility:setProjectEquipmentVisibility,
  duplicateEquipment(id,options){const item=window.SargazProjectStore.duplicateEquipment(id,options);selectSceneEquipment(item.id);return item;},
