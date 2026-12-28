@@ -112,3 +112,35 @@ Do not replace existing IDs or create parallel stores. Introduce a versioned **E
 ## English summary
 
 The repository already has substantial foundations: a canonical ProjectStore, equipment/link registries, a read-only asset projection, baseline comparison, a DAG solver, central 3D stream overlay, provenance-aware data records, engineering review/import and integrity checks. The true gap is not another standalone module. It is the missing typed, revision-scoped relationship contract joining ports, connections, parameters, geometry and immutable solver results. The next implementation should validate and extend existing stores, not create parallel ones.
+
+## Runtime implementation update / به‌روزرسانی پیاده‌سازی
+
+### EER v1 read-only validator
+
+Implemented as an extension of the existing `SargazAssetRegistry`; no parallel registry or persistent schema migration was introduced.
+
+- Public API: `SargazAssetRegistry.contract()`
+- Contract: `EER 1.0.0`
+- Projects typed projections for equipment, scene objects, ports, connections, streams and data-catalog parameters.
+- Validates project ownership where declared, unique cross-type IDs, connection endpoints, port existence/ownership/direction, explicit scene ownership/geometry references, parameter ownership and supported field units.
+- Validates immutable run snapshot project/revision, result revision and solved-edge references against canonical connection IDs.
+- Reports missing stream-to-connection identity and unspecified solver version as warnings; it does not fabricate a link.
+- The validator is read-only and does not normalize or write project data.
+
+### Tests added
+
+`tests/test_eer_contract.mjs` covers:
+- coherent equipment → port → connection → stream and parameter relationships;
+- missing endpoints and ports, wrong port owner and port direction;
+- scene owner and explicit geometry references;
+- parameter owner/unit/status;
+- legacy streams without connection references;
+- cross-project elements, immutable run revision and solved-edge-to-connection binding.
+
+The quality workflow now runs this test file and syntax-checks the extended registry.
+
+### Implementation boundary
+
+EER v1 is a validation/projection contract, not yet a full persistence model. Canonical ports and stream records remain optional existing domain collections; no IDs are backfilled. The 3D renderer's built-in master-scene equipment still does not have a persisted per-equipment geometry reference in every case. The next implementation increment must connect the EER report to workspace diagnostics and bind renderer/solver overlays to the exact canonical connection and run identity. Baseline comparison extension remains pending.
+
+No real Sargaz source data, reference baseline or operational data was changed.
