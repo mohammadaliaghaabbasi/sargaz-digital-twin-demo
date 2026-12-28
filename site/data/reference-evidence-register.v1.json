@@ -12,8 +12,26 @@
       "scale_status": "NOT_TO_SCALE",
       "coordinate_system": "local arbitrary demo coordinates; metres are not survey-verified",
       "north_reference": null,
-      "asset_count": 15,
-      "asset_ids": ["ROM-01","CR-01","SC-01","BIN-01","ML-01","COND-CU","FLOT-CU","COND-ZN","FLOT-ZN","TH-CU","FP-CU","TH-ZN","FP-ZN","TH-TL","WATER","FLOT-BULK","TAIL-FP"],
+      "asset_count": 17,
+      "asset_ids": [
+        "ROM-01",
+        "CR-01",
+        "SC-01",
+        "BIN-01",
+        "ML-01",
+        "COND-CU",
+        "FLOT-CU",
+        "COND-ZN",
+        "FLOT-ZN",
+        "TH-CU",
+        "FP-CU",
+        "TH-ZN",
+        "FP-ZN",
+        "TH-TL",
+        "WATER",
+        "FLOT-BULK",
+        "TAIL-FP"
+      ],
       "notes": "The declared asset_count is intentionally 17 based on the enumerated equipment array; see validation test. All geometry is placeholder."
     },
     {
@@ -21,7 +39,12 @@
       "path": "site/js/plant-project-store.js",
       "source_status": "SYNTHETIC",
       "asset_count": 4,
-      "asset_ids": ["CR-01","ML-01","FLOT-CU","TH-TL"],
+      "asset_ids": [
+        "CR-01",
+        "ML-01",
+        "FLOT-CU",
+        "TH-TL"
+      ],
       "connection_count": 3,
       "notes": "Application seed; not a complete plant equipment register."
     }
@@ -30,9 +53,31 @@
     {
       "conflict_id": "REF-INV-001",
       "type": "ASSET_INVENTORY_SCOPE_MISMATCH",
-      "sources": ["SRC-PLANT-LAYOUT-SYNTHETIC","SRC-PROJECT-STORE-SEED"],
-      "overlap_ids": ["CR-01","ML-01","FLOT-CU","TH-TL"],
-      "layout_only_ids": ["ROM-01","SC-01","BIN-01","COND-CU","COND-ZN","FLOT-ZN","TH-CU","FP-CU","TH-ZN","FP-ZN","WATER","FLOT-BULK","TAIL-FP"],
+      "sources": [
+        "SRC-PLANT-LAYOUT-SYNTHETIC",
+        "SRC-PROJECT-STORE-SEED"
+      ],
+      "overlap_ids": [
+        "CR-01",
+        "ML-01",
+        "FLOT-CU",
+        "TH-TL"
+      ],
+      "layout_only_ids": [
+        "ROM-01",
+        "SC-01",
+        "BIN-01",
+        "COND-CU",
+        "COND-ZN",
+        "FLOT-ZN",
+        "TH-CU",
+        "FP-CU",
+        "TH-ZN",
+        "FP-ZN",
+        "WATER",
+        "FLOT-BULK",
+        "TAIL-FP"
+      ],
       "store_only_ids": [],
       "resolution": "DO_NOT_AUTO_MERGE; require source approval and explicit asset mapping"
     },
