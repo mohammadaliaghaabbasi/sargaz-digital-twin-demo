@@ -19,6 +19,12 @@
    geometryStatus:String(x.geometryStatus||'UNKNOWN'),geometryRef:x.geometryRef||null,
    source:String(x.source||'UNKNOWN'),sourceRef:x.sourceRef||null,revision:Number(p.model?.revision||0),raw:x
   }));
+  (p.sceneComponents||[]).forEach(x=>items.push({
+   id:String(x.id),recordType:'sceneComponent',objectType:String(x.kind||'MESH'),name:String(x.name||x.id),
+   layer:String(x.layer||'plantEquipment'),ownerRef:x.ownerId||null,position:x.transform?.position||null,dims:x.bounds||null,
+   visible:x.visible!==false,enabled:x.enabled!==false,geometryStatus:String(x.status||'UNKNOWN'),geometryRef:x.geometryType||null,
+   source:'MASTER_SCENE_MANIFEST',sourceRef:x.sourceRef||null,revision:Number(p.model?.revision||0),orphaned:x.orphaned===true,raw:x
+  }));
   (p.links||[]).forEach(x=>items.push({
    id:String(x.id),recordType:'processConnection',objectType:String(x.kind||'process-stream'),name:String(x.name||x.id),
    layer:'processConnections',from:String(x.from||''),to:String(x.to||''),fromPort:x.fromPort||null,toPort:x.toPort||null,
@@ -65,7 +71,7 @@
   return {
    valid:duplicates.length===0&&invalid.length===0&&missingDomainIds.length===0&&unlinkedData.length===0&&unlinkedDomainRefs.length===0,
    revision:Number(project.model?.revision||0),total:items.length,
-   counts:{equipment:items.filter(x=>x.recordType==='equipment').length,sceneObjects:items.filter(x=>x.recordType==='sceneObject').length,processConnections:items.filter(x=>x.recordType==='processConnection').length,domainRecords:domainRecords.length,dataRecords:(project.dataCatalog||[]).length,simulationRuns:runs.length},
+   counts:{equipment:items.filter(x=>x.recordType==='equipment').length,sceneObjects:items.filter(x=>x.recordType==='sceneObject').length,sceneComponents:items.filter(x=>x.recordType==='sceneComponent'&&!x.orphaned).length,orphanedSceneComponents:items.filter(x=>x.recordType==='sceneComponent'&&x.orphaned).length,processConnections:items.filter(x=>x.recordType==='processConnection').length,domainRecords:domainRecords.length,dataRecords:(project.dataCatalog||[]).length,simulationRuns:runs.length},
    duplicates,invalid,unlinkedData,domainCoverage,domainRecords,missingDomainIds,unlinkedDomainRefs,invalidRuns
   };
  }
@@ -92,6 +98,8 @@
   };
   (project.equipment||[]).forEach(x=>{const id=String(x.id||'');equipmentById.set(id,x);register({id,projectId:x.projectId,elementType:'EQUIPMENT',sourceRefs:[x.sourceRef].filter(Boolean),status:String(x.status||project.datasetStatus||'UNKNOWN'),geometryRef:x.sceneObjectRef||x.geometryElementRef||null});});
   (project.sceneObjects||[]).forEach(x=>register({id:String(x.id||''),projectId:x.projectId,elementType:'SCENE_OBJECT',sourceRefs:[x.sourceRef,...(x.documentRefs||[])].filter(Boolean),status:String(x.geometryStatus||'UNKNOWN'),ownerRef:x.equipmentRef||x.equipmentId||x.assetId||null,geometryRef:x.geometryRef||null}));
+  const sceneComponentIds=new Set((project.sceneComponents||[]).map(x=>String(x.id)));
+  (project.sceneComponents||[]).forEach(x=>register({id:String(x.id||''),projectId:x.projectId,elementType:'SCENE_COMPONENT',sourceRefs:[x.sourceRef].filter(Boolean),status:String(x.status||'UNKNOWN'),ownerRef:x.ownerId||null,geometryType:String(x.geometryType||'UNKNOWN'),layer:String(x.layer||'plantEquipment'),editable:x.editable!==false,orphaned:x.orphaned===true,equipmentRef:x.equipmentRef||null,sceneObjectRef:x.sceneObjectRef||null}));
   (project.links||[]).forEach(x=>{const id=String(x.id||'');connectionById.set(id,x);register({id,projectId:x.projectId,elementType:'CONNECTION',sourceRefs:[x.sourceRef].filter(Boolean),status:String(x.status||'UNKNOWN'),from:String(x.from||''),to:String(x.to||''),fromPort:x.fromPort||null,toPort:x.toPort||null});});
   const process=project.domains?.process||{};
   (Array.isArray(process.ports)?process.ports:[]).forEach(port=>{
@@ -101,6 +109,7 @@
   const sceneIds=new Set((project.sceneObjects||[]).map(x=>String(x.id)));
   elements.filter(x=>x.elementType==='EQUIPMENT').forEach(e=>{if(e.geometryRef&&!sceneIds.has(String(e.geometryRef)))add(errors,'UNKNOWN_GEOMETRY_REFERENCE',e.elementId,{geometryRef:String(e.geometryRef)});});
   elements.filter(x=>x.elementType==='SCENE_OBJECT'&&x.ownerRef).forEach(e=>{if(!equipmentById.has(String(e.ownerRef)))add(errors,'UNKNOWN_SCENE_OWNER',e.elementId,{ownerRef:String(e.ownerRef)});});
+   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.ownerRef).forEach(e=>{if(!sceneComponentIds.has(String(e.ownerRef)))add(errors,'SCENE_COMPONENT_PARENT_NOT_FOUND',e.elementId,{ownerRef:e.ownerRef});});
   elements.filter(x=>x.elementType==='PORT').forEach(e=>{if(!e.ownerRef||!equipmentById.has(String(e.ownerRef)))add(errors,'PORT_OWNER_NOT_FOUND',e.elementId,{ownerRef:e.ownerRef});});
   elements.filter(x=>x.elementType==='CONNECTION').forEach(e=>{
    if(!equipmentById.has(e.from))add(errors,'UNKNOWN_CONNECTION_SOURCE',e.elementId,{equipmentRef:e.from});
@@ -114,7 +123,7 @@
    });
   });
   const domainRecordIds=new Set();Object.values(project.domains||{}).forEach(bucket=>{if(!bucket||typeof bucket!=='object')return;Object.entries(bucket).forEach(([key,rows])=>{if(key!=='records'&&Array.isArray(rows))rows.forEach(row=>{const id=row?.id??row?.recordId??row?.sampleId;if(id!==undefined&&id!==null)domainRecordIds.add(String(id));});});});
-  const knownOwners=new Set([...equipmentById.keys(),...sceneIds,...(project.links||[]).map(x=>String(x.id)),...domainRecordIds,...Object.keys(project.domains||{})]);
+  const knownOwners=new Set([...equipmentById.keys(),...sceneIds,...sceneComponentIds,...(project.links||[]).map(x=>String(x.id)),...domainRecordIds,...Object.keys(project.domains||{})]);
   const unitByField={capacity:'t/h',availability:'%',power:'kW',powerKw:'kW',eff:'%','dims.length':'m','dims.width':'m','dims.height':'m'};
   (project.dataCatalog||[]).forEach(record=>{
    const id=String(record.id||'');register({id,projectId:record.projectId,elementType:'PARAMETER',sourceRefs:[record.sourceRef].filter(Boolean),status:String(record.dataStatus||'UNKNOWN'),ownerRef:record.entityRef||null,parameterKey:String(record.field||record.key||''),unit:String(record.unit||''),sourceRevision:record.sourceRevision??record.recordRevision??null});
@@ -150,7 +159,7 @@
    });
    if(run.model_revision!==undefined&&Number(run.model_revision)>revision)add(errors,'RUN_FROM_FUTURE_REVISION',id,{runRevision:Number(run.model_revision),currentRevision:revision});
   });
-  return {contract:'EER',contractVersion:'1.0.0',projectId,modelRevision:revision,readOnly:true,valid:errors.length===0,summary:{elements:elements.length,equipment:elements.filter(x=>x.elementType==='EQUIPMENT').length,sceneObjects:elements.filter(x=>x.elementType==='SCENE_OBJECT').length,ports:elements.filter(x=>x.elementType==='PORT').length,connections:elements.filter(x=>x.elementType==='CONNECTION').length,streams:elements.filter(x=>x.elementType==='STREAM').length,parameters:elements.filter(x=>x.elementType==='PARAMETER').length,runs:runs.length,errors:errors.length,warnings:warnings.length},elements,errors,warnings};
+  return {contract:'EER',contractVersion:'1.0.0',projectId,modelRevision:revision,readOnly:true,valid:errors.length===0,summary:{elements:elements.length,equipment:elements.filter(x=>x.elementType==='EQUIPMENT').length,sceneObjects:elements.filter(x=>x.elementType==='SCENE_OBJECT').length,sceneComponents:elements.filter(x=>x.elementType==='SCENE_COMPONENT').length,ports:elements.filter(x=>x.elementType==='PORT').length,connections:elements.filter(x=>x.elementType==='CONNECTION').length,streams:elements.filter(x=>x.elementType==='STREAM').length,parameters:elements.filter(x=>x.elementType==='PARAMETER').length,runs:runs.length,errors:errors.length,warnings:warnings.length},elements,errors,warnings};
  }
 
  root.SargazAssetRegistry=Object.freeze({list,get,audit,contract,subscribe});
