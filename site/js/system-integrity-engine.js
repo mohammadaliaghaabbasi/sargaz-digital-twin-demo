@@ -58,6 +58,14 @@
   }
   if(JSON.stringify(before?.links||[])!==JSON.stringify(after?.links||[])){changed.push('process:links');['process','massBalance','simulation','advisor','reporting'].forEach(x=>out.add(x));}
   if(JSON.stringify(before?.model?.feedNodeIds||[])!==JSON.stringify(after?.model?.feedNodeIds||[])||JSON.stringify(before?.model?.productNodeIds||[])!==JSON.stringify(after?.model?.productNodeIds||[])){changed.push('process:endpoints');['process','simulation','advisor','reporting'].forEach(x=>out.add(x));}
+  const oldComponents=new Map((before?.sceneComponents||[]).map(x=>[String(x.id),x])),newComponents=new Map((after?.sceneComponents||[]).map(x=>[String(x.id),x]));
+  for(const id of new Set([...oldComponents.keys(),...newComponents.keys()])){
+   const a=oldComponents.get(id),b=newComponents.get(id);
+   if(JSON.stringify(a)!==JSON.stringify(b)){
+    const component=b||a;changed.push('sceneComponent:'+id);out.add('site');out.add('simulation');out.add('advisor');out.add('reporting');
+    if(component?.layer==='processConnections'){out.add('process');out.add('massBalance');}else out.add('assets');
+   }
+  }
   const oldRecords=new Map((before?.dataCatalog||[]).map(x=>[x.id,x])),newRecords=new Map((after?.dataCatalog||[]).map(x=>[x.id,x]));
   for(const id of new Set([...oldRecords.keys(),...newRecords.keys()])){
    const a=oldRecords.get(id),b=newRecords.get(id);if(JSON.stringify(a)!==JSON.stringify(b)){const r=b||a;changed.push('data:'+r.key);out.add(r.domain||'general');if(r.applyToModel){['assets','process','simulation','advisor','reporting'].forEach(x=>out.add(x));}}
