@@ -508,16 +508,22 @@
       "to": "COND-TANK-ZN"
     },
     {
+      "id": "PIPE-REAGENT-HEADER",
+      "type": "REAGENT_DOSING_PIPE",
+      "from": "REAGENT-STATION",
+      "to": "REAGENT-HEADER"
+    },
+    {
       "id": "PIPE-REAGENT-CU",
       "type": "REAGENT_DOSING_PIPE",
       "from": "REAGENT-STATION",
-      "to": "FLOT-CU"
+      "to": "COND-TANK-CU"
     },
     {
       "id": "PIPE-REAGENT-ZN",
       "type": "REAGENT_DOSING_PIPE",
       "from": "REAGENT-STATION",
-      "to": "FLOT-ZN"
+      "to": "COND-TANK-ZN"
     },
     {
       "id": "BELT-CU-FILTER-STOCK",
