@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 const source=fs.readFileSync(new URL('../site/js/asset-registry.js',import.meta.url),'utf8');
+const eerSource=fs.readFileSync(new URL('../site/js/engineering-element-reference.js',import.meta.url),'utf8');
 function setup(project){
  const listeners=[];
  const store={load:()=>structuredClone(project),subscribe:fn=>(listeners.push(fn),()=>{})};
@@ -47,4 +48,13 @@ test('simulation runs must retain a snapshot and exact revision binding',()=>{
 test('domain records without stable IDs are surfaced instead of receiving invented IDs',()=>{
  const r=setup({model:{revision:1},equipment:[],sceneObjects:[],links:[],dataCatalog:[],domains:{minePlanning:{benches:[{elevation:1200}]}}});
  assert.deepEqual(JSON.parse(JSON.stringify(r.audit().missingDomainIds)),[{domain:'minePlanning',collection:'benches',index:0}]);
+});
+
+test('asset registry exposes the EER validation report through the same audit surface',()=>{
+ const listeners=[];const project={projectId:'P-EER',model:{revision:2},equipment:[{id:'EQ-1'}],sceneObjects:[],links:[],domains:{process:{ports:[],streams:[]}},dataCatalog:[],runs:[]};
+ const window={SargazProjectStore:{load:()=>structuredClone(project),subscribe:fn=>(listeners.push(fn),()=>{})}};
+ vm.runInNewContext(source,{window,JSON,Set,Map,String,Number,TypeError});
+ vm.runInNewContext(eerSource,{window,JSON,Map,Set,String,Number,Object,Array});
+ const report=window.SargazAssetRegistry.audit().engineeringIdentity;
+ assert.equal(report.contract,'EER-1.0');assert.equal(report.projectId,'P-EER');assert.equal(report.valid,true);
 });
