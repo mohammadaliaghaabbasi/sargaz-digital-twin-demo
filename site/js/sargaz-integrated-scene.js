@@ -266,7 +266,7 @@ function masterScenePartId(ownerId,o,g){
 }
 function getCanvasMasterPartPickTarget(){
  const rect=canvas.getBoundingClientRect(),samples=[[0,0],[-.3,0],[.3,0],[0,-.3],[0,.3],[-.55,-.35],[.55,-.35],[-.55,.35],[.55,.35]];
- for(const [x,y] of samples){ray.setFromCamera(new THREE.Vector2(x,y),camera);const hit=ray.intersectObjects(pickables,false).find(item=>{const owner=item.object.userData.owner;return owner&&!String(owner.userData.id||'').startsWith('USER-');});if(!hit)continue;const owner=hit.object.userData.owner,ownerId=String(owner.userData.id),partId=masterScenePartId(ownerId,hit.object,owner);return {x:rect.left+(x+1)*.5*rect.width,y:rect.top+(1-y)*.5*rect.height,ownerId,partId,name:String(hit.object.userData.part||hit.object.name||hit.object.type)};}
+ for(const [x,y] of samples){ray.setFromCamera(new THREE.Vector2(x,y),camera);const hit=ray.intersectObjects(pickables,false).find(item=>{const owner=item.object.userData.owner;return owner&&!String(owner.userData.id||'').startsWith('USER-');});if(!hit)continue;const owner=hit.object.userData.owner,ownerId=String(owner.userData.id),partId=masterScenePartId(ownerId,hit.object,owner);return {x:rect.left+(x+1)*.5*rect.width,y:rect.top+(1-y)*.5*rect.height,canvasId:canvas.id,ownerId,partId,name:String(hit.object.userData.part||hit.object.name||hit.object.type)};}
  return null;
 }
 function selectMasterScenePart(ownerId,partId){
