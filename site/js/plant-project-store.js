@@ -784,9 +784,9 @@
       const existing=byId.get(item.id);
       if(!existing){project.sceneComponents.push(item);byId.set(item.id,item);added.push(item.id);changed=true;return;}
       const geometryChanged=item.kind==='MESH'&&JSON.stringify(existing.bounds)!==JSON.stringify(item.bounds);
-      const next={...existing,ownerId:item.ownerId,name:item.name,kind:item.kind,geometryType:item.geometryType,layer:item.layer,bounds:geometryChanged?item.bounds:existing.bounds,
+      const next={...existing,ownerId:item.ownerId,ownerName:item.ownerName,name:item.name,kind:item.kind,geometryType:item.geometryType,layer:item.layer,bounds:geometryChanged?item.bounds:existing.bounds,
         baseBounds:geometryChanged?item.bounds:existing.baseBounds,editable:item.editable,status:item.status,equipmentRef:item.equipmentRef,sceneObjectRef:item.sceneObjectRef,sourceRef:item.sourceRef,connectionRef:item.connectionRef,geometryRole:item.geometryRole,orphaned:false};
-      const metadataKeys=['ownerId','name','kind','geometryType','layer','bounds','baseBounds','editable','status','equipmentRef','sceneObjectRef','sourceRef','connectionRef','geometryRole','orphaned'];
+      const metadataKeys=['ownerId','ownerName','name','kind','geometryType','layer','bounds','baseBounds','editable','status','equipmentRef','sceneObjectRef','sourceRef','connectionRef','geometryRole','orphaned'];
       if(metadataKeys.some(key=>JSON.stringify(existing[key]??null)!==JSON.stringify(next[key]??null))){Object.assign(existing,next);changed=true;}
     });
     project.sceneComponents.forEach(item=>{if(!incomingIds.has(item.id)&&item.orphaned!==true){item.orphaned=true;changed=true;}});
