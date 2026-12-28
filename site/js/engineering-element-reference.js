@@ -20,6 +20,14 @@
   arr(p.equipment).forEach(raw=>{const x=add('EQUIPMENT',raw,{name:String(raw.name||raw.id),geometryRef:raw.geometryRef||null});if(x)equipment.set(x.elementId,raw);});
   arr(p.sceneObjects).forEach(raw=>{const x=add('SCENE_OBJECT',raw,{name:String(raw.name||raw.id),geometryRef:raw.geometryRef||raw.id});if(x)scene.set(x.elementId,raw);});
   arr(p.links).forEach(raw=>{const x=add('CONNECTION',raw,{from:id(raw.from),to:id(raw.to),fromPort:raw.fromPort||null,toPort:raw.toPort||null});if(x)connections.set(x.elementId,raw);});
+  const domainIds=new Set();
+  Object.entries(p.domains||{}).forEach(([domain,bucket])=>{
+   if(!bucket||typeof bucket!=='object'||Array.isArray(bucket))return;
+   Object.entries(bucket).forEach(([collection,records])=>{
+    if(collection==='records'||!Array.isArray(records))return;
+    records.forEach(raw=>{if(!raw||typeof raw!=='object'||Array.isArray(raw))return;const x=add('DOMAIN_RECORD',raw,{domain,collection});if(x)domainIds.add(x.elementId);});
+   });
+  });
   const process=p.domains?.process||{};
   arr(process.ports).forEach(raw=>{const x=add('PORT',raw,{equipmentRef:id(raw.equipmentRef||raw.equipmentId||raw.ownerEquipmentId),direction:String(raw.direction||'UNKNOWN')});if(x)ports.set(x.elementId,raw);});
   const streams=[];
@@ -54,7 +62,7 @@
    if(direction&&!['IN','OUT','BIDIRECTIONAL','UNKNOWN'].includes(direction))errors.push({code:'INVALID_PORT_DIRECTION',elementId:portId,direction});
   });
   items.filter(x=>x.elementType==='PARAMETER').forEach(parameter=>{
-   if(parameter.entityRef&&!equipment.has(parameter.entityRef)&&!scene.has(parameter.entityRef)&&!connections.has(parameter.entityRef))
+   if(parameter.entityRef&&!equipment.has(parameter.entityRef)&&!scene.has(parameter.entityRef)&&!connections.has(parameter.entityRef)&&!domainIds.has(parameter.entityRef))
     errors.push({code:'UNRESOLVED_PARAMETER_OWNER',elementId:parameter.elementId,reference:parameter.entityRef});
    if(!parameter.entityRef)warnings.push({code:'UNBOUND_PARAMETER',elementId:parameter.elementId});
    const raw=arr(p.dataCatalog).find(r=>id(r.id)===parameter.elementId)||{};
