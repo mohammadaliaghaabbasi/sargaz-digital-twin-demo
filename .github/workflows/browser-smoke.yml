@@ -5,6 +5,7 @@ on:
     paths:
       - "site/**"
       - "tests/browser-smoke.cjs"
+      - "tests/spatial-clearance-audit.cjs"
       - "tests/test_governance_engine.mjs"
       - ".github/workflows/browser-smoke.yml"
   pull_request:
@@ -50,3 +51,5 @@ jobs:
         run: node tests/test_governance_engine.mjs
       - name: Run desktop and mobile-emulation smoke tests
         run: node tests/browser-smoke.cjs
+      - name: Export read-only spatial AABB clearance candidates
+        run: node --check tests/spatial-clearance-audit.cjs && node tests/spatial-clearance-audit.cjs
