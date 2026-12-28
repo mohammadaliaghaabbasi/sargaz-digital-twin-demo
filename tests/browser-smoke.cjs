@@ -89,7 +89,7 @@ const assert = require('node:assert/strict');
     const masterScene = await desktop.evaluate(() => {
       const inventory = window.SargazAssetRegistry.sceneInventory();
       const pipe = window.SargazAssetRegistry.getSceneAsset('PIPE-MILL-CYCLONE');
-      const allParts = inventory.flatMap(item => window.SargazAssetRegistry.getSceneAsset(item.id).parts);
+      const allParts = inventory.flatMap(item => window.SargazSceneAPI.getMasterScenePartInventory(item.id));
       const parts = pipe.parts.map(part => part.id);
       return { count:inventory.length, uniqueIds:new Set(inventory.map(x=>x.id)).size, partCount:inventory.reduce((n,x)=>n+x.partCount,0), allPartCount:allParts.length, uniqueAllPartIds:new Set(allParts.map(part=>part.id)).size, invalidPartOwners:allParts.filter(part=>!part.id.startsWith(part.ownerId+'::')).length, uniquePartIds:new Set(parts).size, pipe };
     });
