@@ -219,6 +219,10 @@ function makeWholeSite(){
 }
 
 makeWholeSite();
+// Immutable in-memory transform baseline captured before any Working Model overrides.
+const masterTransformBaseline=new Map([...registry.entries()].map(([id,g])=>[String(id),{
+ position:g.position.toArray(),rotation:g.rotation.toArray().slice(0,3),scale:g.scale.toArray()
+}]));
 
 function applyMasterSceneOverrides(){
  const overrides=window.SargazProjectStore?.load?.()?.sceneOverrides||[];
@@ -246,6 +250,15 @@ function getMasterSceneInventory(filter={}){
   .sort((a,b)=>a.category.localeCompare(b.category)||a.id.localeCompare(b.id));
 }
 function getMasterSceneAsset(id){const g=registry.get(String(id));return g&&!String(id).startsWith('USER-')?masterSceneAssetRecord(id,g,true):null;}
+function resetMasterSceneTransform(id){
+ const key=String(id),g=registry.get(key),baseline=masterTransformBaseline.get(key);
+ if(!g||!baseline)throw new Error('جزء مرجع یا تبدیل اولیه آن پیدا نشد: '+key);
+ if(Object.entries(sceneRefs).some(([,sceneId])=>sceneId===key))throw new Error('این جزء به تجهیز canonical متصل است؛ بازنشانی آن باید از فرم همان تجهیز انجام شود.');
+ window.SargazProjectStore.removeSceneOverride(key);
+ g.position.fromArray(baseline.position);g.rotation.set(...baseline.rotation);g.scale.fromArray(baseline.scale);
+ rebuildPickables();clearSceneHighlight();selectSceneEquipment(key);
+ return getMasterSceneAsset(key);
+}
 function updateMasterSceneTransform(id,patch={}){
  const item=getMasterSceneAsset(id);if(!item)throw new Error('جزء مرجع سه‌بعدی پیدا نشد: '+id);
  if(item.canonicalEquipmentId)throw new Error('این تجهیز به رکورد مهندسی '+item.canonicalEquipmentId+' متصل است؛ موقعیت و ابعاد آن را از فرم تجهیزات ویرایش کنید.');
@@ -665,7 +678,7 @@ window.SargazSceneAPI=Object.freeze({
  version:'UWS-03',
  getSnapshot(){const p=window.SargazProjectStore?.load?.(),masterSceneAssetCount=[...registry.keys()].filter(id=>!String(id).startsWith('USER-')).length;return {version:'UWS-03',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,masterSceneAssetCount,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
  selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,setTwinLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
- showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,updateMasterSceneTransform,
+ showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,updateMasterSceneTransform,resetMasterSceneTransform,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,setEquipmentVisibility:setProjectEquipmentVisibility,
  duplicateEquipment(id,options){const item=window.SargazProjectStore.duplicateEquipment(id,options);selectSceneEquipment(item.id);return item;},
