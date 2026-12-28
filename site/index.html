@@ -300,6 +300,45 @@ body>footer{display:none}
    <div id="ws-baseline-summary" class="muted">در حال بررسی مدل مرجع…</div>
    <div class="ws-actions"><button class="ws-action" id="ws-baseline-set">ثبت وضعیت فعلی به‌عنوان مرجع جدید</button><button class="ws-action" id="ws-baseline-reset">بازگردانی مدل کاری به مرجع</button></div>
   </div>
+  <div class="ws-card" id="ws-engineering-review">
+   <h3>دریافت و بررسی بسته مهندسی / Engineering Intake &amp; Specialist Review</h3>
+   <p class="muted">فایل ابتدا استخراج می‌شود؛ هیچ رکوردی پیش از تأیید متخصص وارد مدل کاری نمی‌شود. پروژه و Revision هنگام شروع بسته ثبت و هنگام اعمال دوباره کنترل می‌شوند.</p>
+   <div class="ws-fields">
+    <label>نوع منبع / Source Type<select id="ws-eng-source-type"><option value="SURVEY_CAD">Survey / CAD</option><option value="OEM_EQUIPMENT">OEM Equipment</option><option value="PFD_PID">PFD / P&amp;ID</option><option value="LABORATORY">Laboratory</option><option value="OPERATIONAL">Operational</option></select></label>
+    <label>شناسه بسته / Package ID<input id="ws-eng-package-id" placeholder="مثلاً SARGAZ-SURVEY-R01"></label>
+    <label>مالک/ارائه‌دهنده / Owner<input id="ws-eng-owner" placeholder="نام واحد یا متخصص ارائه‌دهنده"></label>
+    <label>نسخه منبع / Source Revision<input id="ws-eng-source-revision" placeholder="R01 / Rev.B"></label>
+    <label>انتخاب فایل / Select File<input id="ws-eng-file" type="file" accept=".csv,.xlsx,.xls,.pdf,.dxf,.dwg,text/csv,application/pdf"></label>
+    <label>پروژه مقصد / Target Project<input id="ws-eng-project-id" readonly></label>
+   </div>
+   <div class="ws-actions"><button class="ws-action primary" id="ws-eng-extract">استخراج و ساخت صف بررسی / Extract &amp; Review</button><button class="ws-action" id="ws-eng-reset">پاک‌کردن بسته</button><span id="ws-eng-package-status" class="muted">هنوز فایلی انتخاب نشده است.</span></div>
+   <div class="ws-fields">
+    <label>شناسه متخصص بررسی‌کننده / Reviewer<input id="ws-eng-reviewer" placeholder="نام و سمت متخصص"></label>
+    <label>مدرک/مرجع تأیید / Approval Evidence<input id="ws-eng-evidence" placeholder="شماره گزارش، صفحه، امضا یا سند"></label>
+    <label>دلیل رد / Rejection Reason<input id="ws-eng-rejection-reason" placeholder="دلیل رد رکورد انتخاب‌شده"></label>
+   </div>
+   <div class="ws-grid">
+    <div><h4>صف رکوردها / Extracted Records</h4><div id="ws-eng-record-list" class="ws-equipment-list"></div><div id="ws-eng-summary" class="muted">بسته‌ای بارگذاری نشده است.</div></div>
+    <div>
+     <h4>بازبینی رکورد انتخاب‌شده / Selected Record Review</h4>
+     <input id="ws-eng-record-id" type="hidden">
+     <div id="ws-eng-raw" class="muted">یک رکورد را از صف انتخاب کنید.</div>
+     <div class="ws-fields">
+      <label>حوزه داده / Domain<select id="ws-eng-domain"><option value="general">عمومی</option><option value="site">سایت و GIS</option><option value="geology">زمین‌شناسی</option><option value="minePlanning">برنامه‌ریزی معدن</option><option value="fleet">ناوگان</option><option value="assets">تجهیزات</option><option value="process">فرآیند</option><option value="laboratory">آزمایشگاه</option><option value="massBalance">موازنه</option><option value="flotation">فلوتاسیون</option><option value="dewatering">آبگیری</option><option value="utilities">آب و انرژی</option></select></label>
+      <label>شناسه هدف / Entity ID<input id="ws-eng-entity" placeholder="مثلاً CR-01 یا SAMPLE-001"></label>
+      <label>پارامتر / Field<input id="ws-eng-field" placeholder="مثلاً capacity یا cu_grade"></label>
+      <label>کلید یکتا / Data Key<input id="ws-eng-key" placeholder="مثلاً assets.CR-01.capacity"></label>
+      <label>مقدار / Value<input id="ws-eng-value" placeholder="برای UNKNOWN خالی"></label>
+      <label>واحد / Unit<input id="ws-eng-unit" value="dimensionless"></label>
+      <label>وضعیت / Data Status<select id="ws-eng-status"><option value="UNKNOWN">UNKNOWN</option><option value="MEASURED">MEASURED</option><option value="APPROVED">APPROVED</option><option value="ASSUMED">ASSUMED</option><option value="SYNTHETIC">SYNTHETIC</option></select></label>
+      <label>زمان اندازه‌گیری / Measured At<input id="ws-eng-measured-at" type="datetime-local"></label>
+      <label style="grid-column:1/-1"><span><input id="ws-eng-apply-model" type="checkbox"> اعمال صریح به پارامتر تجهیز / Apply to supported equipment field</span></label>
+     </div>
+     <div class="ws-actions"><button class="ws-action" id="ws-eng-save-edit">ذخیره اصلاح رکورد / Save Edit</button><button class="ws-action primary" id="ws-eng-approve">تأیید رکورد / Approve</button><button class="ws-action" id="ws-eng-reject">رد رکورد / Reject</button></div>
+    </div>
+   </div>
+   <div class="ws-actions"><button class="ws-action primary" id="ws-eng-apply-batch">اعمال رکوردهای تأییدشده به مدل کاری / Commit Approved Batch</button><span id="ws-eng-commit-status" class="muted">هنوز بسته‌ای برای اعمال وجود ندارد.</span></div>
+  </div>
   <div class="ws-card">
    <h3>مرکز داده مهندسی / Engineering Data Hub</h3>
    <p class="muted">داده‌های نمونه را با داده واقعی جایگزین کنید. هر رکورد به حوزه، تجهیز/گره، پارامتر، واحد، منبع و وضعیت اعتبار متصل می‌شود. ثبت داده در این مرکز به‌تنهایی آن را وارد محاسبات عملیاتی نمی‌کند؛ اتصال هر پارامتر به مدل محاسباتی باید صریح و اعتبارسنجی شود.</p>
@@ -398,5 +437,6 @@ fetch('data/site-evidence.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Erro
 <script src="js/mine-haulage-engine.js"></script>
 <script src="js/mass-balance-engine.js"></script>
 <script src="js/dag-process-engine.js?v=sargaz-dag-1"></script>
-<script src="js/workspace-controller.js?v=sargaz-dag-1"></script>
+<script src="js/engineering-file-adapters.js?v=engineering-adapters-20261228"></script>
+<script src="js/workspace-controller.js?v=engineering-review-20261228"></script>
 </body></html>
