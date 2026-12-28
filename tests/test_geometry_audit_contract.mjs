@@ -16,6 +16,8 @@ test('scene exposes a read-only rendered geometry audit without claiming survey 
  assert.match(scene,/routeRadius=\[r,r,r\]/);
  assert.match(scene,/ROUTE_TO_ASSET_CONTACT_CANDIDATE_REQUIRES_PORT_REVIEW/);
  assert.match(scene,/ROUTE_SEGMENT_AABB_CANDIDATE_REQUIRES_REVIEW/);
+ assert.match(scene,/geometryRole='ROAD'/);
+ assert.match(scene,/includes\(a\.geometryRole\)/);
  assert.match(scene,/No automatic geometry correction or asset deletion is performed/);
 });
 
