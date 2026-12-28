@@ -249,11 +249,18 @@
   }
   function pushStack(key, value) {
     const stack = readStack(key); stack.push(clone(value));
-    root.localStorage.setItem(key, JSON.stringify(stack.slice(-20)));
+    while(stack.length>20)stack.shift();
+    while(stack.length){
+      try{root.localStorage.setItem(key,JSON.stringify(stack));return;}
+      catch(error){if(error?.name!=='QuotaExceededError'&&error?.code!==22)throw error;stack.shift();}
+    }
+    try{root.localStorage.removeItem(key);}catch(_){}
   }
   function publish(project,meta={}) {
     project.updatedAt = new Date().toISOString();
-    root.localStorage.setItem(KEY, JSON.stringify(project));
+    const serialized=JSON.stringify(project);
+    try{root.localStorage.setItem(KEY,serialized);}
+    catch(error){if(error?.name!=='QuotaExceededError'&&error?.code!==22)throw error;try{root.localStorage.removeItem(HISTORY_KEY);root.localStorage.removeItem(FUTURE_KEY);}catch(_){}root.localStorage.setItem(KEY,serialized);}
     root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision, changeKind:meta.changeKind||project.lastMutationKind||'model' } }));
     return clone(project);
   }
