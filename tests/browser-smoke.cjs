@@ -108,6 +108,16 @@ const assert = require('node:assert/strict');
     const afterTransform = await desktop.evaluate(() => ({ position:window.SargazSceneAPI.getMasterSceneAsset('PIPE-MILL-CYCLONE').position[0], snapshot:window.SargazProjectStore.modelSnapshot?.(window.SargazProjectStore.load()) }));
     assert.ok(Math.abs(afterTransform.position-(beforeTransform+1.25))<1e-6, 'saved master geometry transform must update the rendered scene');
     assert.ok(await desktop.locator('#ws-master-part-list .master-part-row').count()>0, 'selected group must expose its child-part inventory');
+    await desktop.evaluate(() => { window.__lastScenePartSelection = null; window.addEventListener('sargaz:scene-part-selection', e => { window.__lastScenePartSelection = e.detail; }, { once: true }); });
+    const firstVisualPart = desktop.locator('#ws-master-part-list .master-part-row').first();
+    const firstVisualPartId = await firstVisualPart.getAttribute('data-master-part-id');
+    assert.ok(firstVisualPartId, 'visual child rows must carry an owner-scoped part ID');
+    await firstVisualPart.click();
+    await desktop.waitForFunction(id => document.querySelector('#selection')?.textContent.includes(id), firstVisualPartId);
+    const childSelection = await desktop.evaluate(() => window.__lastScenePartSelection);
+    assert.equal(childSelection?.ownerId, 'PIPE-MILL-CYCLONE', 'selected visual child must resolve to its canonical owner');
+    assert.equal(childSelection?.editable, false, 'visual child inspection must not imply independent geometry editing');
+
     await desktop.locator('#ws-master-reset').click();
     await desktop.waitForFunction(() => !window.SargazProjectStore.load().sceneOverrides.some(x=>x.id==='PIPE-MILL-CYCLONE'));
     const restoredTransform = await desktop.evaluate(() => window.SargazSceneAPI.getMasterSceneAsset('PIPE-MILL-CYCLONE').position[0]);
