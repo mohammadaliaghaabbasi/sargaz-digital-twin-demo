@@ -5,6 +5,8 @@
   const LEGACY_KEY = 'sargaz.plantStudio.project.v1';
   const HISTORY_KEY = KEY + '.undo';
   const FUTURE_KEY = KEY + '.redo';
+  const COMPONENT_HISTORY_KEY = KEY + '.scene-component-undo';
+  const COMPONENT_FUTURE_KEY = KEY + '.scene-component-redo';
   const clone = value => JSON.parse(JSON.stringify(value));
   const numberOr = (value, fallback) => value === undefined || value === null || value === '' ? fallback : Number(value);
   const seed = () => ({
@@ -405,6 +407,26 @@
     }
     return publish(project,{changeKind:options.changeKind||'model'});
   }
+  function restoreSceneComponentHistory(sourceKey,destinationKey,mode){
+    const project=read(),stack=readStack(sourceKey);if(!stack.length)return null;
+    const entry=stack.pop(),index=project.sceneComponents.findIndex(item=>item.id===entry.id);
+    if(index<0)return null;
+    project.sceneComponents[index]=clone(mode==='undo'?entry.before:entry.after);
+    root.localStorage.setItem(sourceKey,JSON.stringify(stack));
+    const result=write(project,{skipHistory:true,changeKind:'sceneComponent'});
+    pushStack(destinationKey,entry);
+    return result;
+  }
+  function undo(){
+    const project=read();
+    if(project.lastMutationKind==='sceneComponent'&&readStack(COMPONENT_HISTORY_KEY).length)return restoreSceneComponentHistory(COMPONENT_HISTORY_KEY,COMPONENT_FUTURE_KEY,'undo');
+    return restoreStack(HISTORY_KEY,FUTURE_KEY);
+  }
+  function redo(){
+    const project=read();
+    if(project.lastMutationKind==='sceneComponent'&&readStack(COMPONENT_FUTURE_KEY).length)return restoreSceneComponentHistory(COMPONENT_FUTURE_KEY,COMPONENT_HISTORY_KEY,'redo');
+    return restoreStack(FUTURE_KEY,HISTORY_KEY);
+  }
   function restoreStack(fromKey, toKey) {
     const source = readStack(fromKey);
     if (!source.length) return null;
@@ -774,7 +796,9 @@
     const next={...previous,...patch,id:String(id),updatedAt:new Date().toISOString()};
     if(patch.transform){const merged={};['position','rotation','scale'].forEach(key=>{merged[key]={...(previous.transform?.[key]||{}),...(patch.transform?.[key]||{})};});next.transform=normalizeComponentTransform(merged,previous.baseTransform);}
     project.sceneComponents[index]=normalizeSceneComponent(next,index,previous);
-    write(project,{changeKind:'sceneComponent'});return clone(project.sceneComponents[index]);
+    pushStack(COMPONENT_HISTORY_KEY,{id:String(id),before:clone(previous),after:clone(project.sceneComponents[index])});
+    root.localStorage.removeItem(COMPONENT_FUTURE_KEY);
+    write(project,{changeKind:'sceneComponent',skipHistory:true});return clone(project.sceneComponents[index]);
   }
   function setSceneComponentVisibility(id,visible){return updateSceneComponent(id,{visible:!!visible}).visible;}
   function addSceneObject(input) {
@@ -849,8 +873,8 @@
       project.datasetStatus=baseline.datasetStatus||project.datasetStatus;
       return write(project);
     },
-    undo() { return restoreStack(HISTORY_KEY, FUTURE_KEY); },
-    redo() { return restoreStack(FUTURE_KEY, HISTORY_KEY); },
+    undo,
+    redo,
     canUndo() { return readStack(HISTORY_KEY).length > 0; },
     canRedo() { return readStack(FUTURE_KEY).length > 0; },
     subscribe(callback) {
