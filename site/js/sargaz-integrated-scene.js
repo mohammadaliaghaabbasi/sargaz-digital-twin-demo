@@ -201,7 +201,8 @@ function makeWholeSite(){
  makeConveyor('BELT-TAILINGS-STACK','نوار انتقال کیک باطله به محوطه دپو',[399,4,0],[442,4,0],1.2);
  makeConveyor('BELT-CU-FILTER-STOCK','نوار انتقال کیک کنسانتره مس به انبار',[339,4,-72],[392,4,-100],.9);
  makeConveyor('BELT-ZN-FILTER-STOCK','نوار انتقال کیک کنسانتره روی به انبار',[339,4,72],[392,4,100],.9);
- makeProcessPipe('PIPE-RECLAIM-WATER','خط آب بازیافتی تیکنر به مخازن',[[350,4,0],[380,4,0],[402,4,-20],[420,4,-32]],.22,M.water);makeProcessPipe('PIPE-PROCESS-WATER-CU','خط آب برگشتی به مدار مس',[[420,4,-32],[400,4,-112],[260,4,-120],[210,4,-32]],.2,M.water);
+ makeProcessPipe('PIPE-RECLAIM-WATER','خط آب بازیافتی تیکنر به مخازن',[[350,4,0],[380,4,0],[402,4,-20],[420,4,-32]],.22,M.water);
+ makeProcessPipe('PIPE-RECLAIM-WATER-02','خط آب بازیافتی به مخزن دوم',[[350,4,0],[380,4,0],[402,4,20],[420,4,32]],.22,M.water);makeProcessPipe('PIPE-PROCESS-WATER-CU','خط آب برگشتی به مدار مس',[[420,4,-32],[400,4,-112],[260,4,-120],[210,4,-32]],.2,M.water);
  makeProcessPipe('PIPE-REAGENT-CU','خط تزریق معرف به مدار مس',[[210,4,78],[230,4,78],[250,4,52],[244,4,-32]],.12,M.gold);makeProcessPipe('PIPE-PROCESS-WATER-ZN','خط آب برگشتی به مدار روی',[[420,4,32],[400,4,112],[260,4,120],[210,4,32]],.2,M.water);
  makeProcessPipe('PIPE-REAGENT-ZN','خط تزریق معرف به مدار روی',[[210,4,78],[230,4,78],[250,4,52],[244,4,32]],.12,M.gold);
  // visual section labels along single continuous site axis
