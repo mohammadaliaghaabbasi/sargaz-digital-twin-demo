@@ -875,8 +875,8 @@
     },
     undo,
     redo,
-    canUndo() { return readStack(HISTORY_KEY).length > 0; },
-    canRedo() { return readStack(FUTURE_KEY).length > 0; },
+    canUndo() { const p=read();return (p.lastMutationKind==='sceneComponent'&&readStack(COMPONENT_HISTORY_KEY).length>0)||readStack(HISTORY_KEY).length>0; },
+    canRedo() { const p=read();return (p.lastMutationKind==='sceneComponent'&&readStack(COMPONENT_FUTURE_KEY).length>0)||readStack(FUTURE_KEY).length>0; },
     subscribe(callback) {
       const handler = event => callback(event.detail || null);
       const storageHandler = event => { if (event.key === KEY) callback({ external: true }); };
