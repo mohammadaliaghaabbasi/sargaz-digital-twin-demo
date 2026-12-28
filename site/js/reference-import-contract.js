@@ -43,12 +43,13 @@
   return {valid:errors.length===0&&conflicts.length===0,errors,conflicts,missingBySource,uniqueAssetIds:[...byId.keys()].sort()};
  }
  function validateProcessGraph(graph,assetIds){
-  const errors=[],ids=new Set(assetIds||[]),portIds=new Set(),edgeIds=new Set();
-  for(const p of graph?.ports||[]){if(!p.id||portIds.has(p.id))errors.push(fail('PORT_ID_DUPLICATE_OR_MISSING','Port IDs must be unique.',{portId:p.id||null}));portIds.add(p.id);}
+  const errors=[],ids=new Set(assetIds||[]),portIds=new Set(),portById=new Map(),edgeIds=new Set();
+  for(const p of graph?.ports||[]){if(!p.id||portIds.has(p.id))errors.push(fail('PORT_ID_DUPLICATE_OR_MISSING','Port IDs must be unique.',{portId:p.id||null}));portIds.add(p.id);portById.set(p.id,p);if(!p.assetId||!ids.has(p.assetId))errors.push(fail('PORT_ASSET_UNKNOWN','Each port must belong to a registered asset.',{portId:p.id||null,assetId:p.assetId||null}));}
   for(const e of graph?.streams||[]){
    if(!e.id||edgeIds.has(e.id))errors.push(fail('STREAM_ID_DUPLICATE_OR_MISSING','Stream IDs must be unique.',{streamId:e.id||null}));edgeIds.add(e.id);
    if(!ids.has(e.fromAssetId)||!ids.has(e.toAssetId))errors.push(fail('STREAM_ASSET_UNKNOWN','Stream endpoint asset is not registered.',{streamId:e.id}));
    if(!e.fromPortId||!e.toPortId||!portIds.has(e.fromPortId)||!portIds.has(e.toPortId))errors.push(fail('STREAM_PORT_UNKNOWN','Stream must reference registered source and target ports.',{streamId:e.id}));
+   else if(portById.get(e.fromPortId)?.assetId!==e.fromAssetId||portById.get(e.toPortId)?.assetId!==e.toAssetId)errors.push(fail('STREAM_PORT_ASSET_MISMATCH','Stream ports must belong to their declared endpoint assets.',{streamId:e.id}));
    if(e.unit===undefined||!e.unit)errors.push(fail('STREAM_UNIT_MISSING','Stream unit is required.',{streamId:e.id}));
   }
   return {valid:errors.length===0,errors};
