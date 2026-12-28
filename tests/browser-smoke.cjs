@@ -294,6 +294,9 @@ const assert = require('node:assert/strict');
 
     // Direct add, placement confirmation, edit and delete all target the master scene.
     await desktop.locator('[data-workspace-tab="equipment"]').click();
+    // The equipment workspace has multiple subviews; explicitly open the add/edit view before using its controls.
+    await desktop.locator('[data-equipment-view="assets"]').click();
+    await desktop.locator('#ws-new-name').waitFor({ state: 'visible', timeout: 10000 });
     await desktop.locator('#ws-new-name').fill('تجهیز آزمون مرورگر');
     await desktop.locator('#ws-new-capacity').fill('88');
     await desktop.locator('#ws-add').click();
