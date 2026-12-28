@@ -332,15 +332,15 @@ function loadSceneComponentForm(item){
  if(!item)return;
  selectedSceneComponentId=item.id;
  selectedSceneAssemblyId=item.kind==='ASSEMBLY'?item.id:(item.ownerId||null);
- const t=item.transform||{},p=t.position||{},r=t.rotation||{},scale=t.scale||{x:1,y:1,z:1};
+ const t=item.transform||{},p=t.position||{},r=t.rotation||{},scale=t.scale||{x:1,y:1,z:1},baseScale=item.baseTransform?.scale||{x:1,y:1,z:1},baseBounds=item.baseBounds||item.bounds||{x:0,y:0,z:0},currentDims={x:Number(baseBounds.x||0)*Number(scale.x||1)/Math.max(.000001,Number(baseScale.x||1)),y:Number(baseBounds.y||0)*Number(scale.y||1)/Math.max(.000001,Number(baseScale.y||1)),z:Number(baseBounds.z||0)*Number(scale.z||1)/Math.max(.000001,Number(baseScale.z||1))};
  $('ws-component-selection').textContent=item.name+' · '+item.id+' · '+item.kind+' · والد: '+(item.ownerId||'ریشه صحنه')+' · '+item.layer+' · '+item.status;
  const b=item.bounds||{x:0,y:0,z:0};
- $('ws-component-bounds').textContent='ابعاد پایه هندسه: '+[b.x,b.y,b.z].map(v=>Number(v).toLocaleString('fa-IR',{maximumFractionDigits:2})).join(' × ')+' واحد مفهومی · وضعیت منبع: '+item.status;
+ $('ws-component-bounds').textContent='ابعاد فعلی X/Y/Z: '+[currentDims.x,currentDims.y,currentDims.z].map(v=>Number(v).toLocaleString('fa-IR',{maximumFractionDigits:2})).join(' × ')+' واحد مدل · ابعاد پایه: '+[baseBounds.x,baseBounds.y,baseBounds.z].map(v=>Number(v).toLocaleString('fa-IR',{maximumFractionDigits:2})).join(' × ')+' · وضعیت منبع: '+item.status;
  [['x',p.x],['y',p.y],['z',p.z]].forEach(([k,v])=>$('ws-component-'+k).value=Number(v||0));
  [['rx',r.x],['ry',r.y],['rz',r.z]].forEach(([k,v])=>$('ws-component-'+k).value=(Number(v||0)*180/Math.PI).toFixed(2));
- [['sx',scale.x],['sy',scale.y],['sz',scale.z]].forEach(([k,v])=>$('ws-component-'+k).value=Number(v||1).toFixed(3));
+ [['dx',currentDims.x],['dy',currentDims.y],['dz',currentDims.z]].forEach(([k,v])=>$('ws-component-'+k).value=Number(v||0).toFixed(3));
  const editable=item.editable!==false;
- ['ws-component-x','ws-component-y','ws-component-z','ws-component-rx','ws-component-ry','ws-component-rz','ws-component-sx','ws-component-sy','ws-component-sz','ws-component-save'].forEach(id=>$(id).disabled=!editable);
+ ['ws-component-x','ws-component-y','ws-component-z','ws-component-rx','ws-component-ry','ws-component-rz','ws-component-save'].forEach(id=>$(id).disabled=!editable);['ws-component-dx','ws-component-dy','ws-component-dz'].forEach(id=>$(id).disabled=!editable||![baseBounds.x,baseBounds.y,baseBounds.z].every(v=>Number(v)>0));
  $('ws-component-focus').disabled=false;$('ws-component-visibility').disabled=false;
  $('ws-component-visibility').textContent=item.visible?'مخفی‌کردن قطعه از مدل':'نمایش دوباره قطعه در مدل';
  if(!editable)$('ws-component-selection').textContent+=' · موقعیت این مجموعه از فرم تجهیز/شیء مهندسی کنترل می‌شود؛ قطعات داخلی قابل ویرایش‌اند.';
@@ -371,9 +371,10 @@ function saveSceneComponent(){
  try{
   if(!selectedSceneComponentId)throw new Error('ابتدا یک جزء سه‌بعدی را انتخاب کنید.');
   const num=id=>{const v=Number($(id).value);if(!Number.isFinite(v))throw new Error('همه مقادیر هندسی باید عددی باشند.');return v;};
+  const current=window.SargazProjectStore.getSceneComponents().find(x=>x.id===selectedSceneComponentId);if(!current)throw new Error('جزء انتخاب‌شده دیگر در دفتر ثبت وجود ندارد.');const baseBounds=current.baseBounds||current.bounds||{x:0,y:0,z:0},baseScale=current.baseTransform?.scale||{x:1,y:1,z:1};
   const transform={position:{x:num('ws-component-x'),y:num('ws-component-y'),z:num('ws-component-z')},
    rotation:{x:num('ws-component-rx')*Math.PI/180,y:num('ws-component-ry')*Math.PI/180,z:num('ws-component-rz')*Math.PI/180},
-   scale:{x:num('ws-component-sx'),y:num('ws-component-sy'),z:num('ws-component-sz')}};
+   scale:{x:Number(baseBounds.x)>0?Number(baseScale.x||1)*num('ws-component-dx')/Number(baseBounds.x):Number(current.transform.scale.x),y:Number(baseBounds.y)>0?Number(baseScale.y||1)*num('ws-component-dy')/Number(baseBounds.y):Number(current.transform.scale.y),z:Number(baseBounds.z)>0?Number(baseScale.z||1)*num('ws-component-dz')/Number(baseBounds.z):Number(current.transform.scale.z)}};
   if(Object.values(transform.scale).some(v=>v<=0))throw new Error('ضرایب اندازه باید بزرگ‌تر از صفر باشند.');
   window.SargazSceneAPI.updateSceneComponent(selectedSceneComponentId,{transform});
   message('تغییر هندسی با شناسه جزء و نسخه جدید مدل کاری ذخیره شد. اجرای شبیه‌سازی قبلی به‌عنوان نسخه قدیمی باقی می‌ماند.');
