@@ -272,7 +272,7 @@
     project.updatedAt = new Date().toISOString();
     const serialized=JSON.stringify(project);
     try{root.localStorage.setItem(KEY,serialized);}
-    catch(error){if(error?.name!=='QuotaExceededError'&&error?.code!==22)throw error;try{root.localStorage.removeItem(HISTORY_KEY);root.localStorage.removeItem(FUTURE_KEY);root.localStorage.removeItem(COMPONENT_HISTORY_KEY);root.localStorage.removeItem(COMPONENT_FUTURE_KEY);}catch(_){}root.localStorage.setItem(KEY,serialized);}
+    catch(error){if(error?.name!=='QuotaExceededError'&&error?.code!==22)throw error;try{root.localStorage.removeItem(HISTORY_KEY);root.localStorage.removeItem(FUTURE_KEY);root.localStorage.removeItem(COMPONENT_HISTORY_KEY);root.localStorage.removeItem(COMPONENT_FUTURE_KEY);}catch(_){}try{root.localStorage.setItem(KEY,serialized);}catch(storageError){throw new Error('Project LocalStorage quota exceeded after history cleanup: chars='+serialized.length+', sceneComponents='+(project.sceneComponents?.length||0)+', runs='+(project.runs?.length||0)+', scenarios='+(project.scenarios?.length||0)+', baselineComponents='+(project.modelBaseline?.sceneComponents?.length||0));}}
     root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision, changeKind:meta.changeKind||project.lastMutationKind||'model',runCreated:meta.runCreated||null,scenarioCreated:meta.scenarioCreated||null } }));
     return clone(project);
   }
