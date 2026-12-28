@@ -798,7 +798,7 @@
     const previous=project.sceneComponents[index];
     if(previous.orphaned)throw new Error('این جزء دیگر در صحنه فعال نیست و قابل ویرایش نیست.');
     const next={...previous,...patch,id:String(id)};if(Object.prototype.hasOwnProperty.call(patch,'transform'))next.transformOverride=patch.transformOverride!==false;if(Object.prototype.hasOwnProperty.call(patch,'visible'))next.visibilityOverride=patch.visibilityOverride!==false;
-    if(patch.transform){const merged={};['position','rotation','scale'].forEach(key=>{merged[key]={...(previous.transform?.[key]||{}),...(patch.transform?.[key]||{})};});next.transform=normalizeComponentTransform(merged,previous.baseTransform);}
+    if(patch.transform){const runtime=root.SargazSceneAPI?.getSceneComponentManifest?.().find(x=>x.id===String(id)),base=previous.transform||runtime?.transform||{position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0},scale:{x:1,y:1,z:1}},merged={};['position','rotation','scale'].forEach(key=>{merged[key]={...(base[key]||{}),...(patch.transform?.[key]||{})};});next.transform=normalizeComponentTransform(merged,base);}
     project.sceneComponents[index]=normalizeSceneComponent(next,index,previous);
     pushStack(COMPONENT_HISTORY_KEY,{id:String(id),before:clone(previous),after:clone(project.sceneComponents[index])});
     root.localStorage.removeItem(COMPONENT_FUTURE_KEY);
