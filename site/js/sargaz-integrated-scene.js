@@ -31,7 +31,7 @@ function nearestSceneAssembly(object){let node=object;while(node&&node!==world){
 function sceneLayerFor(assembly){const u=assembly?.userData||{};if(u.projectLayer)return u.projectLayer;const category=u.category||'';if(['mine','haul'].includes(category))return 'mineTerrain';if(['feed','crushing','handling','grinding','flotation','dewatering','water','product','utilities'].includes(category))return 'plantEquipment';return 'geometryDocuments';}
 function transformOf(object){return {position:{x:object.position.x,y:object.position.y,z:object.position.z},rotation:{x:object.rotation.x,y:object.rotation.y,z:object.rotation.z},scale:{x:object.scale.x,y:object.scale.y,z:object.scale.z}};}
 function registerSceneComponent(object,assembly=null,kind='MESH'){
- const owner=assembly||nearestSceneAssembly(object.parent),u=owner?.userData||{},name=String(object.userData?.part||object.name||object.type||'جزء هندسی');
+ const parentAssembly=nearestSceneAssembly(object.parent),owner=kind==='ASSEMBLY'?parentAssembly:(assembly||parentAssembly),u=(kind==='ASSEMBLY'?object.userData:owner?.userData)||{},name=String(object.userData?.part||object.userData?.name||object.name||object.type||'جزء هندسی');
  let id;
  if(kind==='ASSEMBLY')id='SCENE-GROUP:'+String(object.userData.id);
  else{const counters=owner?(owner.userData.componentNameCounts||(owner.userData.componentNameCounts={})):environmentComponentNameCounts;const slug=componentSlug(name),ordinal=(counters[slug]||0)+1;counters[slug]=ordinal;id='SCENE-PART:'+(owner?.userData.id||'SITE')+':'+slug+':'+String(ordinal).padStart(3,'0');}
@@ -39,7 +39,7 @@ function registerSceneComponent(object,assembly=null,kind='MESH'){
  let bounds={x:0,y:0,z:0},geometryType=kind==='ASSEMBLY'?'THREE_GROUP':String(object.geometry?.type||'UNKNOWN');
  if(object.geometry){if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();const size=object.geometry.boundingBox?.getSize(new THREE.Vector3());if(size)bounds={x:size.x,y:size.y,z:size.z};}
  else if(kind==='ASSEMBLY'){const box=new THREE.Box3().setFromObject(object),size=box.getSize(new THREE.Vector3());if(!box.isEmpty())bounds={x:size.x,y:size.y,z:size.z};}
- const record={id,ownerId:kind==='ASSEMBLY'?(nearestSceneAssembly(object.parent)?.userData.componentId||null):(owner?.userData.componentId||null),name,kind,geometryType,layer:sceneLayerFor(owner),bounds,baseTransform:transformOf(object),transform:transformOf(object),visible:object.visible!==false,enabled:true,editable:kind==='ASSEMBLY'?!u.projectEquipmentId&&!u.projectSceneObjectId:!!owner,status:String(u.status||'SYNTHETIC'),equipmentRef:u.projectEquipmentId||null,sceneObjectRef:u.projectSceneObjectId||null,sourceRef:u.sourceRef||null};
+ const record={id,ownerId:kind==='ASSEMBLY'?(parentAssembly?.userData.componentId||null):(owner?.userData.componentId||null),name,kind,geometryType,layer:sceneLayerFor(kind==='ASSEMBLY'?object:owner),bounds,baseTransform:transformOf(object),transform:transformOf(object),visible:object.visible!==false,enabled:true,editable:kind==='ASSEMBLY'?!u.projectEquipmentId&&!u.projectSceneObjectId:!!owner,status:String(u.status||'SYNTHETIC'),equipmentRef:u.projectEquipmentId||null,sceneObjectRef:u.projectSceneObjectId||null,sourceRef:u.sourceRef||null};
  componentRegistry.set(id,{object,record});return id;
 }
 const environmentComponentNameCounts={};
