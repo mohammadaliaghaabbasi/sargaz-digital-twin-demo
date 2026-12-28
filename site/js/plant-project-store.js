@@ -155,7 +155,7 @@
       geometryDataComplete:item.geometryDataComplete===true||definition?.dataComplete===true?true:undefined,layer:String(item.layer||'plantEquipment'),
       visible:visibilityOverride?visibleValue!==false:undefined,visibilityOverride:visibilityOverride||undefined,
       editable:item.editable===false?false:undefined,transformOverride:transformOverride||undefined,
-      transform:transformOverride?normalizeTransform(transformSource):undefined,
+      transform:transformOverride?normalizeComponentTransform(transformSource):undefined,
       orphaned:item.orphaned===true?true:undefined,status:item.status&&item.status!=='SYNTHETIC'?String(item.status):undefined,
       equipmentRef:item.equipmentRef?String(item.equipmentRef):undefined,sceneObjectRef:item.sceneObjectRef?String(item.sceneObjectRef):undefined,
       sourceRef:item.sourceRef?String(item.sourceRef):undefined,connectionRef:item.connectionRef?String(item.connectionRef):undefined,
