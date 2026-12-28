@@ -339,6 +339,29 @@ function disposeBaselineComparison(){
  baselineComparisonGroup.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});
  world.remove(baselineComparisonGroup);baselineComparisonGroup=null;
 }
+function getSceneGeometryAudit(){
+ const records=[],missing=[];
+ for(const [id,g] of registry){
+  if(!g||!g.parent)continue;
+  const box=new THREE.Box3().setFromObject(g);
+  if(box.isEmpty()){missing.push(String(id));continue;}
+  const size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+  records.push({id:String(id),name:String(g.userData?.name||id),category:String(g.userData?.category||'unclassified'),status:String(g.userData?.status||'UNSPECIFIED'),min:box.min.toArray(),max:box.max.toArray(),center:center.toArray(),dimensions:size.toArray(),dimensionsSource:'RENDERED_WORLD_AABB',geometryStatus:'RENDERED_BOUNDS_NOT_SURVEYED'});
+ }
+ const potentialOverlaps=[];
+ for(let i=0;i<records.length;i++)for(let j=i+1;j<records.length;j++){
+  const a=records[i],b=records[j];
+  const dx=Math.min(a.max[0],b.max[0])-Math.max(a.min[0],b.min[0]);
+  const dy=Math.min(a.max[1],b.max[1])-Math.max(a.min[1],b.min[1]);
+  const dz=Math.min(a.max[2],b.max[2])-Math.max(a.min[2],b.min[2]);
+  if(dx>.25&&dy>.25&&dz>.25)potentialOverlaps.push({a:a.id,b:b.id,overlap:[dx,dy,dz],volume:dx*dy*dz,reviewStatus:'AABB_CANDIDATE_REQUIRES_VISUAL_OR_CAD_REVIEW'});
+ }
+ potentialOverlaps.sort((a,b)=>b.volume-a.volume);
+ const sceneBounds=new THREE.Box3();
+ records.forEach(r=>{sceneBounds.expandByPoint(new THREE.Vector3(...r.min));sceneBounds.expandByPoint(new THREE.Vector3(...r.max));});
+ const sceneSize=sceneBounds.isEmpty()?new THREE.Vector3():sceneBounds.getSize(new THREE.Vector3());
+ return {schemaVersion:'1.0.0',auditType:'RENDERED_GEOMETRY_AABB',coordinateBasis:'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES',sourceRevision:'SARGAZ-3D-MASTER-LOCK-001',summary:{registeredGroups:records.length,groupsWithoutRenderedBounds:missing.length,potentialAabbOverlaps:potentialOverlaps.length},sceneBounds:sceneBounds.isEmpty()?null:{min:sceneBounds.min.toArray(),max:sceneBounds.max.toArray(),dimensions:sceneSize.toArray()},missingGeometry:missing,objects:records,potentialOverlaps,limitations:['Rendered axis-aligned bounding boxes are not exact mesh collision tests.','Overlaps may be intentional for connected equipment, belts, pipes, foundations or nested assemblies.','Scene coordinates and dimensions are conceptual and are not survey-verified metres.','No automatic geometry correction or asset deletion is performed.']};
+}
 function getEquipmentGeometrySnapshot(){
  const p=window.SargazProjectStore?.load?.(),out={};
  (p?.equipment||[]).forEach(e=>{
@@ -519,7 +542,7 @@ window.SargazSceneAPI=Object.freeze({
  version:'UWS-02',
  getSnapshot(){const p=window.SargazProjectStore?.load?.();return {version:'UWS-02',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
  selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,setTwinLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
- showBaselineComparison,getEquipmentGeometrySnapshot,
+ showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,setEquipmentVisibility:setProjectEquipmentVisibility,
  duplicateEquipment(id,options){const item=window.SargazProjectStore.duplicateEquipment(id,options);selectSceneEquipment(item.id);return item;},
