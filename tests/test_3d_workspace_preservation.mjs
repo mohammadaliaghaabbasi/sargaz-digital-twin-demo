@@ -43,7 +43,7 @@ test('locked 3D asset manifest is preserved in full',()=>{
 });
 
 test('new layout layer is additive and loaded after the canonical workspace controller',()=>{
- assert.match(html,/workspace-redesign\\.css/);
+ assert.ok(html.includes('workspace-redesign.css'),'redesign stylesheet must be linked');
  assert.ok(html.indexOf('workspace-controller.js')<html.indexOf('workspace-ui.js'),'UI enhancement must load after the canonical controller');
  assert.match(html,/data-twin-layer="simulationResults"/);
  assert.match(css,/prefers-reduced-motion/);
