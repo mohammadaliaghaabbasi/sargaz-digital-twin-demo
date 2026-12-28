@@ -103,7 +103,7 @@ test('EER registers component assemblies and parts and validates their parent id
  const p=base();
  p.sceneComponents=[
   {id:'SCENE-GROUP:MILL',kind:'ASSEMBLY',name:'Mill'},
-  {id:'SCENE-PART:MILL:Shell:001',kind:'MESH',name:'Shell',ownerId:'SCENE-GROUP:MILL',connectionRef:'L-1',geometryRole:'PIPE'}
+  {id:'SCENE-PART:MILL:Shell:001',kind:'MESH',name:'Shell',ownerId:'SCENE-GROUP:MILL',connectionRef:'L-1',geometryRole:'PIPE',geometryType:'BoxGeometry',geometryDefinition:{type:'BoxGeometry',fingerprint:'fnv1a32:test',dataComplete:true}}
  ];
  const {registry}=setup(p),r=registry.contract();
  assert.equal(r.valid,true);
@@ -122,4 +122,11 @@ test('orphaned historical scene components remain visible as warnings without in
  const {registry}=setup(p),r=registry.contract();
  assert.equal(r.valid,true);
  assert.ok(r.warnings.some(x=>x.code==='ORPHANED_SCENE_COMPONENT'));
+});
+
+test('active mesh scene components require a reconstructable geometry definition fingerprint',()=>{
+ const p=base();
+ p.sceneComponents=[{id:'SCENE-GROUP:MILL',kind:'ASSEMBLY',name:'Mill'},{id:'SCENE-PART:MILL:Shell:001',kind:'MESH',name:'Shell',ownerId:'SCENE-GROUP:MILL',geometryType:'BoxGeometry'}];
+ const {registry}=setup(p),r=registry.contract();
+ assert.ok(r.errors.some(x=>x.code==='SCENE_COMPONENT_GEOMETRY_DEFINITION_MISSING'));
 });
