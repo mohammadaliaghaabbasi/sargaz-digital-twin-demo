@@ -13,7 +13,7 @@ function setup(project){
 test('unified registry projects equipment, spatial objects and process connections with stable IDs',()=>{
  const r=setup({model:{revision:7},equipment:[{id:'EQ-1',name:'Crusher',type:'crusher'}],sceneObjects:[{id:'ROAD-1',name:'Haul road',kind:'road',layer:'mineTerrain',geometryStatus:'CONCEPTUAL'}],links:[{id:'STREAM-1',from:'EQ-1',to:'EQ-1',kind:'ore'}],dataCatalog:[]});
  assert.equal(r.list().length,3);assert.equal(r.get('EQ-1').recordType,'equipment');assert.equal(r.get('ROAD-1').layer,'mineTerrain');assert.equal(r.get('STREAM-1').recordType,'processConnection');
- assert.deepEqual(JSON.parse(JSON.stringify(r.audit().counts)),{equipment:1,sceneObjects:1,processConnections:1,domainRecords:0,dataRecords:0,simulationRuns:0});assert.equal(r.audit().revision,7);
+ assert.deepEqual(JSON.parse(JSON.stringify(r.audit().counts)),{equipment:1,sceneObjects:1,sceneComponents:0,orphanedSceneComponents:0,processConnections:1,domainRecords:0,dataRecords:0,simulationRuns:0});assert.equal(r.audit().revision,7);
 });
 test('registry audit detects cross-collection identity collisions and invalid endpoints',()=>{
  const r=setup({model:{revision:2},equipment:[{id:'SAME'}],sceneObjects:[{id:'SAME',kind:'building',layer:'mineTerrain',position:{x:0,y:0,z:0},dims:[1,1,1]}],links:[{id:'L-1',from:'SAME',to:'MISSING'}],dataCatalog:[]});
@@ -47,4 +47,15 @@ test('simulation runs must retain a snapshot and exact revision binding',()=>{
 test('domain records without stable IDs are surfaced instead of receiving invented IDs',()=>{
  const r=setup({model:{revision:1},equipment:[],sceneObjects:[],links:[],dataCatalog:[],domains:{minePlanning:{benches:[{elevation:1200}]}}});
  assert.deepEqual(JSON.parse(JSON.stringify(r.audit().missingDomainIds)),[{domain:'minePlanning',collection:'benches',index:0}]);
+});
+
+test('unified registry includes each scene component and keeps its parent reference explicit',()=>{
+ const r=setup({model:{revision:3},equipment:[],sceneObjects:[],links:[],dataCatalog:[],sceneComponents:[
+  {id:'SCENE-GROUP:MILL',kind:'ASSEMBLY',name:'Mill',layer:'plantEquipment',transform:{position:{x:0,y:0,z:0}},bounds:{x:10,y:4,z:4}},
+  {id:'SCENE-PART:MILL:Shell:001',kind:'MESH',name:'Shell',ownerId:'SCENE-GROUP:MILL',layer:'plantEquipment',baseBounds:{x:10,y:4,z:4},bounds:{x:10,y:4,z:4},baseTransform:{scale:{x:1,y:1,z:1}},transform:{position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0},scale:{x:1.5,y:1,z:1}}}
+ ]});
+ assert.equal(r.list({recordType:'sceneComponent'}).length,2);
+ assert.equal(r.get('SCENE-PART:MILL:Shell:001').ownerRef,'SCENE-GROUP:MILL');
+ assert.equal(r.get('SCENE-PART:MILL:Shell:001').dims.x,15,'asset projection must expose current effective dimensions, not only base geometry bounds');
+ assert.equal(r.audit().counts.sceneComponents,2);
 });
