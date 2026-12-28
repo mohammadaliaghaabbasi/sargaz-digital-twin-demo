@@ -269,6 +269,7 @@
       equipment: clone(project.equipment || []),
       sceneObjects: clone(project.sceneObjects || []),
       sceneComponents: clone(project.sceneComponents || []),
+      sceneComponentManifest: (project.sceneComponents||[]).length?'UWS-03':null,
       links: clone(project.links || []),
       dataCatalog: clone(project.dataCatalog || []),
       domains: clone(project.domains || {}),
@@ -321,8 +322,9 @@
       else if(!b)sceneObjects.push({id,status:'REMOVED',baseline:clone(a),working:null});
       else if(!equal(a,b))sceneObjects.push({id,status:'MODIFIED',baseline:clone(a),working:clone(b)});
     }
-    const beforeComponents=new Map((baseline.sceneComponents||[]).map(x=>[String(x.id),x]));
-    const afterComponents=new Map((project.sceneComponents||[]).map(x=>[String(x.id),x]));
+    const sceneComponentComparisonAvailable=baseline.sceneComponentManifest==='UWS-03'||(baseline.sceneComponents||[]).length>0;
+    const beforeComponents=new Map((sceneComponentComparisonAvailable?baseline.sceneComponents||[]:[]).map(x=>[String(x.id),x]));
+    const afterComponents=new Map((sceneComponentComparisonAvailable?project.sceneComponents||[]:[]).map(x=>[String(x.id),x]));
     const sceneComponents=[];
     for(const id of new Set([...beforeComponents.keys(),...afterComponents.keys()])){
       const a=beforeComponents.get(id),b=afterComponents.get(id);
@@ -749,9 +751,7 @@
       if(metadataKeys.some(key=>JSON.stringify(existing[key]??null)!==JSON.stringify(next[key]??null))){Object.assign(existing,next);changed=true;}
     });
     project.sceneComponents.forEach(item=>{if(!incomingIds.has(item.id)&&item.orphaned!==true){item.orphaned=true;changed=true;}});
-    const seedReferenceComponents=!!project.modelBaseline&&!(project.modelBaseline.sceneComponents||[]).length&&incoming.length>0;
-    if(seedReferenceComponents){project.modelBaseline={...project.modelBaseline,sceneComponents:clone(incoming),sceneComponentManifest:'UWS-03',geometryCapturedAt:new Date().toISOString()};changed=true;}
-    if(changed)write(project,{replaceBaseline:seedReferenceComponents});
+    if(changed)write(project);
     return {total:project.sceneComponents.length,active:incoming.length,orphaned:project.sceneComponents.filter(x=>x.orphaned).length,added:added.length};
   }
   function updateSceneComponent(id,patch={}) {
