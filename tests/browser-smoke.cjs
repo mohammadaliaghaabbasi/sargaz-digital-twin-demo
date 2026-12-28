@@ -121,6 +121,7 @@ const assert = require('node:assert/strict');
     const childSelection = await desktop.evaluate(() => window.__lastScenePartSelection);
     assert.equal(childSelection?.ownerId, 'PIPE-MILL-CYCLONE', 'selected visual child must resolve to its canonical owner');
     assert.equal(childSelection?.editable, false, 'visual child inspection must not imply independent geometry editing');
+    assert.match(await desktop.locator('[data-master-part-id="'+firstVisualPartId+'"]').getAttribute('class'), /selected/, 'inspector must keep the exact visual child selected');
 
     await desktop.locator('#ws-master-reset').click();
     await desktop.waitForFunction(() => !window.SargazProjectStore.load().sceneOverrides.some(x=>x.id==='PIPE-MILL-CYCLONE'));
