@@ -279,6 +279,7 @@ const assert = require('node:assert/strict');
     await desktop.waitForFunction(id => window.SargazProjectStore.load().equipment.find(x => x.id === id)?.capacity === 91, addedId);
     const redoImpact = await desktop.evaluate(() => window.SargazProjectStore.load().lastChange);
     assert.ok(redoImpact?.changed?.some(x => x.startsWith('equipment:')), 'redo must be recorded as an engineering change');
+    await desktop.locator('.equipment-advanced > summary').click();
     await desktop.locator('#ws-undo').click();
     await desktop.waitForFunction(id => window.SargazProjectStore.load().equipment.find(x => x.id === id)?.capacity === 88, addedId);
     const undoImpact = await desktop.evaluate(() => window.SargazProjectStore.load().lastChange);
