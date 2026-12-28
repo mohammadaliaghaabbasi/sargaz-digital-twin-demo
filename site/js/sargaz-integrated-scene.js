@@ -351,7 +351,7 @@ function sceneComponentInventory(){
   components:active.map(item=>({...item,ownerName:item.ownerId?ownerNames.get(item.ownerId)||item.ownerId:null,runtimePresent:componentRegistry.has(item.id)}))};
 }
 function auditSceneComponents(){
- const inventory=sceneComponentInventory(),records=window.SargazProjectStore?.getSceneComponents?.()||[],ids=new Set(records.map(x=>x.id)),issues=[];
+ const inventory=sceneComponentInventory(),project=window.SargazProjectStore?.load?.()||{},records=project.sceneComponents||[],ids=new Set(records.map(x=>x.id)),equipmentIds=new Set((project.equipment||[]).map(x=>String(x.id))),sceneObjectIds=new Set((project.sceneObjects||[]).map(x=>String(x.id))),issues=[];
  componentRegistry.forEach(({object,record},id)=>{
   if(!ids.has(id))issues.push({code:'SCENE_COMPONENT_NOT_PERSISTED',id,name:record.name});
   if(record.ownerId&&!componentRegistry.has(record.ownerId))issues.push({code:'SCENE_COMPONENT_OWNER_MISSING',id,ownerId:record.ownerId});
@@ -359,6 +359,10 @@ function auditSceneComponents(){
  });
  records.filter(x=>!x.orphaned&&!componentRegistry.has(x.id)).forEach(x=>issues.push({code:'PERSISTED_COMPONENT_NOT_RENDERED',id:x.id,name:x.name}));
  records.filter(x=>x.ownerId&&!ids.has(x.ownerId)).forEach(x=>issues.push({code:'PERSISTED_OWNER_MISSING',id:x.id,ownerId:x.ownerId}));
+ records.filter(x=>x.equipmentRef&&!equipmentIds.has(String(x.equipmentRef))).forEach(x=>issues.push({code:'UNKNOWN_EQUIPMENT_REFERENCE',id:x.id,equipmentRef:x.equipmentRef}));
+ records.filter(x=>x.sceneObjectRef&&!sceneObjectIds.has(String(x.sceneObjectRef))).forEach(x=>issues.push({code:'UNKNOWN_SPATIAL_OBJECT_REFERENCE',id:x.id,sceneObjectRef:x.sceneObjectRef}));
+ records.filter(x=>Object.values(x.baseBounds||{}).some(v=>!Number.isFinite(Number(v))||Number(v)<0)).forEach(x=>issues.push({code:'INVALID_BASE_BOUNDS',id:x.id}));
+
  return {valid:issues.length===0,summary:{registered:inventory.active,assemblies:inventory.assemblies,parts:inventory.parts,orphaned:inventory.orphaned,issues:issues.length},issues};
 }
 function selectSceneComponent(id){
