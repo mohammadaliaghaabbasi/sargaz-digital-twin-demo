@@ -306,7 +306,7 @@ const assert = require('node:assert/strict');
      assert.ok((await desktop.locator('#ws-component-selection').textContent()).includes(uiPartId), 'selecting a mesh part must load its own engineering record');
      assert.ok((await desktop.locator('#ws-component-geometry-definition').textContent()).includes(geometryDefinition.fingerprint), 'the inspector must expose the exact geometry fingerprint and parameters');
      const dimensionEdit = await desktop.evaluate(id => {
-       const item = window.SargazProjectStore.getSceneComponents().find(x=>x.id===id);
+       const item = window.SargazSceneAPI.getSceneComponentManifest().find(x=>x.id===id);
        const base = item.baseBounds.x, baseScale = item.baseTransform.scale.x;
        const current = base * item.transform.scale.x / baseScale;
        return {current,expectedScale:baseScale*(current+0.5)/base};
