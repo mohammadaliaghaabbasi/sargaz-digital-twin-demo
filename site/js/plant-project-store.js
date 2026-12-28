@@ -251,10 +251,10 @@
     const stack = readStack(key); stack.push(clone(value));
     root.localStorage.setItem(key, JSON.stringify(stack.slice(-20)));
   }
-  function publish(project) {
+  function publish(project,meta={}) {
     project.updatedAt = new Date().toISOString();
     root.localStorage.setItem(KEY, JSON.stringify(project));
-    root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision } }));
+    root.dispatchEvent(new CustomEvent('sargaz:project-updated', { detail: { key: KEY, revision: project.model.revision, changeKind:meta.changeKind||project.lastMutationKind||'model' } }));
     return clone(project);
   }
   function createBaseline(project, sourceKind='CURRENT_STATE_CAPTURED') {
@@ -377,6 +377,7 @@
     if (previous?.modelBaseline && !options.replaceBaseline) project.modelBaseline = clone(previous.modelBaseline);
     else if (!project.modelBaseline || options.replaceBaseline) project.modelBaseline = clone(project.modelBaseline || createBaseline(previous || project, previous ? 'EXPLICIT_RESET' : 'INITIAL_CAPTURE'));
     root.localStorage.removeItem(FUTURE_KEY);
+    project.lastMutationKind=options.changeKind||'model';
     project.model = { ...(project.model || {}), revision: Number(project.model?.revision || 0) + 1 };
     const integrity = root.SargazIntegrityEngine?.analyze?.(project, previous) || null;
     if (integrity) {
@@ -395,7 +396,7 @@
         project.lastChange = entry;
       }
     }
-    return publish(project);
+    return publish(project,{changeKind:options.changeKind||'model'});
   }
   function restoreStack(fromKey, toKey) {
     const source = readStack(fromKey);
@@ -403,6 +404,8 @@
     const current = read();
     pushStack(toKey, current);
     const restored = normalize(source.pop());
+    const changeKind=current.lastMutationKind==='sceneComponent'?'sceneComponent':'historyRestore';
+    restored.lastMutationKind=changeKind;
     restored.runs=mergeImmutableRunLedger(current.runs||[],restored.runs||[]);
     root.localStorage.setItem(fromKey, JSON.stringify(source));
     restored.model = { ...(restored.model || {}), revision: Number(current.model?.revision || 0) + 1 };
@@ -423,7 +426,7 @@
         restored.lastChange = entry;
       }
     }
-    return publish(restored);
+    return publish(restored,{changeKind});
   }
   function read() {
     try {
@@ -764,7 +767,7 @@
     const next={...previous,...patch,id:String(id),updatedAt:new Date().toISOString()};
     if(patch.transform){const merged={};['position','rotation','scale'].forEach(key=>{merged[key]={...(previous.transform?.[key]||{}),...(patch.transform?.[key]||{})};});next.transform=normalizeComponentTransform(merged,previous.baseTransform);}
     project.sceneComponents[index]=normalizeSceneComponent(next,index,previous);
-    write(project);return clone(project.sceneComponents[index]);
+    write(project,{changeKind:'sceneComponent'});return clone(project.sceneComponents[index]);
   }
   function setSceneComponentVisibility(id,visible){return updateSceneComponent(id,{visible:!!visible}).visible;}
   function addSceneObject(input) {
