@@ -145,12 +145,13 @@
     const item={...(previous||{}),...(input||{})},id=String(item.id||('SCENE-COMPONENT-'+(index+1)));
     if(!id.trim())throw new Error('شناسه جزء سه‌بعدی الزامی است.');
     const bounds=item.bounds&&typeof item.bounds==='object'?item.bounds:{x:0,y:0,z:0};
-    const normalizedBounds={x:Number(bounds.x??0),y:Number(bounds.y??0),z:Number(bounds.z??0)};
-    if(Object.values(normalizedBounds).some(v=>!Number.isFinite(v)||v<0))throw new Error('ابعاد هندسی جزء نامعتبر است: '+id);
+    const normalizedBounds={x:Number(bounds.x??0),y:Number(bounds.y??0),z:Number(bounds.z??0)},baseBoundsSource=item.baseBounds&&typeof item.baseBounds==='object'?item.baseBounds:normalizedBounds;
+    const normalizedBaseBounds={x:Number(baseBoundsSource.x??0),y:Number(baseBoundsSource.y??0),z:Number(baseBoundsSource.z??0)};
+    if([...Object.values(normalizedBounds),...Object.values(normalizedBaseBounds)].some(v=>!Number.isFinite(v)||v<0))throw new Error('ابعاد هندسی جزء نامعتبر است: '+id);
     const baseTransform=normalizeComponentTransform(item.baseTransform||item.transform||{});
     const transform=normalizeComponentTransform(item.transform||baseTransform,baseTransform);
     return {...item,id,ownerId:item.ownerId?String(item.ownerId):null,name:String(item.name||id),kind:String(item.kind||'MESH'),
-      geometryType:String(item.geometryType||'UNKNOWN'),layer:String(item.layer||'plantEquipment'),bounds:normalizedBounds,
+      geometryType:String(item.geometryType||'UNKNOWN'),layer:String(item.layer||'plantEquipment'),bounds:normalizedBounds,baseBounds:normalizedBaseBounds,
       baseTransform,transform,visible:item.visible!==false,enabled:item.enabled!==false,editable:item.editable!==false,
       orphaned:item.orphaned===true,status:String(item.status||'SYNTHETIC'),
       equipmentRef:item.equipmentRef?String(item.equipmentRef):null,sceneObjectRef:item.sceneObjectRef?String(item.sceneObjectRef):null,
