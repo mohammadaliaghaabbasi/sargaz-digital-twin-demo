@@ -389,7 +389,7 @@ function saveSceneComponent(){
  }catch(error){message('ذخیره جزء سه‌بعدی ناموفق بود: '+error.message);}
 }
 function toggleSceneComponentVisibility(){
- try{if(!selectedSceneComponentId)throw new Error('ابتدا یک جزء را انتخاب کنید.');const item=window.SargazProjectStore.getSceneComponents().find(x=>x.id===selectedSceneComponentId);if(!item)throw new Error('جزء پیدا نشد.');window.SargazSceneAPI.setSceneComponentVisibility(item.id,!item.visible);renderSceneComponents();message(item.visible?'قطعه از نمایش مخفی شد؛ رکورد و هندسه آن حفظ شدند.':'قطعه دوباره در صحنه نمایش داده شد.');}
+ try{if(!selectedSceneComponentId)throw new Error('ابتدا یک جزء را انتخاب کنید.');const item=window.SargazProjectStore.getSceneComponents().find(x=>x.id===selectedSceneComponentId);if(!item)throw new Error('جزء پیدا نشد.');const runtime=window.SargazSceneAPI.getSceneComponentManifest().find(x=>x.id===item.id),currentlyVisible=item.visibilityOverride===true?item.visible:runtime?.visible!==false,nextVisible=!currentlyVisible;window.SargazSceneAPI.setSceneComponentVisibility(item.id,nextVisible);renderSceneComponents();message(nextVisible?'قطعه دوباره در صحنه نمایش داده شد.':'قطعه از نمایش مخفی شد؛ رکورد و هندسه آن حفظ شدند.');}
  catch(error){message(error.message);}
 }
 function runSceneComponentAudit(){
