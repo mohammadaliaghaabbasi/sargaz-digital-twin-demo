@@ -685,6 +685,7 @@
   function recordSimulationRun(input) {
     const project=read(),snapshot=input.model_snapshot?{...modelSnapshot(project),...clone(input.model_snapshot)}:modelSnapshot(project);
     snapshot.sceneObjects=snapshot.sceneObjects||clone(project.sceneObjects||[]);
+    snapshot.sceneComponents=snapshot.sceneComponents||clone(project.sceneComponents||[]);
     const revision=Number(input.model_revision??snapshot.revision??project.model.revision);
     const record={
       ...clone(input),run_id:String(input.run_id||('RUN-'+Date.now().toString(36).toUpperCase())),
@@ -697,7 +698,7 @@
       run_validity:input.run_validity||{status:String(input.data_status||project.datasetStatus||'UNKNOWN')==='SYNTHETIC'?'SYNTHETIC_SCREENING':'UNVALIDATED',solverStatus:String(input.result?.status||'UNKNOWN'),calibrated:false,independentlyValidated:false,operationallyValidated:false},
       immutableSnapshot:true
     };
-    if(record.baseline_snapshot&&project.modelBaseline)record.baseline_snapshot={...clone(project.modelBaseline),...clone(record.baseline_snapshot),sceneObjects:record.baseline_snapshot.sceneObjects||clone(project.modelBaseline.sceneObjects||[])};
+    if(record.baseline_snapshot&&project.modelBaseline)record.baseline_snapshot={...clone(project.modelBaseline),...clone(record.baseline_snapshot),sceneObjects:record.baseline_snapshot.sceneObjects||clone(project.modelBaseline.sceneObjects||[]),sceneComponents:record.baseline_snapshot.sceneComponents||clone(project.modelBaseline.sceneComponents||[])};
     if(project.runs.some(x=>x.run_id===record.run_id))throw new Error('شناسه اجرای شبیه‌سازی تکراری است: '+record.run_id);
     project.runs=[...(project.runs||[]),record].slice(-30);
     project.updatedAt=new Date().toISOString();
