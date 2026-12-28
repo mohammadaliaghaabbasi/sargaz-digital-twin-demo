@@ -1,0 +1,112 @@
+{
+  "schema_version": "1.0.0",
+  "register_id": "SARGAZ-REFERENCE-EVIDENCE-REGISTER-2026-12-28",
+  "project_id": "SARGAZ",
+  "reference_status": "DEMO_SYNTHETIC_NOT_OWNER_VERIFIED",
+  "code_baseline": "0acb3db32efb5b06848311ccb6ebf10ee0d49898",
+  "sources": [
+    {
+      "source_id": "SRC-PLANT-LAYOUT-SYNTHETIC",
+      "path": "site/data/plant-layout.synthetic.json",
+      "source_status": "SYNTHETIC",
+      "scale_status": "NOT_TO_SCALE",
+      "coordinate_system": "local arbitrary demo coordinates; metres are not survey-verified",
+      "north_reference": null,
+      "asset_count": 17,
+      "asset_ids": [
+        "ROM-01",
+        "CR-01",
+        "SC-01",
+        "BIN-01",
+        "ML-01",
+        "COND-CU",
+        "FLOT-CU",
+        "COND-ZN",
+        "FLOT-ZN",
+        "TH-CU",
+        "FP-CU",
+        "TH-ZN",
+        "FP-ZN",
+        "TH-TL",
+        "WATER",
+        "FLOT-BULK",
+        "TAIL-FP"
+      ],
+      "notes": "The declared asset_count is intentionally 17 based on the enumerated equipment array; see validation test. All geometry is placeholder."
+    },
+    {
+      "source_id": "SRC-PROJECT-STORE-SEED",
+      "path": "site/js/plant-project-store.js",
+      "source_status": "SYNTHETIC",
+      "asset_count": 4,
+      "asset_ids": [
+        "CR-01",
+        "ML-01",
+        "FLOT-CU",
+        "TH-TL"
+      ],
+      "connection_count": 3,
+      "notes": "Application seed; not a complete plant equipment register."
+    }
+  ],
+  "known_conflicts": [
+    {
+      "conflict_id": "REF-INV-001",
+      "type": "ASSET_INVENTORY_SCOPE_MISMATCH",
+      "sources": [
+        "SRC-PLANT-LAYOUT-SYNTHETIC",
+        "SRC-PROJECT-STORE-SEED"
+      ],
+      "overlap_ids": [
+        "CR-01",
+        "ML-01",
+        "FLOT-CU",
+        "TH-TL"
+      ],
+      "layout_only_ids": [
+        "ROM-01",
+        "SC-01",
+        "BIN-01",
+        "COND-CU",
+        "COND-ZN",
+        "FLOT-ZN",
+        "TH-CU",
+        "FP-CU",
+        "TH-ZN",
+        "FP-ZN",
+        "WATER",
+        "FLOT-BULK",
+        "TAIL-FP"
+      ],
+      "store_only_ids": [],
+      "resolution": "DO_NOT_AUTO_MERGE; require source approval and explicit asset mapping"
+    },
+    {
+      "conflict_id": "REF-COORD-001",
+      "type": "COORDINATE_REFERENCE_MISSING",
+      "source": "SRC-PLANT-LAYOUT-SYNTHETIC",
+      "resolution": "BLOCK_REAL_GEOMETRY_IMPORT_UNTIL_CRS_DATUM_UNITS_AXIS_ORDER_ORIGIN_AND_TOLERANCE_ARE_APPROVED"
+    },
+    {
+      "conflict_id": "REF-PROC-001",
+      "type": "PROCESS_TOPOLOGY_UNVERIFIED",
+      "source": "SRC-PLANT-LAYOUT-SYNTHETIC",
+      "resolution": "VERIFY_PFD_PID_PORTS_STREAMS_SPLITS_RECYCLES_AND_PRODUCT_BOUNDARIES_BEFORE_NON_SYNTHETIC_SOLVER_USE"
+    }
+  ],
+  "required_evidence": [
+    "OWNER_APPROVED_SURVEY_AND_CONTROL_POINTS",
+    "APPROVED_EQUIPMENT_REGISTER",
+    "APPROVED_PFD_PID_AND_STREAM_TABLE",
+    "OEM_OR_AS_BUILT_GEOMETRY_WITH_LICENSE",
+    "TIME_STAMPED_HISTORIAN_AND_LAB_DATA_WITH_QA_QC_UNCERTAINTY",
+    "OWNER_PERMISSION_AND_TECHNICAL_APPROVER"
+  ],
+  "policy": {
+    "no_silent_merge": true,
+    "no_implicit_unit_conversion": true,
+    "no_implicit_crs_conversion": true,
+    "synthetic_never_promoted_by_snapshot": true,
+    "solver_requires_approved_provenance_for_validated_claims": true
+  }
+}
