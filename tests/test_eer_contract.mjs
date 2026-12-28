@@ -115,3 +115,11 @@ test('EER registers component assemblies and parts and validates their parent id
  const badConnection=setup(p).registry.contract();
  assert.ok(badConnection.errors.some(x=>x.code==='SCENE_COMPONENT_CONNECTION_NOT_FOUND'));
 });
+
+test('orphaned historical scene components remain visible as warnings without invalidating active ownership',()=>{
+ const p=base();
+ p.sceneComponents=[{id:'SCENE-PART:OLD:Shell:001',kind:'MESH',name:'Old shell',orphaned:true,equipmentRef:'DELETED-EQ',connectionRef:'DELETED-LINK'}];
+ const {registry}=setup(p),r=registry.contract();
+ assert.equal(r.valid,true);
+ assert.ok(r.warnings.some(x=>x.code==='ORPHANED_SCENE_COMPONENT'));
+});
