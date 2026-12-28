@@ -27,6 +27,8 @@ jobs:
         run: node --test tests/test_reference_import_contract.mjs
       - name: Test unified scene objects and immutable simulation runs
         run: node tests/test_scene_object_registry.mjs
+      - name: Test engineering file adapters and specialist review queue
+        run: node --test tests/test_engineering_file_adapters.mjs && node --check site/js/engineering-file-adapters.js
       - name: Test reusable multi-project definition and isolation
         run: node --test tests/test_project_definition.mjs && node --check site/js/project-definition.js
       - name: Test unified asset registry identity and references
