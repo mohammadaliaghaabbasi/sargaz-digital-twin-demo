@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
     assert.equal(home.status(), 200);
     await desktop.locator('#world').waitFor({ state: 'attached' });
     try {
-      await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
+      await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-03', { timeout: 20000 });
     } catch (error) {
       const diagnostics = await desktop.evaluate(() => ({
         title: document.title,
@@ -24,6 +24,27 @@ const assert = require('node:assert/strict');
       })).catch(e => ({ evaluateError: e.message }));
       throw new Error('Canonical scene did not become ready: '+error.message+'; browserErrors='+JSON.stringify(errors)+'; diagnostics='+JSON.stringify(diagnostics));
     }
+    const componentAudit = await desktop.evaluate(() => window.SargazSceneAPI.auditSceneComponents());
+    assert.equal(componentAudit.valid, true, 'every rendered assembly and mesh part must have a persisted stable ID and valid parent reference: '+JSON.stringify(componentAudit.issues.slice(0,8)));
+    assert.ok(componentAudit.summary.assemblies > 0, 'the component manifest must include scene assemblies');
+    assert.ok(componentAudit.summary.parts > 0, 'the component manifest must include individual geometry parts');
+    const sceneComponentSample = await desktop.evaluate(() => {
+      const inventory = window.SargazSceneAPI.getSceneInventory();
+      const part = inventory.components.find(x => x.kind !== 'ASSEMBLY' && x.ownerId === 'SCENE-GROUP:BALL-MILL');
+      return part ? {id:part.id,position:part.transform.position,revision:window.SargazProjectStore.load().model.revision} : null;
+    });
+    assert.ok(sceneComponentSample?.id, 'the ball mill must expose separately addressable geometry parts');
+    const editedComponent = await desktop.evaluate(id => {
+      const before = window.SargazProjectStore.getSceneComponents().find(x => x.id === id);
+      const oldX = before.transform.position.x, revision = window.SargazProjectStore.load().model.revision;
+      window.SargazSceneAPI.updateSceneComponent(id,{transform:{position:{x:oldX+0.25}}});
+      const after = window.SargazProjectStore.getSceneComponents().find(x => x.id === id);
+      return {oldX,newX:after.transform.position.x,revisionDelta:window.SargazProjectStore.load().model.revision-revision};
+    }, sceneComponentSample.id);
+    assert.equal(editedComponent.newX, editedComponent.oldX+0.25, 'part-level numeric edits must persist');
+    assert.equal(editedComponent.revisionDelta, 1, 'part-level geometry edits must create a model revision');
+    await desktop.evaluate(() => window.SargazProjectStore.undo());
+    assert.equal(await desktop.evaluate(id => window.SargazProjectStore.getSceneComponents().find(x => x.id === id).transform.position.x, sceneComponentSample.id), sceneComponentSample.position.x, 'undo must restore part-level geometry');
     await desktop.locator('#ws-layout-density').waitFor({ state: 'visible' });
     await desktop.locator('#ws-run-geometry-audit').waitFor({ state: 'visible' });
     const geometryAudit = await desktop.evaluate(() => window.SargazSceneAPI.getSceneGeometryAudit());
