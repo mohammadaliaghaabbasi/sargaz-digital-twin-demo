@@ -53,6 +53,10 @@ assert.equal(store.isSimulationRunStale(run.run_id),true,'component edits must i
 assert.equal(store.getSimulationRun(run.run_id).model_snapshot.sceneComponents.find(x=>x.id===partId).transform.position.x,9,'later edits must not mutate old run snapshots');
 store.undo();
 assert.equal(store.getSceneComponents().find(x=>x.id===partId).transform.position.x,9,'undo must restore component transforms');
+store.redo();
+assert.equal(store.getSceneComponents().find(x=>x.id===partId).transform.position.x,10,'redo must reapply component transforms');
+store.undo();
+assert.equal(store.getSceneComponents().find(x=>x.id===partId).transform.position.x,9,'a second undo must restore the prior transform');
 assert.ok(events.some(e=>e.detail?.runCreated===run.run_id));
 assert.throws(()=>store.ensureSceneComponentManifest([{id:'ORPHAN-PART',ownerId:'MISSING-PARENT',name:'Orphan',kind:'MESH',transform,bounds:{x:1,y:1,z:1}}]),/والد جزء سه‌بعدی پیدا نشد/);
 console.log('PASS scene component registry: stable IDs, parent ownership, idempotent manifest, editable transforms, visibility, baseline delta and immutable simulation snapshots');
