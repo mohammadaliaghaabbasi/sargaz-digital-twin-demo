@@ -488,6 +488,74 @@
     write(project);
     return { imported: incoming.length, total: project.dataCatalog.length };
   }
+  function commitEngineeringImport(records, equipmentUpdates = [], expectedRevision, metadata = {}) {
+    if (!Array.isArray(records) || !records.length) throw new Error('بسته تأییدشده رکوردی برای اعمال ندارد.');
+    if (!Array.isArray(equipmentUpdates)) throw new Error('فهرست تغییرات تجهیزات نامعتبر است.');
+    const project = read();
+    const currentRevision = Number(project.model?.revision || 0);
+    if (Number(expectedRevision) !== currentRevision) throw new Error('STALE_WORKING_REVISION: مدل از زمان شروع بررسی تغییر کرده است؛ بسته را دوباره بررسی کنید.');
+    const existingIds = new Set((project.dataCatalog || []).map(item => String(item.id)));
+    const incoming = records.map((item, index) => normalizeDataRecord({
+      ...item,
+      id: item.id || ('DATA-ENG-' + Date.now().toString(36).toUpperCase() + '-' + (index + 1))
+    }));
+    const seen = new Set();
+    incoming.forEach(item => {
+      if (seen.has(item.id) || existingIds.has(item.id)) throw new Error('شناسه رکورد داده تکراری است: ' + item.id);
+      seen.add(item.id);
+    });
+    const allowed = new Set(['name', 'capacity', 'availability', 'power', 'eff', 'dims']);
+    const updates = equipmentUpdates.map(update => {
+      const equipment = project.equipment.find(item => item.id === String(update.id));
+      if (!equipment) throw new Error('تجهیز هدف در پروژه وجود ندارد: ' + update.id);
+      const patch = update.patch && typeof update.patch === 'object' ? { ...update.patch } : {};
+      Object.keys(patch).forEach(key => { if (!allowed.has(key)) throw new Error('فیلد تجهیز پشتیبانی نمی‌شود: ' + key); });
+      if (patch.name !== undefined) patch.name = String(patch.name).trim();
+      ['capacity', 'availability', 'power', 'eff'].forEach(key => {
+        if (patch[key] === undefined) return;
+        patch[key] = Number(patch[key]);
+        if (!Number.isFinite(patch[key]) || patch[key] < 0) throw new Error('مقدار نامعتبر برای ' + key + ' در تجهیز ' + update.id);
+        if ((key === 'availability' || key === 'eff') && patch[key] > 100) throw new Error(key + ' باید بین صفر و صد باشد.');
+        if (key === 'capacity' && patch[key] <= 0) throw new Error('ظرفیت تجهیز باید بزرگ‌تر از صفر باشد.');
+      });
+      if (patch.dims !== undefined) {
+        if (!Array.isArray(patch.dims) || patch.dims.length !== 3 || patch.dims.some(value => !Number.isFinite(Number(value)) || Number(value) <= 0)) throw new Error('ابعاد تجهیز باید سه مقدار مثبت و عددی باشند.');
+        patch.dims = patch.dims.map(Number);
+      }
+      return { id: String(update.id), patch, dataRecordId: String(update.dataRecordId || '') };
+    });
+    incoming.forEach(item => {
+      if (item.applyToModel && !updates.some(update => update.dataRecordId === item.id)) throw new Error('رکورد متصل به مدل فاقد تغییر تجهیز متناظر است: ' + item.id);
+    });
+    project.dataCatalog = [...(project.dataCatalog || []), ...incoming];
+    updates.forEach(update => {
+      const equipment = project.equipment.find(item => item.id === update.id);
+      Object.assign(equipment, update.patch, {
+        status: 'APPROVED',
+        source: metadata.packageId || 'ENGINEERING_IMPORT',
+        dataRecordRef: update.dataRecordId || null
+      });
+    });
+    project.lastEngineeringImport = {
+      projectId: project.projectId,
+      packageId: String(metadata.packageId || ''),
+      sourceRevision: String(metadata.sourceRevision || ''),
+      sourceFile: String(metadata.sourceFile || ''),
+      importedRecordIds: incoming.map(item => item.id),
+      updatedEquipmentIds: [...new Set(updates.map(item => item.id))],
+      appliedAt: new Date().toISOString(),
+      basedOnRevision: currentRevision
+    };
+    const saved = write(project);
+    return {
+      projectId: saved.projectId,
+      previousRevision: currentRevision,
+      revision: saved.model.revision,
+      importedRecords: incoming.length,
+      updatedEquipment: [...new Set(updates.map(item => item.id))],
+      packageId: project.lastEngineeringImport.packageId
+    };
+  }
   function exportDataTemplate() {
     const fields = [
       ['site','SITE-01','crs','site.crs','text'],['site','SITE-01','elevation','site.elevation','m'],
@@ -666,6 +734,7 @@
     save: write,
     registerDataRecord,
     updateDataRecord,
+    commitEngineeringImport,
     removeDataRecord,
     importDataRecords,
     exportDataTemplate,
