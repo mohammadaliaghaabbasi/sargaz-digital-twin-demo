@@ -21,14 +21,14 @@ test('inventory conflicts are reported and never auto-merged',()=>{
  assert.deepEqual(Array.from(r.uniqueAssetIds),['CR-01','FLOT-CU','ML-01']);
 });
 test('process streams require registered asset endpoints, ports and units',()=>{
- const graph={ports:[{id:'P1'},{id:'P2'}],streams:[{id:'S1',fromAssetId:'A',toAssetId:'B',fromPortId:'P1',toPortId:'P2',unit:'t/h'}]};
+ const graph={ports:[{id:'P1',assetId:'A'},{id:'P2',assetId:'B'}],streams:[{id:'S1',fromAssetId:'A',toAssetId:'B',fromPortId:'P1',toPortId:'P2',unit:'t/h'}]};
  assert.equal(api.validateProcessGraph(graph,['A','B']).valid,true);
- assert.equal(api.validateProcessGraph({...graph,streams:[{...graph.streams[0],toPortId:'missing'}]},['A','B']).valid,false);
+ assert.equal(api.validateProcessGraph({...graph,streams:[{...graph.streams[0],toPortId:'missing'}]},['A','B']).valid,false);assert.equal(api.validateProcessGraph({...graph,ports:[{id:'P1',assetId:'B'},{id:'P2',assetId:'B'}]},['A','B']).errors.some(x=>x.code==='STREAM_PORT_ASSET_MISMATCH'),true);
 });
 test('import plan is atomic and refuses conflicted or incomplete sources',()=>{
  const input={datasetId:'DS-1',revision:'r1',provenance:'owner-survey',crs:validCrs,
  inventorySources:[{sourceId:'survey',assets:[{id:'A'}]}],
- processGraph:{ports:[{id:'PA'},{id:'PB'}],streams:[{id:'S',fromAssetId:'A',toAssetId:'A',fromPortId:'PA',toPortId:'PB',unit:'t/h'}]}};
+ processGraph:{ports:[{id:'PA',assetId:'A'},{id:'PB',assetId:'A'}],streams:[{id:'S',fromAssetId:'A',toAssetId:'A',fromPortId:'PA',toPortId:'PB',unit:'t/h'}]}};
  const good=api.buildImportPlan(input);assert.equal(good.accepted,true);assert.equal(good.atomic,true);
  const bad=api.buildImportPlan({...input,inventorySources:[...input.inventorySources,{sourceId:'other',assets:[{id:'A',name:'different'}]}]});
  assert.equal(bad.accepted,false);assert.equal(bad.policy,'NO_MUTATION_ON_ERROR');
