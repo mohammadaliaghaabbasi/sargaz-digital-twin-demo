@@ -45,7 +45,7 @@ function registerSceneComponent(object,assembly=null,kind='MESH'){
 const environmentComponentNameCounts={};
 function registerUnclaimedSceneComponents(){world.traverse(object=>{if(object.isMesh&&!object.userData.sceneComponentId)registerSceneComponent(object,null,'MESH');});}
 function removeSceneComponentTree(rootObject){rootObject?.traverse(object=>{const id=object.userData?.sceneComponentId;if(id)componentRegistry.delete(id);});}
-function sceneComponentManifest(){return [...componentRegistry.values()].map(({object,record})=>({...record,transform:transformOf(object),visible:object.visible!==false}));}
+function sceneComponentManifest(){return [...componentRegistry.values()].map(({object,record})=>{let bounds=record.bounds;if(object.isMesh&&object.geometry){if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();const size=object.geometry.boundingBox?.getSize(new THREE.Vector3());if(size)bounds={x:size.x,y:size.y,z:size.z};}else if(object.isGroup){const box=new THREE.Box3().setFromObject(object),size=box.getSize(new THREE.Vector3());if(!box.isEmpty())bounds={x:size.x,y:size.y,z:size.z};}return {...record,bounds,transform:transformOf(object),visible:object.visible!==false};});}
 function applySceneComponentOverrides(){const project=window.SargazProjectStore?.load?.();if(!project)return;const byId=new Map((project.sceneComponents||[]).map(item=>[item.id,item]));componentRegistry.forEach(({object},id)=>{const item=byId.get(id);if(!item||item.orphaned)return;const u=object.userData||{};if(item.editable){object.position.set(item.transform.position.x,item.transform.position.y,item.transform.position.z);object.rotation.set(item.transform.rotation.x,item.transform.rotation.y,item.transform.rotation.z);object.scale.set(item.transform.scale.x,item.transform.scale.y,item.transform.scale.z);}if(item.visible===false)object.visible=false;else if(u.projectVisible!==false&&!u.twinLayerHidden)object.visible=true;});}
 function syncSceneComponentManifest(){const store=window.SargazProjectStore;if(!store?.ensureSceneComponentManifest)return {total:0,active:0,orphaned:0};return store.ensureSceneComponentManifest(sceneComponentManifest());}
 const animated=[],ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
@@ -343,6 +343,40 @@ function makeUserSceneObjects(){
  });
 }
 function resolveSceneGroup(id){const key=String(id||'');return registry.get(key)||registry.get('USER-EQ-'+key)||registry.get('USER-OBJ-'+key)||registry.get(sceneRefs[key]||'')||null;}
+function sceneComponentInventory(){
+ const records=window.SargazProjectStore?.getSceneComponents?.()||[];
+ const active=records.filter(x=>!x.orphaned),ownerNames=new Map(active.map(x=>[x.id,x.name]));
+ return {total:records.length,active:active.length,orphaned:records.length-active.length,assemblies:active.filter(x=>x.kind==='ASSEMBLY').length,parts:active.filter(x=>x.kind!=='ASSEMBLY').length,
+  components:active.map(item=>({...item,ownerName:item.ownerId?ownerNames.get(item.ownerId)||item.ownerId:null,runtimePresent:componentRegistry.has(item.id)}))};
+}
+function auditSceneComponents(){
+ const inventory=sceneComponentInventory(),records=window.SargazProjectStore?.getSceneComponents?.()||[],ids=new Set(records.map(x=>x.id)),issues=[];
+ componentRegistry.forEach(({object,record},id)=>{
+  if(!ids.has(id))issues.push({code:'SCENE_COMPONENT_NOT_PERSISTED',id,name:record.name});
+  if(record.ownerId&&!componentRegistry.has(record.ownerId))issues.push({code:'SCENE_COMPONENT_OWNER_MISSING',id,ownerId:record.ownerId});
+  if(object.isMesh){const box=new THREE.Box3().setFromObject(object);if(box.isEmpty())issues.push({code:'EMPTY_RENDERED_BOUNDS',id,name:record.name});}
+ });
+ records.filter(x=>!x.orphaned&&!componentRegistry.has(x.id)).forEach(x=>issues.push({code:'PERSISTED_COMPONENT_NOT_RENDERED',id:x.id,name:x.name}));
+ records.filter(x=>x.ownerId&&!ids.has(x.ownerId)).forEach(x=>issues.push({code:'PERSISTED_OWNER_MISSING',id:x.id,ownerId:x.ownerId}));
+ return {valid:issues.length===0,summary:{registered:inventory.active,assemblies:inventory.assemblies,parts:inventory.parts,orphaned:inventory.orphaned,issues:issues.length},issues};
+}
+function selectSceneComponent(id){
+ const entry=componentRegistry.get(String(id));if(!entry)return false;
+ const object=entry.object;selectedEquipmentId=String(id);clearSceneHighlight();
+ const bounds=new THREE.Box3().setFromObject(object);if(!bounds.isEmpty()){activeHighlight=new THREE.Box3Helper(bounds,0xe4bd70);scene.add(activeHighlight);}
+ const record=window.SargazProjectStore?.getSceneComponents?.().find(x=>x.id===String(id))||entry.record;
+ selection.textContent=record.name+' · '+record.id;
+ window.dispatchEvent(new CustomEvent('sargaz:scene-component-selection',{detail:{id:record.id,ownerId:record.ownerId,name:record.name,kind:record.kind,equipmentRef:record.equipmentRef,sceneObjectRef:record.sceneObjectRef}}));
+ return true;
+}
+function focusSceneComponent(id){
+ const entry=componentRegistry.get(String(id));if(!entry)return false;selectSceneComponent(id);
+ const bounds=new THREE.Box3().setFromObject(entry.object),target=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());
+ const direction=camera.position.clone().sub(controls.target).normalize(),distance=Math.max(16,Math.min(180,Math.max(size.x,size.y,size.z,4)*2.8));
+ cameraTween={fromP:camera.position.clone(),toP:target.clone().addScaledVector(direction,distance),fromT:controls.target.clone(),toT:target,start:performance.now(),duration:560};controls.enabled=false;return true;
+}
+function updateSceneComponent(id,patch){return window.SargazProjectStore.updateSceneComponent(id,patch);}
+function setSceneComponentVisibility(id,visible){return window.SargazProjectStore.setSceneComponentVisibility(id,visible);}
 function clearSceneHighlight(){if(activeHighlight){scene.remove(activeHighlight);activeHighlight.geometry.dispose();activeHighlight=null;}}
 function selectSceneEquipment(id){const g=resolveSceneGroup(id);if(!g)return false;selectedEquipmentId=String(id);selection.textContent=g.userData.name+' · '+g.userData.id;clearSceneHighlight();const bounds=new THREE.Box3().setFromObject(g);if(!bounds.isEmpty()){activeHighlight=new THREE.Box3Helper(bounds,0xe4bd70);scene.add(activeHighlight);}window.dispatchEvent(new CustomEvent('sargaz:scene-selection',{detail:{id:selectedEquipmentId,name:g.userData.name,category:g.userData.category,status:g.userData.status}}));return true;}
 function boundsRadius(g){const b=new THREE.Box3().setFromObject(g),v=b.getSize(new THREE.Vector3());return Math.max(v.x,v.y,v.z,8);}
@@ -653,10 +687,11 @@ function setTwinLayerVisibility(layer,visible){
 function refreshProjectScene(){makeUserEquipment();makeUserSceneObjects();registerUnclaimedSceneComponents();syncSceneComponentManifest();applySceneComponentOverrides();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}
 window.SargazSceneAPI=Object.freeze({
  version:'UWS-02',
- getSnapshot(){const p=window.SargazProjectStore?.load?.();return {version:'UWS-02',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
+ getSnapshot(){const p=window.SargazProjectStore?.load?.(),inventory=sceneComponentInventory();return {version:'UWS-03',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,sceneComponentCount:inventory.active,sceneAssemblyCount:inventory.assemblies,scenePartCount:inventory.parts,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
  selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,setTwinLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
  showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,
- setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
+ getSceneInventory:sceneComponentInventory,getSceneComponentManifest:sceneComponentManifest,auditSceneComponents,selectSceneComponent,focusSceneComponent,updateSceneComponent,setSceneComponentVisibility,
+  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,setEquipmentVisibility:setProjectEquipmentVisibility,
  duplicateEquipment(id,options){const item=window.SargazProjectStore.duplicateEquipment(id,options);selectSceneEquipment(item.id);return item;},
  clearEquipment(filter){return window.SargazProjectStore.clearEquipment(filter);},
@@ -690,7 +725,7 @@ const layerButtons=[...document.querySelectorAll('[data-layer]')];
 layerButtons.forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.layer;registry.forEach(g=>{g.visible=key==='all'||g.userData.category===key});document.querySelectorAll('[data-layer]').forEach(x=>x.classList.toggle('selected',x===b));}));
 
 canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit){const o=hit.object.userData.owner;selection.textContent=o.userData.name+' · '+o.userData.id;canvas.style.cursor='pointer'}else{selection.textContent='برای شناسایی تجهیز، نشانگر را روی آن قرار دهید';canvas.style.cursor='grab'}});
-let pointerStart=null;canvas.addEventListener('pointerdown',e=>{pointerStart={x:e.clientX,y:e.clientY,id:e.pointerId}},{passive:true});canvas.addEventListener('pointerup',e=>{if(!pointerStart||pointerStart.id!==e.pointerId)return;const moved=Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y);pointerStart=null;if(moved>7)return;const rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit){const o=hit.object.userData.owner;selectSceneEquipment(o.userData.projectEquipmentId||o.userData.projectSceneObjectId||o.userData.id);const target=o.getWorldPosition(new THREE.Vector3()),delta=target.clone().sub(controls.target);cameraTween={fromP:camera.position.clone(),toP:camera.position.clone().add(delta),fromT:controls.target.clone(),toT:target,start:performance.now(),duration:420};controls.enabled=false;selection.textContent=o.userData.name+' | '+o.userData.desc}});canvas.addEventListener('pointercancel',()=>{pointerStart=null});
+let pointerStart=null;canvas.addEventListener('pointerdown',e=>{pointerStart={x:e.clientX,y:e.clientY,id:e.pointerId}},{passive:true});canvas.addEventListener('pointerup',e=>{if(!pointerStart||pointerStart.id!==e.pointerId)return;const moved=Math.hypot(e.clientX-pointerStart.x,e.clientY-pointerStart.y);pointerStart=null;if(moved>7)return;const rect=canvas.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(pickables,false)[0];if(hit){const componentId=hit.object.userData.sceneComponentId;if(componentId){focusSceneComponent(componentId);}else{const o=hit.object.userData.owner||hit.object;selectSceneEquipment(o.userData.projectEquipmentId||o.userData.projectSceneObjectId||o.userData.id);}}});canvas.addEventListener('pointercancel',()=>{pointerStart=null});
 let firstFit=true;function resize(){const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;if(firstFit){moveCamera('overview');firstFit=false}camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(host);resize();
 let t=0,lastFrame=0;const frameInterval=smallGpu?1000/24:1000/30;function animate(now=0){if(document.hidden)return;requestAnimationFrame(animate);if(now-lastFrame<frameInterval)return;const frameScale=lastFrame?Math.min((now-lastFrame)/16.67,2):1;lastFrame=now;t+=.003*frameScale*mineSpeedMultiplier;animated.forEach((g,i)=>{const u=((t*.055+g.userData.routePhase*.19)%1+1)%1;const p=haulCurve.getPointAt(u),tan=haulCurve.getTangentAt(u);g.position.set(p.x,0,p.z);g.rotation.y=Math.atan2(tan.z,tan.x)});if(cameraTween){const q=Math.min(1,(performance.now()-cameraTween.start)/cameraTween.duration),e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;camera.position.lerpVectors(cameraTween.fromP,cameraTween.toP,e);controls.target.lerpVectors(cameraTween.fromT,cameraTween.toT,e);if(q>=1){cameraTween=null;controls.enabled=true}}if(controls.enabled)controls.update();renderer.render(scene,camera)}document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastFrame=0;requestAnimationFrame(animate)}});animate();
