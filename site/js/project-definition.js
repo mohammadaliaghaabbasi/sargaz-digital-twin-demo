@@ -1,0 +1,22 @@
+/* Reusable project boundary for the multi-facility industrial twin platform. */
+(function(root){
+ 'use strict';
+ const TYPES=new Set(['mine','mineral-processing-plant','integrated-mine-plant','manufacturing-plant','utility','other-industrial-facility']);
+ const STATUSES=new Set(['draft','data-collection','engineering-review','validated','active','archived']);
+ const clone=x=>JSON.parse(JSON.stringify(x));
+ function createProjectDefinition(input){
+  if(!input||typeof input!=='object')throw new TypeError('Project definition input is required.');
+  const id=String(input.projectId||'').trim();if(!id)throw new Error('projectId is required.');
+  return {schemaVersion:'1.0.0',projectId:id,projectName:String(input.projectName||'').trim(),facilityType:String(input.facilityType||'other-industrial-facility'),industry:String(input.industry||'').trim(),site:{country:String(input.site?.country||''),region:String(input.site?.region||''),siteName:String(input.site?.siteName||'')},lifecycleStatus:String(input.lifecycleStatus||'draft'),model:{referenceModelId:String(input.model?.referenceModelId||id+':reference'),workingModelId:String(input.model?.workingModelId||id+':working'),coordinateContractId:input.model?.coordinateContractId||null,units:clone(input.model?.units||{length:'m',mass:'t',time:'h',energy:'kWh'})},enabledDomains:Array.isArray(input.enabledDomains)?[...new Set(input.enabledDomains.map(String))]:[],dataSources:Array.isArray(input.dataSources)?clone(input.dataSources):[],governance:{owner:String(input.governance?.owner||''),technicalApprovers:Array.isArray(input.governance?.technicalApprovers)?clone(input.governance.technicalApprovers):[],accessMode:String(input.governance?.accessMode||'private'),retentionPolicy:String(input.governance?.retentionPolicy||'project-defined')},createdAt:String(input.createdAt||''),description:String(input.description||'')};
+ }
+ function validateProjectDefinition(p){
+  const errors=[],warnings=[];if(!p||typeof p!=='object')return {valid:false,errors:['PROJECT_DEFINITION_REQUIRED'],warnings};
+  if(p.schemaVersion!=='1.0.0')errors.push('UNSUPPORTED_SCHEMA_VERSION');if(!/^[A-Za-z0-9][A-Za-z0-9._:-]{2,79}$/.test(String(p.projectId||'')))errors.push('INVALID_PROJECT_ID');if(!String(p.projectName||'').trim())errors.push('PROJECT_NAME_REQUIRED');if(!TYPES.has(p.facilityType))errors.push('UNSUPPORTED_FACILITY_TYPE');if(!STATUSES.has(p.lifecycleStatus))errors.push('INVALID_LIFECYCLE_STATUS');
+  if(!p.model||!p.model.referenceModelId||!p.model.workingModelId)errors.push('MODEL_IDENTITIES_REQUIRED');if(p.model?.referenceModelId===p.model?.workingModelId)errors.push('REFERENCE_AND_WORKING_MUST_BE_SEPARATE');if(!p.governance||!p.governance.owner)warnings.push('PROJECT_OWNER_NOT_ASSIGNED');if(!['private','restricted','shared'].includes(p.governance?.accessMode))errors.push('INVALID_ACCESS_MODE');
+  const sourceIds=new Set();(p.dataSources||[]).forEach((s,i)=>{if(!s||!s.sourceId)errors.push('DATA_SOURCE_ID_REQUIRED:'+i);else if(sourceIds.has(String(s.sourceId)))errors.push('DUPLICATE_DATA_SOURCE_ID:'+String(s.sourceId));else sourceIds.add(String(s.sourceId));if(s?.status==='connected'&&!s?.adapterId)errors.push('CONNECTED_SOURCE_REQUIRES_ADAPTER:'+String(s.sourceId||i));});
+  const domains=new Set();(p.enabledDomains||[]).forEach(d=>{if(domains.has(d))errors.push('DUPLICATE_DOMAIN:'+d);domains.add(d);});return {valid:errors.length===0,errors,warnings};
+ }
+ function assertProjectIsolation(a,b){if(!a?.projectId||!b?.projectId)throw new Error('Both project IDs are required.');if(a.projectId===b.projectId)throw new Error('Project IDs must be unique; project data cannot be silently merged.');return true;}
+ function comparisonManifest(projects){const seen=new Set(),errors=[];(projects||[]).forEach(p=>{if(!p?.projectId)errors.push('PROJECT_ID_REQUIRED');else if(seen.has(p.projectId))errors.push('DUPLICATE_PROJECT_ID:'+p.projectId);else seen.add(p.projectId);});return {valid:errors.length===0,projectIds:[...(projects||[]).map(p=>p.projectId).filter(Boolean)],errors,comparisonPolicy:'COMPARE_EXPLICIT_METRICS_ONLY; NEVER_MERGE_SOURCE_MODELS'};}
+ const api=Object.freeze({createProjectDefinition,validateProjectDefinition,assertProjectIsolation,comparisonManifest,facilityTypes:[...TYPES],lifecycleStatuses:[...STATUSES]});root.SargazProjectDefinition=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
