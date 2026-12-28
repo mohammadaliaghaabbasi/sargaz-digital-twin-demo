@@ -19,6 +19,7 @@
       { id: 'TH-TL', name: 'تیکنر باطله', type: 'thickener', capacity: 125, availability: 93, power: 0, eff: 85, dims: [4,3,3], status: 'SYNTHETIC', source: 'DEMO_BASELINE' }
     ],
     sceneObjects: [],
+    sceneOverrides: [],
     links: [
       { from: 'CR-01', to: 'ML-01', kind: 'جریان فرآیند', rate: 0 },
       { from: 'ML-01', to: 'FLOT-CU', kind: 'جریان فرآیند', rate: 0 },
@@ -159,6 +160,13 @@
         notes: String(item.notes || '')
       })),
       sceneObjects: Array.isArray(value.sceneObjects) ? value.sceneObjects.map((item,index)=>normalizeSceneObject(item,index)) : [],
+      sceneOverrides: (()=>{const seen=new Set();return (Array.isArray(value.sceneOverrides)?value.sceneOverrides:[]).map(item=>{
+        const id=String(item?.id||'').trim();if(!id)throw new Error('شناسه دارایی مادر برای اصلاح هندسه الزامی است.');
+        if(seen.has(id))throw new Error('اصلاح هندسه تکراری است: '+id);seen.add(id);
+        const vector=(key,fallback)=>{const source=item[key]||fallback;if(!['x','y','z'].every(axis=>Number.isFinite(Number(source[axis]))))throw new Error('بردار '+key+' نامعتبر است: '+id);return {x:Number(source.x),y:Number(source.y),z:Number(source.z)};};
+        const scale=vector('scale',{x:1,y:1,z:1});if(Object.values(scale).some(v=>v<=0||v>100))throw new Error('مقیاس هندسه باید مثبت و حداکثر ۱۰۰ باشد: '+id);
+        return {id,position:vector('position',{x:0,y:0,z:0}),rotation:vector('rotation',{x:0,y:0,z:0}),scale,updatedAt:item.updatedAt||new Date().toISOString(),status:'USER_ASSUMED',sourceRef:item.sourceRef||null};
+      });})(),
       links: (()=>{const used=new Set();return value.links.map((link,index)=>normalizeProcessLink(link,index,used));})(),
       domains: mergeDomains(value.domains),
       dataCatalog: Array.isArray(value.dataCatalog) ? value.dataCatalog : [],
@@ -242,6 +250,7 @@
       model: clone(project.model || {}),
       equipment: clone(project.equipment || []),
       sceneObjects: clone(project.sceneObjects || []),
+      sceneOverrides: clone(project.sceneOverrides || []),
       links: clone(project.links || []),
       dataCatalog: clone(project.dataCatalog || []),
       domains: clone(project.domains || {}),
@@ -294,6 +303,15 @@
       else if(!b)sceneObjects.push({id,status:'REMOVED',baseline:clone(a),working:null});
       else if(!equal(a,b))sceneObjects.push({id,status:'MODIFIED',baseline:clone(a),working:clone(b)});
     }
+    const beforeOverrides=new Map((baseline.sceneOverrides||[]).map(x=>[String(x.id),x]));
+    const afterOverrides=new Map((project.sceneOverrides||[]).map(x=>[String(x.id),x]));
+    const sceneOverrides=[];
+    for(const id of new Set([...beforeOverrides.keys(),...afterOverrides.keys()])){
+      const a=beforeOverrides.get(id),b=afterOverrides.get(id);
+      if(!a)sceneOverrides.push({id,status:'ADDED',baseline:null,working:clone(b)});
+      else if(!b)sceneOverrides.push({id,status:'REMOVED',baseline:clone(a),working:null});
+      else if(!equal(a,b))sceneOverrides.push({id,status:'MODIFIED',baseline:clone(a),working:clone(b)});
+    }
     const dataKey = x => String(x.id || [x.domain,x.entityRef,x.key].join('|'));
     const beforeData=new Map((baseline.dataCatalog||[]).map(x=>[dataKey(x),x]));
     const afterData=new Map((project.dataCatalog||[]).map(x=>[dataKey(x),x]));
@@ -317,7 +335,7 @@
     return {
       available:true,baselineId:baseline.id,baselineRevision:baseline.sourceRevision,baselineSource:baseline.sourceKind,
       baselineCreatedAt:baseline.createdAt,workingRevision:project.model?.revision||0,
-      equipment,sceneObjects,links,data,counts:{equipment:equipment.length,sceneObjects:sceneObjects.length,links:links.length,data:data.length,addedEquipment:equipment.filter(x=>x.status==='ADDED').length,removedEquipment:equipment.filter(x=>x.status==='REMOVED').length,modifiedEquipment:equipment.filter(x=>x.status==='MODIFIED').length},
+      equipment,sceneObjects,sceneOverrides,links,data,counts:{equipment:equipment.length,sceneObjects:sceneObjects.length,links:links.length,data:data.length,addedEquipment:equipment.filter(x=>x.status==='ADDED').length,removedEquipment:equipment.filter(x=>x.status==='REMOVED').length,modifiedEquipment:equipment.filter(x=>x.status==='MODIFIED').length},
       metrics:{baseline:baselineMetrics,working:workingMetrics,delta:Object.fromEntries(Object.keys(baselineMetrics).map(k=>[k,Number((workingMetrics[k]-baselineMetrics[k]).toFixed(3))]))},
       interpretation:'ظرفیت وزنی، جمع ظرفیت تجهیزات فعال پس از اعمال دسترس‌پذیری است؛ throughput واقعی کارخانه یا حل جریان شبکه نیست.'
     };
@@ -729,6 +747,21 @@
     const removed=before-project.sceneObjects.length;if(removed)write(project);return removed;
   }
   function setSceneObjectVisibility(id,visible) { return updateSceneObject(id,{visible:!!visible}).visible; }
+  function updateSceneOverride(id,patch={}) {
+    const key=String(id),project=read(),index=project.sceneOverrides.findIndex(x=>x.id===key);
+    const previous=index>=0?project.sceneOverrides[index]:{id:key,position:{x:0,y:0,z:0},rotation:{x:0,y:0,z:0},scale:{x:1,y:1,z:1}};
+    const next={...previous,...patch,id:key,updatedAt:new Date().toISOString()};
+    const vector=(name,fallback)=>{const value=next[name]||fallback;if(!['x','y','z'].every(axis=>Number.isFinite(Number(value[axis]))))throw new Error('مقدار عددی '+name+' نامعتبر است.');return {x:Number(value.x),y:Number(value.y),z:Number(value.z)};};
+    next.position=vector('position',previous.position);next.rotation=vector('rotation',previous.rotation);next.scale=vector('scale',previous.scale);
+    if(Object.values(next.scale).some(v=>v<=0||v>100))throw new Error('مقیاس باید مثبت و حداکثر ۱۰۰ باشد.');
+    next.status='USER_ASSUMED';
+    if(index>=0)project.sceneOverrides[index]=next;else project.sceneOverrides.push(next);
+    write(project);return clone(next);
+  }
+  function removeSceneOverride(id) {
+    const project=read(),before=project.sceneOverrides.length;project.sceneOverrides=project.sceneOverrides.filter(x=>x.id!==String(id));
+    if(project.sceneOverrides.length===before)return false;write(project);return true;
+  }
   function setTwinLayerVisibility(layer,visible) {
     if(!SCENE_LAYERS.includes(String(layer)))throw new Error('لایه ناشناخته است: '+layer);
     const project=read();project.model.layerVisibility={...(project.model.layerVisibility||{}),[layer]:!!visible};write(project);return !!project.model.layerVisibility[layer];
@@ -744,7 +777,7 @@
     importDataRecords,
     exportDataTemplate,
     getDataCatalog() { return clone(read().dataCatalog); },
-    addSceneObject, updateSceneObject, duplicateSceneObject, removeSceneObject, clearSceneObjects, setSceneObjectVisibility, setTwinLayerVisibility,
+    addSceneObject, updateSceneObject, duplicateSceneObject, removeSceneObject, clearSceneObjects, setSceneObjectVisibility, updateSceneOverride, removeSceneOverride, setTwinLayerVisibility,
     recordSimulationRun, recordScenario, getSimulationRun, isSimulationRunStale,
     addProcessLink, updateProcessLink, duplicateProcessLink, removeProcessLink, setProcessLinkVisibility, clearProcessLinks,
     duplicateEquipment, clearEquipment,
@@ -760,6 +793,7 @@
       project.model=clone(baseline.model||project.model);
       project.equipment=clone(baseline.equipment||[]);
       project.sceneObjects=clone(baseline.sceneObjects||[]);
+      project.sceneOverrides=clone(baseline.sceneOverrides||[]);
       project.links=clone(baseline.links||[]);
       project.dataCatalog=clone(baseline.dataCatalog||[]);
       project.domains=clone(baseline.domains||{});
