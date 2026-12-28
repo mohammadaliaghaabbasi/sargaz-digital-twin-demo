@@ -232,11 +232,12 @@ function applyMasterSceneOverrides(){
   g.scale.set(Number(item.scale.x),Number(item.scale.y),Number(item.scale.z));
  });
 }
+const isSceneVisualPart=o=>!!(o?.isMesh||o?.isLine||o?.isPoints||o?.isSprite);
 function masterSceneAssetRecord(id,g,includeParts=false){
  const box=includeParts?new THREE.Box3().setFromObject(g):null,size=box&&!box.isEmpty()?box.getSize(new THREE.Vector3()):new THREE.Vector3(),center=box&&!box.isEmpty()?box.getCenter(new THREE.Vector3()):new THREE.Vector3();
  const position=g.position.toArray(),rotation=g.rotation.toArray().slice(0,3),scale=g.scale.toArray();let partCount=0;const parts=[];
  g.traverse(o=>{
-  if(o===g||!o.isMesh)return;partCount++;if(!includeParts)return;
+  if(o===g||!isSceneVisualPart(o))return;partCount++;if(!includeParts)return;
   const path=[];let current=o;while(current&&current!==g){path.unshift((current.name||current.type||'part')+'['+(current.parent?.children.indexOf(current)??0)+']');current=current.parent;}
   const partId=String(id)+'::'+path.join('/'),partBox=new THREE.Box3().setFromObject(o),partSize=partBox.isEmpty()?new THREE.Vector3():partBox.getSize(new THREE.Vector3());
   parts.push({id:partId,name:String(o.userData.part||o.name||o.type),kind:o.type,dimensions:partSize.toArray(),editable:false,ownerId:String(id)});
@@ -253,7 +254,7 @@ function getMasterSceneAsset(id){const g=registry.get(String(id));return g&&!Str
 function getMasterScenePartInventory(ownerId){
  const id=String(ownerId),g=registry.get(id);if(!g||id.startsWith('USER-'))return [];
  const parts=[];
- g.traverse(o=>{if(o===g||!o.isMesh)return;parts.push({id:masterScenePartId(id,o,g),name:String(o.userData.part||o.name||o.type),kind:o.type,ownerId:id,editable:false,editScope:'INSPECT_ONLY_PARENT_GROUP_TRANSFORM'});});
+ g.traverse(o=>{if(o===g||!isSceneVisualPart(o))return;parts.push({id:masterScenePartId(id,o,g),name:String(o.userData.part||o.name||o.type),kind:o.type,ownerId:id,editable:false,editScope:'INSPECT_ONLY_PARENT_GROUP_TRANSFORM'});});
  return parts;
 }
 function masterScenePartId(ownerId,o,g){
@@ -262,7 +263,7 @@ function masterScenePartId(ownerId,o,g){
 }
 function selectMasterScenePart(ownerId,partId){
  const g=registry.get(String(ownerId));if(!g)return false;
- let found=null;g.traverse(o=>{if(found||o===g||!o.isMesh)return;if(masterScenePartId(ownerId,o,g)===String(partId))found=o;});
+ let found=null;g.traverse(o=>{if(found||o===g||!isSceneVisualPart(o))return;if(masterScenePartId(ownerId,o,g)===String(partId))found=o;});
  if(!found)return false;
  clearSceneHighlight();const bounds=new THREE.Box3().setFromObject(found);
  if(!bounds.isEmpty()){activeHighlight=new THREE.Box3Helper(bounds,0x55c9a5);scene.add(activeHighlight);}
@@ -293,7 +294,7 @@ function updateMasterSceneTransform(id,patch={}){
 // User-defined assets live in the canonical mine-to-plant coordinate system.
 let customRoot=null,sceneObjectsRoot=null;
 const pickables=[];
-function rebuildPickables(){pickables.length=0;registry.forEach(g=>{g.traverse(o=>{if(o.isMesh){o.userData.owner=g;pickables.push(o)}})});}
+function rebuildPickables(){pickables.length=0;registry.forEach(g=>{g.traverse(o=>{if(isSceneVisualPart(o)){o.userData.owner=g;pickables.push(o)}})});}
 function disposeCustomRoot(){
  if(customRoot){customRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});world.remove(customRoot);customRoot=null;}
  for(const [id] of [...registry.entries()])if(id.startsWith('USER-EQ-'))registry.delete(id);for(const key of Object.keys(layers))layers[key]=layers[key].filter(g=>!String(g.userData?.id||'').startsWith('USER-EQ-'));
