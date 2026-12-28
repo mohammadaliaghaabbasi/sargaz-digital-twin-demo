@@ -136,7 +136,7 @@ function makeUtilities(){
  g=group('LAB','آزمایشگاه نمونه‌برداری و کنترل کیفیت','utilities');B(g,0,2,0,20,4,14,M.white,'ساختمان آزمایشگاه');for(let x of [-6,-2,2,6])B(g,x,1.2,0,2.5,1.2,2,M.steelDark,'میز آزمایش');B(g,0,3.5,0,8,.25,5,M.steel,'سقف');g.position.set(115,0,-95);
  g=group('CONTROL-ROOM','اتاق کنترل و اپراتور','utilities');B(g,0,2,0,18,4,12,M.concrete,'ساختمان کنترل');B(g,0,4.1,0,18,.25,12,M.steelDark,'سقف');for(let x=-5;x<=5;x+=2.5)B(g,x,2.2,5.9,2,.9,.12,M.glass,'پنجره اتاق کنترل');for(let x=-4;x<=4;x+=4)B(g,x,1,0,3,1.2,1.5,M.dark,'کنسول اپراتور');g.position.set(75,0,-95);
 }
-function makeAncillaries(){for(let i=0;i<5;i++){const x=140+i*9;const g=group('PUMP-'+(i+1),'پمپ و ایستگاه انتقال پالپ '+(i+1),'grinding');B(g,0,.6,0,5,1.2,4,M.concrete,'فونداسیون پمپ');C(g,0,2,0,1,1,1.8,M.steelDark,24,'پوسته پمپ');C(g,0,3.2,0,.55,.55,1,M.yellow,20,'موتور پمپ');tube(g,[[-1,2,0],[-2,2,0],[-2,4,0]],.16,M.steel,'لوله پالپ');g.position.set(x,0,85)}
+function makeAncillaries(){for(let i=0;i<5;i++){const x=140+i*9;const g=group('PUMP-'+(i+1),'پمپ و ایستگاه انتقال پالپ '+(i+1),'grinding');B(g,0,.6,0,5,1.2,4,M.concrete,'فونداسیون پمپ');C(g,0,2,0,1,1,1.8,M.steelDark,24,'پوسته پمپ');C(g,0,3.2,0,.55,.55,1,M.yellow,20,'موتور پمپ');tube(g,[[-1,2,0],[-2,2,0],[-2,4,0]],.16,M.steel,'لوله پالپ');g.position.set(x,0,65)}
  // road lights and tree clusters as contextual scale
  for(let x=-185;x<=135;x+=22)for(let z of [-75,75]){C(world,x,2,z,.2,.3,4,M.steel,8,'پایه روشنایی');B(world,x,4.2,z,.9,.18,.35,M.gold,'چراغ محوطه')}
 }
@@ -155,7 +155,7 @@ function makeWholeSite(){
  makeScreen('VIB-SCREEN-01',76,-11,0);makeScreen('VIB-SCREEN-02',76,11,1);
  const cone=makeConeCrusher();cone.position.set(104,0,0);
  const bin=makeBin();bin.position.set(130,0,0);
- makeConveyor('BELT-ROM-CR','نوار نقاله ROM تا خردایش',[18,6,0],[26,5,0],1.3);
+ makeConveyor('BELT-ROM-CR','نوار نقاله ROM تا خردایش',[19,6,0],[22,5,0],1.3);
  makeConveyor('BELT-CR-SCREEN','نوار خروجی سنگ‌شکن به سرند',[55,9,0],[69,8,-7],1.05);
  makeConveyor('BELT-SCREEN-CONE','نوار برگشتی سرند به مخروطی',[83,7,11],[104,8,0],.95);
  makeConveyor('BELT-CONE-BIN','نوار محصول خردایش به فاین‌بین',[111,8,0],[130,11,0],1.0);
@@ -575,7 +575,7 @@ const views={
  water:{p:[405,145,205],t:[405,3,0]},product:{p:[405,125,220],t:[405,3,0]},custom:{p:[235,170,245],t:[235,4,82]},
  top:{p:[150,1050,.1],t:[150,0,0]}
 };
-function moveCamera(key){const portrait=host.clientWidth/Math.max(1,host.clientHeight)<.9;let p,t;if(key==='overview'&&portrait){camera.up.set(1,0,0);p=[80,800,0];t=[80,0,0]}else if(key==='top'){camera.up.set(0,0,-1);p=views.top.p;t=views.top.t}else{camera.up.set(0,1,0);const v=views[key]||views.overview;p=v.p;t=v.t}cameraTween={fromP:camera.position.clone(),toP:new THREE.Vector3(...p),fromT:controls.target.clone(),toT:new THREE.Vector3(...t),start:performance.now(),duration:560};controls.enabled=false;document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('selected',b.dataset.camera===key))}
+function moveCamera(key){const portrait=host.clientWidth/Math.max(1,host.clientHeight)<.9;let p,t;if(key==='overview'&&portrait){camera.up.set(1,0,0);p=[150,1050,0];t=[150,0,0]}else if(key==='top'){camera.up.set(0,0,-1);p=views.top.p;t=views.top.t}else{camera.up.set(0,1,0);const v=views[key]||views.overview;p=v.p;t=v.t}cameraTween={fromP:camera.position.clone(),toP:new THREE.Vector3(...p),fromT:controls.target.clone(),toT:new THREE.Vector3(...t),start:performance.now(),duration:560};controls.enabled=false;document.querySelectorAll('[data-camera]').forEach(b=>b.classList.toggle('selected',b.dataset.camera===key))}
 document.querySelectorAll('[data-camera]').forEach(b=>b.addEventListener('click',()=>moveCamera(b.dataset.camera)));
 document.querySelectorAll('[data-twin-layer]').forEach(button=>button.addEventListener('click',()=>{
  const key=button.dataset.twinLayer,current=window.SargazProjectStore.load().model.layerVisibility?.[key]!==false;
