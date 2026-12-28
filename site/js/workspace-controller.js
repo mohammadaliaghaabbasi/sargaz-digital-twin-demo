@@ -388,7 +388,7 @@ function toggleSceneComponentVisibility(){
 }
 function runSceneComponentAudit(){
  const report=window.SargazSceneAPI.auditSceneComponents();$('ws-component-audit-result').textContent=JSON.stringify(report,null,2);
- message(report.valid?'ممیزی اجزای سه‌بعدی موفق بود: '+report.summary.registered+' جزء دارای شناسه و ارتباط والد هستند.':'ممیزی سه‌بعدی '+report.summary.issues+' مورد نیازمند بررسی پیدا کرد.');
+ message(report.valid?'ممیزی اجزای سه‌بعدی موفق بود: '+report.summary.registered+' جزء ثبت شده‌اند.'+(report.summary.warnings?' · هشدارهای اتصال: '+report.summary.warnings:''):'ممیزی سه‌بعدی '+report.summary.issues+' مورد نیازمند بررسی پیدا کرد.');
 }
 function handleSceneObjectListClick(event){
  const visibility=event.target.closest('[data-scene-object-visibility]');
