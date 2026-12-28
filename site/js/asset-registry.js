@@ -98,7 +98,7 @@
   };
   (project.equipment||[]).forEach(x=>{const id=String(x.id||'');equipmentById.set(id,x);register({id,projectId:x.projectId,elementType:'EQUIPMENT',sourceRefs:[x.sourceRef].filter(Boolean),status:String(x.status||project.datasetStatus||'UNKNOWN'),geometryRef:x.sceneObjectRef||x.geometryElementRef||null});});
   (project.sceneObjects||[]).forEach(x=>register({id:String(x.id||''),projectId:x.projectId,elementType:'SCENE_OBJECT',sourceRefs:[x.sourceRef,...(x.documentRefs||[])].filter(Boolean),status:String(x.geometryStatus||'UNKNOWN'),ownerRef:x.equipmentRef||x.equipmentId||x.assetId||null,geometryRef:x.geometryRef||null}));
-  const sceneComponentIds=new Set((project.sceneComponents||[]).map(x=>String(x.id)));
+  const sceneComponentIds=new Set((project.sceneComponents||[]).filter(x=>!x.orphaned).map(x=>String(x.id)));
   (project.sceneComponents||[]).forEach(x=>register({id:String(x.id||''),projectId:x.projectId,elementType:'SCENE_COMPONENT',sourceRefs:[x.sourceRef].filter(Boolean),status:String(x.status||'UNKNOWN'),ownerRef:x.ownerId||null,geometryType:String(x.geometryType||'UNKNOWN'),layer:String(x.layer||'plantEquipment'),editable:x.editable!==false,orphaned:x.orphaned===true,equipmentRef:x.equipmentRef||null,sceneObjectRef:x.sceneObjectRef||null,connectionRef:x.connectionRef||null,geometryRole:x.geometryRole||null}));
   (project.links||[]).forEach(x=>{const id=String(x.id||'');connectionById.set(id,x);register({id,projectId:x.projectId,elementType:'CONNECTION',sourceRefs:[x.sourceRef].filter(Boolean),status:String(x.status||'UNKNOWN'),from:String(x.from||''),to:String(x.to||''),fromPort:x.fromPort||null,toPort:x.toPort||null});});
   const process=project.domains?.process||{};
@@ -109,11 +109,12 @@
   const sceneIds=new Set((project.sceneObjects||[]).map(x=>String(x.id)));
   elements.filter(x=>x.elementType==='EQUIPMENT').forEach(e=>{if(e.geometryRef&&!sceneIds.has(String(e.geometryRef)))add(errors,'UNKNOWN_GEOMETRY_REFERENCE',e.elementId,{geometryRef:String(e.geometryRef)});});
   elements.filter(x=>x.elementType==='SCENE_OBJECT'&&x.ownerRef).forEach(e=>{if(!equipmentById.has(String(e.ownerRef)))add(errors,'UNKNOWN_SCENE_OWNER',e.elementId,{ownerRef:String(e.ownerRef)});});
-   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.equipmentRef).forEach(e=>{if(!equipmentById.has(String(e.equipmentRef)))add(errors,'SCENE_COMPONENT_EQUIPMENT_NOT_FOUND',e.elementId,{equipmentRef:e.equipmentRef});});
-   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.sceneObjectRef).forEach(e=>{if(!sceneIds.has(String(e.sceneObjectRef)))add(errors,'SCENE_COMPONENT_SPATIAL_OBJECT_NOT_FOUND',e.elementId,{sceneObjectRef:e.sceneObjectRef});});
-  elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.connectionRef).forEach(e=>{if(!connectionById.has(String(e.connectionRef)))add(errors,'SCENE_COMPONENT_CONNECTION_NOT_FOUND',e.elementId,{connectionRef:e.connectionRef});});
+   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&!x.orphaned&&x.equipmentRef).forEach(e=>{if(!equipmentById.has(String(e.equipmentRef)))add(errors,'SCENE_COMPONENT_EQUIPMENT_NOT_FOUND',e.elementId,{equipmentRef:e.equipmentRef});});
+   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&!x.orphaned&&x.sceneObjectRef).forEach(e=>{if(!sceneIds.has(String(e.sceneObjectRef)))add(errors,'SCENE_COMPONENT_SPATIAL_OBJECT_NOT_FOUND',e.elementId,{sceneObjectRef:e.sceneObjectRef});});
+  elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&!x.orphaned&&x.connectionRef).forEach(e=>{if(!connectionById.has(String(e.connectionRef)))add(errors,'SCENE_COMPONENT_CONNECTION_NOT_FOUND',e.elementId,{connectionRef:e.connectionRef});});
 
-   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.ownerRef).forEach(e=>{if(!sceneComponentIds.has(String(e.ownerRef)))add(errors,'SCENE_COMPONENT_PARENT_NOT_FOUND',e.elementId,{ownerRef:e.ownerRef});});
+   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&!x.orphaned&&x.ownerRef).forEach(e=>{if(!sceneComponentIds.has(String(e.ownerRef)))add(errors,'SCENE_COMPONENT_PARENT_NOT_FOUND',e.elementId,{ownerRef:e.ownerRef});});
+   elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.orphaned).forEach(e=>add(warnings,'ORPHANED_SCENE_COMPONENT',e.elementId));
    elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&x.connectionRef).forEach(e=>{if(!connectionById.has(String(e.connectionRef)))add(errors,'SCENE_COMPONENT_CONNECTION_NOT_FOUND',e.elementId,{connectionRef:e.connectionRef});});
   elements.filter(x=>x.elementType==='PORT').forEach(e=>{if(!e.ownerRef||!equipmentById.has(String(e.ownerRef)))add(errors,'PORT_OWNER_NOT_FOUND',e.elementId,{ownerRef:e.ownerRef});});
   elements.filter(x=>x.elementType==='CONNECTION').forEach(e=>{
@@ -164,7 +165,7 @@
    });
    if(run.model_revision!==undefined&&Number(run.model_revision)>revision)add(errors,'RUN_FROM_FUTURE_REVISION',id,{runRevision:Number(run.model_revision),currentRevision:revision});
   });
-  return {contract:'EER',contractVersion:'1.0.0',projectId,modelRevision:revision,readOnly:true,valid:errors.length===0,summary:{elements:elements.length,equipment:elements.filter(x=>x.elementType==='EQUIPMENT').length,sceneObjects:elements.filter(x=>x.elementType==='SCENE_OBJECT').length,sceneComponents:elements.filter(x=>x.elementType==='SCENE_COMPONENT').length,ports:elements.filter(x=>x.elementType==='PORT').length,connections:elements.filter(x=>x.elementType==='CONNECTION').length,streams:elements.filter(x=>x.elementType==='STREAM').length,parameters:elements.filter(x=>x.elementType==='PARAMETER').length,runs:runs.length,errors:errors.length,warnings:warnings.length},elements,errors,warnings};
+  return {contract:'EER',contractVersion:'1.0.0',projectId,modelRevision:revision,readOnly:true,valid:errors.length===0,summary:{elements:elements.length,equipment:elements.filter(x=>x.elementType==='EQUIPMENT').length,sceneObjects:elements.filter(x=>x.elementType==='SCENE_OBJECT').length,sceneComponents:elements.filter(x=>x.elementType==='SCENE_COMPONENT'&&!x.orphaned).length,ports:elements.filter(x=>x.elementType==='PORT').length,connections:elements.filter(x=>x.elementType==='CONNECTION').length,streams:elements.filter(x=>x.elementType==='STREAM').length,parameters:elements.filter(x=>x.elementType==='PARAMETER').length,runs:runs.length,errors:errors.length,warnings:warnings.length},elements,errors,warnings};
  }
 
  root.SargazAssetRegistry=Object.freeze({list,get,audit,contract,subscribe});
