@@ -33,6 +33,8 @@ jobs:
         run: node --test tests/test_reference_import_contract.mjs
       - name: Test unified scene objects and immutable simulation runs
         run: node tests/test_scene_object_registry.mjs
+      - name: Test canonical 3D scene component registry and immutable component snapshots
+        run: node tests/test_scene_component_registry.mjs
       - name: Test engineering file adapters and specialist review queue
         run: node --test tests/test_engineering_file_adapters.mjs && node --check site/js/engineering-file-adapters.js
       - name: Test atomic ProjectStore engineering import and revision locking
