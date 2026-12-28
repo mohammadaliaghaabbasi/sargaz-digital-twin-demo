@@ -27,5 +27,7 @@ jobs:
         run: node --test tests/test_reference_import_contract.mjs
       - name: Test unified scene objects and immutable simulation runs
         run: node tests/test_scene_object_registry.mjs
+      - name: Test unified asset registry identity and references
+        run: node --test tests/test_asset_registry.mjs && node --check site/js/asset-registry.js
       - name: Test shared browser scenario engine
         run: node tests/test_scenario_engine.mjs && node tests/test_dag_solver.mjs && node --check site/js/dag-process-engine.js && node --check site/js/plant-project-store.js && node --check site/js/plant-scenario-engine.js && node --check site/js/workspace-controller.js && node --check site/js/sargaz-integrated-scene.js && node --check site/js/mine-haulage-engine.js && node --check site/js/mass-balance-engine.js
