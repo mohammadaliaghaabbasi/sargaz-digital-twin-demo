@@ -144,3 +144,18 @@ The quality workflow now runs this test file and syntax-checks the extended regi
 EER v1 is a validation/projection contract, not yet a full persistence model. Canonical ports and stream records remain optional existing domain collections; no IDs are backfilled. The 3D renderer's built-in master-scene equipment still does not have a persisted per-equipment geometry reference in every case. The next implementation increment must connect the EER report to workspace diagnostics and bind renderer/solver overlays to the exact canonical connection and run identity. Baseline comparison extension remains pending.
 
 No real Sargaz source data, reference baseline or operational data was changed.
+
+
+## Workspace EER diagnostics increment / اتصال گزارش EER به Workspace
+
+- The EER v1 report is now rendered inside the existing Workspace integrity panel; no separate page, registry or scene was introduced.
+- The panel displays project ID, exact model revision, element counts by type, validity, errors and warnings.
+- A searchable element register exposes the current typed relationship path: equipment-to-scene reference, scene-object owner, port-to-equipment, connection endpoints and ports, stream-to-connection, and parameter owner/unit/source revision.
+- Selecting equipment, port, owned scene object or parameter attempts to focus its owning equipment in the same 3D viewport. Selecting a connection focuses its source equipment and identifies both endpoints. A parameter with a matching data-catalog record can be opened in the existing Data tab.
+- The diagnostics are read-only; they do not repair IDs, create ports, infer missing connections, or change project data.
+- This increment is a UI integration only. It does not complete canonical port creation, parameter provenance enforcement, universal renderer geometry identity, or Reference/Working/Solver delta comparison.
+- Browser and CI checks must pass on this branch before merge; no physical Safari/device test or engineering validation is claimed.
+
+## وضعیت فارسی
+
+گزارش EER در همان پنل یکپارچگی Workspace قرار گرفت؛ شناسه پروژه، Revision، شمار عناصر، خطاها، هشدارها و فهرست جست‌وجوپذیر عناصر را نشان می‌دهد. مسیر هر عنصر شامل روابط موجود در داده واقعی فعلی است و ارجاع‌های مفقود به‌صورت «ثبت نشده» نمایش داده می‌شوند؛ هیچ اتصال یا پورت فرضی ساخته نمی‌شود. انتخاب عنصر در صورت وجود مالک تجهیز، همان تجهیز را در صحنه سه‌بعدی مرکزی متمرکز می‌کند. این نما فقط‌خواندنی است و هنوز به معنی تکمیل پورت‌ها، پارامترها یا مقایسه کامل مدل‌ها نیست.
