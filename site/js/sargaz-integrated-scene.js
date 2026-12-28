@@ -155,7 +155,8 @@ function makeWholeSite(){
  makeScreen('VIB-SCREEN-01',76,-11,0);makeScreen('VIB-SCREEN-02',76,11,1);
  const cone=makeConeCrusher();cone.position.set(104,0,0);
  const bin=makeBin();bin.position.set(130,0,0);
- makeConveyor('BELT-ROM-CR','نوار نقاله ROM تا خردایش',[19,6,0],[22,5,0],1.3);
+ makeConveyor('BELT-ROM-CR','نوار نقاله ROM تا گریزلی',[19,6,0],[22,5,0],1.3);
+ makeConveyor('BELT-GRIZZLY-CRUSHER','نوار خوراک گریزلی به سنگ‌شکن',[29,8,0],[39,9,0],1.15);
  makeConveyor('BELT-CR-SCREEN','نوار خروجی سنگ‌شکن به سرند',[55,9,0],[69,8,-7],1.05);
  makeConveyor('BELT-SCREEN-CONE','نوار برگشتی سرند به مخروطی',[83,7,11],[104,8,0],.95);
  makeConveyor('BELT-CONE-BIN','نوار محصول خردایش به فاین‌بین',[111,8,0],[130,11,0],1.0);
@@ -172,8 +173,9 @@ function makeWholeSite(){
  makeConditioning('COND-TANK-ZN','مخزن آماده‌سازی پالپ روی',210,32);
  makeFlotation('FLOT-ZN','بانک فلوتاسیون روی',244,32,M.blue);
  makeReagents();const reag=registry.get('REAGENT-STATION');reag.position.set(210,0,78);
- makeProcessPipe('BELT-MILL-CU','خط لوله پالپ آسیاب تا آماده‌سازی مس',[[160,5,8],[182,5,8],[194,5,-12],[210,5,-32]],.32,M.cyan);
- makeProcessPipe('BELT-MILL-ZN','خط لوله پالپ آسیاب تا آماده‌سازی روی',[[160,5,-8],[182,5,-8],[194,5,12],[210,5,32]],.32,M.cyan);
+ makeProcessPipe('PIPE-MILL-CYCLONE','خط پالپ آسیاب به هیدروسیکلون',[[160,5,0],[170,5,-12],[180,6,-30]],.32,M.cyan);
+ makeProcessPipe('BELT-MILL-CU','خط لوله پالپ طبقه‌بندی تا آماده‌سازی مس',[[180,5,-30],[190,5,-30],[198,5,-32],[210,5,-32]],.3,M.cyan);
+ makeProcessPipe('BELT-MILL-ZN','خط لوله پالپ طبقه‌بندی تا آماده‌سازی روی',[[180,5,-30],[190,5,-10],[198,5,20],[210,5,32]],.3,M.cyan);
  // concentrate and tailings thickening
  makeThickener('CU-THICKENER','تیکنر کنسانتره مس',310,-44,8,false);
  makeThickener('ZN-THICKENER','تیکنر کنسانتره روی',310,44,8,false);
@@ -191,10 +193,17 @@ function makeWholeSite(){
  makeProcessPipe('PIPE-CU-FLOT','خط پالپ آماده‌سازی تا فلوتاسیون مس',[[210,5,-32],[226,5,-32],[244,5,-32]],.3,M.cyan);
  makeProcessPipe('PIPE-ZN-FLOT','خط پالپ آماده‌سازی تا فلوتاسیون روی',[[210,5,32],[226,5,32],[244,5,32]],.3,M.cyan);
  makeProcessPipe('PIPE-CU-CONC','خط کنسانتره مس به تیکنر',[[244,4,-32],[268,4,-36],[290,4,-42],[310,3,-44]],.3,M.gold);
+ makeProcessPipe('PIPE-CU-THICKENER-FILTER','خط زیرریز تیکنر مس به فیلترپرس',[[310,3,-44],[320,3,-55],[330,3,-72]],.26,M.gold);
  makeProcessPipe('PIPE-ZN-CONC','خط کنسانتره روی به تیکنر',[[244,4,32],[268,4,36],[290,4,42],[310,3,44]],.3,M.gold);
+ makeProcessPipe('PIPE-ZN-THICKENER-FILTER','خط زیرریز تیکنر روی به فیلترپرس',[[310,3,44],[320,3,55],[330,3,72]],.26,M.gold);
  makeProcessPipe('PIPE-CU-TAIL','خط باطله مدار مس به تیکنر باطله',[[244,3,-38],[270,3,-24],[315,3,-8],[350,3,0]],.34,M.red);makeProcessPipe('PIPE-ZN-TAIL','خط باطله مدار روی به تیکنر باطله',[[244,3,38],[270,3,24],[315,3,8],[350,3,0]],.34,M.red);
  makeProcessPipe('PIPE-TAIL-FILTER','خط زیرریز تیکنر باطله به فیلترپرس',[[350,3,0],[370,3,0],[390,3,0]],.26,M.red);
- makeProcessPipe('PIPE-RECLAIM-WATER','خط آب بازیافتی تیکنر به مخازن',[[350,4,0],[380,4,0],[402,4,-20],[420,4,-32]],.22,M.water);makeProcessPipe('PIPE-PROCESS-WATER-CU','خط آب برگشتی به مدار مس',[[420,4,-32],[400,4,-100],[260,4,-112],[210,4,-32]],.2,M.water);makeProcessPipe('PIPE-PROCESS-WATER-ZN','خط آب برگشتی به مدار روی',[[420,4,32],[400,4,100],[260,4,112],[210,4,32]],.2,M.water);
+ makeConveyor('BELT-TAILINGS-STACK','نوار انتقال کیک باطله به محوطه دپو',[399,4,0],[442,4,0],1.2);
+ makeConveyor('BELT-CU-FILTER-STOCK','نوار انتقال کیک کنسانتره مس به انبار',[339,4,-72],[392,4,-100],.9);
+ makeConveyor('BELT-ZN-FILTER-STOCK','نوار انتقال کیک کنسانتره روی به انبار',[339,4,72],[392,4,100],.9);
+ makeProcessPipe('PIPE-RECLAIM-WATER','خط آب بازیافتی تیکنر به مخازن',[[350,4,0],[380,4,0],[402,4,-20],[420,4,-32]],.22,M.water);makeProcessPipe('PIPE-PROCESS-WATER-CU','خط آب برگشتی به مدار مس',[[420,4,-32],[400,4,-112],[260,4,-120],[210,4,-32]],.2,M.water);
+ makeProcessPipe('PIPE-REAGENT-CU','خط تزریق معرف به مدار مس',[[210,4,78],[230,4,78],[250,4,52],[244,4,-32]],.12,M.gold);makeProcessPipe('PIPE-PROCESS-WATER-ZN','خط آب برگشتی به مدار روی',[[420,4,32],[400,4,112],[260,4,120],[210,4,32]],.2,M.water);
+ makeProcessPipe('PIPE-REAGENT-ZN','خط تزریق معرف به مدار روی',[[210,4,78],[230,4,78],[250,4,52],[244,4,32]],.12,M.gold);
  // visual section labels along single continuous site axis
  label('معدن و استخراج',-151,48,0,23);label('جاده حمل و تحویل خوراک',-47,28,5,18);
  label('دپوی ROM و خردایش',70,30,-15,20);label('آسیاب و طبقه‌بندی',160,30,0,18);
