@@ -144,7 +144,13 @@ function clearSceneObjectLayer(){
  if(!confirm('تمام '+count+' شیء این لایه از مدل کاری حذف شوند؟ با Undo قابل بازیابی‌اند.'))return;
  const removed=window.SargazSceneAPI.clearSceneObjects({layer});selectedSceneObjectId=null;renderSceneObjects();message(removed+' شیء از لایه انتخاب‌شده حذف شد؛ Undo برای بازیابی در دسترس است.');
 }
-function renderRevision(){const snap=window.SargazSceneAPI.getSnapshot();$('ws-revision').textContent='نسخه پروژه '+snap.projectRevision+' · '+snap.equipmentCount+' تجهیز · مدل مفهومی';$('ws-undo').disabled=!window.SargazProjectStore.canUndo();$('ws-redo').disabled=!window.SargazProjectStore.canRedo();renderHistory();}
+function renderAssetRegistry(){
+ const summary=$('ws-asset-registry-summary'),list=$('ws-asset-registry-list');if(!summary||!list||!window.SargazAssetRegistry)return;
+ const audit=window.SargazAssetRegistry.audit(),items=window.SargazAssetRegistry.list();
+ summary.textContent='Revision '+audit.revision+' · '+audit.total+' رکورد · تجهیزات '+audit.counts.equipment+' · اشیای مکانی '+audit.counts.sceneObjects+' · اتصالات '+audit.counts.processConnections+' · '+(audit.valid?'شناسه‌ها و endpointها بدون تعارض':'نیازمند بررسی: '+(audit.duplicates.length+audit.invalid.length)+' تعارض/خطا')+' · داده‌های بدون پیوند '+audit.unlinkedData.length;
+ list.innerHTML=items.map(x=>'<div class="ws-equipment"><b>'+esc(x.name)+'</b><small>'+esc(x.id)+' · '+esc(x.recordType)+' · '+esc(x.layer)+' · '+(x.visible?'Visible':'Hidden')+' · '+esc(x.geometryStatus)+'</small></div>').join('')||'<p class="muted">رکوردی ثبت نشده است.</p>';
+}
+function renderRevision(){const snap=window.SargazSceneAPI.getSnapshot();$('ws-revision').textContent='نسخه پروژه '+snap.projectRevision+' · '+snap.equipmentCount+' تجهیز · مدل مفهومی';$('ws-undo').disabled=!window.SargazProjectStore.canUndo();$('ws-redo').disabled=!window.SargazProjectStore.canRedo();renderHistory();renderAssetRegistry();}
 function renderEquipment(){
  project=window.SargazProjectStore.load();
  $('ws-equipment-list').innerHTML=project.equipment.map(e=>'<div class="ws-equipment '+(selected===e.id?'selected':'')+'"><button type="button" class="ws-equipment-pick" data-eid="'+esc(e.id)+'"><b>'+esc(e.name)+'</b><small>'+esc(e.id)+' · '+esc(e.type)+' · '+e.capacity+' t/h · '+(e.visible===false?'مخفی':'نمایان')+'</small></button><button type="button" class="ws-action" data-eq-visibility="'+esc(e.id)+'">'+(e.visible===false?'نمایش در مدل':'مخفی‌کردن')+'</button></div>').join('')||'<p class="muted">هنوز تجهیزی در پروژه ثبت نشده است.</p>';

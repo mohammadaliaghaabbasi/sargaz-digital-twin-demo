@@ -14,12 +14,21 @@ const assert = require('node:assert/strict');
     await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
     const canonical = await desktop.evaluate(() => {
       const p = window.SargazProjectStore.load();
-      return { schemaVersion: p.schemaVersion, domainCount: Object.keys(p.domains || {}).length, siteStatus: p.domains?.site?.status, processStatus: p.domains?.process?.status };
+      return { schemaVersion: p.schemaVersion, domainCount: Object.keys(p.domains || {}).length, equipmentCount: p.equipment.length, siteStatus: p.domains?.site?.status, processStatus: p.domains?.process?.status };
     });
     assert.equal(canonical.schemaVersion, 2, 'canonical project schema v2 must load');
     assert.equal(canonical.domainCount, 22, 'all 22 capability domains must exist in the shared project');
     assert.equal(canonical.siteStatus, 'DATA_GATED');
     assert.equal(canonical.processStatus, 'PARTIAL');
+    const registry = await desktop.evaluate(() => ({
+      available: !!window.SargazAssetRegistry,
+      audit: window.SargazAssetRegistry?.audit(),
+      records: window.SargazAssetRegistry?.list().map(x => ({ id:x.id, recordType:x.recordType }))
+    }));
+    assert.equal(registry.available, true, 'unified asset registry must load before the workspace');
+    assert.equal(registry.audit.valid, true, 'seed model must have no cross-collection ID collision or invalid process endpoint');
+    assert.equal(registry.audit.counts.equipment, canonical.equipmentCount);
+    assert.equal(registry.records.length, registry.audit.total);
     const integrityChecks = await desktop.evaluate(() => {
       const base = window.SargazProjectStore.load();
       const changed = JSON.parse(JSON.stringify(base));
@@ -60,6 +69,8 @@ const assert = require('node:assert/strict');
     assert.equal(invalidMeasured, true, 'measured records must require source and timestamp');
     await desktop.locator('[data-workspace-tab="data"]').click();
     await desktop.locator('#ws-integrity-panel').waitFor({ state: 'visible' });
+    await desktop.waitForFunction(() => document.querySelector('#ws-asset-registry-summary')?.textContent.includes('تجهیزات'));
+    assert.match(await desktop.locator('#ws-asset-registry-list').innerText(), /CR-01/);
     assert.match(await desktop.locator('#ws-integrity-summary').innerText(), /Revision/);
     assert.match(await desktop.locator('#ws-integrity-history').textContent(), /CHANGE-/, 'the impact ledger must expose revisioned changes');
     assert.match(await desktop.locator('#ws-integrity-warnings').innerText(), /محدودیت داده مصنوعی/);
