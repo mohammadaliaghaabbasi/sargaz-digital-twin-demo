@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const storage=new Map(),events=[];
+const storage=new Map(),events=[],storageWrites=[];
 const window={
- localStorage:{getItem:key=>storage.has(key)?storage.get(key):null,setItem:(key,value)=>storage.set(key,String(value)),removeItem:key=>storage.delete(key)},
+ localStorage:{getItem:key=>storage.has(key)?storage.get(key):null,setItem:(key,value)=>{storageWrites.push(key);storage.set(key,String(value));},removeItem:key=>storage.delete(key)},
  addEventListener(){},removeEventListener(){},dispatchEvent(event){events.push(event);return true;}
 };
 class CustomEvent{constructor(type,options={}){this.type=type;this.detail=options.detail;}}
@@ -26,11 +26,13 @@ assert.equal(seeded.added,2);
 assert.equal(store.getSceneComponents().length,2);
 assert.equal(store.getSceneComponents().find(x=>x.id===partId).ownerId,assemblyId);
 const revisionAfterManifest=store.load().model.revision;
+const fullHistoryWritesBefore=storageWrites.filter(key=>key==='sargaz.digitalTwin.project.v1.undo').length;
 assert.equal(store.ensureSceneComponentManifest(manifest).added,0,'manifest sync must be idempotent');
 assert.equal(store.load().model.revision,revisionAfterManifest,'idempotent manifest sync must not create revisions');
 assert.equal(store.compareBaseline().sceneComponentComparisonAvailable,false,'legacy baseline without component manifest must not claim all parts are new');
 
 const updated=store.updateSceneComponent(partId,{transform:{position:{x:3,y:2,z:0},rotation:{x:0,y:0,z:0},scale:{x:1.25,y:1,z:1}}});
+assert.equal(storageWrites.filter(key=>key==='sargaz.digitalTwin.project.v1.undo').length,fullHistoryWritesBefore,'component edits must use compact component history, not duplicate the full project snapshot');
 assert.equal(updated.transform.position.x,3);
 assert.equal(updated.transform.scale.x,1.25);
 assert.equal(store.load().model.revision,revisionAfterManifest+1);
