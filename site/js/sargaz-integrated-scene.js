@@ -45,7 +45,7 @@ function materialDefinition(material){
 }
 function geometryValueTruncated(value){if(!value||typeof value!=='object')return false;if(value.type==='ARRAY'&&Number(value.length)>0)return true;if(Number(value.pointCount||0)>Number(value.points?.length||0))return true;if(Array.isArray(value))return value.some(geometryValueTruncated);return Object.values(value).some(geometryValueTruncated);}
 function geometryDefinitionFor(object){
- const geometry=object?.geometry;if(!geometry)return null;const materialKey=(Array.isArray(object.material)?object.material:[object.material]).map(m=>m?.uuid||'').join('|'),cached=geometryDefinitionCache.get(geometry);if(cached?.materialKey===materialKey)return cached.definition;
+ const geometry=object?.geometry;if(!geometry)return null;const materialKey=JSON.stringify((Array.isArray(object.material)?object.material:[object.material]).filter(Boolean).map(materialDefinition)),cached=geometryDefinitionCache.get(geometry);if(cached?.materialKey===materialKey)return cached.definition;
  if(!geometry.boundingBox)geometry.computeBoundingBox();
  const box=geometry.boundingBox,size=box?.getSize(new THREE.Vector3())||new THREE.Vector3(),parameters={};
  Object.entries(geometry.parameters||{}).forEach(([key,value])=>{parameters[key]=sanitizeGeometryValue(value);});
