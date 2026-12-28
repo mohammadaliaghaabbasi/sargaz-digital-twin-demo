@@ -50,7 +50,7 @@ function applySceneComponentOverrides(){const project=window.SargazProjectStore?
 function syncSceneComponentManifest(){const store=window.SargazProjectStore;if(!store?.ensureSceneComponentManifest)return {total:0,active:0,orphaned:0};return store.ensureSceneComponentManifest(sceneComponentManifest());}
 const animated=[],ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function mat(color,metal=.2,rough=.6){return new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough})}
-function addMesh(g,geo,material,x=0,y=0,z=0,name=''){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;if(name)o.userData.part=name;g.add(o);registerSceneComponent(o,null,'MESH');return o}
+function addMesh(g,geo,material,x=0,y=0,z=0,name=''){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;o.userData.part=name||String(geo?.type||'Mesh')+' @ '+[x,y,z].map(v=>Number(v).toFixed(2)).join(',');g.add(o);registerSceneComponent(o,null,'MESH');return o}
 function B(g,x,y,z,w,h,d,m,name){return addMesh(g,new THREE.BoxGeometry(w,h,d),m,x,y,z,name)}
 function C(g,x,y,z,rt,rb,h,m,n=24,name=''){return addMesh(g,new THREE.CylinderGeometry(rt,rb,h,n),m,x,y,z,name)}
 function S(g,x,y,z,r,m,name=''){return addMesh(g,new THREE.SphereGeometry(r,12,10),m,x,y,z,name)}
