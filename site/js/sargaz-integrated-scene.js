@@ -432,7 +432,7 @@ function getSceneGeometryAudit(){
  const sceneSize=sceneBounds.isEmpty()?new THREE.Vector3():sceneBounds.getSize(new THREE.Vector3());
  return {
   schemaVersion:'1.1.0',auditType:'ROUTE_SEGMENT_AND_ASSET_AABB_BROADPHASE',candidateMethod:'ROUTE_SEGMENT_AABB_V1',
-  coordinateBasis:'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES',sourceRevision:'SARGAZ-3D-MASTER-LOCK-001',layoutRevision:'SARGAZ-CONCEPT-LAYOUT-002',
+  coordinateBasis:'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES',sourceRevision:'SARGAZ-3D-MASTER-LOCK-001',layoutRevision:'SARGAZ-CONCEPT-LAYOUT-003',
   summary:{registeredGroups:records.length,groupsWithoutRenderedBounds:missing.length,potentialAabbOverlaps:potentialOverlaps.length},
   sceneBounds:sceneBounds.isEmpty()?null:{min:sceneBounds.min.toArray(),max:sceneBounds.max.toArray(),dimensions:sceneSize.toArray()},
   missingGeometry:missing,objects:records,potentialOverlaps,
