@@ -45,7 +45,7 @@ function materialDefinition(material){
 }
 function geometryValueTruncated(value){if(!value||typeof value!=='object')return false;if(value.type==='ARRAY'&&Number(value.length)>0)return true;if(Number(value.pointCount||0)>Number(value.points?.length||0))return true;if(Array.isArray(value))return value.some(geometryValueTruncated);return Object.values(value).some(geometryValueTruncated);}
 function geometryDefinitionFor(object){
- const geometry=object?.geometry;if(!geometry)return null;
+ const geometry=object?.geometry;if(!geometry)return null;const materialKey=(Array.isArray(object.material)?object.material:[object.material]).map(m=>m?.uuid||'').join('|'),cached=geometryDefinitionCache.get(geometry);if(cached?.materialKey===materialKey)return cached.definition;
  if(!geometry.boundingBox)geometry.computeBoundingBox();
  const box=geometry.boundingBox,size=box?.getSize(new THREE.Vector3())||new THREE.Vector3(),parameters={};
  Object.entries(geometry.parameters||{}).forEach(([key,value])=>{parameters[key]=sanitizeGeometryValue(value);});
@@ -57,7 +57,7 @@ function geometryDefinitionFor(object){
  const attributeNames=Object.keys(geometry.attributes||{}),attributesReconstructable=attributeNames.every(name=>['position','normal'].includes(name)),dataComplete=(Object.keys(parameters).length>0&&!geometryValueTruncated(parameters))||(storeVertexData&&attributesReconstructable)||!needsVertexData;
  const payload={type:String(geometry.type||'BufferGeometry'),parameters,attributeNames,vertexCount,indexCount,positionItemSize:Number(position?.itemSize||0),bounds:{x:size.x,y:size.y,z:size.z},samples,materials,dataComplete,vertexData,indexData};
  const raw=JSON.stringify(payload);let hash=2166136261;const hashText=value=>{const str=String(value);for(let i=0;i<str.length;i++){hash^=str.charCodeAt(i);hash=Math.imul(hash,16777619);}};hashText(raw);const hashTypedArray=array=>{if(!array?.buffer)return;const bytes=new Uint8Array(array.buffer,array.byteOffset||0,array.byteLength);for(let i=0;i<bytes.length;i++){hash^=bytes[i];hash=Math.imul(hash,16777619);}};Object.entries(geometry.attributes||{}).forEach(([name,attribute])=>{hashText(name);if(attribute.array)hashTypedArray(attribute.array);else for(let i=0;i<attribute.count;i++){const getters=[attribute.getX,attribute.getY,attribute.getZ,attribute.getW];for(let c=0;c<attribute.itemSize;c++)hashText(getters[c]?getters[c].call(attribute,i):0);}});if(geometry.index?.array)hashTypedArray(geometry.index.array);
- return {...payload,fingerprint:'fnv1a32:'+((hash>>>0).toString(16).padStart(8,'0'))};
+ const definition={...payload,fingerprint:'fnv1a32:'+((hash>>>0).toString(16).padStart(8,'0'))};geometryDefinitionCache.set(geometry,{materialKey,definition});return definition;
 }
 function registerSceneComponent(object,assembly=null,kind='MESH'){
  const parentAssembly=nearestSceneAssembly(object.parent),owner=kind==='ASSEMBLY'?parentAssembly:(assembly||parentAssembly),u=(kind==='ASSEMBLY'?object.userData:owner?.userData)||{},name=String(object.userData?.part||object.userData?.name||object.name||object.type||'جزء هندسی');
