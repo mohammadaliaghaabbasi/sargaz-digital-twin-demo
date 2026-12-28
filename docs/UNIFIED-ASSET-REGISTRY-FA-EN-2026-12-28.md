@@ -20,3 +20,24 @@
 
 ## محدودیت / Boundary
 این کار مختصات survey، دارایی واقعی جدید، تأیید PFD/P&ID یا صحت هندسه را ایجاد نمی‌کند. داده‌های مصنوعی/مفهومی همان وضعیت قبلی را حفظ می‌کنند. تبدیل projection به Registry persisted و اتصال چندکاربره در مرحله بعد، پس از قرارداد مهاجرت و backend بررسی خواهد شد.
+
+## توسعهٔ ممیزی حوزه‌ای و اجرای شبیه‌سازی / Domain and simulation provenance audit
+
+در نسخهٔ بعدی، Registry علاوه بر سه مجموعهٔ هویتی، تمام آرایه‌های رکوردی زیر `project.domains` را به‌صورت شمارش و گزارش ممیزی می‌کند؛ بدون ساخت شناسهٔ جعلی و بدون ادغام با دارایی‌های مکانی:
+- geology، minePlanning، drillingBlasting، fleet، romBlending، assets
+- process، laboratory، massBalance، comminution، flotation، dewatering، utilities
+- reliability، hseEnvironment، simulation، advisor، economics، reporting، changeManagement، integrations و site
+
+موارد گزارش‌شده:
+- شمارش حوزه/مجموعه/رکورد؛
+- رکوردهای فاقد شناسهٔ پایدار؛
+- ارجاع‌های صریح `entityRef`، `assetId`، `equipmentRef`، `nodeRef` و `streamRef` که به شناسهٔ شناخته‌شده متصل نیستند؛
+- رکوردهای دادهٔ بدون مقصد شناخته‌شده؛
+- اجرای شبیه‌سازی فاقد snapshot/fingerprint یا دارای اختلاف میان `model_revision` و `model_snapshot.revision`.
+
+ارجاع به یک شناسهٔ موجود در حوزهٔ دیگر به‌عنوان شناسهٔ حوزه‌ای حل می‌شود، اما این کار به معنی تأیید صحت داده یا تطبیق مهندسی نیست.
+
+## مرزهای فنی / Technical boundaries
+- Registry همچنان یک projection ممیزی‌پذیر روی مدل Working است؛ backend چندکاربره یا آرشیو دائمی ابری اضافه نشده است.
+- اجرای شبیه‌سازی فقط در صورت وجود snapshot و fingerprint با revision آن تطبیق داده می‌شود؛ این آزمون، اعتبار علمی solver یا صحت کالیبراسیون را اثبات نمی‌کند.
+- دادهٔ زندهٔ SCADA/Historian و دسترسی OEM/Survey هنوز به اتصال و مجوز منبع نیاز دارد.

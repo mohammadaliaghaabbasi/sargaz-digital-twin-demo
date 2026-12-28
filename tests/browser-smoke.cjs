@@ -70,6 +70,8 @@ const assert = require('node:assert/strict');
     await desktop.locator('[data-workspace-tab="data"]').click();
     await desktop.locator('#ws-integrity-panel').waitFor({ state: 'visible' });
     await desktop.waitForFunction(() => document.querySelector('#ws-asset-registry-summary')?.textContent.includes('تجهیزات'));
+    assert.match(await desktop.locator('#ws-asset-registry-summary').innerText(), /رکوردهای حوزه‌ای/);
+    assert.match(await desktop.locator('#ws-asset-registry-summary').innerText(), /اجرای ناسازگار/);
     assert.match(await desktop.locator('#ws-asset-registry-list').innerText(), /CR-01/);
     assert.match(await desktop.locator('#ws-integrity-summary').innerText(), /Revision/);
     assert.match(await desktop.locator('#ws-integrity-history').textContent(), /CHANGE-/, 'the impact ledger must expose revisioned changes');
