@@ -14,7 +14,7 @@ The previous renderer created many Three.js groups and meshes directly, while th
 - ریشه‌های دارایی‌های کاربر و اشیای مکانی نیز به‌عنوان مجموعه‌های والد ثبت می‌شوند.
 - قطعات و مجموعه‌ها در `project.sceneComponents` ذخیره می‌شوند؛ این مجموعه به دفتر دارایی و قرارداد EER نیز وارد شده است.
 - ارتباط اختیاری هر جزء با `equipmentRef`, `sceneObjectRef` و `connectionRef` حفظ می‌شود؛ هندسه مسیرهای اتصال کاربر به‌صورت مجموعه مستقل زیر شناسه اتصال canonical ثبت می‌شود. قطعه‌ای که به تجهیز یا شیء مکانی متصل است، والد مهندسی خود را از دست نمی‌دهد.
-- هر جزء شامل `id`, `ownerId`, `name`, `kind`, `geometryType`, `layer`, `bounds`, `baseBounds`, `baseTransform`, `transform`, `visible`, `editable`, `status`, مراجع منبع و `geometryDefinition` است. تعریف هندسه شامل نوع سازنده، پارامترها، جنس/متریال، تعداد رأس و شاخص، bounds و fingerprint پایدار (محاسبه‌شده از کل buffer رأس/شاخص، نه فقط نمونه‌ها) است؛ برای BufferGeometry سفارشی تا ۲۰۴۸ رأس و ۸۱۹۲ شاخص، آرایه کامل رأس و شاخص نیز ذخیره می‌شود.
+- هر جزء شامل `id`, `ownerId`, `name`, `kind`, `geometryType`, `layer`, `bounds`, `baseBounds`, `baseTransform`, `transform`, `visible`, `editable`, `status`, مراجع منبع و `geometryDefinition` است. تعریف هندسه شامل نوع سازنده، پارامترها، جنس/متریال، تعداد رأس و شاخص، bounds و fingerprint پایدار (محاسبه‌شده از کل buffer رأس/شاخص، نه فقط نمونه‌ها) است؛ برای BufferGeometry سفارشی تا ۲۰۴۸ رأس و ۸۱۹۲ شاخص، آرایه کامل رأس و شاخص نیز ذخیره می‌شود؛ اگر هندسه سفارشی attributeهای دیگری مانند UV/Color داشته باشد که در تعریف ذخیره نشده‌اند، وضعیت آن ناقص اعلام می‌شود.
 
 ## گردش کار / Workflow
 1. از پنل «اجزای سه‌بعدی و ویرایش قطعات»، مجموعه را جست‌وجو و انتخاب کنید.
