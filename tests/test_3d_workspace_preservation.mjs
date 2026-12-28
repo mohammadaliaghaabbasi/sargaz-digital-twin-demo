@@ -9,7 +9,7 @@ const baseline=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/3d-work
 const html=fs.readFileSync(path.join(root,'site/index.html'),'utf8');
 const scene=fs.readFileSync(path.join(root,'site/js/sargaz-integrated-scene.js'),'utf8');
 const lock=JSON.parse(fs.readFileSync(path.join(root,'site/data/3d-asset-lock.v1.json'),'utf8'));
-const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]);
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 
 test('all pre-redesign functional DOM IDs remain available',()=>{
  const current=new Set(ids);
