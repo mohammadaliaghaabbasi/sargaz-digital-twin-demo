@@ -162,11 +162,13 @@
     if([...Object.values(normalizedBounds),...Object.values(normalizedBaseBounds)].some(v=>!Number.isFinite(v)||v<0))throw new Error('ابعاد هندسی جزء نامعتبر است: '+id);
     const baseTransform=normalizeComponentTransform(item.baseTransform||item.transform||{});
     const transform=normalizeComponentTransform(item.transform||baseTransform,baseTransform);
-    return {...item,id,ownerId:item.ownerId?String(item.ownerId):null,name:String(item.name||id),kind:String(item.kind||'MESH'),
-      geometryType:String(item.geometryType||'UNKNOWN'),geometryDefinition:compactGeometryDefinition(item.geometryDefinition),layer:String(item.layer||'plantEquipment'),bounds:normalizedBounds,baseBounds:normalizedBaseBounds,
-      baseTransform,transform,visible:item.visible!==false,enabled:item.enabled!==false,editable:item.editable!==false,
-      orphaned:item.orphaned===true,status:String(item.status||'SYNTHETIC'),
-      equipmentRef:item.equipmentRef?String(item.equipmentRef):null,sceneObjectRef:item.sceneObjectRef?String(item.sceneObjectRef):null,
+    const definition=item.geometryDefinition||null;
+    return {id,projectId:item.projectId?String(item.projectId):null,ownerId:item.ownerId?String(item.ownerId):null,ownerName:item.ownerName?String(item.ownerName):null,name:String(item.name||id),kind:String(item.kind||'MESH'),
+      geometryType:String(item.geometryType||definition?.type||'UNKNOWN'),geometryFingerprint:String(item.geometryFingerprint||definition?.fingerprint||''),geometryDataComplete:item.geometryDataComplete===true||definition?.dataComplete===true,
+      geometryVertexCount:Number(item.geometryVertexCount??definition?.vertexCount??0),geometryIndexCount:Number(item.geometryIndexCount??definition?.indexCount??0),geometryPositionItemSize:Number(item.geometryPositionItemSize??definition?.positionItemSize??0),
+      geometryAttributeNames:Array.isArray(item.geometryAttributeNames)?item.geometryAttributeNames.slice(0,16):(Array.isArray(definition?.attributeNames)?definition.attributeNames.slice(0,16):[]),geometryMaterialTypes:Array.isArray(item.geometryMaterialTypes)?item.geometryMaterialTypes.slice(0,8):(Array.isArray(definition?.materials)?definition.materials.map(x=>String(x.type||'UNKNOWN')).slice(0,8):[]),
+      layer:String(item.layer||'plantEquipment'),bounds:normalizedBounds,baseBounds:normalizedBaseBounds,baseTransform,transform,visible:item.visible!==false,enabled:item.enabled!==false,editable:item.editable!==false,
+      orphaned:item.orphaned===true,status:String(item.status||'SYNTHETIC'),equipmentRef:item.equipmentRef?String(item.equipmentRef):null,sceneObjectRef:item.sceneObjectRef?String(item.sceneObjectRef):null,
       sourceRef:item.sourceRef?String(item.sourceRef):null,connectionRef:item.connectionRef?String(item.connectionRef):null,geometryRole:item.geometryRole?String(item.geometryRole):null,updatedAt:item.updatedAt||new Date().toISOString()};
   }
   function normalize(value) {
