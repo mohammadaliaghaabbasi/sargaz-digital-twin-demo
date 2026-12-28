@@ -50,7 +50,7 @@ function geometryDefinitionFor(object){
  const box=geometry.boundingBox,size=box?.getSize(new THREE.Vector3())||new THREE.Vector3(),parameters={};
  Object.entries(geometry.parameters||{}).forEach(([key,value])=>{parameters[key]=sanitizeGeometryValue(value);});
  const position=geometry.attributes?.position,vertexCount=Number(position?.count||0),indexCount=Number(geometry.index?.count||0),samples=[];
- if(position&&vertexCount){const sampleCount=Math.min(16,vertexCount);for(let i=0;i<sampleCount;i++){const index=Math.floor(i*(vertexCount-1)/Math.max(1,sampleCount-1));samples.push([Number(position.getX(index).toFixed(4)),Number(position.getY(index).toFixed(4)),Number(position.getZ(index).toFixed(4))]);}}
+ if(position&&vertexCount){const sampleCount=Math.min(16,vertexCount);for(let i=0;i<sampleCount;i++){const index=Math.floor(i*(vertexCount-1)/Math.max(1,sampleCount-1));samples.push([Number(position.getX(index).toFixed(4)),Number(position.getY(index).toFixed(4)),Number((position.itemSize>2?position.getZ(index):0).toFixed(4))]);}}
  const materials=(Array.isArray(object.material)?object.material:[object.material]).filter(Boolean).map(materialDefinition);
  const needsVertexData=['BufferGeometry','ExtrudeGeometry','ShapeGeometry'].includes(String(geometry.type||'')),storeVertexData=needsVertexData&&vertexCount>0&&vertexCount<=2048,vertexData=storeVertexData?Array.from(position.array).map(Number):null,indexData=storeVertexData&&geometry.index?Array.from(geometry.index.array).map(Number):null;
  const dataComplete=(Object.keys(parameters).length>0&&!geometryValueTruncated(parameters))||storeVertexData||!needsVertexData;
