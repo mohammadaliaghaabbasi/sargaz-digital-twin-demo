@@ -490,6 +490,12 @@
       "to": "WATER-TANK-01"
     },
     {
+      "id": "PIPE-RECLAIM-WATER-02",
+      "type": "RECLAIM_WATER_PIPE",
+      "from": "TAIL-THICKENER",
+      "to": "WATER-TANK-02"
+    },
+    {
       "id": "PIPE-PROCESS-WATER-CU",
       "type": "PROCESS_WATER_PIPE",
       "from": "WATER-TANK-01",
