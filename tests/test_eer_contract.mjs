@@ -85,3 +85,16 @@ test('EER rejects cross-project elements and non-reproducible simulation runs',(
  assert.ok(codes.includes('RUN_PROJECT_MISMATCH'));
  assert.ok(codes.includes('RUN_REVISION_MISMATCH'));
 });
+
+test('EER binds solved simulation edges to canonical connection IDs and exact run revision',()=>{
+ const p=base();
+ p.runs=[{
+  run_id:'RUN-EDGE',project_id:'P-1',model_revision:4,model_fingerprint:'FNV1A32-test',
+  solver:'SARGAZ-DAG-1.0',solver_version:'1.0.0',
+  model_snapshot:{projectId:'P-1',revision:4},
+  result:{modelRevision:3,edgeResults:[{id:'L-404',from:'EQ-1',to:'EQ-2',stream:{solids_tph:10}}]}
+ }];
+ const {registry}=setup(p),r=registry.contract(),codes=r.errors.map(x=>x.code);
+ assert.ok(codes.includes('RUN_RESULT_REVISION_MISMATCH'));
+ assert.ok(codes.includes('SOLVED_EDGE_CONNECTION_NOT_FOUND'));
+});
