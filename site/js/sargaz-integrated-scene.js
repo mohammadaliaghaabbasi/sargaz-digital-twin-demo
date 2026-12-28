@@ -49,6 +49,7 @@ function makeProcessPipe(id,name,pts,r,material){
 }
 function makeRoadRibbon(parent,pts,width,material,name='سطح جاده',thickness=.35){
  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),steps=Math.max(48,pts.length*16),positions=[],indices=[];
+ if(parent?.userData){const routeDivisions=Math.max(12,(pts.length-1)*12);parent.userData.geometryRole='ROAD';parent.userData.routeSamples=Array.from({length:routeDivisions+1},(_,i)=>curve.getPointAt(i/routeDivisions).toArray());parent.userData.routeRadius=[width/2,thickness/2+.12,width/2];}
  for(let i=0;i<=steps;i++){const p=curve.getPointAt(i/steps),tan=curve.getTangentAt(i/steps),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();if(side.lengthSq()<.5)side.set(0,0,1);const l=p.clone().addScaledVector(side,-width/2),r=p.clone().addScaledVector(side,width/2);l.y+=.12;r.y+=.12;positions.push(l.x,l.y,l.z,r.x,r.y,r.z,l.x,l.y-thickness,l.z,r.x,r.y-thickness,r.z)}
  for(let i=0;i<steps;i++){const a=i*4,b=a+4;indices.push(a,a+1,b,a+1,b+1,b,a+2,b+2,a+3,a+3,b+2,b+3,a,b,a+2,b,b+2,a+2,a+1,a+3,b+1,a+3,b+3,b+1)}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return {mesh,curve}
@@ -401,8 +402,8 @@ function getSceneGeometryAudit(){
    }
   }
   if(hitCount){
-   const routeA=a.geometryRole==='PIPE'||a.geometryRole==='CONVEYOR';
-   const routeB=b.geometryRole==='PIPE'||b.geometryRole==='CONVEYOR';
+   const routeA=['PIPE','CONVEYOR','ROAD'].includes(a.geometryRole);
+   const routeB=['PIPE','CONVEYOR','ROAD'].includes(b.geometryRole);
    const reviewStatus=routeA&&routeB?'ROUTE_SEGMENT_AABB_CANDIDATE_REQUIRES_REVIEW':routeA||routeB?'ROUTE_TO_ASSET_CONTACT_CANDIDATE_REQUIRES_PORT_REVIEW':'ASSET_AABB_CANDIDATE_REQUIRES_VISUAL_OR_CAD_REVIEW';
    potentialOverlaps.push({a:a.id,b:b.id,overlap:bestOverlap,volume:maxVolume,overlappingSegmentPairs:hitCount,reviewStatus});
   }
