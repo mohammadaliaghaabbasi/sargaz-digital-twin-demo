@@ -80,7 +80,7 @@ function init(){
  $('ws-dag-run').addEventListener('click',runDagBalance);
  $('ws-compare').addEventListener('click',compare);
  $('ws-baseline-solver-run').addEventListener('click',runBaselineSolverCompare);
- renderEquipment();renderSceneObjects();renderRevision();renderConnectionOptions();renderDataRegister();renderIntegrity();renderBaselineComparison();
+ showEquipmentView(document.querySelector('[data-equipment-view].active')?.dataset.equipmentView||'scene');renderEquipment();renderSceneObjects();renderRevision();renderConnectionOptions();renderDataRegister();renderIntegrity();renderBaselineComparison();
 }
 function showTab(key){document.querySelectorAll('[data-workspace-tab]').forEach(b=>b.classList.toggle('active',b.dataset.workspaceTab===key));document.querySelectorAll('[data-workspace-panel]').forEach(p=>p.hidden=p.dataset.workspacePanel!==key);if(key==='data')renderDataRegister();if(key==='equipment')showEquipmentView(document.querySelector('[data-equipment-view].active')?.dataset.equipmentView||'scene');}
 function showEquipmentView(key){
