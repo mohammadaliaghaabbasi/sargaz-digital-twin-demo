@@ -59,3 +59,14 @@ test('every conceptual layout asset has an explicit scene identity mapping or an
   for(const id of item.scene_asset_ids)assert.ok(scene.includes("'"+id+"'"),'scene target must exist in the canonical scene source: '+id);
  }
 });
+
+
+test('visual child components are individually selectable from the master scene inspector',()=>{
+ const scene=read('site/js/sargaz-integrated-scene.js');
+ const ui=read('site/js/workspace-controller.js');
+ assert.match(scene,/function selectMasterScenePart\(ownerId,partId\)/);
+ assert.match(scene,/scene-part-selection/);
+ assert.match(scene,/selectMasterScenePart,/);
+ assert.match(ui,/data-master-part-id/);
+ assert.match(ui,/selectMasterScenePart/);
+});
