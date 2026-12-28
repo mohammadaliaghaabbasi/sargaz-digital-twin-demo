@@ -26,6 +26,7 @@ test('all major processing zones have ordered, separated conceptual coordinates'
  assert.ok(Math.abs(p['FLOT-CU'][2]-p['FLOT-ZN'][2])>=60,'Cu and Zn process rows need spatial separation');
  assert.ok(Math.abs(p['CU-THICKENER'][2]-p['ZN-THICKENER'][2])>=80,'concentrate dewatering rows need spatial separation');
  assert.deepEqual(p['REAGENT-HEADER'],[220,0,78]);
+ assert.deepEqual(p['RECLAIM-HEADER'],[370,0,12]);
 });
 
 test('every conceptual route has explicit endpoints and a rendered scene group identity',()=>{
@@ -61,6 +62,15 @@ test('the canonical scene uses the new zone positions, routes and extended site 
  assert.doesNotMatch(scene,/makeSupportedPipe\(world,/);
 });
 
+test('reclaim water manifold and product-water bypasses are versioned in the layout manifest',()=>{
+ const layout=json('site/data/spatial-layout.synthetic.v2.json');
+ const routes=layout.material_and_process_routes;
+ assert.ok(routes.some(x=>x.id==='PIPE-RECLAIM-WATER-HEADER'&&x.from==='TAIL-THICKENER'&&x.to==='RECLAIM-HEADER'));
+ assert.ok(routes.some(x=>x.id==='PIPE-RECLAIM-WATER'&&x.from==='RECLAIM-HEADER'&&x.to==='WATER-TANK-01'));
+ assert.ok(routes.some(x=>x.id==='PIPE-RECLAIM-WATER-02'&&x.from==='RECLAIM-HEADER'&&x.to==='WATER-TANK-02'));
+ assert.ok(layout.route_clearance_actions.some(x=>x.route_id==='PIPE-PROCESS-WATER-CU'&&x.status==='IMPLEMENTED_CONCEPTUAL'));
+ assert.ok(layout.route_clearance_actions.some(x=>x.route_id==='PIPE-PROCESS-WATER-ZN'&&x.status==='IMPLEMENTED_CONCEPTUAL'));
+});
 test('haul road is a separately identified route with a sampled centerline',()=>{
  const layout=json('site/data/spatial-layout.synthetic.v2.json');
  const scene=read('site/js/sargaz-integrated-scene.js');
