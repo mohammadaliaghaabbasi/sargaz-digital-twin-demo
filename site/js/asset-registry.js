@@ -137,7 +137,17 @@
    const id=String(run.run_id||'UNKNOWN');
    if(String(run.project_id||run.projectId||projectId)!==projectId)add(errors,'RUN_PROJECT_MISMATCH',id,{runProjectId:run.project_id||run.projectId,projectId});
    if(!run.model_snapshot||!run.model_fingerprint)add(errors,'RUN_MISSING_IMMUTABLE_SNAPSHOT',id,{});
-   else if(Number(run.model_snapshot.revision)!==Number(run.model_revision))add(errors,'RUN_REVISION_MISMATCH',id,{runRevision:Number(run.model_revision),snapshotRevision:Number(run.model_snapshot.revision)});
+   else{
+    if(Number(run.model_snapshot.revision)!==Number(run.model_revision))add(errors,'RUN_REVISION_MISMATCH',id,{runRevision:Number(run.model_revision),snapshotRevision:Number(run.model_snapshot.revision)});
+    if(run.model_snapshot.projectId&&String(run.model_snapshot.projectId)!==projectId)add(errors,'RUN_SNAPSHOT_PROJECT_MISMATCH',id,{snapshotProjectId:String(run.model_snapshot.projectId),projectId});
+   }
+   if(!run.solver_version||String(run.solver_version)==='UNVERSIONED')add(warnings,'RUN_SOLVER_VERSION_UNSPECIFIED',id,{solver:String(run.solver||'UNSPECIFIED')});
+   if(run.result&&Number.isFinite(Number(run.result.modelRevision))&&Number(run.result.modelRevision)!==Number(run.model_revision))add(errors,'RUN_RESULT_REVISION_MISMATCH',id,{runRevision:Number(run.model_revision),resultRevision:Number(run.result.modelRevision)});
+   (Array.isArray(run.result?.edgeResults)?run.result.edgeResults:[]).forEach(edge=>{
+    const connection=connectionById.get(String(edge.id||''));
+    if(!connection)add(errors,'SOLVED_EDGE_CONNECTION_NOT_FOUND',id,{edgeId:String(edge.id||''),from:edge.from||null,to:edge.to||null});
+    else if(String(connection.from)!==String(edge.from)||String(connection.to)!==String(edge.to))add(errors,'SOLVED_EDGE_ENDPOINT_MISMATCH',id,{edgeId:String(edge.id),expectedFrom:String(connection.from),expectedTo:String(connection.to),actualFrom:String(edge.from),actualTo:String(edge.to)});
+   });
    if(run.model_revision!==undefined&&Number(run.model_revision)>revision)add(errors,'RUN_FROM_FUTURE_REVISION',id,{runRevision:Number(run.model_revision),currentRevision:revision});
   });
   return {contract:'EER',contractVersion:'1.0.0',projectId,modelRevision:revision,readOnly:true,valid:errors.length===0,summary:{elements:elements.length,equipment:elements.filter(x=>x.elementType==='EQUIPMENT').length,sceneObjects:elements.filter(x=>x.elementType==='SCENE_OBJECT').length,ports:elements.filter(x=>x.elementType==='PORT').length,connections:elements.filter(x=>x.elementType==='CONNECTION').length,streams:elements.filter(x=>x.elementType==='STREAM').length,parameters:elements.filter(x=>x.elementType==='PARAMETER').length,runs:runs.length,errors:errors.length,warnings:warnings.length},elements,errors,warnings};
