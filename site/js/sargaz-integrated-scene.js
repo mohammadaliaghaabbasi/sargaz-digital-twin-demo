@@ -187,6 +187,7 @@ function makeWholeSite(){
  makeFilterPress('FILTER-PRESS-ZN','فیلترپرس کنسانتره روی',330,72);
  makeFilterPress('FILTER-PRESS-TAIL','فیلترپرس باطله',390,0);
  makeTank('WATER-TANK-01','مخزن آب برگشتی شماره ۱',420,-32,4,8);makeTank('WATER-TANK-02','مخزن آب فرآیندی شماره ۲',420,32,4,8);
+ const reclaimHeader=group('RECLAIM-HEADER','مانیفولد توزیع آب بازیافتی','handling');B(reclaimHeader,0,4,0,2.4,.8,2.4,M.steelDark,'بدنه مانیفولد آب');C(reclaimHeader,0,4.6,0,.35,.35,1.1,M.water,20,'کلکتور آب بازیافتی');reclaimHeader.position.set(370,0,12);
  // product sheds and tailings stack
  makeConcentrateShed('CU-STOCK','انبار کنسانتره مس',405,-100,M.gold);
  makeConcentrateShed('ZN-STOCK','انبار کنسانتره روی',405,100,M.blue);
@@ -200,14 +201,16 @@ function makeWholeSite(){
  makeProcessPipe('PIPE-ZN-CONC','خط کنسانتره روی به تیکنر',[[244,4,32],[268,4,36],[290,4,42],[310,3,44]],.3,M.gold);
  makeProcessPipe('PIPE-ZN-THICKENER-FILTER','خط زیرریز تیکنر روی به فیلترپرس',[[310,3,44],[320,3,55],[330,3,72]],.26,M.gold);
  makeProcessPipe('PIPE-CU-TAIL','خط باطله مدار مس به تیکنر باطله',[[244,3,-38],[270,3,-24],[315,3,-8],[350,3,0]],.34,M.red);makeProcessPipe('PIPE-ZN-TAIL','خط باطله مدار روی به تیکنر باطله',[[244,3,38],[270,3,24],[315,3,8],[350,3,0]],.34,M.red);
- makeProcessPipe('PIPE-TAIL-FILTER','خط زیرریز تیکنر باطله به فیلترپرس',[[350,3,0],[370,3,0],[390,3,0]],.26,M.red);
+ makeProcessPipe('PIPE-TAIL-FILTER','خط زیرریز تیکنر باطله به فیلترپرس',[[365,3,0],[378,3,0],[390,3,0]],.26,M.red);
  makeConveyor('BELT-TAILINGS-STACK','نوار انتقال کیک باطله به محوطه دپو',[399,4,0],[442,4,0],1.2);
  makeConveyor('BELT-CU-FILTER-STOCK','نوار انتقال کیک کنسانتره مس به انبار',[339,4,-72],[392,4,-100],.9);
  makeConveyor('BELT-ZN-FILTER-STOCK','نوار انتقال کیک کنسانتره روی به انبار',[339,4,72],[392,4,100],.9);
- makeProcessPipe('PIPE-RECLAIM-WATER','خط آب بازیافتی تیکنر به مخازن',[[350,4,0],[380,4,0],[402,4,-20],[420,4,-32]],.22,M.water);
- makeProcessPipe('PIPE-RECLAIM-WATER-02','خط آب بازیافتی به مخزن دوم',[[350,4,0],[380,4,0],[402,4,20],[420,4,32]],.22,M.water);makeProcessPipe('PIPE-PROCESS-WATER-CU','خط آب برگشتی به مدار مس',[[420,4,-32],[400,4,-112],[260,4,-120],[210,4,-32]],.2,M.water);
+ makeProcessPipe('PIPE-RECLAIM-WATER-HEADER','هدر آب بازیافتی تیکنر تا مانیفولد',[[350,4,12],[370,4,12]],.22,M.water);
+ makeProcessPipe('PIPE-RECLAIM-WATER','خط آب بازیافتی به مخزن شماره ۱',[[370,4,12],[380,4,-20],[400,4,-40],[420,4,-32]],.22,M.water);
+ makeProcessPipe('PIPE-RECLAIM-WATER-02','خط آب بازیافتی به مخزن شماره ۲',[[370,4,12],[380,4,32],[400,4,48],[420,4,32]],.22,M.water);
+ makeProcessPipe('PIPE-PROCESS-WATER-CU','خط آب برگشتی به مدار مس',[[420,4,-32],[432,4,-32],[432,4,-122],[260,4,-122],[210,4,-32]],.2,M.water);
  makeProcessPipe('PIPE-REAGENT-HEADER','هدر اصلی تزریق معرف',[[210,4,78],[220,4,78]],.12,M.gold);
- makeProcessPipe('PIPE-REAGENT-CU','خط تزریق معرف به آماده‌سازی مس',[[220,4,78],[220,4,-32],[210,4,-32]],.12,M.gold);makeProcessPipe('PIPE-PROCESS-WATER-ZN','خط آب برگشتی به مدار روی',[[420,4,32],[400,4,112],[260,4,120],[210,4,32]],.2,M.water);
+ makeProcessPipe('PIPE-REAGENT-CU','خط تزریق معرف به آماده‌سازی مس',[[220,4,78],[220,4,-32],[210,4,-32]],.12,M.gold);makeProcessPipe('PIPE-PROCESS-WATER-ZN','خط آب برگشتی به مدار روی',[[420,4,32],[432,4,32],[432,4,122],[260,4,122],[210,4,32]],.2,M.water);
  makeProcessPipe('PIPE-REAGENT-ZN','خط تزریق معرف به آماده‌سازی روی',[[220,4,78],[220,4,32],[210,4,32]],.12,M.gold);
  // visual section labels along single continuous site axis
  label('معدن و استخراج',-151,48,0,23);label('جاده حمل و تحویل خوراک',-47,28,5,18);
@@ -429,7 +432,7 @@ function getSceneGeometryAudit(){
  const sceneSize=sceneBounds.isEmpty()?new THREE.Vector3():sceneBounds.getSize(new THREE.Vector3());
  return {
   schemaVersion:'1.1.0',auditType:'ROUTE_SEGMENT_AND_ASSET_AABB_BROADPHASE',candidateMethod:'ROUTE_SEGMENT_AABB_V1',
-  coordinateBasis:'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES',sourceRevision:'SARGAZ-3D-MASTER-LOCK-001',layoutRevision:'SARGAZ-CONCEPT-LAYOUT-002',
+  coordinateBasis:'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES',sourceRevision:'SARGAZ-3D-MASTER-LOCK-001',layoutRevision:'SARGAZ-CONCEPT-LAYOUT-003',
   summary:{registeredGroups:records.length,groupsWithoutRenderedBounds:missing.length,potentialAabbOverlaps:potentialOverlaps.length},
   sceneBounds:sceneBounds.isEmpty()?null:{min:sceneBounds.min.toArray(),max:sceneBounds.max.toArray(),dimensions:sceneSize.toArray()},
   missingGeometry:missing,objects:records,potentialOverlaps,

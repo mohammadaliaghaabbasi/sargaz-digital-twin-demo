@@ -30,6 +30,15 @@ const assert = require('node:assert/strict');
     assert.ok(geometryAudit.summary.registeredGroups > 0, 'geometry audit must inspect registered scene groups');
     assert.equal(geometryAudit.coordinateBasis, 'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES');
     assert.equal(geometryAudit.candidateMethod, 'ROUTE_SEGMENT_AABB_V1');
+    assert.equal(geometryAudit.layoutRevision, 'SARGAZ-CONCEPT-LAYOUT-003');
+    const hasBodyCandidate = (a,b) => geometryAudit.potentialOverlaps.some(x => [x.a,x.b].sort().join('|') === [a,b].sort().join('|') && x.contactLocation === 'ALONG_ROUTE_BODY');
+    for (const [asset,route] of [
+      ['CU-STOCK','PIPE-PROCESS-WATER-CU'],
+      ['ZN-STOCK','PIPE-PROCESS-WATER-ZN'],
+      ['FILTER-PRESS-TAIL','PIPE-RECLAIM-WATER'],
+      ['FILTER-PRESS-TAIL','PIPE-RECLAIM-WATER-02']
+    ]) assert.equal(hasBodyCandidate(asset,route), false, 'revised water route must clear storage/dewatering equipment: '+asset+' / '+route);
+    assert.ok(hasBodyCandidate('HAUL-ROAD','ROM-PILE'), 'the small unresolved haul-road/ROM envelope candidate must remain visible for review');
     assert.ok(geometryAudit.objects.every(x => x.dimensions.every(v => Number.isFinite(v) && v >= 0)), 'rendered world bounds must have finite nonnegative dimensions');
     const byId = Object.fromEntries(geometryAudit.objects.map(x => [x.id, x]));
     assert.equal(byId['HAUL-ROAD']?.geometryRole, 'ROAD', 'haul road must be treated as a sampled route');
@@ -40,7 +49,7 @@ const assert = require('node:assert/strict');
       'VIB-SCREEN-01':[76,0,-11], 'VIB-SCREEN-02':[76,0,11], 'CONE-CRUSHER':[104,0,0],
       'FINE-ORE-BIN':[130,0,0], 'BALL-MILL':[160,0,0], 'CYCLONE-BANK':[180,0,-30],
       'COND-TANK-CU':[210,0,-32], 'FLOT-CU':[244,0,-32], 'COND-TANK-ZN':[210,0,32], 'FLOT-ZN':[244,0,32],
-      'REAGENT-STATION':[210,0,78], 'REAGENT-HEADER':[220,0,78],
+      'REAGENT-STATION':[210,0,78], 'REAGENT-HEADER':[220,0,78], 'RECLAIM-HEADER':[370,0,12],
       'CU-THICKENER':[310,0,-44], 'ZN-THICKENER':[310,0,44], 'TAIL-THICKENER':[350,0,0],
       'FILTER-PRESS-CU':[330,0,-72], 'FILTER-PRESS-ZN':[330,0,72], 'FILTER-PRESS-TAIL':[390,0,0],
       'WATER-TANK-01':[420,0,-32], 'WATER-TANK-02':[420,0,32], 'CU-STOCK':[405,0,-100],
@@ -49,7 +58,7 @@ const assert = require('node:assert/strict');
       assert.ok(byId[id], 'spatially positioned scene group missing: '+id);
       assert.ok(expected.every((v,i)=>Math.abs(byId[id].groupPosition[i]-v)<1e-6), 'unexpected group position: '+id);
     }
-    for (const id of ['BELT-ROM-CR','BELT-GRIZZLY-CRUSHER','BELT-CR-SCREEN','BELT-SCREEN-CONE','BELT-CONE-BIN','BELT-FEED-MILL','BELT-MILL-CU','BELT-MILL-ZN','PIPE-MILL-CYCLONE','PIPE-CU-FLOT','PIPE-ZN-FLOT','PIPE-CU-CONC','PIPE-CU-THICKENER-FILTER','PIPE-ZN-CONC','PIPE-ZN-THICKENER-FILTER','PIPE-CU-TAIL','PIPE-ZN-TAIL','PIPE-TAIL-FILTER','PIPE-RECLAIM-WATER','PIPE-RECLAIM-WATER-02','PIPE-PROCESS-WATER-CU','PIPE-PROCESS-WATER-ZN','PIPE-REAGENT-HEADER','PIPE-REAGENT-CU','PIPE-REAGENT-ZN','BELT-TAILINGS-STACK','BELT-CU-FILTER-STOCK','BELT-ZN-FILTER-STOCK']) {
+    for (const id of ['BELT-ROM-CR','BELT-GRIZZLY-CRUSHER','BELT-CR-SCREEN','BELT-SCREEN-CONE','BELT-CONE-BIN','BELT-FEED-MILL','BELT-MILL-CU','BELT-MILL-ZN','PIPE-MILL-CYCLONE','PIPE-CU-FLOT','PIPE-ZN-FLOT','PIPE-CU-CONC','PIPE-CU-THICKENER-FILTER','PIPE-ZN-CONC','PIPE-ZN-THICKENER-FILTER','PIPE-CU-TAIL','PIPE-ZN-TAIL','PIPE-TAIL-FILTER','PIPE-RECLAIM-WATER-HEADER','PIPE-RECLAIM-WATER','PIPE-RECLAIM-WATER-02','PIPE-PROCESS-WATER-CU','PIPE-PROCESS-WATER-ZN','PIPE-REAGENT-HEADER','PIPE-REAGENT-CU','PIPE-REAGENT-ZN','BELT-TAILINGS-STACK','BELT-CU-FILTER-STOCK','BELT-ZN-FILTER-STOCK']) {
       assert.ok(byId[id], 'registered process route missing from the canonical scene: '+id);
       assert.ok(byId[id].routeSampleCount >= 2, 'registered process route must expose centerline samples: '+id);
       assert.ok(Array.isArray(byId[id].routeStart) && Array.isArray(byId[id].routeEnd), 'registered process route must expose start/end coordinates: '+id);

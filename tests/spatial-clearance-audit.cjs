@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
    };
   });
   assert.ok(report.summary.registeredGroups>0);
-  assert.equal(report.layoutRevision,'SARGAZ-CONCEPT-LAYOUT-002');
+  assert.equal(report.layoutRevision,'SARGAZ-CONCEPT-LAYOUT-003');
   assert.equal(report.candidateMethod,'ROUTE_SEGMENT_AABB_V1');
   assert.equal(report.coordinateBasis,'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES');
   console.log('SPATIAL_AABB_AUDIT_JSON_BEGIN');
