@@ -74,6 +74,9 @@
   return clone(items.filter(x=>(!filter.recordType||x.recordType===filter.recordType)&&(!filter.layer||x.layer===filter.layer)&&(!filter.query||[x.id,x.name,x.objectType,x.layer].join(' ').toLowerCase().includes(String(filter.query).toLowerCase()))));
  }
  function get(id){return clone(list().find(x=>x.id===String(id))||null);}
+ function sceneInventory(filter={}){return root.SargazSceneAPI?.getMasterSceneInventory?.(filter)||[];}
+ function getSceneAsset(id){return root.SargazSceneAPI?.getMasterSceneAsset?.(id)||null;}
+
  function subscribe(callback){if(typeof callback!=='function')throw new TypeError('callback must be a function');return STORE().subscribe(()=>callback({revision:audit().revision,summary:audit()}));}
 
  // EER v1 is a read-only contract projection over existing canonical collections.
@@ -153,5 +156,5 @@
   return {contract:'EER',contractVersion:'1.0.0',projectId,modelRevision:revision,readOnly:true,valid:errors.length===0,summary:{elements:elements.length,equipment:elements.filter(x=>x.elementType==='EQUIPMENT').length,sceneObjects:elements.filter(x=>x.elementType==='SCENE_OBJECT').length,ports:elements.filter(x=>x.elementType==='PORT').length,connections:elements.filter(x=>x.elementType==='CONNECTION').length,streams:elements.filter(x=>x.elementType==='STREAM').length,parameters:elements.filter(x=>x.elementType==='PARAMETER').length,runs:runs.length,errors:errors.length,warnings:warnings.length},elements,errors,warnings};
  }
 
- root.SargazAssetRegistry=Object.freeze({list,get,audit,contract,subscribe});
+ root.SargazAssetRegistry=Object.freeze({list,get,audit,contract,subscribe,sceneInventory,getSceneAsset});
 })(window);
