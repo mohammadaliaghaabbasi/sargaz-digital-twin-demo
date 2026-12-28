@@ -1,0 +1,40 @@
+/* Read-only scene geometry audit UI. Does not mutate model geometry or project data. */
+(()=>{
+ 'use strict';
+ const panel=document.querySelector('[data-workspace-panel="equipment"]');
+ const grid=panel?.querySelector('.ws-grid');
+ if(!grid||document.getElementById('ws-geometry-audit'))return;
+ const card=document.createElement('section');
+ card.className='ws-card geometry-audit-card';
+ card.id='ws-geometry-audit';
+ const title=document.createElement('h3');title.textContent='بازرسی هندسی مدل / Geometry Audit';
+ const intro=document.createElement('p');intro.className='muted';
+ intro.textContent='اندازه‌های محاطی اجسام، محدوده کلی صحنه و هم‌پوشانی‌های احتمالی را از هندسه رندرشده بررسی می‌کند؛ این آزمون، نقشه‌برداری یا تشخیص قطعی برخورد نیست.';
+ const run=document.createElement('button');run.type='button';run.className='ws-action primary';run.id='ws-run-geometry-audit';run.textContent='اجرای بازرسی هندسی';
+ const output=document.createElement('div');output.id='ws-geometry-audit-result';output.className='geometry-audit-report';output.setAttribute('role','status');output.setAttribute('aria-live','polite');output.textContent='هنوز گزارشی اجرا نشده است.';
+ card.append(title,intro,run,output);
+ grid.prepend(card);
+ run.addEventListener('click',()=>{
+  const api=window.SargazSceneAPI;
+  if(typeof api?.getSceneGeometryAudit!=='function'){output.textContent='موتور سه‌بعدی هنوز آماده نیست؛ چند لحظه بعد دوباره اجرا کنید.';return;}
+  run.disabled=true;run.textContent='در حال بررسی…';
+  try{
+   const report=api.getSceneGeometryAudit(),summary=report.summary;
+   const lines=[
+    'گروه‌های دارای هندسه: '+summary.registeredGroups,
+    'گروه‌های بدون محدوده قابل محاسبه: '+summary.groupsWithoutRenderedBounds,
+    'هم‌پوشانی‌های احتمالی AABB: '+summary.potentialAabbOverlaps,
+    'ابعاد کلی صحنه (واحد مفهومی): '+(report.sceneBounds?.dimensions||[]).map(v=>Number(v).toFixed(1)).join(' × '),
+    '',
+    'موارد نیازمند بازبینی (نه برخورد قطعی):',
+    ...(report.potentialOverlaps.slice(0,12).map(x=>x.a+' ↔ '+x.b+' | '+x.overlap.map(v=>v.toFixed(2)).join(' × '))),
+    ...(report.potentialOverlaps.length>12?['… و '+(report.potentialOverlaps.length-12)+' مورد دیگر']:[]),
+    '',
+    'محدودیت: مختصات مدل مفهومی و غیرنقشه‌برداری‌شده است؛ هم‌پوشانی جعبه‌های محاطی ممکن است ناشی از اتصال عمدی نوار، لوله، فونداسیون یا زیرمجموعه‌ها باشد.'
+   ];
+   output.textContent=lines.join('\n');
+   output.dataset.auditRevision=report.sourceRevision;
+  }catch(error){output.textContent='اجرای بازرسی ناموفق بود: '+(error?.message||String(error));}
+  finally{run.disabled=false;run.textContent='اجرای مجدد بازرسی هندسی';}
+ });
+})();

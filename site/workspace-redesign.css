@@ -96,3 +96,10 @@ button{transition:background-color .16s ease,border-color .16s ease,color .16s e
  .ws-card{padding:9px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Read-only rendered-geometry audit report */
+.geometry-audit-card{border-color:#5a705f}
+.geometry-audit-card>h3{color:#d9e7dc}
+.geometry-audit-card>p{line-height:1.7}
+.geometry-audit-card .ws-action{min-height:36px}
+.geometry-audit-report{margin-top:9px;padding:10px;border:1px solid #344b5d;border-radius:8px;background:#07131f;color:#d9e3ea;font:11px/1.9 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}
