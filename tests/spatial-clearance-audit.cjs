@@ -25,7 +25,7 @@ const assert = require('node:assert/strict');
     sceneBounds:r.sceneBounds,
     missingGeometry:r.missingGeometry,
     candidates:r.potentialOverlaps.slice(0,100).map(x=>({
-     a:x.a,b:x.b,overlap:x.overlap,volume:x.volume,reviewStatus:x.reviewStatus,
+     a:x.a,b:x.b,overlap:x.overlap,volume:x.volume,contactLocation:x.contactLocation,endpointDistance:x.endpointDistance,reviewStatus:x.reviewStatus,
      aCategory:byId[x.a]?.category,bCategory:byId[x.b]?.category,
      aRole:byId[x.a]?.geometryRole,bRole:byId[x.b]?.geometryRole,
      aPosition:byId[x.a]?.groupPosition,bPosition:byId[x.b]?.groupPosition,
