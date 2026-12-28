@@ -242,13 +242,14 @@ function makeWholeSite(){
 }
 
 makeWholeSite();
+registerUnclaimedSceneComponents();
 
 // User-defined assets live in the canonical mine-to-plant coordinate system.
 let customRoot=null,sceneObjectsRoot=null;
 const pickables=[];
 function rebuildPickables(){pickables.length=0;registry.forEach(g=>{g.traverse(o=>{if(o.isMesh){o.userData.owner=g;pickables.push(o)}})});}
 function disposeCustomRoot(){
- if(customRoot){customRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});world.remove(customRoot);customRoot=null;}
+ if(customRoot){removeSceneComponentTree(customRoot);customRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();});world.remove(customRoot);customRoot=null;}
  for(const [id] of [...registry.entries()])if(id.startsWith('USER-EQ-'))registry.delete(id);for(const key of Object.keys(layers))layers[key]=layers[key].filter(g=>!String(g.userData?.id||'').startsWith('USER-EQ-'));
 }
 function makeUserEquipment(){
@@ -260,7 +261,7 @@ function makeUserEquipment(){
  Object.values(refs).forEach(id=>{const base=registry.get(id);if(base){base.userData.projectEnabled=false;base.visible=false;}});
  project.equipment.forEach((e,index)=>{
   const base=baseline.has(e.id)?registry.get(refs[e.id]):null;
-  if(base){base.userData.projectEnabled=e.enabled!==false;base.userData.projectVisible=e.visible!==false;base.visible=e.visible!==false;if(!base.userData.unscaledBounds){const b=new THREE.Box3().setFromObject(base),v=b.getSize(new THREE.Vector3());base.userData.unscaledBounds=v.toArray();}const original=base.userData.unscaledBounds||[1,1,1],dims=e.dims||[4,3,3];if(dims.some((v,i)=>Math.abs(Number(v)-[4,3,3][i])>.001))base.scale.set(Number(dims[0])/Math.max(original[0],.001),Number(dims[2])/Math.max(original[1],.001),Number(dims[1])/Math.max(original[2],.001));else base.scale.set(1,1,1);if(e.position)base.position.set(Number(e.position.x)||0,Number(e.position.y)||0,Number(e.position.z)||0);return;}
+  if(base){base.userData.projectEquipmentId=e.id;base.userData.projectEnabled=e.enabled!==false;base.userData.projectVisible=e.visible!==false;base.visible=e.visible!==false;if(!base.userData.unscaledBounds){const b=new THREE.Box3().setFromObject(base),v=b.getSize(new THREE.Vector3());base.userData.unscaledBounds=v.toArray();}const original=base.userData.unscaledBounds||[1,1,1],dims=e.dims||[4,3,3];if(dims.some((v,i)=>Math.abs(Number(v)-[4,3,3][i])>.001))base.scale.set(Number(dims[0])/Math.max(original[0],.001),Number(dims[2])/Math.max(original[1],.001),Number(dims[1])/Math.max(original[2],.001));else base.scale.set(1,1,1);if(e.position)base.position.set(Number(e.position.x)||0,Number(e.position.y)||0,Number(e.position.z)||0);return;}
   if(e.visible===false)return;
   const p=e.position||{x:320+(index%4)*24,y:0,z:58+Math.floor(index/4)*22};
   const dims=Array.isArray(e.dims)?e.dims:[4,3,3],w=THREE.MathUtils.clamp(Number(dims[0])||4,1,28),d=THREE.MathUtils.clamp(Number(dims[1])||3,1,28),h=THREE.MathUtils.clamp(Number(dims[2])||3,1,22);
@@ -289,6 +290,10 @@ function makeUserEquipment(){
  const cameraButton=document.querySelector('[data-camera="custom"]');if(cameraButton)cameraButton.hidden=positions.size===0;
 }
 makeUserEquipment();
+makeUserSceneObjects();
+registerUnclaimedSceneComponents();
+syncSceneComponentManifest();
+applySceneComponentOverrides();
 rebuildPickables();
 
 // Canonical workspace contract UWS-02: the homepage scene is the only editable viewport.
@@ -296,7 +301,7 @@ let selectedEquipmentId=null,activeHighlight=null,placement=null;
 let processOverlayVisible=false,processOverlayRequested=false,processOverlayGroup=null,operationalOverlayGroup=null;
 const sceneRefs={'CR-01':'JAW-CRUSHER','ML-01':'BALL-MILL','FLOT-CU':'FLOT-CU','TH-TL':'TAIL-THICKENER'};
 function disposeSceneObjectsRoot(){
- if(sceneObjectsRoot){sceneObjectsRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});world.remove(sceneObjectsRoot);sceneObjectsRoot=null;}
+ if(sceneObjectsRoot){removeSceneComponentTree(sceneObjectsRoot);sceneObjectsRoot.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});world.remove(sceneObjectsRoot);sceneObjectsRoot=null;}
  for(const [id] of [...registry.entries()])if(id.startsWith('USER-OBJ-'))registry.delete(id);
  for(const key of Object.keys(layers))layers[key]=layers[key].filter(g=>!String(g.userData?.id||'').startsWith('USER-OBJ-'));
 }
@@ -645,7 +650,7 @@ function setTwinLayerVisibility(layer,visible){
  const result=window.SargazProjectStore.setTwinLayerVisibility(layer,visible);
  applyTwinLayerVisibility();return result;
 }
-function refreshProjectScene(){makeUserEquipment();makeUserSceneObjects();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}
+function refreshProjectScene(){makeUserEquipment();makeUserSceneObjects();registerUnclaimedSceneComponents();syncSceneComponentManifest();applySceneComponentOverrides();rebuildPickables();clearSceneHighlight();if(selectedEquipmentId)selectSceneEquipment(selectedEquipmentId);applyTwinLayerVisibility();if(baselineComparisonVisible)drawBaselineComparison();}
 window.SargazSceneAPI=Object.freeze({
  version:'UWS-02',
  getSnapshot(){const p=window.SargazProjectStore?.load?.();return {version:'UWS-02',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
