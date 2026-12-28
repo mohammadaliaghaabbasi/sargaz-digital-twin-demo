@@ -302,9 +302,11 @@ function renderBaselineComparison(){
   const details=item.fields.map(f=>(fields[f.field]||f.field)+': '+fmt(f.baseline)+' ← '+fmt(f.working)+(typeof f.delta==='number'?' (Δ '+Number(f.delta.toFixed(3))+')':'')).join('؛ ');
   return '<div class="ws-equipment"><b>'+esc(item.id)+' · '+label+'</b><small>'+esc(details)+'</small></div>';
  }).join('');
- const details='<div class="muted">'+esc(headline)+'<br>'+esc(counts)+'<br>'+esc(metricText)+'<br>هندسه مرجع ثبت‌شده: '+Object.keys(baseline.sceneGeometry||{}).length+' تجهیز.</div>'+changes;
+ const componentText=comparison.sceneComponentComparisonAvailable?'تغییرات اجزای سه‌بعدی نسبت به مرجع: '+comparison.counts.sceneComponents+' مورد.':'مرجع فعلی پیش از ثبت جزءبه‌جزء ساخته شده است؛ مقایسه هندسی قطعات برای آن موجود نیست. برای مقایسه آینده، پس از بازبینی مدل، مرجع نسخه‌دار جدید ثبت کنید.';
+ const componentChanges=comparison.sceneComponentComparisonAvailable?(comparison.sceneComponents||[]).slice(0,100).map(item=>'<div class="ws-equipment"><b>'+esc(item.id)+' · '+(item.status==='ADDED'?'جزء جدید':item.status==='REMOVED'?'جزء حذف‌شده':'جزء ویرایش‌شده')+'</b><small>'+esc(item.working?.name||item.baseline?.name||'')+'</small></div>').join(''):'';
+ const details='<div class="muted">'+esc(headline)+'<br>'+esc(counts)+'<br>'+esc(metricText)+'<br>'+esc(componentText)+'<br>هندسه مرجع ثبت‌شده: '+Object.keys(baseline.sceneGeometry||{}).length+' تجهیز.</div>'+changes+componentChanges;
  if(summary)summary.innerHTML=details+'<p class="muted">توجه: جمع ظرفیت وزن‌دار، شاخص جمع تجهیزات است و throughput واقعی کارخانه یا حل موازنه جریان نیست. داده مرجع اولیه در این پروژه ممکن است مصنوعی/مفهومی باشد.</p>';
- if(readout)readout.textContent='مقایسه مرجع '+comparison.baselineRevision+' با کاری '+comparison.workingRevision+' · '+counts+' · Δ ظرفیت وزن‌دار '+delta+' t/h (شاخص جمع تجهیزات، نه تولید کارخانه)';
+ if(readout)readout.textContent='مقایسه مرجع '+comparison.baselineRevision+' با کاری '+comparison.workingRevision+' · '+counts+' · '+componentText+' · Δ ظرفیت وزن‌دار '+delta+' t/h (شاخص جمع تجهیزات، نه تولید کارخانه)';
 }
 function sceneObjectForm(){
  const value=id=>$(id).value;
