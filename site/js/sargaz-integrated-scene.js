@@ -173,6 +173,7 @@ function makeWholeSite(){
  makeConditioning('COND-TANK-ZN','مخزن آماده‌سازی پالپ روی',210,32);
  makeFlotation('FLOT-ZN','بانک فلوتاسیون روی',244,32,M.blue);
  makeReagents();const reag=registry.get('REAGENT-STATION');reag.position.set(210,0,78);
+ const reagentHeader=group('REAGENT-HEADER','مانیفولد توزیع معرف','handling');B(reagentHeader,0,4,0,2.4,.8,2.4,M.steelDark,'بدنه مانیفولد');C(reagentHeader,0,4.6,0,.35,.35,1.1,M.gold,20,'کلکتور اصلی');reagentHeader.position.set(220,0,78);
  makeProcessPipe('PIPE-MILL-CYCLONE','خط پالپ آسیاب به هیدروسیکلون',[[160,5,0],[170,5,-12],[180,6,-30]],.32,M.cyan);
  makeProcessPipe('BELT-MILL-CU','خط لوله پالپ طبقه‌بندی تا آماده‌سازی مس',[[180,5,-30],[190,5,-30],[198,5,-32],[210,5,-32]],.3,M.cyan);
  makeProcessPipe('BELT-MILL-ZN','خط لوله پالپ طبقه‌بندی تا آماده‌سازی روی',[[180,5,-30],[190,5,-10],[198,5,20],[210,5,32]],.3,M.cyan);
