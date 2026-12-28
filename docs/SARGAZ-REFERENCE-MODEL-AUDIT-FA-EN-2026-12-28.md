@@ -52,5 +52,26 @@
 - مسدود با داده بیرونی: CRS/Survey، Equipment List، PFD/P&ID، OEM assets، historian و تأیید مالک.
 - خارج از ادعای این مرحله: صحت As-built، کالیبراسیون فرآیند یا پذیرش عملیاتی.
 
+
+
+## تکمیل نرم‌افزاری بعدی / Software implementation in this gate
+- قرارداد قابل‌اجرا برای CRS و تبدیل مختصات ساخته شد: افقی/Datum، واحد، ترتیب محور، مبدأ، شمال و tolerance باید صریح باشند؛ تبدیل مختصات بدون این داده‌ها رد می‌شود.
+- تطبیق فهرست دارایی‌ها پیاده شد: شناسه‌های تکراری، اختلاف بین منابع و دارایی‌های غایب گزارش می‌شوند؛ هیچ ادغام خودکاری انجام نمی‌شود.
+- اعتبارسنجی گراف فرآیند پیاده شد: هر Stream باید شناسه یکتا، دو Asset ثبت‌شده، دو Port ثبت‌شده و واحد داشته باشد.
+- Import Plan اتمیک است: وجود خطا به معنی رد کامل طرح ورود است؛ هیچ mutation روی مدل جاری انجام نمی‌شود.
+- آزمون‌های Node برای تبدیل مختصات، inventory conflict، ports/streams و رد import ناقص به CI افزوده شدند.
+
+## وضعیت شش مانع تکمیل / Six remaining completion gates
+| مورد | اقدام نرم‌افزاری | مانع بیرونی / پذیرش نهایی |
+|---|---|---|
+| ۱ هندسه و مختصات واقعی | قرارداد CRS و import validation | Survey، control points، سطح برداشت و As-built مالک |
+| ۲ هندسه OEM و LOD2/3 | ثبت geometryRef، LOD و provenance در Asset Registry | فایل مجاز OEM/CAD و ابعاد تأییدشده |
+| ۳ داده عملیاتی | data catalog و قرارداد connector با timestamp/quality | دسترسی read-only و مجاز به SCADA/Historian؛ این build هیچ فرمان کنترلی نمی‌فرستد |
+| ۴ حل‌گرهای آب/انرژی/معدن/فرآوری | جداسازی ورودی‌ها، ثبت واحد/کیفیت و منع ادعای validated با داده synthetic | داده‌های کالیبراسیون، تست و تأیید متخصص حوزه |
+| ۵ ذخیره‌سازی دائمی چندکاربره | export/import محلی و snapshot مرورگر موجود؛ API/backend contract هنوز پیاده‌سازی نشده | backend امن، احراز هویت، مجوزها، backup و سیاست نگهداری |
+| ۶ Safari واقعی | تست خودکار Chromium و responsive emulation | اجرای تست روی Safari واقعی macOS/iOS و ثبت نسخه سیستم‌عامل/دستگاه |
+
+**وضعیت واقعی:** قرارداد import و تست‌های آن در این شاخه پیاده شده‌اند؛ این به معنی ورود داده واقعی یا رفع موانع خارجی نیست. Backend چندکاربره، connector زنده، حل‌گرهای کالیبره و تست فیزیکی Safari هنوز تکمیل نشده‌اند.
+
 ## English summary
-The current baseline is a protected application snapshot, not an owner-verified Sargaz reference. The synthetic layout declares arbitrary local coordinates and not-to-scale geometry. Its 15 conceptual asset IDs differ in scope from the four-equipment ProjectStore seed. The two sources must not be silently merged. The next software gate is a provenance-aware, unit/CRS-explicit, atomic import adapter with conflict reporting. Real geometry and process validation remain gated by owner-approved survey, equipment register, PFD/P&ID, OEM files and operating data.
+The current baseline is a protected application snapshot, not an owner-verified Sargaz reference. The synthetic layout declares arbitrary local coordinates and not-to-scale geometry. Its 17 conceptual asset IDs differ in scope from the four-equipment ProjectStore seed. The two sources must not be silently merged. The software gate now includes a CRS-explicit coordinate contract, inventory conflict reporting, port-aware process graph validation and an atomic import-plan validator. Real geometry and process validation remain gated by owner-approved survey, equipment register, PFD/P&ID, OEM files and operating data.
