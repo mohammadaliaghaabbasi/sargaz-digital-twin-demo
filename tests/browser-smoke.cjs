@@ -11,13 +11,45 @@ const assert = require('node:assert/strict');
     const home = await desktop.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
     assert.equal(home.status(), 200);
     await desktop.locator('#world').waitFor({ state: 'attached' });
-    await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
+    try {
+      await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
+    } catch (error) {
+      const diagnostics = await desktop.evaluate(() => ({
+        title: document.title,
+        body: document.body.innerText.slice(0, 1800),
+        canvas: !!document.querySelector('#world'),
+        loading: document.querySelector('#loading')?.textContent,
+        sceneApi: !!window.SargazSceneAPI,
+        sceneScript: [...document.scripts].map(x => x.src).filter(Boolean)
+      })).catch(e => ({ evaluateError: e.message }));
+      throw new Error('Canonical scene did not become ready: '+error.message+'; browserErrors='+JSON.stringify(errors)+'; diagnostics='+JSON.stringify(diagnostics));
+    }
     await desktop.locator('#ws-layout-density').waitFor({ state: 'visible' });
     await desktop.locator('#ws-run-geometry-audit').waitFor({ state: 'visible' });
     const geometryAudit = await desktop.evaluate(() => window.SargazSceneAPI.getSceneGeometryAudit());
     assert.ok(geometryAudit.summary.registeredGroups > 0, 'geometry audit must inspect registered scene groups');
     assert.equal(geometryAudit.coordinateBasis, 'LOCAL_CONCEPTUAL_SCENE_UNITS_NOT_SURVEYED_METRES');
     assert.ok(geometryAudit.objects.every(x => x.dimensions.every(v => Number.isFinite(v) && v >= 0)), 'rendered world bounds must have finite nonnegative dimensions');
+    const byId = Object.fromEntries(geometryAudit.objects.map(x => [x.id, x]));
+    for (const [id, expected] of Object.entries({
+      'ROM-PILE':[0,0,0], 'GRIZZLY':[22,0,0], 'JAW-CRUSHER':[48,0,0],
+      'VIB-SCREEN-01':[76,0,-11], 'VIB-SCREEN-02':[76,0,11], 'CONE-CRUSHER':[104,0,0],
+      'FINE-ORE-BIN':[130,0,0], 'BALL-MILL':[160,0,0], 'CYCLONE-BANK':[180,0,-30],
+      'COND-TANK-CU':[210,0,-32], 'FLOT-CU':[244,0,-32], 'COND-TANK-ZN':[210,0,32], 'FLOT-ZN':[244,0,32],
+      'REAGENT-STATION':[210,0,78], 'REAGENT-HEADER':[220,0,78],
+      'CU-THICKENER':[310,0,-44], 'ZN-THICKENER':[310,0,44], 'TAIL-THICKENER':[350,0,0],
+      'FILTER-PRESS-CU':[330,0,-72], 'FILTER-PRESS-ZN':[330,0,72], 'FILTER-PRESS-TAIL':[390,0,0],
+      'WATER-TANK-01':[420,0,-32], 'WATER-TANK-02':[420,0,32], 'CU-STOCK':[405,0,-100],
+      'ZN-STOCK':[405,0,100], 'TAILINGS-STACK':[470,0,0]
+    })) {
+      assert.ok(byId[id], 'spatially positioned scene group missing: '+id);
+      assert.ok(expected.every((v,i)=>Math.abs(byId[id].groupPosition[i]-v)<1e-6), 'unexpected group position: '+id);
+    }
+    for (const id of ['BELT-ROM-CR','BELT-GRIZZLY-CRUSHER','BELT-CR-SCREEN','BELT-SCREEN-CONE','BELT-CONE-BIN','BELT-FEED-MILL','BELT-MILL-CU','BELT-MILL-ZN','PIPE-MILL-CYCLONE','PIPE-CU-FLOT','PIPE-ZN-FLOT','PIPE-CU-CONC','PIPE-CU-THICKENER-FILTER','PIPE-ZN-CONC','PIPE-ZN-THICKENER-FILTER','PIPE-CU-TAIL','PIPE-ZN-TAIL','PIPE-TAIL-FILTER','PIPE-RECLAIM-WATER','PIPE-RECLAIM-WATER-02','PIPE-PROCESS-WATER-CU','PIPE-PROCESS-WATER-ZN','PIPE-REAGENT-HEADER','PIPE-REAGENT-CU','PIPE-REAGENT-ZN','BELT-TAILINGS-STACK','BELT-CU-FILTER-STOCK','BELT-ZN-FILTER-STOCK']) {
+      assert.ok(byId[id], 'registered process route missing from the canonical scene: '+id);
+      if (id.startsWith('PIPE-') || id === 'BELT-MILL-CU' || id === 'BELT-MILL-ZN') assert.equal(byId[id].geometryRole, 'PIPE', 'fluid route must be rendered as a pipe: '+id);
+      else assert.equal(byId[id].geometryRole, 'CONVEYOR', 'dry material route must be rendered as a conveyor: '+id);
+    }
     assert.equal(new Set(geometryAudit.objects.map(x => x.id)).size, geometryAudit.objects.length, 'geometry audit object IDs must be unique');
     await desktop.locator('#ws-run-geometry-audit').click();
     await desktop.waitForFunction(() => document.querySelector('#ws-geometry-audit-result')?.textContent.includes('گروه‌های دارای هندسه'));

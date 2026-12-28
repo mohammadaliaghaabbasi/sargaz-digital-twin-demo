@@ -1,0 +1,570 @@
+{
+  "schema_version": "2.0.0",
+  "revision": "SARGAZ-CONCEPT-LAYOUT-002",
+  "supersedes": "SARGAZ-3D-MASTER-LOCK-001",
+  "project_id": "SARGAZ-DEMO",
+  "dataset_status": "SYNTHETIC_CONCEPTUAL_NOT_AS_BUILT",
+  "coordinate_contract": {
+    "basis": "LOCAL_CONCEPTUAL_SCENE_UNITS",
+    "axis_x": "mine-to-plant process progression",
+    "axis_y": "conceptual elevation",
+    "axis_z": "parallel process/service zones",
+    "unit": "scene unit; not asserted to be metre",
+    "crs": null,
+    "north_reference": null,
+    "survey_status": "NOT_SURVEYED",
+    "scale_status": "NOT_TO_SCALE",
+    "notice": "All positions and routes in this revision are illustrative layout coordinates. They are not surveyed Sargaz coordinates, as-built dimensions, process-engineering approval or OEM data."
+  },
+  "zones": [
+    {
+      "id": "MINE",
+      "label_fa": "محدوده معدن و استخراج",
+      "label_en": "Mine and extraction",
+      "center": [
+        -145,
+        0
+      ],
+      "members": [
+        "MINE-PIT",
+        "DRILL-RIG-1",
+        "DRILL-RIG-2",
+        "DRILL-RIG-3",
+        "EXCAVATOR-01",
+        "EXCAVATOR-02",
+        "DOZER-01",
+        "LOADER-01"
+      ]
+    },
+    {
+      "id": "HAUL",
+      "label_fa": "جاده حمل و تخلیه",
+      "label_en": "Haul road and receiving",
+      "center": [
+        -38,
+        25
+      ],
+      "members": [
+        "HAUL-ROAD",
+        "DUMP-TRUCK-1",
+        "DUMP-TRUCK-2",
+        "DUMP-TRUCK-3",
+        "DUMP-TRUCK-4",
+        "DUMP-TRUCK-5"
+      ]
+    },
+    {
+      "id": "ROM",
+      "label_fa": "دپوی ROM و دریافت",
+      "label_en": "ROM stockpile and receiving",
+      "center": [
+        11,
+        0
+      ],
+      "members": [
+        "ROM-PILE",
+        "GRIZZLY"
+      ]
+    },
+    {
+      "id": "CRUSHING",
+      "label_fa": "خردایش و سرند",
+      "label_en": "Crushing and screening",
+      "center": [
+        76,
+        0
+      ],
+      "members": [
+        "JAW-CRUSHER",
+        "VIB-SCREEN-01",
+        "VIB-SCREEN-02",
+        "CONE-CRUSHER"
+      ]
+    },
+    {
+      "id": "FINE_ORE",
+      "label_fa": "فاین‌بین",
+      "label_en": "Fine ore buffer",
+      "center": [
+        130,
+        0
+      ],
+      "members": [
+        "FINE-ORE-BIN"
+      ]
+    },
+    {
+      "id": "GRINDING",
+      "label_fa": "آسیاب و طبقه‌بندی",
+      "label_en": "Grinding and classification",
+      "center": [
+        170,
+        -10
+      ],
+      "members": [
+        "BALL-MILL",
+        "CYCLONE-BANK",
+        "SUMP-PUMP-1",
+        "SUMP-PUMP-2",
+        "SUMP-PUMP-3"
+      ]
+    },
+    {
+      "id": "FLOTATION",
+      "label_fa": "مدارهای موازی مس و روی",
+      "label_en": "Parallel Cu and Zn flotation circuits",
+      "center": [
+        227,
+        0
+      ],
+      "members": [
+        "COND-TANK-CU",
+        "FLOT-CU",
+        "COND-TANK-ZN",
+        "FLOT-ZN",
+        "REAGENT-STATION"
+      ]
+    },
+    {
+      "id": "DEWATERING",
+      "label_fa": "آبگیری کنسانتره و باطله",
+      "label_en": "Concentrate and tailings dewatering",
+      "center": [
+        350,
+        0
+      ],
+      "members": [
+        "CU-THICKENER",
+        "ZN-THICKENER",
+        "TAIL-THICKENER",
+        "FILTER-PRESS-CU",
+        "FILTER-PRESS-ZN",
+        "FILTER-PRESS-TAIL"
+      ]
+    },
+    {
+      "id": "WATER",
+      "label_fa": "ذخیره و بازچرخانی آب",
+      "label_en": "Water storage and reclaim",
+      "center": [
+        420,
+        0
+      ],
+      "members": [
+        "WATER-TANK-01",
+        "WATER-TANK-02"
+      ]
+    },
+    {
+      "id": "PRODUCT",
+      "label_fa": "انبار محصولات",
+      "label_en": "Product storage",
+      "center": [
+        405,
+        0
+      ],
+      "members": [
+        "CU-STOCK",
+        "ZN-STOCK"
+      ]
+    },
+    {
+      "id": "TAILINGS",
+      "label_fa": "مدیریت باطله",
+      "label_en": "Tailings management",
+      "center": [
+        470,
+        0
+      ],
+      "members": [
+        "TAILINGS-STACK"
+      ]
+    },
+    {
+      "id": "UTILITIES",
+      "label_fa": "خدمات و پشتیبانی",
+      "label_en": "Utilities and services",
+      "center": [
+        150,
+        100
+      ],
+      "members": [
+        "SUBSTATION",
+        "WORKSHOP"
+      ]
+    },
+    {
+      "id": "PUMP_GALLERY",
+      "label_fa": "گالری پمپ‌های جانبی",
+      "label_en": "Ancillary pump gallery",
+      "center": [
+        158,
+        65
+      ],
+      "members": [
+        "PUMP-1",
+        "PUMP-2",
+        "PUMP-3",
+        "PUMP-4",
+        "PUMP-5"
+      ]
+    },
+    {
+      "id": "CONTROL",
+      "label_fa": "آزمایشگاه و کنترل",
+      "label_en": "Laboratory and control",
+      "center": [
+        95,
+        -95
+      ],
+      "members": [
+        "LAB",
+        "CONTROL-ROOM"
+      ]
+    }
+  ],
+  "equipment_positions": {
+    "ROM-PILE": [
+      0,
+      0,
+      0
+    ],
+    "GRIZZLY": [
+      22,
+      0,
+      0
+    ],
+    "JAW-CRUSHER": [
+      48,
+      0,
+      0
+    ],
+    "VIB-SCREEN-01": [
+      76,
+      0,
+      -11
+    ],
+    "VIB-SCREEN-02": [
+      76,
+      0,
+      11
+    ],
+    "CONE-CRUSHER": [
+      104,
+      0,
+      0
+    ],
+    "FINE-ORE-BIN": [
+      130,
+      0,
+      0
+    ],
+    "BALL-MILL": [
+      160,
+      0,
+      0
+    ],
+    "CYCLONE-BANK": [
+      180,
+      0,
+      -30
+    ],
+    "SUMP-PUMP-1": [
+      145,
+      0,
+      30
+    ],
+    "SUMP-PUMP-2": [
+      165,
+      0,
+      30
+    ],
+    "SUMP-PUMP-3": [
+      185,
+      0,
+      30
+    ],
+    "COND-TANK-CU": [
+      210,
+      0,
+      -32
+    ],
+    "FLOT-CU": [
+      244,
+      0,
+      -32
+    ],
+    "COND-TANK-ZN": [
+      210,
+      0,
+      32
+    ],
+    "FLOT-ZN": [
+      244,
+      0,
+      32
+    ],
+    "REAGENT-STATION": [
+      210,
+      0,
+      78
+    ],
+    "CU-THICKENER": [
+      310,
+      0,
+      -44
+    ],
+    "ZN-THICKENER": [
+      310,
+      0,
+      44
+    ],
+    "TAIL-THICKENER": [
+      350,
+      0,
+      0
+    ],
+    "FILTER-PRESS-CU": [
+      330,
+      0,
+      -72
+    ],
+    "FILTER-PRESS-ZN": [
+      330,
+      0,
+      72
+    ],
+    "FILTER-PRESS-TAIL": [
+      390,
+      0,
+      0
+    ],
+    "WATER-TANK-01": [
+      420,
+      0,
+      -32
+    ],
+    "WATER-TANK-02": [
+      420,
+      0,
+      32
+    ],
+    "CU-STOCK": [
+      405,
+      0,
+      -100
+    ],
+    "ZN-STOCK": [
+      405,
+      0,
+      100
+    ],
+    "TAILINGS-STACK": [
+      470,
+      0,
+      0
+    ],
+    "SUBSTATION": [
+      145,
+      0,
+      100
+    ],
+    "WORKSHOP": [
+      185,
+      0,
+      100
+    ],
+    "LAB": [
+      115,
+      0,
+      -95
+    ],
+    "CONTROL-ROOM": [
+      75,
+      0,
+      -95
+    ],
+    "REAGENT-HEADER": [
+      220,
+      0,
+      78
+    ]
+  },
+  "material_and_process_routes": [
+    {
+      "id": "BELT-ROM-CR",
+      "type": "DRY_SOLIDS_CONVEYOR",
+      "from": "ROM-PILE",
+      "to": "GRIZZLY"
+    },
+    {
+      "id": "BELT-GRIZZLY-CRUSHER",
+      "type": "DRY_SOLIDS_CONVEYOR",
+      "from": "GRIZZLY",
+      "to": "JAW-CRUSHER"
+    },
+    {
+      "id": "BELT-CR-SCREEN",
+      "type": "DRY_SOLIDS_CONVEYOR",
+      "from": "JAW-CRUSHER",
+      "to": "VIB-SCREEN-01/02"
+    },
+    {
+      "id": "BELT-SCREEN-CONE",
+      "type": "DRY_SOLIDS_CONVEYOR",
+      "from": "VIB-SCREEN-01/02",
+      "to": "CONE-CRUSHER"
+    },
+    {
+      "id": "BELT-CONE-BIN",
+      "type": "DRY_SOLIDS_CONVEYOR",
+      "from": "CONE-CRUSHER",
+      "to": "FINE-ORE-BIN"
+    },
+    {
+      "id": "BELT-FEED-MILL",
+      "type": "DRY_SOLIDS_CONVEYOR",
+      "from": "FINE-ORE-BIN",
+      "to": "BALL-MILL"
+    },
+    {
+      "id": "PIPE-MILL-CYCLONE",
+      "type": "SLURRY_PIPE",
+      "from": "BALL-MILL",
+      "to": "CYCLONE-BANK"
+    },
+    {
+      "id": "BELT-MILL-CU",
+      "type": "SLURRY_PIPE",
+      "from": "CYCLONE-BANK",
+      "to": "COND-TANK-CU"
+    },
+    {
+      "id": "BELT-MILL-ZN",
+      "type": "SLURRY_PIPE",
+      "from": "CYCLONE-BANK",
+      "to": "COND-TANK-ZN"
+    },
+    {
+      "id": "PIPE-CU-FLOT",
+      "type": "SLURRY_PIPE",
+      "from": "COND-TANK-CU",
+      "to": "FLOT-CU"
+    },
+    {
+      "id": "PIPE-ZN-FLOT",
+      "type": "SLURRY_PIPE",
+      "from": "COND-TANK-ZN",
+      "to": "FLOT-ZN"
+    },
+    {
+      "id": "PIPE-CU-CONC",
+      "type": "CONCENTRATE_PIPE",
+      "from": "FLOT-CU",
+      "to": "CU-THICKENER"
+    },
+    {
+      "id": "PIPE-ZN-CONC",
+      "type": "CONCENTRATE_PIPE",
+      "from": "FLOT-ZN",
+      "to": "ZN-THICKENER"
+    },
+    {
+      "id": "PIPE-CU-THICKENER-FILTER",
+      "type": "UNDERFLOW_PIPE",
+      "from": "CU-THICKENER",
+      "to": "FILTER-PRESS-CU"
+    },
+    {
+      "id": "PIPE-ZN-THICKENER-FILTER",
+      "type": "UNDERFLOW_PIPE",
+      "from": "ZN-THICKENER",
+      "to": "FILTER-PRESS-ZN"
+    },
+    {
+      "id": "PIPE-CU-TAIL",
+      "type": "TAILINGS_PIPE",
+      "from": "FLOT-CU",
+      "to": "TAIL-THICKENER"
+    },
+    {
+      "id": "PIPE-ZN-TAIL",
+      "type": "TAILINGS_PIPE",
+      "from": "FLOT-ZN",
+      "to": "TAIL-THICKENER"
+    },
+    {
+      "id": "PIPE-TAIL-FILTER",
+      "type": "UNDERFLOW_PIPE",
+      "from": "TAIL-THICKENER",
+      "to": "FILTER-PRESS-TAIL"
+    },
+    {
+      "id": "PIPE-RECLAIM-WATER",
+      "type": "RECLAIM_WATER_PIPE",
+      "from": "TAIL-THICKENER",
+      "to": "WATER-TANK-01"
+    },
+    {
+      "id": "PIPE-RECLAIM-WATER-02",
+      "type": "RECLAIM_WATER_PIPE",
+      "from": "TAIL-THICKENER",
+      "to": "WATER-TANK-02"
+    },
+    {
+      "id": "PIPE-PROCESS-WATER-CU",
+      "type": "PROCESS_WATER_PIPE",
+      "from": "WATER-TANK-01",
+      "to": "COND-TANK-CU"
+    },
+    {
+      "id": "PIPE-PROCESS-WATER-ZN",
+      "type": "PROCESS_WATER_PIPE",
+      "from": "WATER-TANK-02",
+      "to": "COND-TANK-ZN"
+    },
+    {
+      "id": "PIPE-REAGENT-HEADER",
+      "type": "REAGENT_DOSING_PIPE",
+      "from": "REAGENT-STATION",
+      "to": "REAGENT-HEADER"
+    },
+    {
+      "id": "PIPE-REAGENT-CU",
+      "type": "REAGENT_DOSING_PIPE",
+      "from": "REAGENT-STATION",
+      "to": "COND-TANK-CU"
+    },
+    {
+      "id": "PIPE-REAGENT-ZN",
+      "type": "REAGENT_DOSING_PIPE",
+      "from": "REAGENT-STATION",
+      "to": "COND-TANK-ZN"
+    },
+    {
+      "id": "BELT-CU-FILTER-STOCK",
+      "type": "DRY_CAKE_CONVEYOR",
+      "from": "FILTER-PRESS-CU",
+      "to": "CU-STOCK"
+    },
+    {
+      "id": "BELT-ZN-FILTER-STOCK",
+      "type": "DRY_CAKE_CONVEYOR",
+      "from": "FILTER-PRESS-ZN",
+      "to": "ZN-STOCK"
+    },
+    {
+      "id": "BELT-TAILINGS-STACK",
+      "type": "DRY_CAKE_CONVEYOR",
+      "from": "FILTER-PRESS-TAIL",
+      "to": "TAILINGS-STACK"
+    }
+  ],
+  "validation_notes": [
+    "All coordinates are conceptual scene units; no metre conversion is authorized.",
+    "Route geometry expresses an illustrative topology, not a PFD/P&ID or approved process design.",
+    "Every equipment dimension and operating parameter remains subject to OEM/source evidence.",
+    "Existing asset IDs and locked minimum instance counts must remain intact.",
+    "This revision is not a surveyed or owner-approved As-built model."
+  ]
+}
