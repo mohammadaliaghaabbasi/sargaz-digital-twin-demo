@@ -12,6 +12,15 @@ const assert = require('node:assert/strict');
     assert.equal(home.status(), 200);
     await desktop.locator('#world').waitFor({ state: 'attached' });
     await desktop.waitForFunction(() => !!window.SargazSceneAPI && window.SargazSceneAPI.getSnapshot()?.version === 'UWS-02', { timeout: 20000 });
+    await desktop.locator('#ws-layout-density').waitFor({ state: 'visible' });
+    const firstEquipmentCard = desktop.locator('[data-workspace-panel="equipment"] .ws-card').first();
+    await desktop.locator('#ws-layout-density').click();
+    assert.equal(await firstEquipmentCard.evaluate(el => el.classList.contains('is-collapsed')), true, 'compact mode must collapse workspace cards without removing them');
+    assert.equal(await firstEquipmentCard.locator('.ws-card-toggle').getAttribute('aria-expanded'), 'false');
+    await firstEquipmentCard.locator('.ws-card-toggle').click();
+    assert.equal(await firstEquipmentCard.evaluate(el => el.classList.contains('is-collapsed')), false, 'a collapsed card must reopen independently');
+    await desktop.locator('#ws-layout-density').click();
+    assert.equal(await firstEquipmentCard.evaluate(el => el.classList.contains('is-collapsed')), false, 'full mode must restore all workspace cards');
     const canonical = await desktop.evaluate(() => {
       const p = window.SargazProjectStore.load();
       return { schemaVersion: p.schemaVersion, domainCount: Object.keys(p.domains || {}).length, equipmentCount: p.equipment.length, siteStatus: p.domains?.site?.status, processStatus: p.domains?.process?.status };

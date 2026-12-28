@@ -190,6 +190,7 @@ body>footer{display:none}
 @media(max-width:380px){.brand small{display:none}.scene-tools{gap:3px}.scene-tools button{font-size:8px;padding:3px 5px}.results-grid{grid-template-columns:1fr}.results-grid .result-slot:last-child{grid-column:auto}}
 
 </style>
+<link rel="stylesheet" href="workspace-redesign.css?v=20261228-r1">
 </head>
 <body>
 <header class="app-topbar">
@@ -210,7 +211,7 @@ body>footer{display:none}
 <section class="scene-card"><div class="scene-head"><strong>مدل سه‌بعدی معدن تا کارخانه</strong><span>چرخش و بزرگ‌نمایی آزاد · انتخاب ناحیه از دکمه‌ها</span></div>
 <div class="scene-toolbar">
 <div class="scene-legend"><span><i style="background:#b88a51"></i>معدن</span><span><i style="background:#c9a45f"></i>حمل و خوراک</span><span><i style="background:#6396b5"></i>خردایش و آسیاب</span><span><i style="background:#56a891"></i>فلوتاسیون</span><span><i style="background:#267d91"></i>آب و باطله</span></div>
-<div class="scene-tools"><button data-camera="overview" class="selected">نمای کل</button><button data-camera="mine">معدن</button><button data-camera="crushing">خردایش</button><button data-camera="flotation">فلوتاسیون</button><button data-camera="water">آب و باطله</button><button data-camera="custom" hidden>تجهیزات افزوده</button><button id="touch-mode" class="touch-mode" type="button" aria-pressed="false">کنترل کامل مدل</button></div>
+<div class="scene-tools" aria-label="نماهای دوربین / Camera Views"><button data-camera="overview" class="selected">نمای کل</button><button data-camera="mine">معدن</button><button data-camera="crushing">خردایش</button><button data-camera="flotation">فلوتاسیون</button><button data-camera="water">آب و باطله</button><button data-camera="custom" hidden>تجهیزات افزوده</button><button id="touch-mode" class="touch-mode" type="button" aria-pressed="false">کنترل کامل مدل</button></div>
 <div class="baseline-compare-controls"><button id="ws-baseline-toggle" type="button" aria-pressed="false">نمایش اختلاف با مدل مرجع</button><span id="baseline-diff-readout">مدل مرجع و مدل کاری در حال آماده‌سازی…</span></div>
 <div class="twin-layer-controls" aria-label="شش لایه مدل سه‌بعدی" style="display:flex;flex-wrap:wrap;gap:5px;padding:6px 0">
  <span class="muted" style="align-self:center">لایه‌های صحنه:</span>
@@ -451,4 +452,5 @@ fetch('data/site-evidence.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Erro
 <script src="js/dag-process-engine.js?v=sargaz-dag-1"></script>
 <script src="js/engineering-file-adapters.js?v=engineering-adapters-20261228"></script>
 <script src="js/workspace-controller.js?v=engineering-review-20261228"></script>
+<script src="js/workspace-ui.js?v=20261228-r1"></script>
 </body></html>

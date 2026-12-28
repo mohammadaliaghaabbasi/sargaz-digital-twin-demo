@@ -21,6 +21,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Test 3D reference and geometry acceptance contract
         run: node --test tests/test_3d_reference_contract.mjs
+      - name: Test 3D workspace preservation and redesign contract
+        run: node --test tests/test_3d_workspace_preservation.mjs && node --check site/js/workspace-ui.js
       - name: Test reference evidence register and source conflicts
         run: node --test tests/test_reference_evidence_register.mjs
       - name: Test CRS, inventory and process import contract

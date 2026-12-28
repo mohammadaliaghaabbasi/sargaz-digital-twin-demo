@@ -1,0 +1,98 @@
+/* Sargaz Digital Twin — structured workspace redesign
+   Layout-only layer. Canonical project data, scene graph, IDs and controls stay untouched. */
+:root{
+  --sdt-bg:#08121d;--sdt-surface:#101d2b;--sdt-surface-raised:#162638;
+  --sdt-border:#2d4154;--sdt-border-strong:#496176;--sdt-gold:#d7b36d;
+  --sdt-text:#edf3f7;--sdt-muted:#9aabba;--sdt-green:#71c5a1;--sdt-red:#e28b82;
+}
+:focus-visible{outline:2px solid var(--sdt-gold)!important;outline-offset:2px}
+button,input,select,textarea{accent-color:var(--sdt-gold)}
+button{transition:background-color .16s ease,border-color .16s ease,color .16s ease}
+.app-topbar{background:rgba(8,18,29,.96);border-bottom-color:var(--sdt-border);box-shadow:0 5px 20px #0002}
+.brand b{letter-spacing:.11em}
+.topbar-actions a{min-height:34px;display:inline-flex;align-items:center}
+.studio-shell{grid-template-columns:70px minmax(0,1fr) minmax(350px,420px);gap:11px}
+.tool-rail{background:linear-gradient(180deg,#17283a,#0d1926);border-color:var(--sdt-border)}
+.tool-rail button{min-height:62px}
+.scene-card{background:linear-gradient(145deg,#172738,#0c1723);border-color:var(--sdt-border-strong);box-shadow:0 14px 42px #0004}
+.scene-head{min-height:42px}
+.scene-head strong{font-size:13px;letter-spacing:.01em}
+.scene-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:8px 11px;background:#0d1926}
+.scene-legend{display:flex;align-items:center;gap:5px}
+.scene-legend span{font-size:9px;padding:3px 7px}
+.scene-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;overflow:visible}
+.scene-tools:before,.twin-layer-controls:before,.baseline-compare-controls:before{
+  flex:0 0 62px;color:var(--sdt-muted);font-size:10px;font-weight:700;letter-spacing:.02em
+}
+.scene-tools:before{content:"نماهای دوربین"}
+.scene-tools button{min-height:32px;padding:5px 10px;font-size:10px}
+.twin-layer-controls{display:flex!important;align-items:center;gap:5px!important;padding:4px 0!important;border-top:1px solid #26394b}
+.twin-layer-controls>span{display:none}
+.twin-layer-controls:before{content:"لایه‌های مدل"}
+.twin-layer-controls button{min-height:30px;border:1px solid #3c5266;border-radius:7px;background:#142438;color:#dce5eb;padding:4px 8px;font:inherit;font-size:9px;cursor:pointer}
+.twin-layer-controls button[aria-pressed="true"]{border-color:#638d7f;background:#1a342f;color:#c5f2df}
+.twin-layer-controls button[aria-pressed="false"]{opacity:.62;background:#111b26}
+.baseline-compare-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-top:6px;border-top:1px solid #26394b}
+.baseline-compare-controls:before{content:"مقایسه مدل"}
+.baseline-compare-controls button{min-height:32px;padding:5px 10px}
+.viewer{background:radial-gradient(ellipse at 50% 40%,#2b4050,#091522 76%)}
+.scene-status{min-height:34px;align-items:center}
+.scene-status span{font-size:9px}
+.workspace{background:linear-gradient(180deg,#132233,#0e1926);border-color:var(--sdt-border-strong);box-shadow:0 12px 34px #0003}
+.workspace-head{min-height:58px;gap:8px}
+.workspace-head h2{font-size:15px;letter-spacing:0}
+.workspace-head .note{border-right-color:var(--sdt-gold)}
+.ws-layout-density{flex:0 0 auto;min-height:31px;border:1px solid var(--sdt-border-strong);border-radius:8px;background:#1a2c3e;color:#e8d5ae;padding:4px 9px;font:inherit;font-size:10px;cursor:pointer}
+.ws-layout-density[aria-pressed="true"]{background:#3a3020;border-color:var(--sdt-gold)}
+[data-workspace-panel]{scrollbar-color:#52677b #0d1926;scrollbar-width:thin}
+[data-workspace-panel]>.ws-grid,[data-workspace-panel]>.ws-card,[data-workspace-panel]>section{margin-bottom:9px}
+.ws-card{background:linear-gradient(145deg,#101e2d,#0b1723);border-color:#31485c;border-radius:11px;padding:11px}
+.ws-card h3{display:flex;align-items:center;gap:8px;margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid #263a4d;font-size:12px;line-height:1.55}
+.ws-card-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;color:inherit;text-align:right;padding:0;font:inherit;font-weight:700;cursor:pointer}
+.ws-card-toggle:after{content:"−";flex:0 0 21px;width:21px;height:21px;display:grid;place-items:center;border:1px solid #40566b;border-radius:6px;color:var(--sdt-gold);font-size:15px}
+.ws-card.is-collapsed>.ws-card-toggle:after{content:"＋"}
+.ws-card.is-collapsed>:not(h3){display:none!important}
+.ws-card.is-collapsed h3{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.ws-fields{gap:8px}
+.ws-fields label{font-size:10px;line-height:1.5}
+.ws-fields input,.ws-fields select{min-height:35px;border-color:#3a5268;background:#101f2e}
+.ws-actions{gap:6px}
+.ws-actions button,.ws-action{min-height:32px;border-color:#435b70;background:#1a2b3d}
+.ws-actions button:hover,.ws-action:hover{border-color:var(--sdt-gold);background:#29384a}
+.ws-actions .primary,.ws-action.primary{background:#6e572d;border-color:#b8924d;color:#fff3d4}
+.ws-equipment-list{gap:6px}
+.ws-equipment{background:#122235;border-color:#31495f}
+.ws-equipment.selected{background:#302a1d;border-color:var(--sdt-gold)}
+.ws-result{background:#07121e;border-color:#2d4359}
+.ws-message{color:#e8d5ae}
+#ws-eer-panel{border-color:#4a665e}
+#ws-eer-panel>summary{padding:7px 0}
+.results-drawer{background:#101d2b;border-color:var(--sdt-border-strong)}
+.results-drawer>details>summary{min-height:38px}
+.result-slot{background:#0b1724;border-color:#2c4155}
+#loading{backdrop-filter:blur(2px)}
+@media(max-width:1100px) and (min-width:701px){
+ .studio-shell{grid-template-columns:58px minmax(0,1fr) minmax(300px,350px);gap:7px}
+ .tool-rail{padding:8px 4px}
+ .twin-layer-controls button{font-size:8px;padding:4px 6px}
+ .scene-tools button{font-size:9px;padding:4px 7px}
+}
+@media(max-width:700px){
+ .app-topbar{min-height:54px}
+ .studio-shell{gap:6px}
+ .tool-rail{min-height:54px}
+ .tool-rail button{min-height:44px}
+ .scene-toolbar{gap:5px;padding:5px}
+ .scene-tools{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+ .scene-tools:before{position:sticky;right:0;background:#0d1926;z-index:1}
+ .twin-layer-controls{flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;scrollbar-width:thin}
+ .twin-layer-controls:before{position:sticky;right:0;background:#0d1926;z-index:1}
+ .twin-layer-controls button{flex:0 0 auto;font-size:8px}
+ .baseline-compare-controls:before{flex-basis:100%}
+ .workspace{inset:58px 5px 66px}
+ .workspace-head{min-height:48px}
+ .ws-layout-density{font-size:9px;padding:4px 7px}
+ [data-workspace-panel]>.ws-grid,[data-workspace-panel]>.ws-card{margin-bottom:7px}
+ .ws-card{padding:9px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
