@@ -264,14 +264,10 @@ function masterScenePartId(ownerId,o,g){
  const path=[];let current=o;while(current&&current!==g){path.unshift((current.name||current.type||'part')+'['+(current.parent?.children.indexOf(current)??0)+']');current=current.parent;}
  return String(ownerId)+'::'+path.join('/');
 }
-function getMasterScenePartScreenPoint(ownerId,partId){
- const g=registry.get(String(ownerId));if(!g)return null;
- let found=null;g.traverse(o=>{if(found||o===g||!isSceneVisualPart(o))return;if(masterScenePartId(ownerId,o,g)===String(partId))found=o;});
- if(!found)return null;
- const bounds=new THREE.Box3().setFromObject(found);if(bounds.isEmpty())return null;
- controls.update();camera.updateMatrixWorld(true);camera.updateProjectionMatrix();const worldCenter=bounds.getCenter(new THREE.Vector3()),point=worldCenter.clone().project(camera),rect=canvas.getBoundingClientRect();
- const inViewport=point.z>=-1&&point.z<=1&&point.x>=-1&&point.x<=1&&point.y>=-1&&point.y<=1,checkRay=new THREE.Raycaster();checkRay.setFromCamera(new THREE.Vector2(point.x,point.y),camera);const topHit=checkRay.intersectObjects(pickables,false)[0]?.object===found;
- return {x:rect.left+(point.x+1)*.5*rect.width,y:rect.top+(1-point.y)*.5*rect.height,ndc:point.toArray(),worldCenter:worldCenter.toArray(),inViewport,topHit};
+function getCanvasMasterPartPickTarget(){
+ const rect=canvas.getBoundingClientRect(),samples=[[0,0],[-.3,0],[.3,0],[0,-.3],[0,.3],[-.55,-.35],[.55,-.35],[-.55,.35],[.55,.35]];
+ for(const [x,y] of samples){ray.setFromCamera(new THREE.Vector2(x,y),camera);const hit=ray.intersectObjects(pickables,false).find(item=>{const owner=item.object.userData.owner;return owner&&!String(owner.userData.id||'').startsWith('USER-');});if(!hit)continue;const owner=hit.object.userData.owner,ownerId=String(owner.userData.id),partId=masterScenePartId(ownerId,hit.object,owner);return {x:rect.left+(x+1)*.5*rect.width,y:rect.top+(1-y)*.5*rect.height,ownerId,partId,name:String(hit.object.userData.part||hit.object.name||hit.object.type)};}
+ return null;
 }
 function selectMasterScenePart(ownerId,partId){
  const g=registry.get(String(ownerId));if(!g)return false;
@@ -727,7 +723,7 @@ window.SargazSceneAPI=Object.freeze({
  version:'UWS-03',
  getSnapshot(){const p=window.SargazProjectStore?.load?.(),masterSceneAssetCount=[...registry.keys()].filter(id=>!String(id).startsWith('USER-')).length;return {version:'UWS-03',selectedEquipmentId,projectId:p?.projectId||null,projectRevision:p?.model?.revision||0,equipmentCount:p?.equipment?.length||0,sceneObjectCount:registry.size,masterSceneAssetCount,layers:Object.keys(layers),camera:{position:camera.position.toArray(),target:controls.target.toArray()}};},
  selectEquipment:selectSceneEquipment,focusEquipment:focusSceneEquipment,highlightEquipment:selectSceneEquipment,clearHighlight:clearSceneHighlight,setLayerVisibility:setSceneLayerVisibility,setTwinLayerVisibility,showAnalysisResult,showProcessOverlay,showDagResults,clearDagResults(){lastDagResult=null;disposeDagOverlay();return true;},
- showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,getMasterScenePartInventory,getMasterSceneRouteBindings:()=>[...routeBindingById.values()],getMasterScenePartScreenPoint,selectMasterScenePart,updateMasterSceneTransform,resetMasterSceneTransform,
+ showBaselineComparison,getEquipmentGeometrySnapshot,getSceneGeometryAudit,getMasterSceneInventory,getMasterSceneAsset,getMasterScenePartInventory,getMasterSceneRouteBindings:()=>[...routeBindingById.values()],getCanvasMasterPartPickTarget,selectMasterScenePart,updateMasterSceneTransform,resetMasterSceneTransform,
  setMineSimulation(config={}){const requested=Math.max(0,Math.floor(Number(config.truckCount)||0));animated.forEach((g,i)=>{g.visible=i<requested;});mineSpeedMultiplier=THREE.MathUtils.clamp(35/Math.max(1,Number(config.cycleMinutes)||35),.45,2.2);return {requestedTruckCount:requested,renderedTruckCount:Math.min(requested,animated.length),syntheticFleetLimit:animated.length};},
  addEquipment:addProjectEquipment,updateEquipment:updateProjectEquipment,removeEquipment:removeProjectEquipment,setEquipmentVisibility:setProjectEquipmentVisibility,
  duplicateEquipment(id,options){const item=window.SargazProjectStore.duplicateEquipment(id,options);selectSceneEquipment(item.id);return item;},
