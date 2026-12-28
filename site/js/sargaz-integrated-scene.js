@@ -25,9 +25,32 @@ white:new THREE.MeshStandardMaterial({color:0xbac3c3,roughness:.7}),red:new THRE
 };
 const world=new THREE.Group();scene.add(world);
 const registry=new Map(),layers={mine:[],haul:[],feed:[],crushing:[],handling:[],grinding:[],flotation:[],dewatering:[],water:[],product:[],utilities:[]};
+const componentRegistry=new Map();
+const componentSlug=value=>encodeURIComponent(String(value||'part').trim()).replace(/%/g,'_').replace(/[^A-Za-z0-9_-]/g,'_').slice(0,56);
+function nearestSceneAssembly(object){let node=object;while(node&&node!==world){if(node.userData?.id&&node.userData?.componentId)return node;node=node.parent;}return null;}
+function sceneLayerFor(assembly){const u=assembly?.userData||{};if(u.projectLayer)return u.projectLayer;const category=u.category||'';if(['mine','haul'].includes(category))return 'mineTerrain';if(['feed','crushing','handling','grinding','flotation','dewatering','water','product','utilities'].includes(category))return 'plantEquipment';return 'geometryDocuments';}
+function transformOf(object){return {position:{x:object.position.x,y:object.position.y,z:object.position.z},rotation:{x:object.rotation.x,y:object.rotation.y,z:object.rotation.z},scale:{x:object.scale.x,y:object.scale.y,z:object.scale.z}};}
+function registerSceneComponent(object,assembly=null,kind='MESH'){
+ const owner=assembly||nearestSceneAssembly(object.parent),u=owner?.userData||{},name=String(object.userData?.part||object.name||object.type||'جزء هندسی');
+ let id;
+ if(kind==='ASSEMBLY')id='SCENE-GROUP:'+String(object.userData.id);
+ else{const counters=owner?(owner.userData.componentNameCounts||(owner.userData.componentNameCounts={})):environmentComponentNameCounts;const slug=componentSlug(name),ordinal=(counters[slug]||0)+1;counters[slug]=ordinal;id='SCENE-PART:'+(owner?.userData.id||'SITE')+':'+slug+':'+String(ordinal).padStart(3,'0');}
+ object.userData.sceneComponentId=id;object.userData.sceneComponentKind=kind;
+ let bounds={x:0,y:0,z:0},geometryType=kind==='ASSEMBLY'?'THREE_GROUP':String(object.geometry?.type||'UNKNOWN');
+ if(object.geometry){if(!object.geometry.boundingBox)object.geometry.computeBoundingBox();const size=object.geometry.boundingBox?.getSize(new THREE.Vector3());if(size)bounds={x:size.x,y:size.y,z:size.z};}
+ else if(kind==='ASSEMBLY'){const box=new THREE.Box3().setFromObject(object),size=box.getSize(new THREE.Vector3());if(!box.isEmpty())bounds={x:size.x,y:size.y,z:size.z};}
+ const record={id,ownerId:kind==='ASSEMBLY'?(nearestSceneAssembly(object.parent)?.userData.componentId||null):(owner?.userData.componentId||null),name,kind,geometryType,layer:sceneLayerFor(owner),bounds,baseTransform:transformOf(object),transform:transformOf(object),visible:object.visible!==false,enabled:true,editable:kind==='ASSEMBLY'?!u.projectEquipmentId&&!u.projectSceneObjectId:!!owner,status:String(u.status||'SYNTHETIC'),equipmentRef:u.projectEquipmentId||null,sceneObjectRef:u.projectSceneObjectId||null,sourceRef:u.sourceRef||null};
+ componentRegistry.set(id,{object,record});return id;
+}
+const environmentComponentNameCounts={};
+function registerUnclaimedSceneComponents(){world.traverse(object=>{if(object.isMesh&&!object.userData.sceneComponentId)registerSceneComponent(object,null,'MESH');});}
+function removeSceneComponentTree(rootObject){rootObject?.traverse(object=>{const id=object.userData?.sceneComponentId;if(id)componentRegistry.delete(id);});}
+function sceneComponentManifest(){return [...componentRegistry.values()].map(({object,record})=>({...record,transform:transformOf(object),visible:object.visible!==false}));}
+function applySceneComponentOverrides(){const project=window.SargazProjectStore?.load?.();if(!project)return;const byId=new Map((project.sceneComponents||[]).map(item=>[item.id,item]));componentRegistry.forEach(({object},id)=>{const item=byId.get(id);if(!item||item.orphaned)return;const u=object.userData||{};if(item.editable){object.position.set(item.transform.position.x,item.transform.position.y,item.transform.position.z);object.rotation.set(item.transform.rotation.x,item.transform.rotation.y,item.transform.rotation.z);object.scale.set(item.transform.scale.x,item.transform.scale.y,item.transform.scale.z);}if(item.visible===false)object.visible=false;else if(u.projectVisible!==false&&!u.twinLayerHidden)object.visible=true;});}
+function syncSceneComponentManifest(){const store=window.SargazProjectStore;if(!store?.ensureSceneComponentManifest)return {total:0,active:0,orphaned:0};return store.ensureSceneComponentManifest(sceneComponentManifest());}
 const animated=[],ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
 function mat(color,metal=.2,rough=.6){return new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough})}
-function addMesh(g,geo,material,x=0,y=0,z=0,name=''){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;if(name)o.userData.part=name;g.add(o);return o}
+function addMesh(g,geo,material,x=0,y=0,z=0,name=''){const o=new THREE.Mesh(geo,material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;if(name)o.userData.part=name;g.add(o);registerSceneComponent(o,null,'MESH');return o}
 function B(g,x,y,z,w,h,d,m,name){return addMesh(g,new THREE.BoxGeometry(w,h,d),m,x,y,z,name)}
 function C(g,x,y,z,rt,rb,h,m,n=24,name=''){return addMesh(g,new THREE.CylinderGeometry(rt,rb,h,n),m,x,y,z,name)}
 function S(g,x,y,z,r,m,name=''){return addMesh(g,new THREE.SphereGeometry(r,12,10),m,x,y,z,name)}
@@ -52,10 +75,10 @@ function makeRoadRibbon(parent,pts,width,material,name='سطح جاده',thickne
  if(parent?.userData?.id==='HAUL-ROAD'){const routeDivisions=Math.max(12,(pts.length-1)*12);parent.userData.geometryRole='ROAD';parent.userData.routeSamples=Array.from({length:routeDivisions+1},(_,i)=>curve.getPointAt(i/routeDivisions).toArray());parent.userData.routeRadius=[width/2,thickness/2+.12,width/2];}
  for(let i=0;i<=steps;i++){const p=curve.getPointAt(i/steps),tan=curve.getTangentAt(i/steps),side=new THREE.Vector3(-tan.z,0,tan.x).normalize();if(side.lengthSq()<.5)side.set(0,0,1);const l=p.clone().addScaledVector(side,-width/2),r=p.clone().addScaledVector(side,width/2);l.y+=.12;r.y+=.12;positions.push(l.x,l.y,l.z,r.x,r.y,r.z,l.x,l.y-thickness,l.z,r.x,r.y-thickness,r.z)}
  for(let i=0;i<steps;i++){const a=i*4,b=a+4;indices.push(a,a+1,b,a+1,b+1,b,a+2,b+2,a+3,a+3,b+2,b+3,a,b,a+2,b,b+2,a+2,a+1,a+3,b+1,a+3,b+3,b+1)}
- const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return {mesh,curve}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geo.setIndex(indices);geo.computeVertexNormals();const mesh=new THREE.Mesh(geo,material);mesh.name=name;mesh.userData.part=name;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);registerSceneComponent(mesh,null,'MESH');return {mesh,curve}
 }
 function label(text,x,y,z,scale=16){const c=document.createElement('canvas');c.width=640;c.height=144;const q=c.getContext('2d');q.fillStyle='rgba(8,17,27,.91)';q.strokeStyle='#c6a567';q.lineWidth=4;q.roundRect(4,4,632,136,18);q.fill();q.stroke();q.fillStyle='#f0dfbd';q.font='bold 43px Tahoma';q.textAlign='center';q.textBaseline='middle';q.fillText(text,320,72);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));sp.position.set(x,y,z);sp.scale.set(scale,scale*.225,1);world.add(sp);return sp}
-function group(id,name,category,status='SYNTHETIC',desc='مدل مفهومی؛ ابعاد و جزئیات باید با مدارک واقعی تطبیق داده شوند.',parent=world){const g=new THREE.Group();g.userData={id,name,category,status,desc};registry.set(id,g);layers[category]?.push(g);parent.add(g);return g}
+function group(id,name,category,status='SYNTHETIC',desc='مدل مفهومی؛ ابعاد و جزئیات باید با مدارک واقعی تطبیق داده شوند.',parent=world){const g=new THREE.Group();g.userData={id,name,category,status,desc,componentNameCounts:{},componentId:'SCENE-GROUP:'+id};registry.set(id,g);layers[category]?.push(g);parent.add(g);registerSceneComponent(g,null,'ASSEMBLY');return g}
 function plinth(g,x,z,w,d,h=.6){B(g,x,h/2,z,w,h,d,M.concrete,'فونداسیون بتنی')}
 function steelFrame(g,x,z,w,d,h,spacing=4){for(let xx=-w/2;xx<=w/2+.01;xx+=spacing)for(const zz of [-d/2,d/2])beam(g,[x+xx,.4,z+zz],[x+xx,h,z+zz],.23,M.steel,'ستون سازه');for(let yy=3;yy<=h;yy+=3){beam(g,[x-w/2,yy,z-d/2],[x+w/2,yy,z-d/2],.18,M.steelDark,'تیر طولی');beam(g,[x-w/2,yy,z+d/2],[x+w/2,yy,z+d/2],.18,M.steelDark,'تیر طولی');for(let xx=-w/2;xx<w/2;xx+=spacing){beam(g,[x+xx,yy,z-d/2],[x+xx+spacing,yy-3,z-d/2],.11,M.steelDark,'بادبند');beam(g,[x+xx,yy,z+d/2],[x+xx+spacing,yy-3,z+d/2],.11,M.steelDark,'بادبند')}}}
 function stairs(g,x,y,z,h=4){for(let i=0;i<12;i++)B(g,x+i*.32,y+i*h/12,z,.65,.16,.9,M.steel,'پله دسترسی');beam(g,[x-.3,y,z-.55],[x+3.4,y+h,z-.55],.07,M.gold,'نرده');beam(g,[x-.3,y,z+.55],[x+3.4,y+h,z+.55],.07,M.gold,'نرده')}
