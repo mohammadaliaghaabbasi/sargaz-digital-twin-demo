@@ -580,9 +580,22 @@
     "This revision is not a surveyed or owner-approved As-built model.",
     "Revision 003 changes conceptual water routing only; no surveyed coordinate or engineering approval is implied."
   ],
-  "implementation_status": "IN_REVIEW",
+  "implementation_status": "MERGED_TO_MAIN",
   "validation": {
-    "status": "PENDING_CI_AND_BROWSER_CLEARANCE_AUDIT"
+    "head_sha": "d5b3c3f6326187db194adfbbde5c51c07bd31cc9",
+    "quality": "SUCCESS",
+    "integrated_simulator": "SUCCESS",
+    "browser_smoke": "SUCCESS",
+    "spatial_audit": {
+      "registered_groups": 88,
+      "groups_without_rendered_bounds": 0,
+      "potential_aabb_candidates": 69,
+      "asset_group_candidates": 10,
+      "route_endpoint_contacts": 47,
+      "route_body_clearance_candidates": 1,
+      "shared_route_endpoints": 11,
+      "remaining_body_candidate": "HAUL-ROAD ↔ ROM-PILE"
+    }
   },
   "haul_routes": [
     {
@@ -619,5 +632,6 @@
       "change": "Small AABB body candidate near ROM stockpile remains for visual/CAD review; no automatic move is justified.",
       "status": "REVIEW_REQUIRED"
     }
-  ]
+  ],
+  "implementation_commit": "b63baf76ebaac7838ffcb6b68802135e17852fa9"
 }
