@@ -522,10 +522,10 @@
         if (!Array.isArray(patch.dims) || patch.dims.length !== 3 || patch.dims.some(value => !Number.isFinite(Number(value)) || Number(value) <= 0)) throw new Error('ابعاد تجهیز باید سه مقدار مثبت و عددی باشند.');
         patch.dims = patch.dims.map(Number);
       }
-      return { id: String(update.id), patch, dataRecordId: String(update.dataRecordId || '') };
+      return { id: String(update.id), patch, dataRecordId: String(update.dataRecordId || ''), dataRecordIds: Array.isArray(update.dataRecordIds) ? update.dataRecordIds.map(String) : (update.dataRecordId ? [String(update.dataRecordId)] : []), dataStatus: String(update.dataStatus || 'APPROVED') };
     });
     incoming.forEach(item => {
-      if (item.applyToModel && !updates.some(update => update.dataRecordId === item.id)) throw new Error('رکورد متصل به مدل فاقد تغییر تجهیز متناظر است: ' + item.id);
+      if (item.applyToModel && !updates.some(update => update.dataRecordIds.includes(item.id))) throw new Error('رکورد متصل به مدل فاقد تغییر تجهیز متناظر است: ' + item.id);
     });
     project.dataCatalog = [...(project.dataCatalog || []), ...incoming];
     updates.forEach(update => {
@@ -533,7 +533,8 @@
       Object.assign(equipment, update.patch, {
         status: update.dataStatus || 'APPROVED',
         source: metadata.packageId || 'ENGINEERING_IMPORT',
-        dataRecordRef: update.dataRecordId || null
+        dataRecordRef: update.dataRecordId || update.dataRecordIds[update.dataRecordIds.length - 1] || null,
+        dataRecordRefs: update.dataRecordIds
       });
     });
     project.lastEngineeringImport = {
