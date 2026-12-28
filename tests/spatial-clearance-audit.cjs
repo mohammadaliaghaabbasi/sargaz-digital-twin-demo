@@ -18,9 +18,11 @@ const assert = require('node:assert/strict');
     layoutRevision:r.layoutRevision,
     coordinateBasis:r.coordinateBasis,
     summary:r.summary,
+    candidateCount:r.potentialOverlaps.length,
+    omittedCandidateCount:Math.max(0,r.potentialOverlaps.length-100),
     sceneBounds:r.sceneBounds,
     missingGeometry:r.missingGeometry,
-    candidates:r.potentialOverlaps.map(x=>({
+    candidates:r.potentialOverlaps.slice(0,100).map(x=>({
      a:x.a,b:x.b,overlap:x.overlap,volume:x.volume,reviewStatus:x.reviewStatus,
      aCategory:byId[x.a]?.category,bCategory:byId[x.b]?.category,
      aRole:byId[x.a]?.geometryRole,bRole:byId[x.b]?.geometryRole,
