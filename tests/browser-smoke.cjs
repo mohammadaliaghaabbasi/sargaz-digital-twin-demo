@@ -89,12 +89,16 @@ const assert = require('node:assert/strict');
     const masterScene = await desktop.evaluate(() => {
       const inventory = window.SargazAssetRegistry.sceneInventory();
       const pipe = window.SargazAssetRegistry.getSceneAsset('PIPE-MILL-CYCLONE');
+      const allParts = inventory.flatMap(item => window.SargazAssetRegistry.getSceneAsset(item.id).parts);
       const parts = pipe.parts.map(part => part.id);
-      return { count:inventory.length, uniqueIds:new Set(inventory.map(x=>x.id)).size, partCount:inventory.reduce((n,x)=>n+x.partCount,0), uniquePartIds:new Set(parts).size, pipe };
+      return { count:inventory.length, uniqueIds:new Set(inventory.map(x=>x.id)).size, partCount:inventory.reduce((n,x)=>n+x.partCount,0), allPartCount:allParts.length, uniqueAllPartIds:new Set(allParts.map(part=>part.id)).size, invalidPartOwners:allParts.filter(part=>!part.id.startsWith(part.ownerId+'::')).length, uniquePartIds:new Set(parts).size, pipe };
     });
     assert.ok(masterScene.count >= 80, 'all master scene groups must be exposed in the identity registry');
     assert.equal(masterScene.uniqueIds, masterScene.count, 'master scene group IDs must be unique');
     assert.ok(masterScene.partCount > 0 && masterScene.uniquePartIds === masterScene.pipe.parts.length, 'selected visual subcomponents must receive stable owner-scoped part IDs');
+    assert.equal(masterScene.allPartCount, masterScene.partCount, 'every registered master scene mesh must be present in the child-part inventory');
+    assert.equal(masterScene.uniqueAllPartIds, masterScene.allPartCount, 'every visual child must have a unique owner-scoped ID across the entire scene');
+    assert.equal(masterScene.invalidPartOwners, 0, 'every visual child ID must encode its exact owner');
     assert.equal(masterScene.pipe.id, 'PIPE-MILL-CYCLONE');
     assert.ok(masterScene.pipe.parts.length > 0, 'route geometry must expose its child visual components');
     await desktop.locator('#ws-master-scene-search').fill('PIPE-MILL-CYCLONE');
