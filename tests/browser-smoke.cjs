@@ -153,6 +153,16 @@ const assert = require('node:assert/strict');
     assert.equal(childSelection?.ownerId, 'PIPE-MILL-CYCLONE', 'selected visual child must resolve to its canonical owner');
     assert.equal(childSelection?.editable, false, 'visual child inspection must not imply independent geometry editing');
     assert.match(await desktop.locator('[data-master-part-id="'+firstVisualPartId+'"]').getAttribute('class'), /selected/, 'inspector must keep the exact visual child selected');
+    await desktop.evaluate(() => window.SargazSceneAPI.focusEquipment('PIPE-MILL-CYCLONE'));
+    await desktop.waitForTimeout(650);
+    const partScreenPoint = await desktop.evaluate(({ownerId,partId}) => window.SargazSceneAPI.getMasterScenePartScreenPoint(ownerId,partId), {ownerId:'PIPE-MILL-CYCLONE',partId:firstVisualPartId});
+    assert.ok(partScreenPoint?.inViewport, 'selected visual child must be projectable into the 3D viewport');
+    await desktop.evaluate(() => { window.__lastCanvasPartSelection = null; window.addEventListener('sargaz:scene-part-selection', e => { window.__lastCanvasPartSelection = e.detail; }, { once: true }); });
+    await desktop.mouse.click(partScreenPoint.x,partScreenPoint.y);
+    await desktop.waitForFunction(id => window.__lastCanvasPartSelection?.partId===id, firstVisualPartId);
+    const canvasPartSelection = await desktop.evaluate(() => window.__lastCanvasPartSelection);
+    assert.equal(canvasPartSelection?.ownerId, 'PIPE-MILL-CYCLONE', 'canvas picking must resolve the exact child owner');
+    assert.equal(canvasPartSelection?.partId, firstVisualPartId, 'canvas picking must resolve the exact visual child, not only its parent');
 
     await desktop.locator('#ws-master-reset').click();
     await desktop.waitForFunction(() => !window.SargazProjectStore.load().sceneOverrides.some(x=>x.id==='PIPE-MILL-CYCLONE'));
